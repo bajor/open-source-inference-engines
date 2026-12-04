@@ -7,3 +7,39 @@ name = "Text Embeddings Inference"
 repo = "huggingface/text-embeddings-inference"
 license = "Apache-2.0"
 description = "Hugging Face's high-throughput server for text embedding, reranking and sequence classification models."
+
+[[engine]]
+name = "CLIP-as-service"
+repo = "jina-ai/clip-as-service"
+license = "Apache-2.0"
+description = "Embedding server and client for images and sentences using CLIP models, as the separate clip-server and clip-client Python packages."
+
+[[engine]]
+name = "EmbedAnything"
+repo = "StarlightSearch/EmbedAnything"
+license = "Apache-2.0"
+description = "Rust embedding pipeline for text, images, audio and PDFs that runs models through Candle or ONNX backends without PyTorch, with GPU support."
+
+[[engine]]
+name = "FastEmbed"
+repo = "qdrant/fastembed"
+license = "Apache-2.0"
+description = "Python library for generating text embeddings with ONNX Runtime, usable without a GPU and with an optional GPU package."
+
+[[engine]]
+name = "FastEmbed-rs"
+repo = "anush008/fastembed-rs"
+license = "Apache-2.0"
+description = "Rust library for generating vector embeddings and reranking locally with ONNX Runtime."
+
+[[engine]]
+name = "Infinity"
+repo = "michaelfeil/infinity"
+license = "MIT"
+description = "Server for embeddings, reranking, classification and typed decision models through a REST API; the v3 server is written in Rust on LibTorch and a Python v2 server also exists."
+
+[[engine]]
+name = "Sentence Transformers"
+repo = "huggingface/sentence-transformers"
+license = "Apache-2.0"
+description = "Framework for computing embeddings and reranking scores with over 15,000 pretrained models, and for training embedding and reranker models."

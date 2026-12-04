@@ -7,3 +7,141 @@ name = "stable-diffusion.cpp"
 repo = "leejet/stable-diffusion.cpp"
 license = "MIT"
 description = "Pure C/C++ inference for diffusion models such as Stable Diffusion, Flux and Wan."
+
+[[engine]]
+name = "ADI"
+repo = "Windsander/ADI-Stable-Diffusion"
+license = "GPL-3.0"
+description = "C++17 library and CLI that runs Stable Diffusion, SD3.5, FLUX and SVD ONNX models through ONNXRuntime without Python at inference time."
+
+[[engine]]
+name = "Cache-DiT"
+repo = "vipshop/cache-dit"
+license = "Apache-2.0"
+description = "PyTorch-native inference engine for diffusion transformers with caching, parallelism, quantization and CPU offload."
+
+[[engine]]
+name = "ComfyUI"
+repo = "Comfy-Org/ComfyUI"
+license = "GPL-3.0"
+description = "Node-graph engine and GUI for running diffusion models locally for image, video, 3D and audio generation, with weight streaming for low-VRAM GPUs."
+
+[[engine]]
+name = "Diffusers"
+repo = "huggingface/diffusers"
+license = "Apache-2.0"
+description = "Library of pretrained diffusion pipelines for generating images, audio and 3D molecular structures, with interchangeable noise schedulers and few-line inference."
+
+[[engine]]
+name = "DistriFusion"
+repo = "mit-han-lab/distrifuser"
+license = "MIT"
+description = "Research code for a training-free method that runs diffusion model inference in parallel across multiple GPUs for high-resolution images."
+
+[[engine]]
+name = "FastVideo"
+repo = "hao-ai-lab/FastVideo"
+license = "Apache-2.0"
+description = "Unified post-training and real-time inference framework for video generation, supporting full and LoRA finetuning, distillation and sparse attention."
+
+[[engine]]
+name = "h3-metal"
+repo = "antirez/h3.c"
+license = "MIT"
+description = "Native Metal inference for the MiniMax-H3 model on Apple Silicon, supporting prompt-to-video/audio and first/last-frame conditioning."
+
+[[engine]]
+name = "InvokeAI"
+repo = "invoke-ai/InvokeAI"
+license = "Apache-2.0"
+description = "Creative engine and web UI for generating images with diffusion models locally, with workflows and node-based pipelines."
+
+[[engine]]
+name = "LightX2V"
+repo = "ModelTC/LightX2V"
+license = "Apache-2.0"
+description = "Inference framework for image, video and multimodal models covering generation, editing, restoration and super-resolution."
+
+[[engine]]
+name = "Maple Diffusion"
+repo = "madebyollin/maple-diffusion"
+license = "MIT"
+description = "Swift implementation that runs Stable Diffusion locally on macOS and iOS using MPSGraph instead of Python."
+
+[[engine]]
+name = "MFLUX"
+repo = "mflux-community/mflux"
+license = "MIT"
+description = "Line-by-line MLX ports of generative image models from Hugging Face Diffusers and Transformers that run locally on Macs."
+
+[[engine]]
+name = "MLX-Video"
+repo = "Blaizzy/mlx-video"
+license = "MIT"
+description = "Python package for inference and finetuning of image, video and audio generation models on Macs using MLX."
+
+[[engine]]
+name = "Mochi Diffusion"
+repo = "MochiDiffusion/MochiDiffusion"
+license = "GPL-3.0"
+description = "Native macOS app that generates images locally and offline using Apple's Core ML Stable Diffusion implementation."
+
+[[engine]]
+name = "Native Diffusion"
+repo = "mortenjust/native-diffusion"
+license = "MIT"
+description = "Swift package that runs Stable Diffusion locally on macOS and iOS with MPSGraph, adding image-to-image generation to the Maple Diffusion pipeline."
+
+[[engine]]
+name = "Nunchaku"
+repo = "nunchux-ai/nunchaku"
+license = "Apache-2.0"
+description = "Inference engine for 4-bit quantized diffusion models based on SVDQuant, with Python APIs and ComfyUI nodes with LoRA support."
+
+[[engine]]
+name = "OneDiff"
+repo = "siliconflow/onediff"
+license = "Apache-2.0"
+description = "Acceleration library for diffusion models with PyTorch compilation tools and optimized GPU kernels, integrating with Hugging Face diffusers and ComfyUI."
+
+[[engine]]
+name = "SD.Next"
+repo = "vladmandic/sdnext"
+license = "Apache-2.0"
+description = "Web interface that runs diffusion models for image and video generation and editing on NVIDIA, AMD, Intel, Apple Silicon or CPU setups."
+
+[[engine]]
+name = "Stable Diffusion web UI"
+repo = "AUTOMATIC1111/stable-diffusion-webui"
+license = "AGPL-3.0"
+description = "Gradio web interface for running Stable Diffusion locally, with txt2img, img2img, inpainting, outpainting and extension support."
+
+[[engine]]
+name = "Stable Diffusion-NCNN"
+repo = "EdVince/Stable-Diffusion-NCNN"
+license = "BSD-3-Clause"
+description = "C++ implementation of Stable Diffusion on the ncnn framework that supports text-to-image and image-to-image."
+
+[[engine]]
+name = "TurboDiffusion"
+repo = "thu-ml/TurboDiffusion"
+license = "Apache-2.0"
+description = "Research framework that accelerates video diffusion generation with sparse-linear attention and step distillation, with checkpoints for Wan models."
+
+[[engine]]
+name = "Web Stable Diffusion"
+repo = "mlc-ai/web-stable-diffusion"
+license = "Apache-2.0"
+description = "Research prototype that runs Stable Diffusion entirely in the browser with no server support."
+
+[[engine]]
+name = "WorldFoundry"
+repo = "OpenEnvision/WorldFoundry"
+license = "Apache-2.0"
+description = "Inference and evaluation framework that runs many world models, including video generation, through one CLI, Python API and browser workspace."
+
+[[engine]]
+name = "xDiT"
+repo = "xdit-project/xDiT"
+license = "Apache-2.0"
+description = "Inference engine for image, video and audiovisual diffusion transformers on one or more devices, with a CLI that configures parallel execution."

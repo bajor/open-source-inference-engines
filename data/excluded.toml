@@ -54,3 +54,88 @@ reason = "General tensor framework; its deployment stacks, such as ExecuTorch, a
 name = "Seldon Core 2"
 repo = "SeldonIO/seldon-core"
 reason = "Licensed under the Business Source License 1.1 since version 2, which is not OSI-approved."
+
+[[project]]
+name = "Burn"
+repo = "tracel-ai/burn"
+reason = "General deep learning framework for training and inference, not a dedicated inference engine."
+
+[[project]]
+name = "Cactus engine"
+repo = "cactus-compute/engine"
+reason = "Released under a custom Cactus Compute license that is not OSI-approved; the Cactus runtime is listed."
+
+[[project]]
+name = "Cake"
+repo = "evilsocket/cake"
+reason = "Released under the FAIR license, which limits use to individuals and researchers."
+
+[[project]]
+name = "DeepSpeed"
+repo = "deepspeedai/DeepSpeed"
+reason = "Training-focused optimization library; its inference engine is listed as DeepSpeed-MII."
+
+[[project]]
+name = "FastFlowLM"
+repo = "ROCm/FastFlowLM"
+reason = "Its only license covers the NPU kernel binaries and engine libraries, which it states are not open source."
+
+[[project]]
+name = "Fish Speech"
+repo = "fishaudio/fish-speech"
+reason = "Released under the Fish Audio Community License, which is not OSI-approved."
+
+[[project]]
+name = "IndexTTS"
+repo = "index-tts/index-tts"
+reason = "Released under the bilibili Model Use License Agreement, which is not OSI-approved; the index-tts-vllm reimplementation is listed."
+
+[[project]]
+name = "Kaldi"
+repo = "kaldi-asr/kaldi"
+reason = "Speech recognition toolkit for research and training; Vosk, which builds offline recognition on Kaldi, is listed."
+
+[[project]]
+name = "Krasis"
+repo = "brontoguana/krasis"
+reason = "Released under the Server Side Public License, which is not OSI-approved."
+
+[[project]]
+name = "NanoFlow"
+repo = "efeslab/Nanoflow"
+reason = "The repository publishes no license."
+
+[[project]]
+name = "picoLLM"
+repo = "Picovoice/picollm"
+reason = "The SDKs are Apache-2.0, but running models requires a Picovoice AccessKey."
+
+[[project]]
+name = "RunAnywhere SDKs"
+repo = "RunanywhereAI/runanywhere-sdks"
+reason = "Released under the custom RunAnywhere License, which is not OSI-approved."
+
+[[project]]
+name = "RustingStrata"
+repo = "RustingStudio/RustingStrata"
+reason = "Released under the custom RustingStrata License, which reserves rights that OSI-approved licenses grant."
+
+[[project]]
+name = "StartLux Prism"
+repo = "StartLuxLabs/StartLux-Prism"
+reason = "The repository publishes no license; StartLux-Decision is listed."
+
+[[project]]
+name = "TheWhisper"
+repo = "TheStageAI/TheWhisper"
+reason = "Its optimized NVIDIA engines need a commercial license beyond a free tier for small organizations."
+
+[[project]]
+name = "Triton"
+repo = "triton-lang/triton"
+reason = "Language and compiler for writing GPU kernels, not a model inference engine; Triton Inference Server is listed."
+
+[[project]]
+name = "Unsloth"
+repo = "unslothai/unsloth"
+reason = "Fine-tuning library and studio that runs models through llama.cpp, which is listed."
