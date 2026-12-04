@@ -16,7 +16,7 @@ from policy import Status, classify_status
 
 TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "site"
 TEMPLATE_NAME = "index.html"
-STATIC_FILES = ("style.css",)
+STATIC_FILES = ("style.css", "app.js")
 GITHUB_URL = "https://github.com"
 MISSING = "—"
 STATUS_LABELS = {
@@ -47,6 +47,9 @@ def render_page(
         "{{ENGINE_COUNT}}": str(len(catalog.engines)),
         "{{CATEGORY_COUNT}}": str(len(catalog.categories)),
         "{{DATA_AS_OF}}": f"{now:%Y-%m-%d %H:%M} UTC",
+        "{{CATEGORY_OPTIONS}}": "\n".join(
+            f'<option value="{escape(c.id)}">{escape(c.title)}</option>' for c in catalog.categories
+        ),
         "{{ENGINE_ROWS}}": "\n".join(
             _row(
                 engine=engine,
@@ -75,6 +78,7 @@ def _row(
     attributes = {
         "data-name": engine.name.casefold(),
         "data-category": category.id,
+        "data-category-order": str(category.order),
         "data-status": status.value,
         "data-stars": "" if stars is None else str(stars),
         "data-updated": updated,

@@ -21,7 +21,9 @@ FACTS = RepoFacts(
     language="Python",
     last_commit=NOW - timedelta(days=3),
 )
-TEMPLATE = "{{ENGINE_COUNT}} {{CATEGORY_COUNT}} {{DATA_AS_OF}}\n{{ENGINE_ROWS}}"
+TEMPLATE = (
+    "{{ENGINE_COUNT}} {{CATEGORY_COUNT}} {{DATA_AS_OF}} {{CATEGORY_OPTIONS}}\n{{ENGINE_ROWS}}"
+)
 
 
 def catalog_of(engine: Engine) -> Catalog:
@@ -73,7 +75,7 @@ class RenderPageTest(unittest.TestCase):
     def test_given_a_template_without_a_placeholder_when_rendered_then_it_fails(self):
         with self.assertRaisesRegex(ValueError, "ENGINE_ROWS"):
             render_page(
-                template="{{ENGINE_COUNT}} {{CATEGORY_COUNT}} {{DATA_AS_OF}}",
+                template="{{ENGINE_COUNT}} {{CATEGORY_COUNT}} {{DATA_AS_OF}} {{CATEGORY_OPTIONS}}",
                 catalog=catalog_of(Engine(**VLLM)),
                 facts={},
                 now=NOW,

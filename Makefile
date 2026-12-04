@@ -17,6 +17,7 @@ python-version:
 lint:
 	$(PYTHON) -m ruff check .
 	$(PYTHON) -m ruff format --check .
+	node --check site/app.js
 
 typecheck:
 	# Pass the interpreter: the PyPI pyright wrapper otherwise uses python3 on PATH.
