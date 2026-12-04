@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T4. Decayed-LFU eviction i podział pul NVFP4 i MXFP8</title>
+  <desc id="desc">Licznik użyć każdego expertu maleje o 4 procent na token i ma górny limit 4,0, więc dawno gorący expert szybciej oddaje slot. Ofiarą zostaje slot z najmniejszym licznikiem, a remisy rozstrzyga wiek. Online cache przesyła dwa razy więcej bajtów niż wyrocznia Belady.</desc>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Zanikający licznik z limitem szybciej oddaje slot po zmianie tematu</text>
+
+    <rect x="32" y="68" width="896" height="88" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="96" font-size="14" font-weight="600">Reguła wyboru ofiary w k_cache_plan (39c6ca9, b23825d)</text>
+    <text x="52" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">cnt[e] += 1 przy każdym użyciu; cnt[e] = min(cnt[e], 4.0); co token cnt *= 0.96</text>
+    <text x="52" y="142" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">ofiara = min(cnt, potem najstarszy stamp); rdzeń i sloty bieżącego wywołania są pominięte</text>
+
+    <text x="32" y="192" font-size="15" font-weight="600">Ile tokenów stary gorący expert blokuje slot po zmianie fazy (symulacja śladów, b23825d)</text>
+    <rect x="32" y="206" width="600" height="24" fill="#cf222e"/>
+    <text x="644" y="223" font-size="14">bez limitu: ok. 117</text>
+    <rect x="32" y="240" width="174" height="24" fill="#1a7f37"/>
+    <text x="218" y="257" font-size="14">limit 4,0, decay 0,96: ok. 34</text>
+
+    <text x="32" y="300" font-size="15" font-weight="600">Ruch PCIe na token, 5 zadań po 512 tokenów, 319 NV + 169 MX slotów do eviction (b23825d)</text>
+    <rect x="32" y="314" width="320" height="24" fill="#0969da"/>
+    <text x="364" y="331" font-size="14">Belady OPT (wyrocznia, offline): 63,3 MB/tok</text>
+    <rect x="32" y="348" width="646" height="24" fill="#9a6700"/>
+    <text x="690" y="365" font-size="14">dLFU 0,97 online: 127,7 MB/tok</text>
+
+    <rect x="32" y="392" width="896" height="68" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="52" y="418" font-size="14" font-weight="600">Podział pul: MXFP8 dostaje 0,48 miejsca ponad rdzeń zamiast 0,15 całej VRAM</text>
+    <text x="52" y="442" font-size="13">przy 128K stała frakcja zjadała pulę NVFP4 poniżej 1 536 slotów rdzenia i proces padał; po zmianie 128K i8r daje 23,8 tok/s</text>
+  </g>
+</svg>

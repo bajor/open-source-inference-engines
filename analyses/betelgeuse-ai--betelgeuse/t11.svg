@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T11. Dekwantyzacja NVFP4 i MXFP8 w kafelku i prefill MoE na tensor cores</title>
+  <desc id="desc">Cztery bity e2m1 trafiają przesunięciem prosto na pozycje znaku, wykładnika i mantysy liczby fp16, co daje wartość pomnożoną przez 2 do potęgi minus 14 bez tablicy i bez rozgałęzień. Prefill grupuje wiersze tokenów według expertu i liczy kafelki WMMA z wagami dekodowanymi w shared memory.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">4 bity wagi przesunięte na miejsce w fp16: dekodowanie bez tablicy</text>
+
+    <text x="32" y="84" font-size="14" font-weight="600">e2m1 (NVFP4)</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" text-anchor="middle">
+      <rect x="172" y="66" width="36" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="190" y="85">s</text>
+      <rect x="208" y="66" width="36" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="226" y="85">e</text>
+      <rect x="244" y="66" width="36" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="262" y="85">e</text>
+      <rect x="280" y="66" width="36" height="28" fill="#dafbe1" stroke="#1a7f37"/><text x="298" y="85">m</text>
+    </g>
+    <text x="32" y="150" font-size="14" font-weight="600">fp16</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">
+      <rect x="172" y="132" width="36" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="190" y="151">s</text>
+      <rect x="208" y="132" width="36" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="226" y="151">0</text>
+      <rect x="244" y="132" width="36" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="262" y="151">0</text>
+      <rect x="280" y="132" width="36" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="298" y="151">0</text>
+      <rect x="316" y="132" width="36" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="334" y="151">e</text>
+      <rect x="352" y="132" width="36" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="370" y="151">e</text>
+      <rect x="388" y="132" width="36" height="28" fill="#dafbe1" stroke="#1a7f37"/><text x="406" y="151">m</text>
+      <rect x="424" y="132" width="252" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="550" y="151">0 0 0 0 0 0 0 0 0</text>
+    </g>
+    <line x1="190" y1="94" x2="190" y2="130" stroke="#cf222e" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="226" y1="94" x2="332" y2="130" stroke="#0969da" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="262" y1="94" x2="368" y2="130" stroke="#0969da" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="298" y1="94" x2="404" y2="130" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="690" y="80" font-size="13">fp16 = e2m1 × 2⁻¹⁴ dokładnie,</text>
+    <text x="690" y="100" font-size="13">także dla subnormalnego 0,5</text>
+    <text x="690" y="128" font-size="13">2¹⁴ wchodzi do skali e4m3,</text>
+    <text x="690" y="148" font-size="13">więc mnożenie zostaje jedno</text>
+    <text x="32" y="192" font-size="12" fill="#57606a">Ten sam trik dla e4m3 (MXFP8) i dla skali; wersja „packed” robi 8 wartości dwoma __byte_perm (eba5fd4, db1f05d).</text>
+
+    <text x="32" y="236" font-size="14" font-weight="600">Prefill MoE na tensor cores (kb_moe_gemm_tc)</text>
+    <rect x="32" y="252" width="190" height="64" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="127" y="278" font-size="13" text-anchor="middle">kb_moe_plan</text>
+    <text x="127" y="298" font-size="12" text-anchor="middle" fill="#57606a">wiersze według expertu</text>
+    <rect x="262" y="252" width="190" height="64" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="357" y="278" font-size="13" text-anchor="middle">gather do fp16</text>
+    <text x="357" y="298" font-size="12" text-anchor="middle" fill="#57606a">kafelki po 64 wiersze</text>
+    <rect x="492" y="252" width="230" height="64" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="607" y="278" font-size="13" text-anchor="middle">WMMA 16×16×16</text>
+    <text x="607" y="298" font-size="12" text-anchor="middle" fill="#57606a">kafel 64×128×32, wagi w smem</text>
+    <rect x="762" y="252" width="166" height="64" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="845" y="278" font-size="13" text-anchor="middle">wynik fp32</text>
+    <text x="845" y="298" font-size="12" text-anchor="middle" fill="#57606a">× współczynnik expertu</text>
+    <line x1="222" y1="284" x2="260" y2="284" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="452" y1="284" x2="490" y2="284" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="722" y1="284" x2="760" y2="284" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="32" y="340" width="896" height="140" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="52" y="366" font-size="14" font-weight="600">Dlaczego to wolno (komentarz w kodzie, 970dae9)</text>
+    <text x="52" y="390" font-size="13">e2m1 × e4m3 mieści się dokładnie w fp16, więc wagi nie tracą precyzji; aktywacje są zaokrąglane do fp16 (2⁻¹¹ względnie).</text>
+    <text x="52" y="412" font-size="13">RTX 3060 (SM86) nie ma natywnego NVFP4 na tensor cores, dlatego wagi są dekodowane do fp16 w kafelku.</text>
+    <text x="52" y="444" font-size="14" font-weight="600">Release v0.7.0, bel-server, prompt 16K (dc2c2bc; liczba dla całego prefill, nie dla kernela)</text>
+    <text x="52" y="468" font-size="13">zimny prefill 818,9 tok/s, ciepły prefill bez cache promptu 1 232,8 tok/s</text>
+  </g>
+</svg>

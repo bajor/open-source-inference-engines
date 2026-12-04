@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T13. Kwantyzowany KV cache i8r i K8V4 z rotacją Hadamarda</title>
+  <desc id="desc">Jedna komórka KV jednej warstwy ma 1024 wartości K i 1024 wartości V. W fp16 to 4096 bajtów, w i8r 2112, w K8V4 1632. Rotacja Walsh-Hadamard rozprasza wartości odstające przed kwantyzacją, a wynik uwagi jest obracany z powrotem. Mniejszy KV zostawia więcej slotów na experty.</desc>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Mniej bajtów na komórkę KV zostawia więcej VRAM na experty</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Bajty na komórkę jednego wywołania warstwy: 1 024 wartości K + 1 024 V (fp16 i i8r policzone, K8V4 z audytu d5474dc)</text>
+
+    <g font-size="13">
+      <text x="32" y="110">fp16</text>
+      <rect x="132" y="94" width="350" height="24" fill="#8c959f"/><rect x="482" y="94" width="350" height="24" fill="#afb8c1"/>
+      <text x="844" y="111">4 096 B</text>
+      <text x="32" y="150">i8r</text>
+      <rect x="132" y="134" width="180" height="24" fill="#0969da"/><rect x="312" y="134" width="180" height="24" fill="#54aeff"/>
+      <text x="504" y="151">2 112 B: K i V int8, skala fp16 na 64</text>
+      <text x="32" y="190">K8V4</text>
+      <rect x="132" y="174" width="180" height="24" fill="#1a7f37"/><rect x="312" y="174" width="98" height="24" fill="#4ac26b"/>
+      <text x="422" y="191">1 632 B: K int8 1 024 + V 4 bit 512 + skale 96</text>
+      <text x="132" y="216" font-size="12" fill="#57606a">ciemny odcinek: K ze skalami, jasny: V ze skalami; jedna skala długości dla wszystkich pasków</text>
+    </g>
+
+    <text x="32" y="258" font-size="15" font-weight="600">Rotacja Walsh-Hadamard (H ortonormalna i symetryczna)</text>
+    <rect x="32" y="272" width="896" height="72" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="298" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">i8r: zapis H·k, H·v; zapytanie H·q; (H·q)·(H·k) = q·k; wynik Σ p·(H·v) = H·Σ p·v, raz obracany z powrotem</text>
+    <text x="52" y="324" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">K8V4: K bez rotacji (int8), V obrócone i zapisane jako 4 bity ze skalą fp16 na 32 wartości</text>
+
+    <text x="32" y="384" font-size="15" font-weight="600">128K kontekstu, RTX 3060, 128 tokenów decode (b23825d)</text>
+    <g font-size="13">
+      <rect x="32" y="398" width="476" height="22" fill="#0969da"/>
+      <text x="520" y="414">i8r: pula 1 574 NV + 64 MX, 23,8 tok/s</text>
+      <rect x="32" y="430" width="572" height="22" fill="#1a7f37"/>
+      <text x="616" y="446">K8V4: pula 1 677 NV + 70 MX, 28,6 tok/s</text>
+    </g>
+  </g>
+</svg>

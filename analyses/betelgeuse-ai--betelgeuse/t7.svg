@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T7. Cały token w jednym CUDA graph z argmaxem na GPU</title>
+  <desc id="desc">Wszystko, co zależy od danych tokenu, czyli id expertów, plan cache, liczba kopii i doorbell CPU, leży w pamięci GPU, więc jeden przechwycony graf liczy cały token. Na końcu dwa kernele wybierają argmax i do hosta wracają 4 bajty zamiast około 800 KB logitów.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Dane zależne od tokenu leżą na GPU, więc token to jeden cudaGraphLaunch</text>
+
+    <rect x="32" y="70" width="896" height="200" rx="10" fill="#ddf4ff" stroke="#0969da" stroke-dasharray="6 4"/>
+    <text x="48" y="94" font-size="14" font-weight="600" fill="#0969da">jeden przechwycony CUDA graph na token (pozycja czytana z E.d_pos)</text>
+    <rect x="48" y="110" width="120" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="108" y="134" font-size="13" text-anchor="middle">embedding</text>
+    <text x="108" y="152" font-size="12" text-anchor="middle" fill="#57606a">wiersz z hosta</text>
+    <rect x="198" y="110" width="430" height="138" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="413" y="132" font-size="13" text-anchor="middle" font-weight="600">48 wywołań warstw</text>
+    <text x="214" y="156" font-size="12">router: id expertów zapisane w pamięci GPU</text>
+    <text x="214" y="176" font-size="12">k_cache_plan: plan slotów i liczba kopii na GPU</text>
+    <text x="214" y="196" font-size="12">k_fetch: tyle kopii, ile wpisał plan</text>
+    <text x="214" y="216" font-size="12">GEMV wybranych expertów przez tablicę wskaźników</text>
+    <text x="214" y="236" font-size="12">k_cpu_wait: czeka na doorbell CPU w pamięci hosta</text>
+    <rect x="658" y="110" width="120" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="718" y="134" font-size="13" text-anchor="middle">unembed</text>
+    <text x="718" y="152" font-size="12" text-anchor="middle" fill="#57606a">+ softcap</text>
+    <rect x="798" y="110" width="118" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="857" y="134" font-size="13" text-anchor="middle">argmax</text>
+    <text x="857" y="152" font-size="12" text-anchor="middle" fill="#57606a">160 bloków + 1</text>
+    <line x1="168" y1="138" x2="196" y2="138" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="628" y1="138" x2="656" y2="138" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="778" y1="138" x2="796" y2="138" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <text x="32" y="310" font-size="15" font-weight="600">Co wraca do hosta przy greedy decode (39c6ca9)</text>
+    <rect x="32" y="324" width="560" height="24" fill="#cf222e"/>
+    <text x="604" y="341" font-size="14">przed: 200 058 logitów × 4 B ≈ 800 KB</text>
+    <rect x="32" y="358" width="6" height="24" fill="#1a7f37"/>
+    <text x="50" y="375" font-size="14">po: 4 B (indeks tokenu) do przypiętego bufora</text>
+
+    <rect x="32" y="404" width="896" height="76" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="430" font-size="13">Graf odbudowywany tylko, gdy zmieniają się argumenty kerneli: zmiana puli, wzrost KV, liczba chunków uwagi.</text>
+    <text x="52" y="452" font-size="13">Launche i memcpy na token: 1 015 → 943 po pominięciu kerneli ścieżki CPU dla rdzenia w VRAM (5218f01).</text>
+    <text x="52" y="472" font-size="13">Host wypisuje token k, gdy GPU już liczy graf tokenu k+1 (db1f05d).</text>
+  </g>
+</svg>

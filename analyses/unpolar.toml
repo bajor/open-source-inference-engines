@@ -1,0 +1,6 @@
+[[optimization]]
+engine = "Betelgeuse-AI/Betelgeuse"
+technique = "T13. Kwantyzowany KV cache i8r i K8V4 z rotacją Hadamarda"
+fit = "partial"
+reason = "KV cache unpolar to 12,6 MB w 6 warstwach uwagi; K q8_0 i V q4_0 dałyby kilka MB marginesu pod limitem 130 MB na iOS, ale dryf odczytów musi zmieścić się w budżecie 0,01, który różnica między platformami już prawie zużywa."
+commits = ["970dae908bb2f2e63f0ae010cb44ed132c7749db", "e1538e9954a191d352cae0697b5908b0e477c913", "e16a2a7f27851bcd0e6b27af3f490fd73b1e60e5"]

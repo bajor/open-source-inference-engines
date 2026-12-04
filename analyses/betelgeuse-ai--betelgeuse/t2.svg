@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T2. GPU fetch expertów z przypiętej areny w pamięci hosta</title>
+  <desc id="desc">Bez GPU fetch nierezydentny expert jest liczony przez wątki CPU z pliku mmap. Z GPU fetch cały expert jest kopiowany kernelem z przypiętej areny hosta do slotu w VRAM i liczony na GPU.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Miss expertu: kopia z przypiętej areny przez PCIe zamiast liczenia na CPU</text>
+
+    <text x="32" y="84" font-size="15" font-weight="600" fill="#cf222e">Bez GPU fetch (ścieżka CPU)</text>
+    <rect x="32" y="100" width="180" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="122" y="124" font-size="14" text-anchor="middle">router na GPU</text>
+    <text x="122" y="144" font-size="12" text-anchor="middle" fill="#57606a">top-8, część to missy</text>
+    <rect x="262" y="100" width="180" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="352" y="124" font-size="14" text-anchor="middle">doorbell w pamięci</text>
+    <text x="352" y="144" font-size="12" text-anchor="middle" fill="#57606a">zmapowanej hosta</text>
+    <rect x="492" y="100" width="200" height="56" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="592" y="124" font-size="14" text-anchor="middle">wątki CPU liczą expert</text>
+    <text x="592" y="144" font-size="12" text-anchor="middle" fill="#57606a">wagi z pliku mmap</text>
+    <rect x="742" y="100" width="186" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="835" y="124" font-size="14" text-anchor="middle">k_cpu_wait w grafie</text>
+    <text x="835" y="144" font-size="12" text-anchor="middle" fill="#57606a">czeka na wynik</text>
+    <line x1="212" y1="128" x2="260" y2="128" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="442" y1="128" x2="490" y2="128" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="692" y1="128" x2="740" y2="128" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <text x="32" y="200" font-size="15" font-weight="600" fill="#1a7f37">Z GPU fetch (domyślnie w bel-server od eba5fd4)</text>
+    <rect x="32" y="216" width="180" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="122" y="240" font-size="14" text-anchor="middle">router na GPU</text>
+    <text x="122" y="260" font-size="12" text-anchor="middle" fill="#57606a">top-8, część to missy</text>
+    <rect x="262" y="216" width="180" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="352" y="240" font-size="14" text-anchor="middle">k_cache_plan</text>
+    <text x="352" y="260" font-size="12" text-anchor="middle" fill="#57606a">wybiera ofiarę w VRAM</text>
+    <rect x="492" y="216" width="200" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="592" y="240" font-size="14" text-anchor="middle">k_fetch kopiuje expert</text>
+    <text x="592" y="260" font-size="12" text-anchor="middle" fill="#57606a">z areny przez PCIe</text>
+    <rect x="742" y="216" width="186" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="835" y="240" font-size="14" text-anchor="middle">GEMV na GPU</text>
+    <text x="835" y="260" font-size="12" text-anchor="middle" fill="#57606a">ze świeżego slotu</text>
+    <line x1="212" y1="244" x2="260" y2="244" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="442" y1="244" x2="490" y2="244" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="692" y1="244" x2="740" y2="244" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="492" y="300" width="200" height="40" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="592" y="325" font-size="13" text-anchor="middle">pinned arena 8 383 MiB</text>
+    <line x1="592" y1="300" x2="592" y2="275" stroke="#0969da" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="704" y="318" font-size="12" fill="#57606a">ok. 23 GB/s: 195 µs na expert NVFP4,</text>
+    <text x="704" y="334" font-size="12" fill="#57606a">356 µs na expert MXFP8 (39c6ca9)</text>
+    <text x="32" y="318" font-size="12" fill="#57606a">Arena powstaje raz na proces na granicy</text>
+    <text x="32" y="334" font-size="12" fill="#57606a">prefill → decode: 12,82 s pierwszy raz,</text>
+    <text x="32" y="350" font-size="12" fill="#57606a">potem 29,8 ms (dc2c2bc)</text>
+
+    <rect x="32" y="374" width="896" height="106" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="402" font-size="15" font-weight="600">Decode, prompt Python 83 tokeny + 2048, RTX 3060 (a37ca63, pierwsza wersja GPU fetch)</text>
+    <rect x="52" y="416" width="397" height="22" fill="#cf222e"/>
+    <text x="461" y="432" font-size="14">ścieżka CPU: ok. 26,5 tok/s</text>
+    <rect x="52" y="448" width="500" height="22" fill="#1a7f37"/>
+    <text x="564" y="464" font-size="14">GPU fetch, budżet 640 MiB: 33,4 tok/s</text>
+  </g>
+</svg>

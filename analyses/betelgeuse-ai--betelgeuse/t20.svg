@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T20. Predykcja routingu do prefetchu z NVMe: PREKICK i conveyor</title>
+  <desc id="desc">Trzy predyktory expertów: PREKICK z logitów routera przed uwagą, lookahead z warstwy poprzedniej i wyuczony conveyor. Każdy przewidywał część tras, ale żaden nie przyspieszył decode na żywo, a conveyor spowolnił go 2,4 razy.</desc>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Trafność offline nie zamieniła się w szybszy decode na żywo</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Lewa kolumna: jakość predykcji; prawa: co się stało na serwerze (UD-IQ2_XS, RTX 3060, NVMe)</text>
+
+    <rect x="32" y="88" width="896" height="104" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="114" font-size="14" font-weight="600">PREKICK: router warstwy liczony przed jej uwagą (port, 771f17a, d29d787)</text>
+    <rect x="52" y="128" width="224" height="20" fill="#0969da"/>
+    <text x="288" y="143" font-size="13">zgodność top-k 55,95%</text>
+    <text x="500" y="143" font-size="13" fill="#cf222e">na żywo: 1–2 zgłoszone odczyty na całą sesję</text>
+    <text x="52" y="176" font-size="12" fill="#57606a">przyczyny zmieniały się między misjami: tempo pętli, czyszczenie stanu, widoczność, rezydencja; dokumenty ich nie godzą</text>
+
+    <rect x="32" y="206" width="896" height="80" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="232" font-size="14" font-weight="600">Lookahead il → il+1 przez doorbell (0a3e3a2)</text>
+    <rect x="52" y="246" width="164" height="20" fill="#0969da"/>
+    <text x="228" y="261" font-size="13">zgodność 41,03%</text>
+    <text x="500" y="261" font-size="13" fill="#cf222e">na żywo: 3 odczyty, TG o 5–8% niżej (fb2a474)</text>
+
+    <rect x="32" y="300" width="896" height="104" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="326" font-size="14" font-weight="600">Conveyor: wyuczony adapter na stanie ukrytym (890a4ca, 1ed0cd0)</text>
+    <rect x="52" y="340" width="280" height="20" fill="#0969da"/>
+    <text x="344" y="355" font-size="13">R@10 = 0,699 offline</text>
+    <text x="500" y="355" font-size="13" fill="#cf222e">na żywo: 1,8% użytecznych odczytów,</text>
+    <text x="500" y="375" font-size="13" fill="#cf222e">TG 4,88 zamiast 11,85 tok/s (25220a6)</text>
+    <text x="52" y="392" font-size="12" fill="#57606a">wersja w CUDA graph: 105,2 µs na warstwę przy celu poniżej 15 µs</text>
+
+    <rect x="32" y="418" width="896" height="62" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="52" y="444" font-size="13">Wniosek projektu: prefetch musi zdążyć przed własnym missem i nie może zabierać kolejki dysku;</text>
+    <text x="52" y="466" font-size="13">to samo podejście zadziałało dopiero w silniku Inkling, gdzie okna bez ruchu PCIe są długie (T3).</text>
+  </g>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T19. Victim cache expertów w RAM: wyłączny DtoH i podział Fate</title>
+  <desc id="desc">Expert wypierany z VRAM jest asynchronicznie kopiowany do przypiętej areny w RAM. Następny miss tego expertu kopiuje go z RAM zamiast czytać z NVMe, a wpis znika z RAM, bo poziomy są rozłączne. Fate dzieli sloty RAM między warstwy proporcjonalnie do zmierzonych missów.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wyparty expert ląduje w RAM, więc następny miss omija NVMe</text>
+
+    <rect x="32" y="72" width="250" height="80" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="157" y="102" font-size="14" text-anchor="middle">VRAM: pula slotów</text>
+    <text x="157" y="124" font-size="12" text-anchor="middle" fill="#57606a">ok. 4 000 slotów, LRU</text>
+    <rect x="382" y="72" width="290" height="80" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="527" y="102" font-size="14" text-anchor="middle">RAM: arena Fate (pinned)</text>
+    <text x="527" y="124" font-size="12" text-anchor="middle" fill="#57606a">7–10 GiB, sloty dzielone per warstwa</text>
+    <rect x="772" y="72" width="156" height="80" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="850" y="102" font-size="14" text-anchor="middle">NVMe</text>
+    <text x="850" y="124" font-size="12" text-anchor="middle" fill="#57606a">pack 42 GB</text>
+    <line x1="282" y1="96" x2="380" y2="96" stroke="#9a6700" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="331" y="88" font-size="12" text-anchor="middle" fill="#9a6700">DtoH ofiary</text>
+    <line x1="380" y1="132" x2="284" y2="132" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="331" y="168" font-size="12" text-anchor="middle" fill="#1a7f37">H2D przy trafieniu</text>
+    <path d="M850,152 C850,204 157,204 157,156" fill="none" stroke="#cf222e" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+    <text x="560" y="214" font-size="12" text-anchor="middle" fill="#cf222e">odczyt z dysku tylko przy missie w obu poziomach</text>
+
+    <rect x="32" y="238" width="896" height="80" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="262" font-size="13">DtoH na osobnym strumieniu z eventem na slot; nadpisanie slotu VRAM czeka na ten event na GPU (2f5207e).</text>
+    <text x="52" y="284" font-size="13">Trafienie usuwa wpis z RAM, więc expert nigdy nie leży w obu poziomach naraz; slot z niegotowym eventem nie jest reużywany.</text>
+    <text x="52" y="306" font-size="13">Fate: sloty warstwy ∝ zmierzone missy tej warstwy (od 35 do 182 slotów zamiast równego podziału, 91ca6aa).</text>
+
+    <text x="32" y="352" font-size="15" font-weight="600">Decode TG p1, tok/s, UD-IQ2_XS, RTX 3060, cgroup 14 GB</text>
+    <g font-size="13">
+      <text x="32" y="382">M16, DtoH synchroniczny</text>
+      <rect x="252" y="368" width="250" height="20" fill="#cf222e"/>
+      <text x="514" y="383">6,95; DtoH blokował wątek przez 27,32 s (1c772de)</text>
+      <text x="32" y="414">M50, DtoH async, 7 168 MiB</text>
+      <rect x="252" y="400" width="390" height="20" fill="#9a6700"/>
+      <text x="654" y="415">10,84 (4c81ffa)</text>
+      <text x="32" y="446">M51, Fate, 7 800 MiB</text>
+      <rect x="252" y="432" width="420" height="20" fill="#1a7f37"/>
+      <text x="684" y="447">11,68, trafienia +8,2% (6707f6c)</text>
+    </g>
+    <text x="32" y="482" font-size="12" fill="#57606a">Wiersze różnią się też innymi zmianami (O_DIRECT, PREKICK, budżet RAM), więc żaden zysk nie jest izolowany.</text>
+    <text x="32" y="504" font-size="12" fill="#57606a">TinyLFU zamiast LRU (76ee24d) dał 37 671 trafień wobec 41 116 i został wyłączony (ca6fbbf); replay offline nie znalazł lepszej polityki.</text>
+  </g>
+</svg>

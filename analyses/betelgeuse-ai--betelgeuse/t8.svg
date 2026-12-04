@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T8. Fused GQA decode attention</title>
+  <desc id="desc">W GQA trzy głowy query dzielą jedną głowę KV. Kernel per głowa czyta ten sam wiersz K i V trzy razy; kernel fused czyta go raz i liczy trzy iloczyny skalarne naraz. Zysk rośnie z długością kontekstu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wiersz KV czytany raz dla trzech głów query zamiast trzy razy</text>
+
+    <text x="32" y="84" font-size="15" font-weight="600" fill="#cf222e">Per głowa: siatka 24 × chunki</text>
+    <rect x="32" y="100" width="150" height="40" rx="6" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="107" y="125" font-size="13" text-anchor="middle">K/V głowy g</text>
+    <rect x="262" y="96" width="140" height="28" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="332" y="115" font-size="12" text-anchor="middle">blok q 3g</text>
+    <rect x="262" y="130" width="140" height="28" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="332" y="149" font-size="12" text-anchor="middle">blok q 3g+1</text>
+    <rect x="262" y="164" width="140" height="28" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="332" y="183" font-size="12" text-anchor="middle">blok q 3g+2</text>
+    <line x1="182" y1="112" x2="260" y2="110" stroke="#cf222e" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="182" y1="120" x2="260" y2="144" stroke="#cf222e" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="182" y1="128" x2="260" y2="178" stroke="#cf222e" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="32" y="216" font-size="13" fill="#cf222e">3 odczyty tego samego wiersza z DRAM</text>
+
+    <text x="500" y="84" font-size="15" font-weight="600" fill="#1a7f37">Fused GQA: siatka 8 × chunki</text>
+    <rect x="500" y="100" width="150" height="40" rx="6" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="575" y="125" font-size="13" text-anchor="middle">K/V głowy g</text>
+    <rect x="730" y="96" width="198" height="96" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="829" y="120" font-size="13" text-anchor="middle">jeden blok, 128 wątków</text>
+    <text x="829" y="142" font-size="12" text-anchor="middle">q 3g, 3g+1, 3g+2 w smem</text>
+    <text x="829" y="162" font-size="12" text-anchor="middle">3 iloczyny z jednego odczytu</text>
+    <text x="829" y="182" font-size="12" text-anchor="middle">wspólna redukcja 3 głów</text>
+    <line x1="650" y1="120" x2="728" y2="130" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="500" y="216" font-size="13" fill="#1a7f37">1 odczyt; ruch KV ok. 3 razy mniejszy</text>
+
+    <text x="32" y="266" font-size="15" font-weight="600">Decode tok/s, ten sam binarny plik, RTX 3060 (970dae9, gqa-decode-2026-11-23)</text>
+    <g font-size="13">
+      <text x="32" y="298">262K, K8/V4</text>
+      <rect x="192" y="284" width="408" height="14" fill="#8c959f"/>
+      <rect x="192" y="300" width="489" height="14" fill="#1a7f37"/>
+      <text x="694" y="306">13,6 → 16,3 (+19,9%)</text>
+      <text x="32" y="346">16K, K8/V4</text>
+      <rect x="192" y="332" width="528" height="14" fill="#8c959f"/>
+      <rect x="192" y="348" width="542" height="14" fill="#1a7f37"/>
+      <text x="746" y="354">35,2 → 36,1 (+2,6%)</text>
+      <text x="32" y="394">16K, i8r</text>
+      <rect x="192" y="380" width="528" height="14" fill="#8c959f"/>
+      <rect x="192" y="396" width="531" height="14" fill="#1a7f37"/>
+      <text x="746" y="402">35,2 → 35,4 (+0,6%)</text>
+    </g>
+    <text x="32" y="446" font-size="13" fill="#57606a">Przy 8–16K uwaga nie jest wąskim gardłem decode; zysk rośnie z kontekstem. Szary pasek: kernel per głowa, zielony: fused.</text>
+  </g>
+</svg>

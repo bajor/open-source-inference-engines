@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T9. Elastyczny budżet VRAM między prefill, KV i pulą expertów</title>
+  <desc id="desc">W prefill workspace chunku zabiera VRAM puli expertów zewnętrznych. Na granicy prefill i decode workspace jest zwalniany, ringi sliding window są przycinane, pula wraca do pełnego rozmiaru i graf decode jest przechwytywany. Wzrost KV zabiera najpierw sloty MXFP8, potem ogon NVFP4.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Prefill pożycza VRAM od puli expertów i oddaje go przed decode</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">VRAM 12 GB, proporcje schematycznie; liczby slotów: prompt 16 338 tokenów, chunk 4K, K8/V4 (b5365cc)</text>
+
+    <text x="32" y="118" font-size="14" font-weight="600">Prefill</text>
+    <rect x="132" y="98" width="380" height="32" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="322" y="119" font-size="13" text-anchor="middle">rdzeń (zawsze)</text>
+    <rect x="512" y="98" width="70" height="32" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="547" y="119" font-size="12" text-anchor="middle">pula</text>
+    <rect x="582" y="98" width="246" height="32" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="705" y="119" font-size="13" text-anchor="middle">workspace chunku 2 706 MiB</text>
+    <rect x="828" y="98" width="100" height="32" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="878" y="119" font-size="12" text-anchor="middle">KV + ringi</text>
+    <text x="132" y="150" font-size="12" fill="#57606a">pula przy przekazaniu: 589–590 NVFP4 + 24 MXFP8 slotów</text>
+
+    <rect x="132" y="168" width="796" height="106" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="148" y="192" font-size="14" font-weight="600">Przejście prefill → decode (pf_unmap)</text>
+    <text x="148" y="214" font-size="13">1. odmapuj workspace, fizyczne uchwyty VMM zostają do ponownego użycia</text>
+    <text x="148" y="236" font-size="13">2. przytnij ringi sliding window do 1 024 komórek; 3. pula MXFP8 do celu, NVFP4 bierze resztę</text>
+    <text x="148" y="258" font-size="13">4. dociągnij experty w kolejności rezydencji; 5. przechwyć graf decode</text>
+    <line x1="530" y1="132" x2="530" y2="166" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="530" y1="276" x2="530" y2="304" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <text x="32" y="328" font-size="14" font-weight="600">Decode</text>
+    <rect x="132" y="308" width="380" height="32" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="322" y="329" font-size="13" text-anchor="middle">rdzeń (zawsze)</text>
+    <rect x="512" y="308" width="316" height="32" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="670" y="329" font-size="13" text-anchor="middle">pula expertów zewnętrznych</text>
+    <rect x="828" y="308" width="100" height="32" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="878" y="329" font-size="12" text-anchor="middle">KV</text>
+    <text x="132" y="360" font-size="12" fill="#57606a">po przejściu: 1 826–1 837 NVFP4 + 88 MXFP8 slotów; przejście 0,47–0,48 s</text>
+
+    <rect x="32" y="382" width="896" height="116" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="52" y="408" font-size="14" font-weight="600">Wzrost KV w trakcie decode (--kv-grow, kroki po 4 096 komórek)</text>
+    <text x="52" y="430" font-size="13">kv_fit mapuje kolejne komórki; brakujący VRAM bierze z puli: najpierw sloty MXFP8, potem ogon NVFP4, nigdy rdzeń.</text>
+    <text x="52" y="452" font-size="13">Zmiana liczby slotów zmienia argumenty kerneli, więc graf jest niszczony i przechwytywany od nowa (gpu_fetch_rebuild, b42be84).</text>
+    <text x="52" y="478" font-size="13">Release v0.7.0 (dc2c2bc): ciepłe przejście przy 16K 203,4 ms; KV 4 096 → 8 192 komórek z przechwyceniem grafu 427,6 ms.</text>
+  </g>
+</svg>

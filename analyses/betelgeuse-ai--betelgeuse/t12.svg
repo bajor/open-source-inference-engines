@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T12. Experty na CPU z aktywacjami INT8 przez doorbell</title>
+  <desc id="desc">Graf decode zapisuje wejście i listę zadań do doorbella w zmapowanej pamięci hosta. Przypięte wątki CPU kwantyzują wejście do INT8, dekodują 4-bitowe wagi instrukcją pshufb i liczą iloczyny instrukcją vpdpbusd, a GPU czeka na potwierdzenie wewnątrz grafu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Expert spoza VRAM liczy CPU, a GPU czeka w grafie na potwierdzenie</text>
+
+    <rect x="32" y="74" width="200" height="72" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="132" y="102" font-size="14" text-anchor="middle">GPU: graf decode</text>
+    <text x="132" y="124" font-size="12" text-anchor="middle" fill="#57606a">zapisuje x, zadania, seq</text>
+    <rect x="292" y="74" width="200" height="72" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="392" y="102" font-size="14" text-anchor="middle">doorbell</text>
+    <text x="392" y="124" font-size="12" text-anchor="middle" fill="#57606a">zmapowana pamięć hosta</text>
+    <rect x="552" y="74" width="376" height="72" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="740" y="102" font-size="14" text-anchor="middle">wątki CPU, po jednym na rdzeń fizyczny</text>
+    <text x="740" y="124" font-size="12" text-anchor="middle" fill="#57606a">gate_up, SwiGLU, down z wag w mmap</text>
+    <line x1="232" y1="110" x2="290" y2="110" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="492" y1="110" x2="550" y2="110" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M740,146 C740,196 132,196 132,150" fill="none" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="300" y="208" font-size="12" fill="#1a7f37">wynik y i ack; k_cpu_wait w grafie przepuszcza dalej</text>
+
+    <text x="32" y="236" font-size="15" font-weight="600">Iloczyn wagi NVFP4 i aktywacji INT8 na AVX-VNNI (INK2_CPU_ACT=int8)</text>
+    <g font-size="13">
+      <rect x="32" y="252" width="210" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="137" y="276" text-anchor="middle">x → INT8 co 16 wartości</text>
+      <text x="137" y="296" text-anchor="middle" fill="#57606a">skala amax / 127</text>
+      <rect x="272" y="252" width="210" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="377" y="276" text-anchor="middle">nibble → int8 przez pshufb</text>
+      <text x="377" y="296" text-anchor="middle" fill="#57606a">2 × e2m1 + 12, bez znaku</text>
+      <rect x="512" y="252" width="190" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="607" y="276" text-anchor="middle">vpdpbusd</text>
+      <text x="607" y="296" text-anchor="middle" fill="#57606a">4 iloczyny na lane</text>
+      <rect x="732" y="252" width="196" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="830" y="276" text-anchor="middle">× skale → fp32 FMA</text>
+      <text x="830" y="296" text-anchor="middle" fill="#57606a">start lane: −12 × Σx</text>
+    </g>
+    <line x1="242" y1="280" x2="270" y2="280" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="482" y1="280" x2="510" y2="280" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="702" y1="280" x2="730" y2="280" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="32" y="332" width="896" height="128" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="358" font-size="14" font-weight="600">Liczby i status</text>
+    <text x="52" y="382" font-size="13">Hyper-Threading, 10 wątków zamiast 5 (c4ad0e1): prompt Python + 2048 tokenów, 26,24 → 29,18 i 30,91 tok/s.</text>
+    <text x="52" y="404" font-size="13">Komentarz Strata w kodzie (970dae9): INT8 daje KL 6e-4 wobec 1e-4 dla fp32 i nie był szybszy; Betelgeuse i tak wymusza int8.</text>
+    <text x="52" y="426" font-size="13">Od włączenia GPU fetch (T2) ta ścieżka jest zapasowa: decode z rdzeniem w VRAM nie woła CPU.</text>
+    <text x="52" y="448" font-size="12" fill="#57606a">Kernele z Strata; AVX-VNNI 256 bit dodane w c4ad0e1 dla procesorów bez AVX-512.</text>
+  </g>
+</svg>

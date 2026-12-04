@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T18. Ścieżka odczytu NVMe: pack 4 KiB, O_DIRECT i sortowanie po offsecie</title>
+  <desc id="desc">W GGUF jeden expert to trzy rozrzucone zakresy w trzech tensorach. Pack v4 trzyma gate, up i down jednego expertu obok siebie z krokiem wyrównanym do 4 KiB, więc expert to jeden odczyt O_DIRECT. Odczyty warstwy są sortowane po offsecie i wysyłane jednym submit.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jeden wyrównany odczyt na expert, w kolejności offsetów, bez page cache</text>
+
+    <text x="32" y="88" font-size="14" font-weight="600">GGUF</text>
+    <rect x="152" y="70" width="776" height="28" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="212" y="70" width="40" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="232" y="89" font-size="12" text-anchor="middle">gate</text>
+    <rect x="482" y="70" width="40" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="502" y="89" font-size="12" text-anchor="middle">up</text>
+    <rect x="752" y="70" width="48" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="776" y="89" font-size="12" text-anchor="middle">down</text>
+    <text x="152" y="118" font-size="12" fill="#57606a">3 zakresy w 3 tensorach, początek i koniec niewyrównane: 3 odczyty z narzutem wyrównania</text>
+
+    <text x="32" y="158" font-size="14" font-weight="600">pack v4</text>
+    <rect x="152" y="140" width="64" height="28" fill="#ffebe9" stroke="#cf222e"/><rect x="216" y="140" width="64" height="28" fill="#ffebe9" stroke="#cf222e"/><rect x="280" y="140" width="80" height="28" fill="#ffebe9" stroke="#cf222e"/><rect x="360" y="140" width="24" height="28" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="184" y="159" font-size="12" text-anchor="middle">gate</text><text x="248" y="159" font-size="12" text-anchor="middle">up</text><text x="320" y="159" font-size="12" text-anchor="middle">down</text>
+    <rect x="384" y="140" width="232" height="28" fill="#dafbe1" stroke="#1a7f37"/><text x="500" y="159" font-size="12" text-anchor="middle">expert e+1</text>
+    <rect x="616" y="140" width="232" height="28" fill="#dafbe1" stroke="#1a7f37"/><text x="732" y="159" font-size="12" text-anchor="middle">expert e+2</text>
+    <text x="152" y="188" font-size="12" fill="#57606a">krok = rozmiar expertu zaokrąglony w górę do 4 096 B (szary pad): 1 SQE O_DIRECT na expert (88b51b8)</text>
+
+    <text x="32" y="228" font-size="14" font-weight="600">Jedna warstwa: missy posortowane po (fd, offset), jeden io_uring_submit (1b35bd1)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="152" y="242" width="60" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="182" y="260">e 412</text>
+      <rect x="216" y="242" width="60" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="246" y="260">e 37</text>
+      <rect x="280" y="242" width="60" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="310" y="260">e 205</text>
+      <rect x="484" y="242" width="60" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="514" y="260">e 37</text>
+      <rect x="548" y="242" width="60" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="578" y="260">e 205</text>
+      <rect x="612" y="242" width="60" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="642" y="260">e 412</text>
+    </g>
+    <line x1="352" y1="255" x2="476" y2="255" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="414" y="246" font-size="12" text-anchor="middle" fill="#57606a">sortuj</text>
+    <text x="684" y="260" font-size="12" fill="#57606a">przykładowe numery expertów</text>
+
+    <text x="32" y="310" font-size="15" font-weight="600">Czas odczytu jednego expertu, UD-IQ2_XS, RTX 3060, NVMe PCIe 3.0</text>
+    <g font-size="13">
+      <rect x="32" y="324" width="420" height="20" fill="#cf222e"/>
+      <text x="464" y="339">GGUF, kolejność missów: 1,2–1,4 ms (cf6f73a)</text>
+      <rect x="32" y="352" width="222" height="20" fill="#1a7f37"/>
+      <text x="266" y="367">GGUF posortowany po offsecie: 0,57–0,74 ms (1b35bd1)</text>
+    </g>
+
+    <rect x="32" y="392" width="896" height="128" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="52" y="418" font-size="14" font-weight="600">Buforowany io_uring vs O_DIRECT (M32 → M33)</text>
+    <text x="52" y="442" font-size="13">Pack 42 GB nie mieści się w cgroup 14 GB, więc buforowane odczyty nie miały ani jednego trafienia w page cache,</text>
+    <text x="52" y="464" font-size="13">a io_uring_submit czekał na io-wq: 21,19 s na sesję (1f81a3a). MOE_DEMAND_DIRECT=1 (13b69fd): 41,92 ms (0e09015).</text>
+    <text x="52" y="494" font-size="12" fill="#57606a">Dokumenty M27–M29 twierdziły, że odczyty już szły przez O_DIRECT; liczniki rfd w M31–M32 pokazały, że nie.</text>
+  </g>
+</svg>

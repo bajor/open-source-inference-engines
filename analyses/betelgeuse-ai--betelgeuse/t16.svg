@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T16. MLA V2 i rzadka uwaga CISA na latentnym KV</title>
+  <desc id="desc">Dla ośmiu globalnych warstw uwagi K i V są centrowane i rzutowane do 512 wymiarów zapisanych w FP8; zapytanie jest pochłaniane przez dekoder kluczy. CISA wybiera 32 bloki po 64 tokeny przez zgrubne wyniki na średnich pod-bloków i dokładny ranking, plus okno 1024 ostatnich tokenów.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">KV globalnych warstw 3 razy mniejszy, ale wyszukiwanie traci jakość</text>
+
+    <text x="32" y="82" font-size="15" font-weight="600">MLA V2: zapis i odczyt latentu (d1d9f22)</text>
+    <rect x="32" y="96" width="190" height="60" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="127" y="122" font-size="13" text-anchor="middle">K i V: 2 048 wymiarów</text>
+    <text x="127" y="142" font-size="12" text-anchor="middle" fill="#57606a">8 globalnych wywołań</text>
+    <rect x="262" y="96" width="190" height="60" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="357" y="122" font-size="13" text-anchor="middle">− μ, potem P</text>
+    <text x="357" y="142" font-size="12" text-anchor="middle" fill="#57606a">rank 512, offline</text>
+    <rect x="492" y="96" width="190" height="60" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="587" y="122" font-size="13" text-anchor="middle">latent FP8 E4M3</text>
+    <text x="587" y="142" font-size="12" text-anchor="middle" fill="#57606a">skala na grupę</text>
+    <rect x="722" y="96" width="206" height="60" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="825" y="122" font-size="13" text-anchor="middle">q·Rk w miejscu klucza</text>
+    <text x="825" y="142" font-size="12" text-anchor="middle" fill="#57606a">V odtwarzane po softmax</text>
+    <line x1="222" y1="126" x2="260" y2="126" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="452" y1="126" x2="490" y2="126" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="682" y1="126" x2="720" y2="126" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <text x="32" y="196" font-size="15" font-weight="600">CISA: które bloki historii czytać</text>
+    <rect x="32" y="210" width="190" height="60" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="127" y="236" font-size="13" text-anchor="middle">bloki po 64 tokeny</text>
+    <text x="127" y="256" font-size="12" text-anchor="middle" fill="#57606a">4 średnie pod-bloków</text>
+    <rect x="262" y="210" width="190" height="60" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="357" y="236" font-size="13" text-anchor="middle">zgrubne wyniki WMMA</text>
+    <text x="357" y="256" font-size="12" text-anchor="middle" fill="#57606a">krótka lista 2 × top-k</text>
+    <rect x="492" y="210" width="190" height="60" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="587" y="236" font-size="13" text-anchor="middle">dokładny ranking</text>
+    <text x="587" y="256" font-size="12" text-anchor="middle" fill="#57606a">logity zapamiętane</text>
+    <rect x="722" y="210" width="206" height="60" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="825" y="236" font-size="13" text-anchor="middle">32 bloki + okno 1 024</text>
+    <text x="825" y="256" font-size="12" text-anchor="middle" fill="#57606a">logity użyte ponownie</text>
+    <line x1="222" y1="240" x2="260" y2="240" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="452" y1="240" x2="490" y2="240" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="682" y1="240" x2="720" y2="240" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <text x="32" y="312" font-size="15" font-weight="600">KV globalnych warstw przy 128K (a6bc8a4, research handover)</text>
+    <rect x="32" y="326" width="636" height="22" fill="#8c959f"/>
+    <text x="680" y="342" font-size="13">natywny: 1,59 GiB</text>
+    <rect x="32" y="356" width="208" height="22" fill="#1a7f37"/>
+    <text x="252" y="372" font-size="13">rank 512 FP8: 0,52 GiB (3,06 razy mniej)</text>
+
+    <rect x="32" y="398" width="896" height="122" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="52" y="424" font-size="14" font-weight="600">Ograniczenia zmierzone (d1d9f22, AUDIT.md)</text>
+    <text x="52" y="448" font-size="13">262K, profil mieszany (6 wywołań latent, 2 natywne): wyszukiwanie 5/5 przy 25,6 tok/s; cel 45–50 tok/s.</text>
+    <text x="52" y="470" font-size="13">Wywołanie 23 przy rank 512 FP8: 0/5; wszystkie osiem przy rank 384 FP8 albo INT4: 0/5.</text>
+    <text x="52" y="492" font-size="13">Baza P wymaga własnego pliku projekcji dla modelu; zmiana ranku lub maski wymaga nowego prefill.</text>
+  </g>
+</svg>

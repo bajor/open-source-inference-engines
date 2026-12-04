@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T3. Wyuczony CPU routing oracle do prefetchu expertów</title>
+  <desc id="desc">Oś czasu jednego tokenu. Po prelude GPU publikuje stan ukryty, CPU przewiduje experty cody i prefetch idzie w trakcie trzech przebiegów rdzenia. Przed unembed CPU przewiduje experty prelude następnego tokenu i prefetch idzie w trakcie unembed.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Przewidziane experty płyną przez PCIe, gdy GPU liczy rdzeń i unembed</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Oś czasu jednego tokenu decode, długości schematycznie; okna z commitów 21816832 i d5c02f87</text>
+
+    <text x="32" y="116" font-size="14">GPU</text>
+    <rect x="112" y="96" width="110" height="32" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="167" y="117" font-size="13" text-anchor="middle">prelude</text>
+    <rect x="222" y="96" width="360" height="32" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="402" y="117" font-size="13" text-anchor="middle">3 przebiegi rdzenia (bez ruchu PCIe)</text>
+    <rect x="582" y="96" width="110" height="32" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="637" y="117" font-size="13" text-anchor="middle">coda</text>
+    <rect x="692" y="96" width="140" height="32" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="762" y="117" font-size="13" text-anchor="middle">unembed</text>
+    <rect x="832" y="96" width="96" height="32" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="880" y="117" font-size="13" text-anchor="middle">prelude t+1</text>
+
+    <text x="32" y="186" font-size="14">CPU</text>
+    <rect x="232" y="166" width="120" height="32" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="292" y="187" font-size="13" text-anchor="middle">oracle coda</text>
+    <rect x="702" y="166" width="100" height="32" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="752" y="187" font-size="13" text-anchor="middle">oracle pre</text>
+    <line x1="222" y1="128" x2="240" y2="164" stroke="#0969da" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="150" y="152" font-size="12" fill="#0969da">tap0, tap1</text>
+    <line x1="692" y1="128" x2="708" y2="164" stroke="#0969da" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="616" y="152" font-size="12" fill="#0969da">tap6</text>
+
+    <text x="32" y="256" font-size="14">PCIe</text>
+    <rect x="352" y="236" width="230" height="32" fill="#1a7f37"/>
+    <text x="467" y="257" font-size="13" text-anchor="middle" fill="#ffffff">prefetch expertów cody</text>
+    <rect x="802" y="236" width="126" height="32" fill="#1a7f37"/>
+    <text x="865" y="257" font-size="13" text-anchor="middle" fill="#ffffff">prefetch prelude</text>
+    <line x1="352" y1="198" x2="362" y2="234" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="802" y1="198" x2="812" y2="234" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="352" y="290" font-size="12" fill="#57606a">okno ok. 7,0 ms (tap0+1)</text>
+    <text x="700" y="290" font-size="12" fill="#57606a">okno ok. 2,53 ms (unembed)</text>
+
+    <rect x="32" y="312" width="430" height="96" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="336" font-size="14" font-weight="600">Model oracle</text>
+    <text x="48" y="358" font-size="13">para sieci INT8, 8,94 MiB, AVX-VNNI na 5 rdzeniach</text>
+    <text x="48" y="378" font-size="13">zmienia tylko rezydencję: routing i tokeny bez zmian</text>
+    <text x="48" y="398" font-size="12" fill="#57606a">wyjście bit-identyczne, hashe równe (b657718, a6bc8a4)</text>
+    <rect x="482" y="312" width="446" height="96" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="498" y="336" font-size="14" font-weight="600">Terminowość (b657718)</text>
+    <text x="498" y="358" font-size="13">coda: 99,0–100% planów przed terminem</text>
+    <text x="498" y="378" font-size="13">prelude: 97,7–99,8%; czas CPU 40–59 µs na plan</text>
+
+    <text x="32" y="436" font-size="15" font-weight="600">Release v0.8.0, mediana 5 promptów po 512 tokenów, RTX 3060 (a6bc8a4)</text>
+    <rect x="32" y="450" width="440" height="22" fill="#cf222e"/>
+    <text x="484" y="466" font-size="14">oracle wyłączony: 43,99 tok/s</text>
+    <rect x="32" y="480" width="484" height="22" fill="#1a7f37"/>
+    <text x="528" y="496" font-size="14">oracle włączony: 48,42 tok/s</text>
+  </g>
+</svg>

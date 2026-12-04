@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T14. DSpark z dokładną weryfikacją wsadową i drafterem low-bit</title>
+  <desc id="desc">Drafter proponuje do 7 tokenów; model docelowy sprawdza wszystkie w jednym przebiegu jako 8 wierszy i każdy wymagany expert pobiera raz dla wszystkich wierszy. Experty rdzenia są dzielone przez wiele wierszy, ale zimne experty spoza VRAM to głównie pojedyncze użycia, więc wspólny fetch rzadko się opłaca.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jeden fetch expertu dla wielu tokenów draftu, o ile expert się powtarza</text>
+
+    <rect x="32" y="70" width="200" height="72" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="132" y="98" font-size="14" text-anchor="middle">drafter DSpark</text>
+    <text x="132" y="120" font-size="12" text-anchor="middle" fill="#57606a">3 warstwy, taps z modelu</text>
+    <rect x="282" y="70" width="290" height="72" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="427" y="98" font-size="14" text-anchor="middle">weryfikacja: 8 wierszy naraz</text>
+    <text x="427" y="120" font-size="12" text-anchor="middle" fill="#57606a">anchor + 7 propozycji przez 48 wywołań</text>
+    <rect x="622" y="70" width="306" height="72" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="775" y="98" font-size="14" text-anchor="middle">przyjmij zgodny prefiks</text>
+    <text x="775" y="120" font-size="12" text-anchor="middle" fill="#57606a">odrzucony ogon KV nadpisze następna runda</text>
+    <line x1="232" y1="106" x2="280" y2="106" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="572" y1="106" x2="620" y2="106" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <text x="32" y="182" font-size="15" font-weight="600">Ile razy zimny expert jest użyty w jednej rundzie (bae53d6)</text>
+    <g font-size="13">
+      <text x="32" y="212">szerokość 1</text>
+      <rect x="152" y="198" width="527" height="20" fill="#cf222e"/>
+      <text x="692" y="213">87,9% expertów użytych raz</text>
+      <text x="32" y="244">szerokość 3</text>
+      <rect x="152" y="230" width="475" height="20" fill="#cf222e"/>
+      <text x="640" y="245">79,2%</text>
+      <text x="32" y="276">szerokość 7</text>
+      <rect x="152" y="262" width="406" height="20" fill="#cf222e"/>
+      <text x="570" y="277">67,7%</text>
+    </g>
+    <text x="32" y="306" font-size="12" fill="#57606a">Od szerokości 1 do 7 przyjętych tokenów jest 1,51 razy więcej, a unikalnych zimnych expertów 4,55 razy więcej.</text>
+
+    <text x="32" y="346" font-size="15" font-weight="600">Decode tok/s na RTX 3060</text>
+    <g font-size="13">
+      <text x="32" y="376">krótkie, zwykły decode + oracle</text>
+      <rect x="292" y="362" width="402" height="20" fill="#8c959f"/>
+      <text x="706" y="377">50,24 (9fc5461)</text>
+      <text x="32" y="408">krótkie, DSpark wsadowo, szer. 1</text>
+      <rect x="292" y="394" width="320" height="20" fill="#9a6700"/>
+      <text x="624" y="409">39,94 (9fc5461)</text>
+      <text x="32" y="440">16K, szer. 7, drafter BF16</text>
+      <rect x="292" y="426" width="294" height="20" fill="#cf222e"/>
+      <text x="598" y="441">36,74 (5a774bf)</text>
+      <text x="32" y="472">16K, szer. 7, drafter W4A8</text>
+      <rect x="292" y="458" width="346" height="20" fill="#1a7f37"/>
+      <text x="650" y="473">43,26 (+17,7%), zwykły decode 44,13</text>
+    </g>
+    <text x="32" y="504" font-size="12" fill="#57606a">Drafter W4A8 z INT4 DraftKV oddaje ok. 610–650 MiB VRAM puli expertów; model docelowy pozostaje nietknięty.</text>
+  </g>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T15. ngram-mod bez modelu draftującego</title>
+  <desc id="desc">Hash ostatnich 24 tokenów wskazuje wpis w tablicy 16 MiB z tokenem, który poprzednio wystąpił po tym n-gramie. Łańcuch do 7 propozycji przechodzi przez weryfikację 8 wierszy; jeśli spekulacja nie jest co najmniej 5 procent szybsza, silnik wraca do zwykłego decode.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Propozycje z tekstu, który już był, bez wag draftu</text>
+
+    <rect x="32" y="72" width="200" height="72" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="132" y="100" font-size="14" text-anchor="middle">ostatnie 24 tokeny</text>
+    <text x="132" y="122" font-size="12" text-anchor="middle" fill="#57606a">hash wielomianowy</text>
+    <rect x="282" y="72" width="250" height="72" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="407" y="100" font-size="14" text-anchor="middle">tablica 4 194 304 × int32</text>
+    <text x="407" y="122" font-size="12" text-anchor="middle" fill="#57606a">16 MiB, czyszczona co request</text>
+    <rect x="582" y="72" width="346" height="72" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="755" y="100" font-size="14" text-anchor="middle">następny token, przesuń klucz</text>
+    <text x="755" y="122" font-size="12" text-anchor="middle" fill="#57606a">powtórz do 7 propozycji</text>
+    <line x1="232" y1="108" x2="280" y2="108" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="532" y1="108" x2="580" y2="108" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="32" y="172" width="420" height="72" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="242" y="200" font-size="14" text-anchor="middle">weryfikacja 8 wierszy jednym przebiegiem</text>
+    <text x="242" y="222" font-size="12" text-anchor="middle" fill="#57606a">przyjmij zgodny prefiks + token modelu</text>
+    <rect x="508" y="172" width="420" height="72" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="718" y="200" font-size="14" text-anchor="middle">strażnik zysku</text>
+    <text x="718" y="222" font-size="12" text-anchor="middle" fill="#57606a">EMA ms/token: spec nie ≥ 5% szybszy → zwykły decode</text>
+    <path d="M755,144 C755,158 242,150 242,170" fill="none" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="452" y1="208" x2="506" y2="208" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="32" y="272" width="896" height="128" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="298" font-size="14" font-weight="600">Status (52f285c)</text>
+    <text x="52" y="322" font-size="13">Wyjście identyczne ze zwykłym decode: greedy przyjmuje tylko tokeny zgodne z modelem, sampling stosuje regułę akceptacji.</text>
+    <text x="52" y="344" font-size="13">Limit 7 wynika z bloku weryfikacji 8 wierszy; serwer mapuje domyślne 24/48/64 z llama.cpp na 24/1/7.</text>
+    <text x="52" y="366" font-size="13">Wyklucza się z DSpark i z rzadką CISA. Commit i dokumentacja nie podają pomiarów szybkości.</text>
+    <text x="52" y="388" font-size="12" fill="#57606a">Pomaga przy powtarzalnym tekście: kodzie, szablonach, cytowaniu promptu; przy nowej prozie propozycji jest mało.</text>
+  </g>
+</svg>

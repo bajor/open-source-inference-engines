@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T10. Strumieniowanie nierezydentnych expertów w prefill</title>
+  <desc id="desc">W prefill każdy chunk promptu potrzebuje prawie wszystkich expertów. Brakujące experty płyną przez dwa przypięte bufory po 64 MiB: kopia jednej partii nakłada się na obliczenia poprzedniej. Większy chunk dzieli koszt kopii na więcej tokenów, ale workspace zabiera sloty puli.</desc>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Kopia partii i+1 przez PCIe idzie razem z GEMM partii i</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Jedna warstwa MoE w prefill, dwie połówki stagingu A i B po 64 MiB, długości schematycznie (970dae9, eba5fd4)</text>
+
+    <text x="32" y="114" font-size="13">CPU memcpy</text>
+    <rect x="152" y="96" width="120" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="212" y="114" font-size="12" text-anchor="middle">A: partia 1</text>
+    <rect x="272" y="96" width="120" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="332" y="114" font-size="12" text-anchor="middle">B: partia 2</text>
+    <rect x="452" y="96" width="120" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="512" y="114" font-size="12" text-anchor="middle">A: partia 3</text>
+    <text x="32" y="154" font-size="13">PCIe H2D</text>
+    <rect x="212" y="136" width="120" height="26" fill="#0969da"/><text x="272" y="154" font-size="12" text-anchor="middle" fill="#ffffff">A → GPU</text>
+    <rect x="392" y="136" width="120" height="26" fill="#0969da"/><text x="452" y="154" font-size="12" text-anchor="middle" fill="#ffffff">B → GPU</text>
+    <rect x="572" y="136" width="120" height="26" fill="#0969da"/><text x="632" y="154" font-size="12" text-anchor="middle" fill="#ffffff">A → GPU</text>
+    <text x="32" y="194" font-size="13">GPU GEMM</text>
+    <rect x="152" y="176" width="60" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="182" y="194" font-size="12" text-anchor="middle">rez.</text>
+    <rect x="332" y="176" width="140" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="402" y="194" font-size="12" text-anchor="middle">GEMM partii 1</text>
+    <rect x="512" y="176" width="140" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="582" y="194" font-size="12" text-anchor="middle">GEMM partii 2</text>
+    <rect x="692" y="176" width="140" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="762" y="194" font-size="12" text-anchor="middle">GEMM partii 3</text>
+    <text x="152" y="226" font-size="12" fill="#57606a">rez. = experty rezydentne liczone od razu; ev_ready i ev_free pilnują, by połówka nie była nadpisana za wcześnie</text>
+
+    <text x="32" y="268" font-size="15" font-weight="600">Rozmiar chunku: prefill vs pula na decode (prompt 16K, jedna odpowiedź, 970dae9 PREFILL-SCALING)</text>
+    <g font-size="13">
+      <text x="32" y="300">chunk 1 024</text>
+      <rect x="172" y="286" width="244" height="20" fill="#8c959f"/>
+      <text x="428" y="301">467,8 pp/s; 7,2 MB/token; pula 1 700 NV + 80 MX</text>
+      <text x="32" y="336">chunk 4 096</text>
+      <rect x="172" y="322" width="378" height="20" fill="#1a7f37"/>
+      <text x="562" y="337">726,6 pp/s; 3,0 MB/token; 1 222 NV + 65 MX</text>
+      <text x="32" y="372">chunk 8 192</text>
+      <rect x="172" y="358" width="420" height="20" fill="#9a6700"/>
+      <text x="604" y="373">806,8 pp/s; 2,7 MB/token; 482 NV + 112 MX</text>
+      <text x="32" y="408">chunk 10 240</text>
+      <rect x="172" y="394" width="348" height="20" fill="#cf222e"/>
+      <text x="532" y="409">669,0 pp/s; 3,1 MB/token; 235 NV + 68 MX</text>
+    </g>
+    <rect x="32" y="432" width="896" height="68" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="458" font-size="13">Większy chunk dzieli kopię każdego brakującego expertu na więcej tokenów, ale workspace wypiera sloty puli.</text>
+    <text x="52" y="480" font-size="13">Serwer używa chunku 4 096; elastyczny refill (T9) odbudowuje pulę po prefill niezależnie od chunku.</text>
+  </g>
+</svg>

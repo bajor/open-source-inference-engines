@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T21. Kontrola page cache w cgroup: bez prefaultu i zrzut mapowań</title>
+  <desc id="desc">Mapowanie z MAP_POPULATE wczytywało shard 47 GB do pamięci cgroup przy starcie i powodowało tysiące zdarzeń dławienia. Mapowanie bez prefaultu, zrzut mapowania tablicy PLE i zwolnienie stron przed alokacją areny zostawiają RAM na cache expertów.</desc>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Pliku wag nie wolno wczytać z góry do pamięci liczonej przez cgroup</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">cgroup MemoryHigh 13 824 MiB, MemoryMax 14 GB, bez swapu; UD-IQ2_XS, shard z wagami 47 GB, shard PLE 28,8 GB</text>
+
+    <text x="32" y="110" font-size="15" font-weight="600" fill="#cf222e">Przed (M11): mapowanie z MAP_POPULATE</text>
+    <rect x="32" y="122" width="896" height="28" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="480" y="141" font-size="13" text-anchor="middle">szczyt 13 826 MiB, ponad MemoryHigh; 73 840 zdarzeń dławienia (a3bb076)</text>
+
+    <text x="32" y="186" font-size="15" font-weight="600" fill="#1a7f37">Po (M12): init_mappings(false), strony dociągane leniwie (a1f484c)</text>
+    <rect x="32" y="198" width="785" height="28" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="424" y="217" font-size="13" text-anchor="middle">szczyt 12 279 MiB</text>
+
+    <text x="32" y="266" font-size="14" font-weight="600">Prefill p1 i p2 (tok/s), ten sam zestaw promptów</text>
+    <g font-size="13">
+      <rect x="32" y="280" width="232" height="20" fill="#cf222e"/>
+      <text x="276" y="295">p1: 4,64 (M11)</text>
+      <rect x="32" y="306" width="352" height="20" fill="#1a7f37"/>
+      <text x="396" y="321">p1: 7,04 (M12)</text>
+      <rect x="520" y="280" width="218" height="20" fill="#cf222e"/>
+      <text x="750" y="295">p2: 4,35</text>
+      <rect x="520" y="306" width="332" height="20" fill="#1a7f37"/>
+      <text x="864" y="321">p2: 6,64</text>
+    </g>
+
+    <rect x="32" y="346" width="896" height="114" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="372" font-size="13">Zrzut tylko mapowania PLE (0f6d213): 27 466 MiB zwolnione przy starcie, bez zdarzeń dławienia z areną 5 120 MiB (50ddacc).</text>
+    <text x="52" y="396" font-size="13">Zwolnienie stron przed rejestracją areny Fate (8a99731): bieżąca pamięć cgroup 7 034,7 → 976,7 MiB (79c7c94).</text>
+    <text x="52" y="420" font-size="13">Strony token_embd zostają, bo staging embeddingu czyta je z hosta (74423d5).</text>
+    <text x="52" y="444" font-size="12" fill="#57606a">Większa arena z odzyskanej pamięci nie podniosła TG (M88, M89); największy zysk dało samo usunięcie prefaultu.</text>
+  </g>
+</svg>
