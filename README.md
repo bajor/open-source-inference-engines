@@ -236,6 +236,9 @@ An entry must meet all of these:
    chat front ends that call another engine, agents, API gateways, model
    converters, quantization toolkits, kernel and tensor libraries, and general
    tensor frameworks.
+4. **It is notable.** The repository has at least 300 GitHub stars
+   (`MIN_STARS` in `scripts/policy.py`). An entry listed below that floor
+   says why in `notable_because`.
 
 Archived and inactive projects stay listed while they meet the criteria. A
 project whose repository becomes temporarily unavailable stays listed with the
@@ -255,8 +258,10 @@ of this list.
    `[[project]]` entry in `data/excluded.toml`. The fields and their rules are
    defined once, in `scripts/catalog.py` (`ENGINE_SCHEMA` and the record
    classes); `make check` reports the entries that break them.
-3. Run `make readme` to regenerate the list above, then `make check`, and open
-   a pull request.
+3. Run `make readme` to regenerate the list above, then `make check` and
+   `GITHUB_TOKEN=$(gh auth token) make online`, which checks that every
+   repository exists under that name, that its license matches and that it is
+   notable, and open a pull request.
 
 ## License
 
