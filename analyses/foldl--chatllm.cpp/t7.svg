@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">T7. Stan rekurencyjny Gated DeltaNet w F16</title>
+  <desc id="desc">Pamięć stanu jednej warstwy Gated DeltaNet: stan S head_v razy head_k razy liczba głów był w F32, od commita 4eeb4560a3fc jest w F16, a stan konwolucji zostaje w F32. Przykład dla 128 na 128 na 16: 1 MiB zmienia się w 0,5 MiB. Na dole cykl odczytu: stan F16 rzutowany do F32 na czas grafu i zapisywany z powrotem do F16.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="440" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Stan S trzymany w F16: połowa pamięci warstwy liniowej uwagi</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">models/qwen3_5.cpp, QwenGatedDeltaNet::state, commit 4eeb4560a3fc (2026-03-10). Zawsze, niezależnie od -Os.</text>
+
+    <text x="32" y="108" font-size="14" font-weight="600">Pamięć jednej warstwy (przykład: head 128 × 128, 16 głów)</text>
+    <g font-size="13">
+      <text x="32" y="142">Przed: S w F32</text>
+      <rect x="200" y="124" width="560" height="28" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="480" y="143" text-anchor="middle">S: 128 × 128 × 16 × 4 B = 1 MiB</text>
+      <rect x="760" y="124" width="40" height="28" fill="#f6f8fa" stroke="#57606a"/>
+      <text x="812" y="143">conv, F32</text>
+
+      <text x="32" y="186">Po: S w F16</text>
+      <rect x="200" y="168" width="280" height="28" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="340" y="187" text-anchor="middle">S: × 2 B = 0,5 MiB</text>
+      <rect x="480" y="168" width="40" height="28" fill="#f6f8fa" stroke="#57606a"/>
+      <text x="532" y="187">conv, F32 bez zmian</text>
+    </g>
+    <text x="32" y="222" font-size="12" fill="#57606a">Stan konwolucji: (conv_kernel − 1) × (2·key_dim + value_dim) × 4 B. Oba stany nie rosną z długością kontekstu.</text>
+
+    <text x="32" y="262" font-size="14" font-weight="600">Jedno uruchomienie grafu (porcja tokenów)</text>
+    <g font-size="13">
+      <rect x="32" y="276" width="170" height="40" rx="6" fill="#dafbe1" stroke="#1a7f37"/><text x="117" y="301" text-anchor="middle">state (F16)</text>
+      <line x1="204" y1="296" x2="232" y2="296" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="234" y="276" width="190" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="329" y="301" text-anchor="middle">odczyt jako F32</text>
+      <line x1="426" y1="296" x2="454" y2="296" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="456" y="276" width="230" height="40" rx="6" fill="#ddf4ff" stroke="#0969da"/><text x="571" y="301" text-anchor="middle">rekurencja albo bloki (T2)</text>
+      <line x1="688" y1="296" x2="716" y2="296" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="718" y="276" width="210" height="40" rx="6" fill="#fff8c5" stroke="#9a6700"/><text x="823" y="301" text-anchor="middle">cpy F32 → F16 do state</text>
+    </g>
+    <text x="32" y="340" font-size="13">Zaokrąglenie do F16 następuje raz na uruchomienie grafu, a nie po każdym tokenie.</text>
+
+    <rect x="32" y="358" width="896" height="64" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="48" y="382" font-size="13">Commit nie podaje pomiarów ani sprawdzenia dokładności. Komentarz w HEAD: „OPT: `state` is relatively small.”</text>
+    <text x="48" y="404" font-size="13">llama.cpp b12110: stan rekurencyjny wpisany na sztywno jako F32, a kernel CPU gated_delta_net przyjmuje tylko F32.</text>
+  </g>
+</svg>

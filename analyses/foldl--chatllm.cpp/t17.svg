@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T17. Rozproszona inferencja przez RPC z kompresją LZ4</title>
+  <desc id="desc">Klient ChatLLM trzyma część warstw lokalnie, a pozostałe na serwerze RPC widocznym jako zwykłe urządzenie ggml. Trzy rodzaje wiadomości są kompresowane LZ4 z przyspieszeniem 200: wysyłanie tensora, odczyt tensora i opis grafu do policzenia. Warstwy liczą się po kolei, aktywacje przechodzą przez sieć na granicy.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Serwer RPC jako zwykłe urządzenie, ruch kompresowany LZ4</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">--serve_rpc, --rpc_endpoints, -ngl 1:all. 2b0819c7fe5b (2025-02-21), 4fcaf499475f (2025-03-04), lokalne łatki w ggml-rpc.cpp.</text>
+
+    <rect x="32" y="88" width="340" height="160" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="114" font-size="15" font-weight="600">Klient: main</text>
+    <g font-size="13">
+      <rect x="48" y="128" width="308" height="30" rx="6" fill="#ddf4ff" stroke="#0969da"/><text x="202" y="148" text-anchor="middle">prolog i warstwy 0 … k lokalnie</text>
+      <rect x="48" y="168" width="308" height="30" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="202" y="188" text-anchor="middle">ggml_backend_sched, parallel = false</text>
+      <text x="48" y="226" fill="#57606a">urządzenia RPC dostają zwykłe id (dev_list)</text>
+    </g>
+
+    <rect x="588" y="88" width="340" height="160" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="604" y="114" font-size="15" font-weight="600">Serwer: --serve_rpc</text>
+    <g font-size="13">
+      <rect x="604" y="128" width="308" height="30" rx="6" fill="#dafbe1" stroke="#1a7f37"/><text x="758" y="148" text-anchor="middle">warstwy k+1 … L, jedno urządzenie</text>
+      <text x="604" y="188">CPU albo GPU zdalnej maszyny</text>
+      <text x="604" y="226" fill="#57606a">„a single backend device” na serwer</text>
+    </g>
+
+    <g font-size="12">
+      <line x1="374" y1="128" x2="586" y2="128" stroke="#9a6700" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="390" y="122">SET_TENSOR (LZ4)</text>
+      <line x1="374" y1="168" x2="586" y2="168" stroke="#9a6700" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="390" y="162">GRAPH_COMPUTE (LZ4)</text>
+      <line x1="586" y1="208" x2="374" y2="208" stroke="#9a6700" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="390" y="202">GET_TENSOR, odpowiedź (LZ4)</text>
+    </g>
+
+    <rect x="32" y="270" width="896" height="132" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <g font-size="13">
+      <text x="48" y="294">LZ4_compress_fast z przyspieszeniem 200, nagłówek 8 B, bez progu: każda wiadomość tych trzech typów.</text>
+      <text x="48" y="314">Protokół przestaje być zgodny z upstreamowym rpc-server (interpretacja).</text>
+      <text x="48" y="334">0b30f9c61440: serwer ładuje wagi z własnej kopii pliku zamiast przez sieć; nigdy niepodłączone, usunięte w syncu 83ade88f40b0.</text>
+      <text x="48" y="354">W HEAD jest upstreamowy hash dla tensorów powyżej 10 MiB, ale ChatLLM nie podaje serwerowi cache_dir.</text>
+      <text x="48" y="374">Sync 5528308acbae: „RPC is down (add to TODO list).”</text>
+    </g>
+    <text x="48" y="394" font-size="12" fill="#57606a">Commity nie podają pomiarów; RPC dodaje pojemność (model na kilku maszynach), nie szybkość.</text>
+  </g>
+</svg>

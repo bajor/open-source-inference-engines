@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">T11. Eksperci MoE na CPU</title>
+  <desc id="desc">Opcja +moe_on_cpu: uwaga, router i KV cache zostają na GPU, a wagi ekspertów i operacje od wyboru ekspertów do sumy wyników idą na CPU. Aktywacje przechodzą między urządzeniami dwa razy na warstwę MoE. W HEAD wagi ekspertów powstają już po wyłączeniu przełącznika CPU.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="400" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Gęsta część na GPU, eksperci w RAM i na CPU</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Opcja +moe_on_cpu, CPUMover; commit 7fd47f10aa46 (2025-02-19). Jedna warstwa MoE, schematycznie.</text>
+
+    <rect x="32" y="88" width="420" height="170" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="48" y="114" font-size="15" font-weight="600" fill="#0969da">GPU</text>
+    <g font-size="13">
+      <rect x="48" y="128" width="180" height="34" rx="6" fill="#ffffff" stroke="#0969da"/><text x="138" y="150" text-anchor="middle">attention + KV cache</text>
+      <line x1="230" y1="145" x2="256" y2="145" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="258" y="128" width="178" height="34" rx="6" fill="#ffffff" stroke="#0969da"/><text x="347" y="150" text-anchor="middle">router: gate</text>
+      <rect x="258" y="196" width="178" height="34" rx="6" fill="#ffffff" stroke="#0969da"/><text x="347" y="218" text-anchor="middle">dalej: następna warstwa</text>
+    </g>
+
+    <rect x="508" y="88" width="420" height="170" rx="8" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="524" y="114" font-size="15" font-weight="600">CPU, RAM hosta</text>
+    <g font-size="13">
+      <rect x="524" y="128" width="388" height="34" rx="6" fill="#ffffff" stroke="#57606a"/><text x="718" y="150" text-anchor="middle">softmax, top-k, wagi, mul_mat_id ekspertów, suma</text>
+      <rect x="524" y="196" width="388" height="34" rx="6" fill="#dafbe1" stroke="#1a7f37"/><text x="718" y="218" text-anchor="middle">wagi experts_gate, experts_up, experts_down</text>
+    </g>
+    <line x1="438" y1="145" x2="522" y2="145" stroke="#cf222e" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="522" y1="180" x2="438" y2="212" stroke="#cf222e" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="446" y="136" font-size="12" fill="#cf222e">aktywacje</text>
+    <text x="474" y="184" font-size="12" fill="#cf222e">wynik</text>
+
+    <rect x="32" y="276" width="896" height="106" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="48" y="300" font-size="13">Komentarz w kodzie: „when `+moe_on_cpu` is set, all things are done on CPU except for `gate`”. Pomiarów brak.</text>
+    <text x="48" y="322" font-size="13">W HEAD konstruktor GenericSparseMLP usuwa CPUMover, zanim BaseSparseMLP utworzy experts (od 2dee2b57186b).</text>
+    <text x="48" y="342" font-size="13">Interpretacja z kodu: wagi ekspertów trafiają wtedy do bufora warstwy na GPU, a ich operacje nadal są</text>
+    <text x="48" y="362" font-size="13">przypięte do CPU, więc opcja nie oszczędza VRAM. Nie sprawdzono uruchomieniem.</text>
+  </g>
+</svg>

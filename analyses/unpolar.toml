@@ -39,3 +39,24 @@ technique = "T29. Packed QKV i gate-up: jeden GEMM zamiast dwóch lub trzech"
 fit = "partial"
 reason = "Sklejenie q, k, v w 6 warstwach pełnej uwagi oraz gate i up w FFN daje mniej wywołań matmul na ubatch w prefillu; wymaga sklejenia wierszy Q8_0 przy konwersji GGUF i zmiany grafu qwen35 w llama.cpp, a zysk na CPU nie jest zmierzony i może być mały."
 commits = ["3764e231ae5fc9c524bad1cecba32fe301162ad0"]
+
+[[optimization]]
+engine = "foldl/chatllm.cpp"
+technique = "T2. Chunked prefill Gated DeltaNet w Qwen3.5"
+fit = "partial"
+reason = "Dotyczy prefillu 18 z 24 warstw qwen35 na CPU; llama.cpp b12110 ma ścieżkę blokową build_delta_net_chunking, ale fused_gdn_ch = true na sztywno wybiera operator liczący token po tokenie. Zmiana jednej linii i pomiar ms na element na iPhonie rozstrzygną zysk."
+commits = ["c33592b14ef52c299c03a661d339433d5dee7104", "45bd9d8c5b8541c9623691d855ee7c9bec5889aa"]
+
+[[optimization]]
+engine = "foldl/chatllm.cpp"
+technique = "T5. Wybór typu KV cache i kwantyzacja samego K"
+fit = "partial"
+reason = "KV cache unpolar to 12,6 MB w 6 warstwach uwagi; K w Q8_0 zdjęłoby ok. 3 MB, K i V ok. 6 MB marginesu pod limitem 130 MB, ale dryf odczytów musi zmieścić się w budżecie 0,01, który różnica między platformami prawie zużywa."
+commits = ["884921b39aba82c13d5ebd24a29e830f1677729c", "44e85e384d6386b3b8bc85950b7d97fd8b694c25", "cb9b44499fadf65ac8b491052e2eeb8fe867e673"]
+
+[[optimization]]
+engine = "foldl/chatllm.cpp"
+technique = "T7. Stan rekurencyjny Gated DeltaNet w F16"
+fit = "partial"
+reason = "Stan rekurencyjny to 40,4 MB budżetu iOS; F16 zdjęłoby ok. 18,9 MB przy marginesie 11,1 MB. llama.cpp b12110 trzyma ten stan jako F32, a kernel CPU przyjmuje tylko F32, więc port wymaga rzutowań i pomiaru dryfu wobec budżetu 0,01."
+commits = ["4eeb4560a3fc3836645859aadb1eb0f8f8e73b99"]

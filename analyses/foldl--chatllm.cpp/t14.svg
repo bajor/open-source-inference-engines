@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">T14. Kwantyzacja Q4_K i Q4_1 w konwerterze</title>
+  <desc id="desc">Pięć wersji kwantyzacji Q4_K w convert.py od maja 2025 do czerwca 2026: pętla w Pythonie, torch.jit, siatka 20 kroków w torch.compile z tymczasowymi tensorami 80 bajtów na element, sekwencyjna pętla kroków z 4 bajtami na element, wersja poprawiona i podział na porcje z limitem 512 MiB na tensor tymczasowy.</desc>
+  <rect width="960" height="440" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Q4_K w Pythonie: od pętli po blokach do porcji z ograniczoną pamięcią</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">convert.py, kwantyzacja offline na CPU (PyTorch). Pamięć: jeden tymczasowy tensor F32, n elementów kwantyzowanego tensora.</text>
+
+    <g font-size="13">
+      <text x="32" y="104" font-weight="600">wersja</text><text x="250" y="104" font-weight="600">zmiana</text><text x="620" y="104" font-weight="600">pamięć tymczasowa</text>
+
+      <text x="32" y="134">de5634d8805d 2025-05-22</text>
+      <text x="250" y="134">pętla po podblokach 32 wag</text>
+      <text x="620" y="134" fill="#cf222e">„too slow with Python”</text>
+
+      <text x="32" y="164">8ca8acc0baa2 2026-03-09</text>
+      <text x="250" y="164">torch.jit</text>
+      <text x="620" y="164" fill="#cf222e">„runnable, but still slow”</text>
+
+      <text x="32" y="194">cfc43efc2d46 2026-05-20</text>
+      <text x="250" y="194">siatka 20 kroków, torch.compile</text>
+      <rect x="620" y="180" width="300" height="20" fill="#ffebe9" stroke="#cf222e"/><text x="630" y="195">80·n B</text>
+
+      <text x="32" y="224">15e02c393eca 2026-05-21</text>
+      <text x="250" y="224">pętla kroków z torch.where</text>
+      <rect x="620" y="210" width="15" height="20" fill="#dafbe1" stroke="#1a7f37"/><text x="644" y="225">4·n B</text>
+
+      <text x="32" y="254">ef4400526335 2026-05-21</text>
+      <text x="250" y="254">poprawny start, warunek D &gt; 0</text>
+      <rect x="620" y="240" width="15" height="20" fill="#dafbe1" stroke="#1a7f37"/><text x="644" y="255">4·n B, „more accurate; less memory”</text>
+
+      <text x="32" y="284">9f55e4f1c9e0, f76dcbaed56b</text>
+      <text x="250" y="284">porcje 8192 × 64 bloków</text>
+      <rect x="620" y="270" width="15" height="20" fill="#dafbe1" stroke="#1a7f37"/><text x="644" y="285">do 512 MiB niezależnie od n</text>
+    </g>
+    <line x1="32" y1="300" x2="928" y2="300" stroke="#d0d7de"/>
+    <text x="32" y="326" font-size="13">Wcześniej (7f732742c182, 2024-03): Q4_1 w convert.py, blok 32 wag: skala F16, minimum F16, 16 B półbajtów.</text>
+    <text x="32" y="348" font-size="13">60fad005f438: Q4_K wymaga wymiaru podzielnego przez 256, inaczej Q8_0, a potem F16.</text>
+
+    <rect x="32" y="364" width="896" height="58" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="48" y="388" font-size="13">Wciąż inaczej niż referencja ggml: 20 zamiast 21 kroków szukania skali i 64/max zamiast 63/max dla minimów.</text>
+    <text x="48" y="408" font-size="12" fill="#57606a">Pamięć wyliczona z kształtów tensorów w kodzie (interpretacja); commity nie podają czasów ani pomiarów RAM.</text>
+  </g>
+</svg>

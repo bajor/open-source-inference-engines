@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">T12. Ładowanie wag przez fread do buforów backendu zamiast mmap</title>
+  <desc id="desc">Do lipca 2024 tensory wskazywały wprost do zmapowanego pliku: strony ładowane leniwie, współdzielone przez page cache. Od commita f155e6cba2da loader indeksuje nagłówki i czyta każdy tensor przez fread do osobnego bufora backendu, a do GPU kopiuje porcjami około 1 MB. Wagi stają się pamięcią anonimową procesu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="430" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Od mapowania pliku do kopii każdego tensora w buforze backendu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">src/chat.cpp: ModelLoader, SimpleFile, TensorInfo::load. Commit f155e6cba2da (2024-07-02): „mapped file is not used anymore.”</text>
+
+    <rect x="32" y="88" width="432" height="196" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="114" font-size="15" font-weight="600">Przed: MappedFile (mmap)</text>
+    <g font-size="13">
+      <rect x="48" y="130" width="130" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="113" y="155" text-anchor="middle">plik modelu</text>
+      <line x1="180" y1="150" x2="208" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="210" y="130" width="238" height="40" rx="6" fill="#dafbe1" stroke="#1a7f37"/><text x="329" y="155" text-anchor="middle">page cache, strony na żądanie</text>
+      <text x="48" y="200">tensor-&gt;data = data + aligned_offset</text>
+      <text x="48" y="222">zero kopii; strony współdzielone między</text>
+      <text x="48" y="240">procesami; tylko CPU</text>
+    </g>
+
+    <rect x="496" y="88" width="432" height="196" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="512" y="114" font-size="15" font-weight="600">Po: SimpleFile (fread), HEAD</text>
+    <g font-size="13">
+      <rect x="512" y="130" width="110" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="567" y="155" text-anchor="middle">plik</text>
+      <line x1="624" y1="150" x2="650" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="652" y="130" width="260" height="40" rx="6" fill="#ffebe9" stroke="#cf222e"/><text x="782" y="155" text-anchor="middle">bufor backendu na tensor</text>
+      <text x="512" y="200">indeks nagłówków tensor_dict, potem fread</text>
+      <text x="512" y="222">na hosta albo porcje 1 024 000 B przez</text>
+      <text x="512" y="240">ggml_backend_tensor_set na GPU</text>
+      <text x="512" y="264" fill="#57606a">pozwala na konwersję typu przy ładowaniu (T13)</text>
+    </g>
+
+    <rect x="32" y="302" width="896" height="110" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="48" y="326" font-size="14" font-weight="600" fill="#9a6700">Odwrotny kierunek niż w unpolar</text>
+    <text x="48" y="350" font-size="13">W budżecie iOS unpolar zmapowane wagi to 1,0 MB, bo czyste strony pliku nie liczą się do phys_footprint.</text>
+    <text x="48" y="370" font-size="13">Interpretacja: wagi pico-t (575,6 MB) przeczytane przez fread stałyby się pamięcią anonimową i przekroczyły limit 180 MiB.</text>
+    <text x="48" y="392" font-size="12" fill="#57606a">Commit nie podaje powodu ani pomiarów; klasa MappedFile w HEAD istnieje, ale nikt jej nie tworzy.</text>
+  </g>
+</svg>

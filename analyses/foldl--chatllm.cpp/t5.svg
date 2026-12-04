@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">T5. Wybór typu KV cache i kwantyzacja samego K</title>
+  <desc id="desc">Paski rozmiaru KV cache na warstwę przy tej samej liczbie tokenów: K i V w F16 jako 100 procent, K w Q8_0 i V w F16 około 77 procent, K w Q4_0 i V w F16 około 64 procent, oraz K i V w Q8_0 w układzie flash attention około 53 procent. Procenty wynikają z rozmiarów bloków ggml.</desc>
+  <rect width="960" height="440" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Kwantyzowane K, V w F16: transponowanego V nie da się zapisać blokami</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Rozmiar KV na warstwę względem F16, obliczony z rozmiarów bloków ggml (F16 2 B, Q8_0 34 B/32, Q4_0 18 B/32). Opcja --cache_dtype.</text>
+
+    <g font-size="13">
+      <text x="32" y="112">F16 / F16 (domyślnie)</text>
+      <rect x="250" y="96" width="300" height="26" fill="#ffebe9" stroke="#cf222e"/><text x="400" y="114" text-anchor="middle">K: 2 B/el.</text>
+      <rect x="550" y="96" width="300" height="26" fill="#f6f8fa" stroke="#57606a"/><text x="700" y="114" text-anchor="middle">V: 2 B/el.</text>
+      <text x="862" y="114">100%</text>
+
+      <text x="32" y="158">K Q8_0 / V F16</text>
+      <rect x="250" y="142" width="159" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="329" y="160" text-anchor="middle">K: 1,06 B</text>
+      <rect x="409" y="142" width="300" height="26" fill="#f6f8fa" stroke="#57606a"/><text x="559" y="160" text-anchor="middle">V: 2 B/el.</text>
+      <text x="722" y="160">ok. 77%</text>
+
+      <text x="32" y="204">K Q4_0 / V F16</text>
+      <rect x="250" y="188" width="84" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="292" y="206" text-anchor="middle">K</text>
+      <rect x="334" y="188" width="300" height="26" fill="#f6f8fa" stroke="#57606a"/><text x="484" y="206" text-anchor="middle">V: 2 B/el.</text>
+      <text x="646" y="206">ok. 64%</text>
+
+      <text x="32" y="250">K Q8_0 / V Q8_0, z -fa</text>
+      <rect x="250" y="234" width="159" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="329" y="252" text-anchor="middle">K</text>
+      <rect x="409" y="234" width="159" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="488" y="252" text-anchor="middle">V</text>
+      <text x="580" y="252">ok. 53% (układ V z T6)</text>
+    </g>
+
+    <rect x="32" y="284" width="436" height="136" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="308" font-size="14" font-weight="600">Dlaczego tylko K</text>
+    <text x="48" y="332" font-size="13">K: wiersz na token, zapis całymi wierszami;</text>
+    <text x="48" y="350" font-size="13">cpy kwantyzuje F32 do typu cache.</text>
+    <text x="48" y="374" font-size="13">V w trybie eager leży transponowane</text>
+    <text x="48" y="392" font-size="13">[len, head_size]: zapis po jednym elemencie</text>
+    <text x="48" y="410" font-size="13">na kanał, więc bloki Q8_0 by się rozpadły.</text>
+
+    <rect x="492" y="284" width="436" height="136" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="508" y="308" font-size="14" font-weight="600" fill="#9a6700">Koszt na Vulkanie</text>
+    <text x="508" y="332" font-size="13">Permutowane, skwantyzowane K nie przechodzi</text>
+    <text x="508" y="350" font-size="13">przez mul_mat Vulkana, więc d399b08e794b</text>
+    <text x="508" y="368" font-size="13">robi cont, a ten wraca na CPU w każdym kroku.</text>
+    <text x="508" y="392" font-size="13">Commit: „Performance is bad. this is still a WIP.”</text>
+    <text x="508" y="410" font-size="12" fill="#57606a">Procenty z rozmiarów bloków, nie z pomiarów.</text>
+  </g>
+</svg>

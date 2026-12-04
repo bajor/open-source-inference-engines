@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="title desc">
+  <title id="title">T3. Prefill w porcjach z rezerwacją bufora na najgorszy przypadek</title>
+  <desc id="desc">Oś czasu prefillu: najpierw jednorazowa rezerwacja bufora obliczeń dla grafu najgorszego przypadku, potem prompt w porcjach --batch_size (domyślnie 4096). Niżej modele, które mają mniejsze porcje: modele z sliding window po 1 tokenie, Gemma-4 po W-1, Qwen3.5 do 2026-10 po 9 tokenów.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="460" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Prompt w porcjach --batch_size, bufor obliczeń rezerwowany raz z góry</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Schematycznie, prompt 10 000 tokenów. src/models.cpp: generate_next_token i before_initial_run, od ed24cd5361c5 (2025-03-18).</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">Domyślnie: porcje po 4096 tokenów</text>
+    <rect x="32" y="116" width="170" height="40" rx="6" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="42" y="133" font-size="12">rezerwacja: graf dla</text>
+    <text x="42" y="149" font-size="12">past = max_length − n</text>
+    <line x1="204" y1="136" x2="216" y2="136" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="218" y="116" width="280" height="40" rx="6" fill="#ddf4ff" stroke="#0969da"/><text x="358" y="141" font-size="13" text-anchor="middle">porcja 1: 4096 tokenów</text>
+    <rect x="502" y="116" width="280" height="40" rx="6" fill="#ddf4ff" stroke="#0969da"/><text x="642" y="141" font-size="13" text-anchor="middle">porcja 2: 4096 tokenów</text>
+    <rect x="786" y="116" width="142" height="40" rx="6" fill="#ddf4ff" stroke="#0969da"/><text x="857" y="141" font-size="13" text-anchor="middle">porcja 3: 1808</text>
+    <text x="32" y="178" font-size="12" fill="#57606a">ggml_backend_sched_reserve przy pierwszym uruchomieniu: kolejne porcje i decode mieszczą się w już przydzielonym buforze.</text>
+
+    <text x="32" y="214" font-size="14" font-weight="600">Wyjątki w modelach</text>
+    <text x="32" y="242" font-size="13">SWA: Mistral, Phi-3, Gemma-2/3 i inne</text>
+    <g fill="#ffebe9" stroke="#cf222e">
+      <rect x="300" y="228" width="10" height="22"/><rect x="312" y="228" width="10" height="22"/><rect x="324" y="228" width="10" height="22"/><rect x="336" y="228" width="10" height="22"/><rect x="348" y="228" width="10" height="22"/><rect x="360" y="228" width="10" height="22"/><rect x="372" y="228" width="10" height="22"/><rect x="384" y="228" width="10" height="22"/><rect x="396" y="228" width="10" height="22"/><rect x="408" y="228" width="10" height="22"/><rect x="420" y="228" width="10" height="22"/><rect x="432" y="228" width="10" height="22"/>
+    </g>
+    <text x="452" y="244" font-size="13">batch_input = false: 1 token na graf, prefill w tempie decode</text>
+
+    <text x="32" y="282" font-size="13">Gemma-4, Flint</text>
+    <rect x="300" y="268" width="140" height="22" fill="#ddf4ff" stroke="#0969da"/><rect x="444" y="268" width="140" height="22" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="600" y="284" font-size="13">porcje sliding_window − 1 (80cdc6c7a6d4)</text>
+
+    <text x="32" y="322" font-size="13">Qwen3.5 do 2026-10-11</text>
+    <g fill="#ffebe9" stroke="#cf222e">
+      <rect x="300" y="308" width="30" height="22"/><rect x="334" y="308" width="30" height="22"/><rect x="368" y="308" width="30" height="22"/><rect x="402" y="308" width="30" height="22"/>
+    </g>
+    <text x="448" y="324" font-size="13">porcje po 5, potem 9 tokenów; usunięte przez chunking (T2)</text>
+
+    <rect x="32" y="352" width="896" height="88" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="378" font-size="13">Pomoc programu przy --batch_size: „trade-off between prompt throughput and memory usage”.</text>
+    <text x="48" y="400" font-size="13">Próba batchowania prefillu SWA (5069c203347c) wycofana: „It is not easy to do batch processing. Revert it.”</text>
+    <text x="48" y="422" font-size="12" fill="#57606a">Commity nie podają pomiarów; długości bloków są schematyczne.</text>
+  </g>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T8. Tryb pamięci MLA: w cache tylko latent</title>
+  <desc id="desc">Pamięć KV na token i warstwę w modelach z multi-head latent attention. Tryb szybkości trzyma pełne K i V dla wszystkich głów, tryb pamięci tylko klucz pozycyjny k_pe i latent kv_lora. Za mniejszy cache płaci się projekcją całego kontekstu z latentu do K i V w każdym kroku.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">-Os: cache trzyma latent MLA zamiast pełnych K i V</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">models/deepseek.h, BaseMLAttention; kod od aa19f6d51e1d (2024-05), opcja -Os od 4eeb4560a3fc (2026-03).</text>
+
+    <text x="32" y="106" font-size="14" font-weight="600">Elementy w cache na token i warstwę (przykład z konfiguracji DeepSeek-V2-Lite, 16 głów)</text>
+    <g font-size="13">
+      <text x="32" y="140">tryb szybkości</text>
+      <rect x="180" y="122" width="300" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="330" y="141" text-anchor="middle">K: (128 + 64) × 16 = 3072</text>
+      <rect x="480" y="122" width="200" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="580" y="141" text-anchor="middle">V: 128 × 16 = 2048</text>
+      <text x="692" y="141">razem 5120</text>
+
+      <text x="32" y="184">tryb pamięci (-Os)</text>
+      <rect x="180" y="166" width="6" height="28" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="186" y="166" width="50" height="28" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="248" y="185">k_pe 64 + kv_lora 512 = 576, ok. 8,9 razy mniej</text>
+    </g>
+
+    <text x="32" y="234" font-size="14" font-weight="600">Koszt: każdy krok rozpakowuje cały kontekst</text>
+    <g font-size="13">
+      <rect x="32" y="248" width="180" height="40" rx="6" fill="#dafbe1" stroke="#1a7f37"/><text x="122" y="273" text-anchor="middle">kv_lora, n_past + qlen</text>
+      <line x1="214" y1="268" x2="242" y2="268" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="244" y="248" width="250" height="40" rx="6" fill="#ffebe9" stroke="#cf222e"/><text x="369" y="273" text-anchor="middle">u_k_nope_proj, u_v_proj</text>
+      <line x1="496" y1="268" x2="524" y2="268" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="526" y="248" width="190" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="621" y="273" text-anchor="middle">K, V wszystkich tokenów</text>
+      <line x1="718" y1="268" x2="746" y2="268" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="748" y="248" width="180" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="838" y="273" text-anchor="middle">uwaga eager</text>
+    </g>
+    <text x="32" y="312" font-size="13">Bez absorpcji wag w Q: dwie projekcje rosną liniowo z kontekstem. Tryb szybkości projektuje tylko nowe tokeny.</text>
+
+    <rect x="32" y="332" width="896" height="68" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="356" font-size="13">docs/models.md: „Two optimization modes are defined: speed (default) and memory.” Wymiary modelu to interpretacja</text>
+    <text x="48" y="374" font-size="13">z opublikowanej konfiguracji DeepSeek-V2-Lite, nie z repozytorium. Do 2026-03 tryb pamięci był martwym kodem.</text>
+    <text x="48" y="392" font-size="12" fill="#57606a">Commity nie podają pomiarów.</text>
+  </g>
+</svg>

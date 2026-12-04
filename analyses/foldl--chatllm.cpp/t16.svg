@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">T16. Przedłużanie kontekstu i zapis sesji KV</title>
+  <desc id="desc">Gdy kontekst się zapełni, restart liczy od nowa prefill skróconej historii i całą odpowiedź, shift kopiuje ostatnie wiersze KV na początek bez prefillu, a none kończy odpowiedź. Zapis sesji zapisuje historię, n_past i surowe K oraz V każdej warstwy, więc po wczytaniu nie trzeba liczyć prefillu długiego system promptu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="430" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Pełny kontekst: policzyć od nowa, przesunąć albo przerwać</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Opcja --extending (restart domyślnie), src/chat.cpp i src/layers.cpp. 28c26543fe5b, a0073be8ab69 (2023-12).</text>
+
+    <g font-size="13">
+      <text x="32" y="106" font-weight="600">restart</text>
+      <rect x="140" y="92" width="200" height="22" fill="#ffebe9" stroke="#cf222e"/><text x="240" y="108" text-anchor="middle" font-size="12">prefill: ok. połowa kontekstu</text>
+      <rect x="344" y="92" width="200" height="22" fill="#ffebe9" stroke="#cf222e"/><text x="444" y="108" text-anchor="middle" font-size="12">odpowiedź od początku</text>
+      <text x="560" y="108">stare tury znikają, częściowa odpowiedź też</text>
+
+      <text x="32" y="146" font-weight="600">shift</text>
+      <rect x="140" y="132" width="60" height="22" fill="#dafbe1" stroke="#1a7f37"/><text x="170" y="148" text-anchor="middle" font-size="12">cpy</text>
+      <text x="216" y="148">ostatnie keep wierszy K i V na początek cache, bez prefillu; RoPE nie liczone od nowa</text>
+
+      <text x="32" y="186" font-weight="600">none</text>
+      <text x="140" y="186">„RUN OUT OF CONTEXT. I have to stop now.”</text>
+    </g>
+
+    <line x1="32" y1="206" x2="928" y2="206" stroke="#d0d7de"/>
+    <text x="32" y="234" font-size="15" font-weight="600">Zapis sesji: --save_session N FILE, --load_session FILE (30dad89c822a, 2619cbba4902)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="250" width="150" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="107" y="274">CHATLLM-SESSION</text>
+      <rect x="186" y="250" width="130" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="251" y="274">historia</text>
+      <rect x="320" y="250" width="160" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="400" y="274">type, n_past, offset</text>
+      <rect x="484" y="250" width="444" height="40" rx="6" fill="#ddf4ff" stroke="#0969da"/><text x="706" y="274">k_cache i v_cache każdej warstwy, cała pojemność</text>
+    </g>
+    <text x="32" y="318" font-size="13">Po wczytaniu n_past jest odtworzone i liczony jest tylko prefill nowych wiadomości.</text>
+    <text x="32" y="338" font-size="13">Plik ma rozmiar całego zaalokowanego KV cache, nie tylko n_past wierszy, i pasuje tylko do tego samego modelu i konfiguracji.</text>
+
+    <rect x="32" y="356" width="896" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="380" font-size="13">docs/tool_calling.md: „Saving the session and reload it later can eliminate such delay.” (długi system prompt z narzędziami)</text>
+    <text x="48" y="398" font-size="12" fill="#57606a">Commity nie podają pomiarów.</text>
+  </g>
+</svg>

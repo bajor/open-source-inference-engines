@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T10. MoE na złożonych wagach ekspertów jednym mul_mat_id</title>
+  <desc id="desc">Przed 2024-07 warstwa MoE wywoływała mul_mat_id osobno dla każdego z k wybranych slotów i każdej z trzech projekcji, czyli 3 razy k operacji. Po commicie 3abf7d2c2447 wagi ekspertów są złożone w jeden tensor 3-D na projekcję i warstwa robi trzy wywołania mul_mat_id. Przy ładowaniu tensory pojedynczych ekspertów są czytane prosto do swoich wycinków.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Trzy operacje na warstwę MoE zamiast 3 × k</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Schematycznie, k = 2 wybranych ekspertów. src/layers.cpp: MultiLinear, BaseSparseMLP; commit 3abf7d2c2447 (2024-07-14).</text>
+
+    <rect x="32" y="88" width="432" height="214" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="114" font-size="15" font-weight="600">Przed: osobny SiLUMLP na eksperta</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="48" y="130" width="126" height="30" rx="4" fill="#ffebe9" stroke="#cf222e"/><text x="111" y="150">slot 0: gate</text>
+      <rect x="180" y="130" width="126" height="30" rx="4" fill="#ffebe9" stroke="#cf222e"/><text x="243" y="150">slot 0: up</text>
+      <rect x="312" y="130" width="136" height="30" rx="4" fill="#ffebe9" stroke="#cf222e"/><text x="380" y="150">slot 0: down</text>
+      <rect x="48" y="168" width="126" height="30" rx="4" fill="#ffebe9" stroke="#cf222e"/><text x="111" y="188">slot 1: gate</text>
+      <rect x="180" y="168" width="126" height="30" rx="4" fill="#ffebe9" stroke="#cf222e"/><text x="243" y="188">slot 1: up</text>
+      <rect x="312" y="168" width="136" height="30" rx="4" fill="#ffebe9" stroke="#cf222e"/><text x="380" y="188">slot 1: down</text>
+    </g>
+    <text x="48" y="226" font-size="13">Każdy prostokąt to jeden stary mul_mat_id(as[], n_as,</text>
+    <text x="48" y="244" font-size="13">ids, i, b), plus mul i add na slot.</text>
+    <text x="48" y="272" font-size="13">Tensory w warstwie: 11 + NUM_EXPERTS × 3.</text>
+
+    <rect x="496" y="88" width="432" height="214" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="512" y="114" font-size="15" font-weight="600">Po: MultiLinear [in, out, E]</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="512" y="130" width="126" height="68" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="575" y="160">experts_gate</text><text x="575" y="178">mul_mat_id</text>
+      <rect x="646" y="130" width="126" height="68" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="709" y="160">experts_up</text><text x="709" y="178">mul_mat_id</text>
+      <rect x="780" y="130" width="132" height="68" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="846" y="160">experts_down</text><text x="846" y="178">mul_mat_id</text>
+    </g>
+    <text x="512" y="226" font-size="13">ggml_mul_mat_id(W, x, selected): backend sam</text>
+    <text x="512" y="244" font-size="13">grupuje tokeny po ekspertach.</text>
+    <text x="512" y="272" font-size="13">Tensory w warstwie: 11 + 3.</text>
+
+    <rect x="32" y="320" width="896" height="82" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="48" y="344" font-size="13">Ładowanie: experts.N.w1.weight z pliku trafia do wycinka N złożonego tensora, więc stare pliki modeli działają dalej.</text>
+    <text x="48" y="364" font-size="13">EFFECTIVE_EXPERTS_PER_TOK (912bacc9e474, a2c04fd415ab) pozwala wybierać mniej ekspertów, ale każdy model ustawia</text>
+    <text x="48" y="382" font-size="13">go na wytrenowane top-k. Commity nie podają pomiarów.</text>
+  </g>
+</svg>

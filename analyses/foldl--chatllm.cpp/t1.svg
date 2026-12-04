@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">T1. Rozmieszczanie warstw na urządzeniach: scheduler ggml i alokator na warstwę</title>
+  <desc id="desc">Model z czterema warstwami i opcją -ngl 2,epilog: embedding (prolog) i warstwy 2-3 na CPU, warstwy 0-1 i epilog (norma i lm_head) na GPU. Wagi i KV cache każdej warstwy leżą w buforze jej urządzenia; aktywacje są kopiowane tylko na granicach, przed epilogiem tylko ostatni token.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="470" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Każda warstwa ma alokator swojego urządzenia, a KV cache idzie za warstwą</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Schematycznie: model z 4 warstwami, opcja -ngl 2,epilog. src/backend.cpp, od c45c7e13895a (2024-08) i 533d402f9043 (2025-02).</text>
+
+    <g font-size="13">
+      <text x="32" y="96" fill="#57606a">pseudo-warstwa</text><text x="160" y="96" fill="#57606a">wagi</text><text x="396" y="96" fill="#57606a">KV cache</text><text x="540" y="96" fill="#57606a">gdzie</text>
+
+      <rect x="32" y="106" width="120" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="44" y="129">Prolog</text>
+      <rect x="160" y="106" width="220" height="36" rx="6" fill="#f6f8fa" stroke="#57606a"/><text x="172" y="129">embedding (get_rows)</text>
+      <text x="540" y="129">CPU</text>
+
+      <rect x="32" y="158" width="120" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="44" y="181">warstwa 0</text>
+      <rect x="160" y="158" width="220" height="36" rx="6" fill="#ddf4ff" stroke="#0969da"/><text x="172" y="181">attention + MLP</text>
+      <rect x="388" y="158" width="140" height="36" rx="6" fill="#ddf4ff" stroke="#0969da"/><text x="400" y="181">K, V warstwy 0</text>
+      <text x="540" y="181" fill="#0969da" font-weight="600">GPU 0</text>
+
+      <rect x="32" y="210" width="120" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="44" y="233">warstwa 1</text>
+      <rect x="160" y="210" width="220" height="36" rx="6" fill="#ddf4ff" stroke="#0969da"/><text x="172" y="233">attention + MLP</text>
+      <rect x="388" y="210" width="140" height="36" rx="6" fill="#ddf4ff" stroke="#0969da"/><text x="400" y="233">K, V warstwy 1</text>
+      <text x="540" y="233" fill="#0969da" font-weight="600">GPU 0</text>
+
+      <rect x="32" y="262" width="120" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="44" y="285">warstwa 2</text>
+      <rect x="160" y="262" width="220" height="36" rx="6" fill="#f6f8fa" stroke="#57606a"/><text x="172" y="285">attention + MLP</text>
+      <rect x="388" y="262" width="140" height="36" rx="6" fill="#f6f8fa" stroke="#57606a"/><text x="400" y="285">K, V warstwy 2</text>
+      <text x="540" y="285">CPU</text>
+
+      <rect x="32" y="314" width="120" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="44" y="337">warstwa 3</text>
+      <rect x="160" y="314" width="220" height="36" rx="6" fill="#f6f8fa" stroke="#57606a"/><text x="172" y="337">attention + MLP</text>
+      <rect x="388" y="314" width="140" height="36" rx="6" fill="#f6f8fa" stroke="#57606a"/><text x="400" y="337">K, V warstwy 3</text>
+      <text x="540" y="337">CPU</text>
+
+      <rect x="32" y="378" width="120" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="44" y="401">Epilog</text>
+      <rect x="160" y="378" width="220" height="36" rx="6" fill="#ddf4ff" stroke="#0969da"/><text x="172" y="401">final norm + lm_head</text>
+      <text x="540" y="401" fill="#0969da" font-weight="600">GPU 0</text>
+    </g>
+
+    <g stroke="#cf222e" stroke-width="2">
+      <line x1="270" y1="142" x2="270" y2="156" marker-end="url(#arrow)"/>
+      <line x1="270" y1="246" x2="270" y2="260" marker-end="url(#arrow)"/>
+      <line x1="270" y1="350" x2="270" y2="376" marker-end="url(#arrow)"/>
+    </g>
+    <text x="286" y="368" font-size="12" fill="#cf222e">tylko ostatni token: 1 wiersz</text>
+    <text x="32" y="444" font-size="12" fill="#cf222e">Czerwone strzałki: kopia aktywacji między urządzeniami, wykonywana przez ggml_backend_sched.</text>
+
+    <rect x="608" y="88" width="320" height="326" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="624" y="114" font-size="15" font-weight="600">Jak to działa</text>
+    <text x="624" y="138" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">-ngl [id:]N[,prolog][,epilog][;...]</text>
+    <g font-size="13">
+      <text x="624" y="164">Warstwy po kolei na urządzenia z listy,</text>
+      <text x="624" y="182">reszta na CPU. move_to_layer(i) przed</text>
+      <text x="624" y="200">tworzeniem wag i KV cache warstwy i.</text>
+      <text x="624" y="228">Bez prolog i epilog embedding i lm_head</text>
+      <text x="624" y="246">zostają na CPU.</text>
+      <text x="624" y="274">Wycięcie ostatniego tokenu przed</text>
+      <text x="624" y="292">epilogiem (70a6170287aa).</text>
+      <text x="624" y="320">RMSNorm bez in-place i stałe RoPE</text>
+      <text x="624" y="338">osobno w każdej warstwie, żeby nic</text>
+      <text x="624" y="356">nie pisało do bufora innego urządzenia.</text>
+      <text x="624" y="392" fill="#57606a">Commity nie podają pomiarów.</text>
+    </g>
+  </g>
+</svg>

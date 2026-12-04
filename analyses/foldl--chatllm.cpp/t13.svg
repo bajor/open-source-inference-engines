@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">T13. Re-kwantyzacja wag przy ładowaniu</title>
+  <desc id="desc">Opcja --re_quantize: przy ładowaniu każdy tensor z pliku jest czytany do bufora, dekwantyzowany do F32 funkcją to_float, kwantyzowany do typu docelowego referencyjnym from_float i wysyłany do bufora backendu. Dodatkowa pamięć to 4 bajty na element plus większy z rozmiarów źródła i celu, tylko dla jednego tensora naraz.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="380" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Zmiana typu wag w locie, tensor po tensorze</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Opcja --re_quantize Q (np. q4_k), src/chat.cpp: TensorInfo::read_tensor_data. Commity 537b4159f7a8 (2025-05), e16d9150caf4 (MoE).</text>
+
+    <g font-size="13">
+      <rect x="32" y="100" width="150" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="107" y="124" text-anchor="middle">tensor w pliku</text><text x="107" y="144" text-anchor="middle" fill="#57606a">np. Q8_0</text>
+      <line x1="184" y1="128" x2="212" y2="128" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="214" y="100" width="150" height="56" rx="6" fill="#fff8c5" stroke="#9a6700"/><text x="289" y="124" text-anchor="middle">buf_q</text><text x="289" y="144" text-anchor="middle" fill="#57606a">max(źródło, cel)</text>
+      <line x1="366" y1="128" x2="394" y2="128" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="396" y="100" width="170" height="56" rx="6" fill="#ffebe9" stroke="#cf222e"/><text x="481" y="124" text-anchor="middle">to_float: F32</text><text x="481" y="144" text-anchor="middle" fill="#57606a">4 B × n elementów</text>
+      <line x1="568" y1="128" x2="596" y2="128" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="598" y="100" width="150" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/><text x="673" y="124" text-anchor="middle">from_float (ref)</text><text x="673" y="144" text-anchor="middle" fill="#57606a">np. Q4_K</text>
+      <line x1="750" y1="128" x2="778" y2="128" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="780" y="100" width="148" height="56" rx="6" fill="#ddf4ff" stroke="#0969da"/><text x="854" y="124" text-anchor="middle">bufor backendu</text><text x="854" y="144" text-anchor="middle" fill="#57606a">CPU albo GPU</text>
+    </g>
+
+    <g font-size="13">
+      <text x="32" y="196">Typ docelowy ustawiany przez config.dtype przed budową modelu; dotyczy wag tworzonych z ctx-&gt;dtype.</text>
+      <text x="32" y="218">type_fallback: blok musi dzielić wymiar wejścia, inaczej Q8_0, a potem F16 (60fad005f438).</text>
+      <text x="32" y="240">MoE: każdy ekspert konwertowany osobno, z własnym kształtem i typem z pliku (e16d9150caf4).</text>
+      <text x="32" y="262">to_float i from_float rozdzielają wiersze na hardware_concurrency() wątków.</text>
+    </g>
+
+    <rect x="32" y="284" width="896" height="78" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="308" font-size="13">Pomoc programu: „it does not make sense to re-quantize to a larger size.” Wynik nie jest zapisywany, konwersja przy każdym</text>
+    <text x="48" y="326" font-size="13">ładowaniu. Szczyt pamięci rośnie o 4·n + max(źródło, cel) dla największego tensora (n jego elementów).</text>
+    <text x="48" y="346" font-size="12" fill="#57606a">Commity nie podają pomiarów.</text>
+  </g>
+</svg>

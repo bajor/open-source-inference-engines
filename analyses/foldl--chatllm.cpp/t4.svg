@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T4. Sliding-window KV cache: od Ring i Full do Partial cache</title>
+  <desc id="desc">Trzy układy KV cache dla sliding-window attention przy oknie W. Ring cache ma W wierszy, ale co krok zbiera całe okno przez get_rows. Full cache ma max_length wierszy i czyta okno widokiem. Partial cache ma W + 512 wierszy, czyta okno widokiem i co 512 tokenów przesuwa ostatnie wiersze na początek.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Partial cache: W + 512 wierszy zamiast zbierania okna co token</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Schematycznie, okno W = 4096 (Mistral). Szerokość pasków proporcjonalna do liczby wierszy cache na warstwę.</text>
+
+    <text x="32" y="106" font-size="15" font-weight="600">Ring cache, 2024-01 do 2026-04</text>
+    <rect x="32" y="116" width="328" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="196" y="138" font-size="13" text-anchor="middle">W wierszy, zapis modulo W</text>
+    <text x="380" y="130" font-size="13">pamięć: najmniej</text>
+    <text x="380" y="148" font-size="13" fill="#cf222e">koszt: co token get_rows całego okna K i V + cont V</text>
+    <text x="32" y="172" font-size="12" fill="#57606a">docs: „least RAM, but current implementation is naive (slow)”</text>
+
+    <text x="32" y="210" font-size="15" font-weight="600">Full cache, domyślny 2024-01 do 2024-03</text>
+    <rect x="32" y="220" width="328" height="34" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="360" y="220" width="328" height="34" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="196" y="242" font-size="13" text-anchor="middle">widok ostatnich W wierszy</text>
+    <text x="524" y="242" font-size="13" text-anchor="middle">reszta do max_length (np. 2 × W)</text>
+    <text x="704" y="234" font-size="13">czytanie: widok, bez kopii</text>
+    <text x="704" y="252" font-size="13" fill="#cf222e">pamięć: max_length wierszy</text>
+
+    <text x="32" y="294" font-size="15" font-weight="600">Partial cache, domyślny od 94959ec5ca74 (2024-03), jedyny w HEAD</text>
+    <rect x="32" y="304" width="328" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="360" y="304" width="41" height="34" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="196" y="326" font-size="13" text-anchor="middle">W wierszy okna</text>
+    <text x="410" y="326" font-size="13">+512 zapasu (extra_len)</text>
+    <path d="M 380 342 C 380 372, 120 372, 120 344" fill="none" stroke="#9a6700" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="440" y="366" font-size="13" fill="#9a6700">gdy zapas się skończy: ostatnie W − qlen wierszy na początek (dup + cpy)</text>
+    <text x="32" y="394" font-size="13">Czytanie: widok, jak w Full cache. Pamięć: W + 512 wierszy niezależnie od długości kontekstu.</text>
+
+    <rect x="32" y="414" width="896" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="436" font-size="13">docs/models.md: „Partial cache: less RAM is needed, and faster than ring cache (default).” Pomiarów brak.</text>
+    <text x="48" y="454" font-size="12" fill="#57606a">W HEAD warstwy SWA nie używają flash attention (5b797e5e3fd1), a prefill idzie po 1 tokenie albo w porcjach W − 1 (T3).</text>
+  </g>
+</svg>

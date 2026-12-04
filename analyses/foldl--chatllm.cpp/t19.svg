@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">T19. Wyszukiwanie special tokenów drzewem prefiksowym</title>
+  <desc id="desc">Przed zmianą tokenizer dla każdego special tokenu przeszukiwał cały pozostały tekst funkcją find i powtarzał to po każdym znalezionym tokenie. Po zmianie drzewo prefiksowe z posortowanymi dziećmi jest budowane raz przy ładowaniu, a tekst jest skanowany od lewej, z wyszukiwaniem binarnym w każdym węźle.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="380" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jedno przejście po tekście zamiast find dla każdego special tokenu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">src/tokenizer.cpp, BPEProcessor2::DoEncode, NearestKeywordSearcher; 79a56856abc8 (2025-06-05). Schematycznie.</text>
+
+    <rect x="32" y="88" width="432" height="180" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="114" font-size="15" font-weight="600">Przed: search_first_special_token</text>
+    <g font-size="12">
+      <rect x="48" y="128" width="400" height="20" fill="#ffffff" stroke="#d0d7de"/><text x="56" y="142" fill="#57606a">tekst</text>
+      <rect x="48" y="154" width="400" height="10" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="48" y="168" width="400" height="10" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="48" y="182" width="400" height="10" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="48" y="196" width="400" height="10" fill="#ffebe9" stroke="#cf222e"/>
+    </g>
+    <text x="48" y="232" font-size="13">input.find(token) dla każdego z S special tokenów,</text>
+    <text x="48" y="250" font-size="13">powtarzane po każdym znalezionym tokenie</text>
+
+    <rect x="496" y="88" width="432" height="180" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="512" y="114" font-size="15" font-weight="600">Po: trie budowane raz przy Load</text>
+    <g font-size="12">
+      <rect x="512" y="128" width="400" height="20" fill="#ffffff" stroke="#d0d7de"/><text x="520" y="142" fill="#57606a">tekst</text>
+      <rect x="512" y="154" width="400" height="10" fill="#dafbe1" stroke="#1a7f37"/>
+      <circle cx="560" cy="190" r="10" fill="#ddf4ff" stroke="#0969da"/>
+      <circle cx="530" cy="222" r="8" fill="#ddf4ff" stroke="#0969da"/><circle cx="560" cy="222" r="8" fill="#ddf4ff" stroke="#0969da"/><circle cx="590" cy="222" r="8" fill="#ddf4ff" stroke="#0969da"/>
+      <line x1="555" y1="199" x2="535" y2="214" stroke="#0969da"/><line x1="560" y1="200" x2="560" y2="214" stroke="#0969da"/><line x1="565" y1="199" x2="585" y2="214" stroke="#0969da"/>
+    </g>
+    <text x="616" y="196" font-size="13">od każdej pozycji: zejście po</text>
+    <text x="616" y="214" font-size="13">drzewie, wyszukiwanie binarne</text>
+    <text x="616" y="232" font-size="13">wśród posortowanych dzieci</text>
+
+    <rect x="32" y="286" width="896" height="76" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="48" y="310" font-size="13">Zmiana dotyczy kodowania tekstu, mimo słowa „decoder” w temacie. Interpretacja: zysk tam, gdzie special tokenów są tysiące</text>
+    <text x="48" y="330" font-size="13">(kody audio OuteTTS). Interpretacja z kodu: token, który jest prefiksem innego special tokenu, nie zostanie dopasowany sam.</text>
+    <text x="48" y="350" font-size="12" fill="#57606a">Commit nie podaje pomiarów.</text>
+  </g>
+</svg>

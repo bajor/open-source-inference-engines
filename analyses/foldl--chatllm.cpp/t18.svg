@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">T18. Multi-token prediction bez weryfikacji</title>
+  <desc id="desc">Model Meta multi-token prediction: wspólny pień z warstw 0 do L-2 liczony raz, potem N głów, każda z własną warstwą i KV cache, zwraca logity dla kolejnych pozycji. ChatLLM próbkuje token z każdej głowy i przyjmuje wszystkie bez weryfikacji, w przeciwieństwie do speculative decoding, które sprawdza propozycje modelem głównym.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="400" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Pień raz, N głów, N tokenów na krok, żadnej weryfikacji</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">models/llama.cpp, MultiPredModel; edcc30625bce (2024-07-11). Checkpoint 7B_1T_4: N = 4, --kv n_future_tokens N.</text>
+
+    <g font-size="13">
+      <rect x="32" y="96" width="220" height="150" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="142" y="164" text-anchor="middle">pień: warstwy</text><text x="142" y="184" text-anchor="middle">0 … L − 2</text>
+      <line x1="254" y1="120" x2="302" y2="114" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="254" y1="150" x2="302" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="254" y1="190" x2="302" y2="186" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="254" y1="230" x2="302" y2="222" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="304" y="100" width="200" height="28" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="404" y="119" text-anchor="middle">głowa 1: warstwa L − 1</text>
+      <rect x="304" y="136" width="200" height="28" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="404" y="155" text-anchor="middle">głowa 2: extra_heads.0</text>
+      <rect x="304" y="172" width="200" height="28" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="404" y="191" text-anchor="middle">głowa 3: extra_heads.1</text>
+      <rect x="304" y="208" width="200" height="28" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="404" y="227" text-anchor="middle">głowa 4: extra_heads.2</text>
+      <line x1="506" y1="114" x2="560" y2="114" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="506" y1="150" x2="560" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="506" y1="186" x2="560" y2="186" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="506" y1="222" x2="560" y2="222" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="562" y="100" width="70" height="28" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="597" y="119" text-anchor="middle">t + 1</text>
+      <rect x="562" y="136" width="70" height="28" rx="4" fill="#fff8c5" stroke="#9a6700"/><text x="597" y="155" text-anchor="middle">t + 2</text>
+      <rect x="562" y="172" width="70" height="28" rx="4" fill="#fff8c5" stroke="#9a6700"/><text x="597" y="191" text-anchor="middle">t + 3</text>
+      <rect x="562" y="208" width="70" height="28" rx="4" fill="#fff8c5" stroke="#9a6700"/><text x="597" y="227" text-anchor="middle">t + 4</text>
+      <text x="652" y="150">wszystkie przyjęte;</text>
+      <text x="652" y="170">głowy 2-4 nie widzą</text>
+      <text x="652" y="190">tokenów próbkowanych</text>
+      <text x="652" y="210">tuż przed nimi</text>
+    </g>
+
+    <rect x="32" y="270" width="896" height="112" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <g font-size="13">
+      <text x="48" y="294">Speculative decoding dla porównania: propozycje są sprawdzane modelem głównym, odrzucone tokeny się cofa.</text>
+      <text x="48" y="314">Tu tego kroku nie ma, więc wyjście różni się od dekodowania token po tokenie (interpretacja: jakość może spaść).</text>
+      <text x="48" y="334">Każda dodatkowa głowa to pełny blok Llama z własnym KV cache; następny krok podaje N tokenów jako jedną porcję.</text>
+      <text x="48" y="354">Tylko ta rodzina checkpointów, tylko tryb completion. Warstwy MTP innych modeli (np. Qwen3.5) nie są używane.</text>
+    </g>
+    <text x="48" y="374" font-size="12" fill="#57606a">Commit nie podaje pomiarów.</text>
+  </g>
+</svg>
