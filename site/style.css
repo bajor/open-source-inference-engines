@@ -167,6 +167,16 @@ td:nth-child(6) {
   color: var(--unavailable-fg);
 }
 
+.fit-high {
+  background: var(--active-bg);
+  color: var(--active-fg);
+}
+
+.fit-partial {
+  background: var(--inactive-bg);
+  color: var(--inactive-fg);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
