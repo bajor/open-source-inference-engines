@@ -274,7 +274,12 @@ class ValidateCommandTest(unittest.TestCase):
             errors = io.StringIO()
 
             with contextlib.redirect_stderr(errors):
-                status = build.main(argv=["--check"], data_dir=root, readme_path=root / "README.md")
+                status = build.main(
+                    argv=["--check"],
+                    data_dir=root,
+                    readme_path=root / "README.md",
+                    analyses_dir=root / "analyses",
+                )
 
             self.assertEqual(status, 1)
             self.assertIn("speech.TOML: category files must end in .toml", errors.getvalue())

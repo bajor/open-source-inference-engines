@@ -114,7 +114,9 @@ class BuildCheckTest(unittest.TestCase):
 
             with contextlib.redirect_stdout(io.StringIO()):
                 statuses = [
-                    build.main(argv=argv, data_dir=root, readme_path=readme)
+                    build.main(
+                        argv=argv, data_dir=root, readme_path=readme, analyses_dir=root / "analyses"
+                    )
                     for argv in ([], ["--check"])
                 ]
 
@@ -129,7 +131,12 @@ class BuildCheckTest(unittest.TestCase):
             errors = io.StringIO()
 
             with contextlib.redirect_stderr(errors):
-                status = build.main(argv=["--check"], data_dir=root, readme_path=readme)
+                status = build.main(
+                    argv=["--check"],
+                    data_dir=root,
+                    readme_path=readme,
+                    analyses_dir=root / "analyses",
+                )
 
             self.assertEqual((status, readme.read_text()), (1, EMPTY_README))
             self.assertIn("out of date", errors.getvalue())
