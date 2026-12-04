@@ -30,3 +30,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: make online
+      - name: Build the site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: make site

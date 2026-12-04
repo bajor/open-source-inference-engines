@@ -5,7 +5,7 @@ VENV ?= .venv
 PYTHON ?= $(if $(wildcard $(VENV)/bin/python),$(VENV)/bin/python,python3)
 export PYTHONPATH := scripts
 
-.PHONY: check python-version lint typecheck test readme readme-check online actionlint
+.PHONY: check python-version lint typecheck test readme readme-check online site actionlint
 
 check: python-version lint typecheck test readme-check
 
@@ -35,6 +35,10 @@ readme-check:
 # Also checks every repository on GitHub; needs GITHUB_TOKEN=$(gh auth token).
 online:
 	$(PYTHON) scripts/build.py --check --online
+
+# Builds the GitHub Pages site into _site with current GitHub data; needs GITHUB_TOKEN.
+site:
+	$(PYTHON) scripts/build.py --check --site _site
 
 actionlint:
 	actionlint

@@ -1,14 +1,16 @@
-"""Validate the catalog in data/ and regenerate the catalog section of README.md.
+"""Validate the catalog in data/, regenerate README.md and build the site.
 
 Usage:
-    python3 scripts/build.py           # validate and rewrite README.md
-    python3 scripts/build.py --check   # validate and fail if README.md is stale
-    python3 scripts/build.py --check --online   # also check every repo on GitHub
+    python3 scripts/build.py                     # validate and rewrite README.md
+    python3 scripts/build.py --check             # validate; fail if README.md is stale
+    python3 scripts/build.py --check --online    # also check every repo on GitHub
+    python3 scripts/build.py --check --site DIR  # also build the site into DIR
 """
 
 import argparse
 import os
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 from catalog import Catalog, CatalogError, load_catalog
@@ -16,6 +18,7 @@ from github import GitHubError, fetch_repos, graphql_post
 from online import online_problems
 from policy import is_notable
 from readme import ReadmeError, update_readme
+from site_page import write_site
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -24,52 +27,73 @@ STALE_README = "README.md is out of date: run `make readme` and commit the resul
 TOKEN_VARIABLE = "GITHUB_TOKEN"
 
 
+class BuildFailure(Exception):
+    """A build step failed; `summary` and `details` say why."""
+
+    def __init__(self, summary: str, details: list[str] | None = None) -> None:
+        super().__init__(summary)
+        self.summary = summary
+        self.details = details or []
+
+
 def main(
     argv: list[str] | None = None, data_dir: Path = DATA_DIR, readme_path: Path = README_PATH
 ) -> int:
-    parser = argparse.ArgumentParser(description="Validate the catalog and regenerate README.md.")
-    parser.add_argument(
-        "--check", action="store_true", help="fail instead of rewriting a stale README.md"
-    )
-    parser.add_argument(
-        "--online",
-        action="store_true",
-        help=f"also check every repository on GitHub ({TOKEN_VARIABLE})",
-    )
-    args = parser.parse_args(argv)
+    args = _parse_args(argv=argv)
     try:
         catalog = load_catalog(data_dir=data_dir)
-        current = readme_path.read_text(encoding="utf-8", newline="")
-        updated = update_readme(text=current, catalog=catalog)
-        if args.check and updated != current:
-            return _fail(summary=STALE_README)
-        if updated != current:
-            readme_path.write_text(data=updated, encoding="utf-8", newline="")
-            print(f"{readme_path.name} updated.")
+        _update_readme(catalog=catalog, readme_path=readme_path, check=args.check)
+        if args.online or args.site:
+            _github_step(catalog=catalog, check=args.online, site=args.site)
     except CatalogError as error:
         return _fail(f"{len(error.problems)} catalog problem(s):", *error.problems)
     except UnicodeDecodeError as error:
         return _fail(summary=f"{readme_path}: not UTF-8 ({error.reason})")
-    except (OSError, ReadmeError) as error:
+    except BuildFailure as error:
+        return _fail(error.summary, *error.details)
+    except (OSError, ReadmeError, GitHubError) as error:
         return _fail(summary=str(error))
-    if args.online:
-        try:
-            problems = _online_problems(catalog=catalog)
-        except GitHubError as error:
-            return _fail(summary=f"GitHub check failed: {error}")
-        if problems:
-            return _fail(f"{len(problems)} online problem(s):", *problems)
     print(f"Catalog OK: {len(catalog.engines)} engines in {len(catalog.categories)} categories.")
     return 0
 
 
-def _online_problems(catalog: Catalog) -> list[str]:
+def _parse_args(argv: list[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Validate the catalog and build its outputs.")
+    parser.add_argument(
+        "--check", action="store_true", help="fail instead of rewriting a stale README.md"
+    )
+    parser.add_argument(
+        "--online", action="store_true", help=f"check every repository on GitHub ({TOKEN_VARIABLE})"
+    )
+    parser.add_argument(
+        "--site", type=Path, help=f"build the site into this directory ({TOKEN_VARIABLE})"
+    )
+    return parser.parse_args(argv)
+
+
+def _update_readme(catalog: Catalog, readme_path: Path, check: bool) -> None:
+    current = readme_path.read_text(encoding="utf-8", newline="")
+    updated = update_readme(text=current, catalog=catalog)
+    if updated == current:
+        return
+    if check:
+        raise BuildFailure(summary=STALE_README)
+    readme_path.write_text(data=updated, encoding="utf-8", newline="")
+    print(f"{readme_path.name} updated.")
+
+
+def _github_step(catalog: Catalog, check: bool, site: Path | None) -> None:
     token = os.environ.get(TOKEN_VARIABLE)
     if not token:
-        return [f"set {TOKEN_VARIABLE}, for example {TOKEN_VARIABLE}=$(gh auth token)"]
+        raise BuildFailure(summary=f"set {TOKEN_VARIABLE}, e.g. {TOKEN_VARIABLE}=$(gh auth token)")
     repos = [engine.repo for engine in catalog.engines]
     facts = fetch_repos(repos=repos, post=graphql_post(token=token))
-    return online_problems(catalog=catalog, facts=facts, is_notable=is_notable)
+    problems = online_problems(catalog=catalog, facts=facts, is_notable=is_notable)
+    if check and problems:
+        raise BuildFailure(summary=f"{len(problems)} online problem(s):", details=problems)
+    if site:
+        write_site(catalog=catalog, facts=facts, now=datetime.now(tz=UTC), out_dir=site)
+        print(f"Site written to {site}.")
 
 
 def _fail(summary: str, *details: str) -> int:
