@@ -460,7 +460,27 @@ Run trained neural networks from formats such as ONNX and TFLite on servers, PCs
 
 | Engine | Description | License |
 | --- | --- | --- |
+| [Adlik](https://github.com/Adlik/Adlik) | End-to-end framework that compiles deep learning models and deploys them with an inference engine in cloud containers and on embedded devices. | Apache-2.0 |
+| [Anakin](https://github.com/PaddlePaddle/Anakin) | Cross-platform inference engine from Baidu for neural networks on GPU, x86 and ARM, with graph fusion, memory reuse and NVIDIA TensorRT integration; the repository is archived. | Apache-2.0 |
+| [Bolt](https://github.com/huawei-noah/bolt) | Light-weight deep learning library for deploying neural networks, automating the deployment pipeline across heterogeneous devices. | MIT |
+| [FlashRT](https://github.com/flashrt-project/FlashRT) | Realtime inference engine for small-batch latency-sensitive workloads such as robot policies and driving models, with CUDA, HIP and AscendC backends. | Apache-2.0 |
+| [frugally-deep](https://github.com/Dobiasd/frugally-deep) | Header-only C++ library that runs Keras models for inference without linking TensorFlow. | MIT |
+| [InfiniTensor](https://github.com/InfiniTensor/InfiniTensor) | Runtime that imports ONNX computation graphs and executes them on a native CPU runtime or on accelerators through InfiniOps and InfiniRT. | Apache-2.0 |
+| [LiteRT](https://github.com/google-ai-edge/LiteRT) | Google's on-device runtime for ML and GenAI on edge platforms with GPU and NPU acceleration, successor to TensorFlow Lite. | Apache-2.0 |
+| [Msnhnet](https://github.com/msnh2012/Msnhnet) | C++ mini inference framework inspired by darknet and PyTorch, with optional OpenBLAS and support for Windows, Linux and macOS. | MIT |
+| [ncnn](https://github.com/Tencent/ncnn) | Neural network inference framework for mobile, embedded and desktop with CPU and Vulkan GPU backends and pnnx for converting PyTorch and ONNX models. | BSD-3-Clause |
+| [Neuropod](https://github.com/uber/neuropod) | Library with a uniform interface for running deep learning models from TensorFlow, PyTorch, TorchScript, Keras and Ludwig in C++ and Python. | Apache-2.0 |
+| [nndeploy](https://github.com/nndeploy/nndeploy) | AI deployment framework with visual workflows that integrates 13 inference frameworks for desktop, mobile and edge devices. | Apache-2.0 |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) | Cross-platform inference and training accelerator for ONNX models, with execution providers for CPUs, GPUs and NPUs and bindings for many languages. **Repository unavailable:** Microsoft made its ONNX Runtime repositories private around 2026-11-18 while investigating malicious content. | MIT |
+| [onnx-go](https://github.com/oramasearch/onnx-go) | Go library that decodes ONNX models into a computation backend such as Gorgonia so they can be run from Go code. | MIT |
+| [OpenVINO](https://github.com/openvinotoolkit/openvino) | Toolkit for optimizing and deploying deep learning inference for models from PyTorch, TensorFlow, ONNX and other frameworks on x86 and ARM CPUs, Intel GPUs and AI accelerators. | Apache-2.0 |
+| [PPLNN](https://github.com/OpenPPL/ppl.nn) | Deep-learning inference engine from OpenPPL that runs ONNX models and includes LLM features. | Apache-2.0 |
+| [RTen](https://github.com/robertknight/rten) | Machine learning runtime written in Rust that runs ONNX models trained in frameworks such as PyTorch. | Apache-2.0 |
+| [RTNeural](https://github.com/jatinchowdhury18/RTNeural) | Lightweight C++ neural network inference engine designed for real-time systems, especially real-time audio processing. | BSD-3-Clause |
+| [TNN](https://github.com/Tencent/TNN) | Neural network inference framework from Tencent Youtu Lab for mobile, desktop and server, with ARM, OpenCL, Metal, NPU, X86 and CUDA backends. | BSD-3-Clause |
+| [tract](https://github.com/sonos/tract) | Rust inference engine that loads ONNX and NNEF models and runs them on embedded ARM CPUs, NVIDIA and Apple GPUs, WebAssembly and desktop systems. | Apache-2.0 OR MIT |
+| [TurboTransformers](https://github.com/Tencent/TurboTransformers) | Runtime for transformer encoder and decoder inference on CPU and GPU with Python and C++ APIs, variable-length inputs and smart batching. | BSD-3-Clause |
+| [Wonnx](https://github.com/webonnx/wonnx) | GPU-accelerated ONNX inference runtime written in Rust that runs natively through Vulkan, Metal and DX12 and on the web; the repository is archived. | Apache-2.0 |
 
 ## Inference compilers
 
@@ -468,7 +488,21 @@ Compile models into optimized code or kernels for a target device.
 
 | Engine | Description | License |
 | --- | --- | --- |
+| [AITemplate](https://github.com/facebookincubator/AITemplate) | Python framework that renders neural networks into CUDA or HIP C++ code for inference on NVIDIA and AMD GPUs, compiling each model into a self-contained binary. | Apache-2.0 |
 | [Apache TVM](https://github.com/apache/tvm) | Open machine learning compilation framework that optimizes models and generates code for CPUs, GPUs and other accelerators. | Apache-2.0 |
+| [BladeDISC](https://github.com/alibaba/BladeDISC) | Dynamic shape compiler for machine learning workloads with TensorFlow and PyTorch front ends. | Apache-2.0 |
+| [Buddy MLIR](https://github.com/buddy-compiler/buddy-mlir) | MLIR-based compiler framework bridging domain-specific languages to domain-specific architectures. | Apache-2.0 |
+| [Hidet](https://github.com/hidet-org/hidet) | Python deep learning compiler that compiles PyTorch and ONNX models end to end into CUDA kernels, targeting inference on NVIDIA GPUs. | Apache-2.0 |
+| [hls4ml](https://github.com/fastmachinelearning/hls4ml) | Python package that translates trained machine learning models into FPGA firmware through high-level synthesis for ultra-low-latency inference. | Apache-2.0 |
+| [Hummingbird](https://github.com/microsoft/hummingbird) | Library that compiles trained traditional ML models (scikit-learn, LightGBM, XGBoost) into tensor computations for PyTorch, ONNX or TVM execution. | MIT |
+| [IREE](https://github.com/iree-org/iree) | MLIR-based end-to-end compiler and runtime that lowers ML models to a unified IR for datacenter, mobile and edge deployment. | Apache-2.0 WITH LLVM-exception |
+| [Luminal](https://github.com/luminal-ai/luminal) | General-purpose inference compiler written in Rust, with a reference runtime. | Apache-2.0 |
+| [MagiCompiler](https://github.com/SandAI-org/MagiCompiler) | Compiler and runtime framework on top of torch.compile that does whole-graph compilation for multi-modality inference and FSDP-aware training. | Apache-2.0 |
+| [nGraph](https://github.com/NervanaSystems/ngraph) | Archived graph library for running models from popular frameworks with Python wheels; development moved to OpenVINO. Superseded by [OpenVINO](https://github.com/openvinotoolkit/openvino). | Apache-2.0 |
+| [ONNX-MLIR](https://github.com/onnx/onnx-mlir) | Compiler that lowers ONNX graphs through MLIR to LLVM bytecode and C or Java libraries, with Python, C, C++ and Java runtimes and support for IBM Telum accelerators. | Apache-2.0 |
+| [Timber](https://github.com/kossisoroyce/timber) | Ahead-of-time compiler that turns XGBoost, LightGBM, scikit-learn, CatBoost and ONNX tree and linear models into native C99 inference code. | Apache-2.0 |
+| [Torch-TensorRT](https://github.com/pytorch/TensorRT) | Compiler that brings NVIDIA TensorRT to PyTorch, usable through torch.compile or as a model export path for NVIDIA GPUs. | BSD-3-Clause |
+| [XLA](https://github.com/openxla/xla) | Machine learning compiler that optimizes models from PyTorch, TensorFlow and JAX for execution on GPUs, CPUs and ML accelerators. | Apache-2.0 |
 
 ## Speech and audio
 
@@ -484,7 +518,30 @@ Engines for diffusion and other image and video generation models.
 
 | Engine | Description | License |
 | --- | --- | --- |
+| [ADI](https://github.com/Windsander/ADI-Stable-Diffusion) | C++17 library and CLI that runs Stable Diffusion, SD3.5, FLUX and SVD ONNX models through ONNXRuntime without Python at inference time. | GPL-3.0 |
+| [Cache-DiT](https://github.com/vipshop/cache-dit) | PyTorch-native inference engine for diffusion transformers with caching, parallelism, quantization and CPU offload. | Apache-2.0 |
+| [ComfyUI](https://github.com/Comfy-Org/ComfyUI) | Node-graph engine and GUI for running diffusion models locally for image, video, 3D and audio generation, with weight streaming for low-VRAM GPUs. | GPL-3.0 |
+| [Diffusers](https://github.com/huggingface/diffusers) | Library of pretrained diffusion pipelines for generating images, audio and 3D molecular structures, with interchangeable noise schedulers and few-line inference. | Apache-2.0 |
+| [DistriFusion](https://github.com/mit-han-lab/distrifuser) | Research code for a training-free method that runs diffusion model inference in parallel across multiple GPUs for high-resolution images. | MIT |
+| [FastVideo](https://github.com/hao-ai-lab/FastVideo) | Unified post-training and real-time inference framework for video generation, supporting full and LoRA finetuning, distillation and sparse attention. | Apache-2.0 |
+| [h3-metal](https://github.com/antirez/h3.c) | Native Metal inference for the MiniMax-H3 model on Apple Silicon, supporting prompt-to-video/audio and first/last-frame conditioning. | MIT |
+| [InvokeAI](https://github.com/invoke-ai/InvokeAI) | Creative engine and web UI for generating images with diffusion models locally, with workflows and node-based pipelines. | Apache-2.0 |
+| [LightX2V](https://github.com/ModelTC/LightX2V) | Inference framework for image, video and multimodal models covering generation, editing, restoration and super-resolution. | Apache-2.0 |
+| [Maple Diffusion](https://github.com/madebyollin/maple-diffusion) | Swift implementation that runs Stable Diffusion locally on macOS and iOS using MPSGraph instead of Python. | MIT |
+| [MFLUX](https://github.com/mflux-community/mflux) | Line-by-line MLX ports of generative image models from Hugging Face Diffusers and Transformers that run locally on Macs. | MIT |
+| [MLX-Video](https://github.com/Blaizzy/mlx-video) | Python package for inference and finetuning of image, video and audio generation models on Macs using MLX. | MIT |
+| [Mochi Diffusion](https://github.com/MochiDiffusion/MochiDiffusion) | Native macOS app that generates images locally and offline using Apple's Core ML Stable Diffusion implementation. | GPL-3.0 |
+| [Native Diffusion](https://github.com/mortenjust/native-diffusion) | Swift package that runs Stable Diffusion locally on macOS and iOS with MPSGraph, adding image-to-image generation to the Maple Diffusion pipeline. | MIT |
+| [Nunchaku](https://github.com/nunchux-ai/nunchaku) | Inference engine for 4-bit quantized diffusion models based on SVDQuant, with Python APIs and ComfyUI nodes with LoRA support. | Apache-2.0 |
+| [OneDiff](https://github.com/siliconflow/onediff) | Acceleration library for diffusion models with PyTorch compilation tools and optimized GPU kernels, integrating with Hugging Face diffusers and ComfyUI. | Apache-2.0 |
+| [SD.Next](https://github.com/vladmandic/sdnext) | Web interface that runs diffusion models for image and video generation and editing on NVIDIA, AMD, Intel, Apple Silicon or CPU setups. | Apache-2.0 |
+| [Stable Diffusion web UI](https://github.com/AUTOMATIC1111/stable-diffusion-webui) | Gradio web interface for running Stable Diffusion locally, with txt2img, img2img, inpainting, outpainting and extension support. | AGPL-3.0 |
+| [Stable Diffusion-NCNN](https://github.com/EdVince/Stable-Diffusion-NCNN) | C++ implementation of Stable Diffusion on the ncnn framework that supports text-to-image and image-to-image. | BSD-3-Clause |
 | [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) | Pure C/C++ inference for diffusion models such as Stable Diffusion, Flux and Wan. | MIT |
+| [TurboDiffusion](https://github.com/thu-ml/TurboDiffusion) | Research framework that accelerates video diffusion generation with sparse-linear attention and step distillation, with checkpoints for Wan models. | Apache-2.0 |
+| [Web Stable Diffusion](https://github.com/mlc-ai/web-stable-diffusion) | Research prototype that runs Stable Diffusion entirely in the browser with no server support. | Apache-2.0 |
+| [WorldFoundry](https://github.com/OpenEnvision/WorldFoundry) | Inference and evaluation framework that runs many world models, including video generation, through one CLI, Python API and browser workspace. | Apache-2.0 |
+| [xDiT](https://github.com/xdit-project/xDiT) | Inference engine for image, video and audiovisual diffusion transformers on one or more devices, with a CLI that configures parallel execution. | Apache-2.0 |
 
 ## Embeddings and reranking
 
@@ -492,6 +549,12 @@ Servers and libraries optimized for embedding, reranking and classification mode
 
 | Engine | Description | License |
 | --- | --- | --- |
+| [CLIP-as-service](https://github.com/jina-ai/clip-as-service) | Embedding server and client for images and sentences using CLIP models, as the separate clip-server and clip-client Python packages. | Apache-2.0 |
+| [EmbedAnything](https://github.com/StarlightSearch/EmbedAnything) | Rust embedding pipeline for text, images, audio and PDFs that runs models through Candle or ONNX backends without PyTorch, with GPU support. | Apache-2.0 |
+| [FastEmbed](https://github.com/qdrant/fastembed) | Python library for generating text embeddings with ONNX Runtime, usable without a GPU and with an optional GPU package. | Apache-2.0 |
+| [FastEmbed-rs](https://github.com/anush008/fastembed-rs) | Rust library for generating vector embeddings and reranking locally with ONNX Runtime. | Apache-2.0 |
+| [Infinity](https://github.com/michaelfeil/infinity) | Server for embeddings, reranking, classification and typed decision models through a REST API; the v3 server is written in Rust on LibTorch and a Python v2 server also exists. | MIT |
+| [Sentence Transformers](https://github.com/huggingface/sentence-transformers) | Framework for computing embeddings and reranking scores with over 15,000 pretrained models, and for training embedding and reranker models. | Apache-2.0 |
 | [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) | Hugging Face's high-throughput server for text embedding, reranking and sequence classification models. | Apache-2.0 |
 
 ## Decision models
@@ -500,7 +563,16 @@ Engines for typed-decision models that return calibrated probabilities over a fi
 
 | Engine | Description | License |
 | --- | --- | --- |
+| [@receptron/laya](https://github.com/receptron/laya) | Node.js and TypeScript runner for the Laya decision model on ONNX Runtime that returns calibrated probabilities for typed questions in one forward pass. | MIT |
+| [AnyJev](https://github.com/nokia-applied-research/AnyJev) | Turns an LLM into a decision model that returns a typed answer with option probabilities in one forward pass, running on transformers or vLLM. | Apache-2.0 |
 | [basal](https://github.com/rkinas/basal) | Server for basal typed-decision models that answer choice, yes/no and score questions about Polish or English input with calibrated probabilities, on NVIDIA GPUs and Apple silicon. | Apache-2.0 |
+| [Flide](https://github.com/OmniJev/Flide) | Inference server for Jev-style decision models using state forking, running on NVIDIA and AMD Instinct GPUs and Apple silicon Macs. | Apache-2.0 |
+| [jevos](https://github.com/feder-cr/jev) | CPU decision-model server that answers yes/no, multiple-choice and score questions about a text with a probability per answer, via a Jev-compatible API. | MIT |
+| [Laya-CoreML](https://github.com/mizorewww/laya-coreml) | Runs Laya typed-decision weights as Core ML programs on the CPU, GPU or Neural Engine, returning calibrated probabilities for constrained questions without generating tokens. | Apache-2.0 |
+| [Laya-MLX](https://github.com/mizorewww/laya-mlx) | MLX runtime for Laya typed decision models on Apple Silicon that returns calibrated probabilities for constrained questions without generating tokens. | Apache-2.0 |
+| [Ollaya](https://github.com/ollaya-dev/ollaya) | Local daemon and CLI that pulls and serves open decision models behind a self-hosted, Jev-compatible API, returning calibrated probabilities for typed questions. | Apache-2.0 |
+| [StartLux-Decision](https://github.com/StartLuxLabs/StartLux-Decision) | Inference engine and HTTP server for open decision models that return a probability for every option of typed choice, yes/no and score questions. | Apache-2.0 |
+| [vegaml](https://github.com/NandhaKishorM/vegaml) | Python decision engine that returns calibrated probabilities, conformal answer sets and abstain flags over fixed answers, using a frozen language model as reader. | Apache-2.0 |
 
 ## Not included
 
@@ -508,17 +580,34 @@ Projects often described as inference engines that do not meet the [inclusion cr
 
 | Project | Reason |
 | --- | --- |
+| [Burn](https://github.com/tracel-ai/burn) | General deep learning framework for training and inference, not a dedicated inference engine. |
+| [Cactus engine](https://github.com/cactus-compute/engine) | Released under a custom Cactus Compute license that is not OSI-approved; the Cactus runtime is listed. |
+| [Cake](https://github.com/evilsocket/cake) | Released under the FAIR license, which limits use to individuals and researchers. |
 | [DeepSparse](https://github.com/neuralmagic/deepsparse) | Released under the Neural Magic DeepSparse Community License, which is not OSI-approved. |
+| [DeepSpeed](https://github.com/deepspeedai/DeepSpeed) | Training-focused optimization library; its inference engine is listed as DeepSpeed-MII. |
+| [FastFlowLM](https://github.com/ROCm/FastFlowLM) | Its only license covers the NPU kernel binaries and engine libraries, which it states are not open source. |
+| [Fish Speech](https://github.com/fishaudio/fish-speech) | Released under the Fish Audio Community License, which is not OSI-approved. |
 | [FlashInfer](https://github.com/flashinfer-ai/flashinfer) | Kernel library that LLM serving engines build on, not an engine itself. |
 | [ggml](https://github.com/ggml-org/ggml) | Tensor library underneath llama.cpp and whisper.cpp, not an engine itself. |
+| [IndexTTS](https://github.com/index-tts/index-tts) | Released under the bilibili Model Use License Agreement, which is not OSI-approved; the index-tts-vllm reimplementation is listed. |
+| [Kaldi](https://github.com/kaldi-asr/kaldi) | Speech recognition toolkit for research and training; Vosk, which builds offline recognition on Kaldi, is listed. |
+| [Krasis](https://github.com/brontoguana/krasis) | Released under the Server Side Public License, which is not OSI-approved. |
 | [LiteLLM](https://github.com/BerriAI/litellm) | Gateway that forwards requests to model APIs; it does not run models. |
 | LM Studio | Closed-source desktop application. |
 | [MLX](https://github.com/ml-explore/mlx) | General array framework for Apple silicon; engines built on it, such as MLX LM, are listed instead. |
 | [Modular MAX](https://github.com/modular/modular) | Parts of MAX are licensed under the MAX License, which is not OSI-approved. |
+| [NanoFlow](https://github.com/efeslab/Nanoflow) | The repository publishes no license. |
 | [NVIDIA TensorRT](https://github.com/NVIDIA/TensorRT) | Only the plugins, ONNX parser and samples are open source; the core inference library is proprietary. |
 | [Open WebUI](https://github.com/open-webui/open-webui) | Self-hosted chat platform that connects to engines such as Ollama rather than running LLMs itself. |
+| [picoLLM](https://github.com/Picovoice/picollm) | The SDKs are Apache-2.0, but running models requires a Picovoice AccessKey. |
 | [PyTorch](https://github.com/pytorch/pytorch) | General tensor framework; its deployment stacks, such as ExecuTorch, are listed instead. |
+| [RunAnywhere SDKs](https://github.com/RunanywhereAI/runanywhere-sdks) | Released under the custom RunAnywhere License, which is not OSI-approved. |
+| [RustingStrata](https://github.com/RustingStudio/RustingStrata) | Released under the custom RustingStrata License, which reserves rights that OSI-approved licenses grant. |
 | [Seldon Core 2](https://github.com/SeldonIO/seldon-core) | Licensed under the Business Source License 1.1 since version 2, which is not OSI-approved. |
+| [StartLux Prism](https://github.com/StartLuxLabs/StartLux-Prism) | The repository publishes no license; StartLux-Decision is listed. |
+| [TheWhisper](https://github.com/TheStageAI/TheWhisper) | Its optimized NVIDIA engines need a commercial license beyond a free tier for small organizations. |
+| [Triton](https://github.com/triton-lang/triton) | Language and compiler for writing GPU kernels, not a model inference engine; Triton Inference Server is listed. |
+| [Unsloth](https://github.com/unslothai/unsloth) | Fine-tuning library and studio that runs models through llama.cpp, which is listed. |
 <!-- catalog:end -->
 
 ## Inclusion criteria

@@ -7,3 +7,88 @@ name = "Apache TVM"
 repo = "apache/tvm"
 license = "Apache-2.0"
 description = "Open machine learning compilation framework that optimizes models and generates code for CPUs, GPUs and other accelerators."
+
+[[engine]]
+name = "AITemplate"
+repo = "facebookincubator/AITemplate"
+license = "Apache-2.0"
+description = "Python framework that renders neural networks into CUDA or HIP C++ code for inference on NVIDIA and AMD GPUs, compiling each model into a self-contained binary."
+
+[[engine]]
+name = "BladeDISC"
+repo = "alibaba/BladeDISC"
+license = "Apache-2.0"
+description = "Dynamic shape compiler for machine learning workloads with TensorFlow and PyTorch front ends."
+
+[[engine]]
+name = "Buddy MLIR"
+repo = "buddy-compiler/buddy-mlir"
+license = "Apache-2.0"
+description = "MLIR-based compiler framework bridging domain-specific languages to domain-specific architectures."
+
+[[engine]]
+name = "Hidet"
+repo = "hidet-org/hidet"
+license = "Apache-2.0"
+description = "Python deep learning compiler that compiles PyTorch and ONNX models end to end into CUDA kernels, targeting inference on NVIDIA GPUs."
+
+[[engine]]
+name = "hls4ml"
+repo = "fastmachinelearning/hls4ml"
+license = "Apache-2.0"
+description = "Python package that translates trained machine learning models into FPGA firmware through high-level synthesis for ultra-low-latency inference."
+
+[[engine]]
+name = "Hummingbird"
+repo = "microsoft/hummingbird"
+license = "MIT"
+description = "Library that compiles trained traditional ML models (scikit-learn, LightGBM, XGBoost) into tensor computations for PyTorch, ONNX or TVM execution."
+
+[[engine]]
+name = "IREE"
+repo = "iree-org/iree"
+license = "Apache-2.0 WITH LLVM-exception"
+description = "MLIR-based end-to-end compiler and runtime that lowers ML models to a unified IR for datacenter, mobile and edge deployment."
+
+[[engine]]
+name = "Luminal"
+repo = "luminal-ai/luminal"
+license = "Apache-2.0"
+description = "General-purpose inference compiler written in Rust, with a reference runtime."
+
+[[engine]]
+name = "MagiCompiler"
+repo = "SandAI-org/MagiCompiler"
+license = "Apache-2.0"
+description = "Compiler and runtime framework on top of torch.compile that does whole-graph compilation for multi-modality inference and FSDP-aware training."
+
+[[engine]]
+name = "nGraph"
+repo = "NervanaSystems/ngraph"
+license = "Apache-2.0"
+description = "Archived graph library for running models from popular frameworks with Python wheels; development moved to OpenVINO."
+superseded_by = "openvinotoolkit/openvino"
+
+[[engine]]
+name = "ONNX-MLIR"
+repo = "onnx/onnx-mlir"
+license = "Apache-2.0"
+description = "Compiler that lowers ONNX graphs through MLIR to LLVM bytecode and C or Java libraries, with Python, C, C++ and Java runtimes and support for IBM Telum accelerators."
+
+[[engine]]
+name = "Timber"
+repo = "kossisoroyce/timber"
+license = "Apache-2.0"
+description = "Ahead-of-time compiler that turns XGBoost, LightGBM, scikit-learn, CatBoost and ONNX tree and linear models into native C99 inference code."
+
+[[engine]]
+name = "Torch-TensorRT"
+repo = "pytorch/TensorRT"
+license = "BSD-3-Clause"
+description = "Compiler that brings NVIDIA TensorRT to PyTorch, usable through torch.compile or as a model export path for NVIDIA GPUs."
+
+[[engine]]
+name = "XLA"
+repo = "openxla/xla"
+license = "Apache-2.0"
+description = "Machine learning compiler that optimizes models from PyTorch, TensorFlow and JAX for execution on GPUs, CPUs and ML accelerators."
