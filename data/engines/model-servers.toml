@@ -1,135 +1,135 @@
-title = "Model servers and serving frameworks"
-description = "General-purpose servers and frameworks that put models from many frameworks behind an API."
+title = "Serwery modeli i frameworki do servingu"
+description = "Uniwersalne serwery i frameworki, które udostępniają przez API modele z wielu frameworków."
 order = 14
 
 [[engine]]
 name = "Ray Serve"
 repo = "ray-project/ray"
 license = "Apache-2.0"
-description = "Model serving library built on Ray with model composition, autoscaling and LLM serving APIs; the repository covers all of Ray."
+description = "Biblioteka do servingu modeli zbudowana na Ray, z kompozycją modeli, autoscalingiem i API do servingu LLM; repozytorium obejmuje cały Ray."
 
 [[engine]]
 name = "BentoML"
 repo = "bentoml/BentoML"
 license = "Apache-2.0"
-description = "Python library for building online serving systems and inference APIs for any AI model, with dynamic batching, multi-model pipelines and Docker or Kubernetes deployment."
+description = "Biblioteka w Pythonie do budowania systemów servingu online i API inference dla dowolnych modeli AI, z dynamicznym batchingiem, pipeline'ami wielomodelowymi i wdrażaniem na Docker lub Kubernetes."
 
 [[engine]]
 name = "BlindAI"
 repo = "mithril-security/blindai"
 license = "Apache-2.0"
-description = "Server and Python client for querying and deploying AI models inside hardware Trusted Execution Environments to keep inputs confidential; the project is no longer actively maintained."
+description = "Serwer i klient w Pythonie do odpytywania i wdrażania modeli AI w sprzętowych Trusted Execution Environments, by zachować poufność danych wejściowych; projekt nie jest już aktywnie utrzymywany."
 
 [[engine]]
 name = "DeepDetect"
 repo = "jolibrain/deepdetect"
 license = "LGPL-3.0"
-description = "Deep learning runtime, CLI and REST server for Torch and TensorRT that serves models for images, text, tabular data, time series and segmentation."
+description = "Runtime do deep learningu, CLI i serwer REST dla Torch i TensorRT, serwujący modele do obrazów, tekstu, danych tabelarycznych, szeregów czasowych i segmentacji."
 
 [[engine]]
 name = "dl_inference"
 repo = "wuba/dl_inference"
 license = "Apache-2.0"
-description = "Inference service from 58.com that serves TensorFlow, PyTorch and Caffe models, including TensorRT-optimized ones, from a model directory with multi-node load balancing and a unified RPC interface."
+description = "Usługa inference od 58.com serwująca modele TensorFlow, PyTorch i Caffe, w tym zoptymalizowane w TensorRT, z katalogu modeli, z wielowęzłowym load balancingiem i ujednoliconym interfejsem RPC."
 
 [[engine]]
 name = "Flama"
 repo = "vortico/flama"
 license = "Apache-2.0"
-description = "Python framework that serves predictive and generative models as production APIs on a Rust-powered core."
+description = "Framework w Pythonie, który serwuje modele predykcyjne i generatywne jako produkcyjne API na rdzeniu w Rust."
 
 [[engine]]
 name = "Inference"
 repo = "roboflow/inference"
 license = "Apache-2.0"
-description = "Self-hosted computer vision inference server with Workflows for cameras and edge devices; enterprise directories and bundled models use separate licenses."
+description = "Self-hostowany serwer inference do computer vision z Workflows dla kamer i urządzeń edge; katalogi enterprise i dołączone modele mają osobne licencje."
 
 [[engine]]
 name = "KServe"
 repo = "kserve/kserve"
 license = "Apache-2.0"
-description = "Kubernetes platform for serving generative and predictive models from multiple frameworks, with vLLM and llm-d backends and an OpenAI-compatible inference protocol."
+description = "Platforma na Kubernetes do servingu modeli generatywnych i predykcyjnych z wielu frameworków, z backendami vLLM i llm-d oraz protokołem inference zgodnym z OpenAI."
 
 [[engine]]
 name = "LitServe"
 repo = "Lightning-AI/LitServe"
 license = "Apache-2.0"
-description = "Minimal Python framework for building custom AI inference servers with control over batching, routing, streaming and multi-GPU autoscaling, usable with any PyTorch model or vLLM."
+description = "Minimalny framework w Pythonie do budowy własnych serwerów inference AI z kontrolą nad batchingiem, routingiem, streamingiem i autoscalingiem multi-GPU, działający z dowolnym modelem PyTorch lub vLLM."
 
 [[engine]]
 name = "MLServer"
 repo = "SeldonIO/MLServer"
 license = "Apache-2.0"
-description = "Inference server for machine learning models over REST and gRPC, compatible with the KFServing V2 Dataplane, with multi-model serving and parallel inference workers."
+description = "Serwer inference dla modeli uczenia maszynowego przez REST i gRPC, zgodny z KFServing V2 Dataplane, z servingiem wielu modeli i równoległymi workerami inference."
 
 [[engine]]
 name = "Mosec"
 repo = "mosecorg/mosec"
 license = "Apache-2.0"
-description = "Model serving framework with a Rust web layer and Python interface, offering dynamic batching and pipelined CPU/GPU stages for any ML framework."
+description = "Framework do servingu modeli z warstwą webową w Rust i interfejsem w Pythonie, oferujący dynamiczny batching i etapy CPU/GPU w pipeline dla dowolnego frameworka ML."
 
 [[engine]]
 name = "Multi Model Server"
 repo = "awslabs/multi-model-server"
 license = "Apache-2.0"
-description = "Archived tool for serving deep learning models trained in any framework over HTTP endpoints, with a server CLI and prebuilt Docker images."
+description = "Zarchiwizowane narzędzie do servingu modeli deep learning wytrenowanych w dowolnym frameworku przez endpointy HTTP, z CLI serwera i gotowymi obrazami Docker."
 
 [[engine]]
 name = "OpenLLM"
 repo = "bentoml/OpenLLM"
 license = "Apache-2.0"
-description = "CLI that runs open-source or custom LLMs as OpenAI-compatible API endpoints with a single command, with a built-in chat UI."
+description = "CLI, które jedną komendą uruchamia otwarte lub własne modele LLM jako endpointy API zgodne z OpenAI, z wbudowanym UI do czatu."
 
 [[engine]]
 name = "Pinferencia"
 repo = "underneathall/pinferencia"
 license = "Apache-2.0"
-description = "Python model inference server that serves any model, even a single function, with a few extra lines of code."
+description = "Serwer inference modeli w Pythonie, który serwuje dowolny model, nawet pojedynczą funkcję, za pomocą kilku dodatkowych linii kodu."
 
 [[engine]]
 name = "PyTriton"
 repo = "triton-inference-server/pytriton"
 license = "Apache-2.0"
-description = "Flask/FastAPI-like Python framework for serving models and Python functions through NVIDIA Triton Inference Server."
+description = "Framework w Pythonie w stylu Flask/FastAPI do servingu modeli i funkcji Pythona przez NVIDIA Triton Inference Server."
 
 [[engine]]
 name = "SIE"
 repo = "superlinked/sie"
 license = "Apache-2.0"
-description = "Inference server that exposes embedding, retrieval, document conversion, structured output and chat models through one OpenAI-compatible API, with Kubernetes and Helm configs."
+description = "Serwer inference, który udostępnia modele do embeddingów, retrievalu, konwersji dokumentów, structured output i czatu przez jedno API zgodne z OpenAI, z konfiguracjami Kubernetes i Helm."
 
 [[engine]]
 name = "TensorFlow Serving"
 repo = "tensorflow/serving"
 license = "Apache-2.0"
-description = "Serving system that manages versions of trained models and exposes gRPC and HTTP inference endpoints, with TensorFlow integration and support for other model types."
+description = "System servingu, który zarządza wersjami wytrenowanych modeli i udostępnia endpointy inference gRPC i HTTP, z integracją z TensorFlow i obsługą innych typów modeli."
 
 [[engine]]
 name = "TorchServe"
 repo = "pytorch/serve"
 license = "Apache-2.0"
-description = "Tool for serving and scaling PyTorch models in production; the README states it is no longer actively maintained."
+description = "Narzędzie do servingu i skalowania modeli PyTorch na produkcji; według README nie jest już aktywnie utrzymywane."
 
 [[engine]]
 name = "transformer-deploy"
 repo = "ELS-RD/transformer-deploy"
 license = "Apache-2.0"
-description = "Command-line tool that optimizes Hugging Face Transformer models and deploys them for production using ONNX Runtime, TensorRT and Triton Inference Server."
+description = "Narzędzie wiersza poleceń, które optymalizuje modele Hugging Face Transformer i wdraża je na produkcję z użyciem ONNX Runtime, TensorRT i Triton Inference Server."
 
 [[engine]]
 name = "Triton Inference Server"
 repo = "triton-inference-server/server"
 license = "BSD-3-Clause"
-description = "Inference server that deploys models from TensorRT, PyTorch, ONNX, OpenVINO, Python and other frameworks on NVIDIA GPUs, x86 and ARM CPUs, or AWS Inferentia."
+description = "Serwer inference, który wdraża modele z TensorRT, PyTorch, ONNX, OpenVINO, Python i innych frameworków na GPU NVIDIA, CPU x86 i ARM lub AWS Inferentia."
 
 [[engine]]
 name = "Truss"
 repo = "basetenlabs/truss"
 license = "MIT"
-description = "CLI and Python model-serving framework that packages model code and dependencies and serves models built with transformers, diffusers, vLLM, SGLang or TensorRT-LLM."
+description = "CLI i framework do servingu modeli w Pythonie, który pakuje kod modelu i zależności oraz serwuje modele zbudowane z użyciem transformers, diffusers, vLLM, SGLang lub TensorRT-LLM."
 
 [[engine]]
 name = "Xinference"
 repo = "xorbitsai/inference"
 license = "Apache-2.0"
-description = "Distributed inference platform that runs built-in language, vision, embedding, reranking, image, audio and video models on hardware from a laptop to a cluster."
+description = "Rozproszona platforma inference, która uruchamia wbudowane modele językowe, wizyjne, embeddingowe, rerankingowe, obrazowe, audio i wideo na sprzęcie od laptopa po klaster."

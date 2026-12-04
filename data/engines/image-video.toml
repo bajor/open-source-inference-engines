@@ -1,147 +1,147 @@
-title = "Image and video generation"
-description = "Engines for diffusion and other image and video generation models."
+title = "Generowanie obrazów i wideo"
+description = "Silniki do modeli dyfuzyjnych i innych modeli generujących obrazy i wideo."
 order = 18
 
 [[engine]]
 name = "stable-diffusion.cpp"
 repo = "leejet/stable-diffusion.cpp"
 license = "MIT"
-description = "Pure C/C++ inference for diffusion models such as Stable Diffusion, Flux and Wan."
+description = "Implementacja inference w czystym C/C++ dla modeli dyfuzyjnych, takich jak Stable Diffusion, Flux i Wan."
 
 [[engine]]
 name = "ADI"
 repo = "Windsander/ADI-Stable-Diffusion"
 license = "GPL-3.0"
-description = "C++17 library and CLI that runs Stable Diffusion, SD3.5, FLUX and SVD ONNX models through ONNXRuntime without Python at inference time."
+description = "Biblioteka i CLI w C++17, które uruchamiają modele ONNX Stable Diffusion, SD3.5, FLUX i SVD przez ONNXRuntime, bez Pythona w czasie inference."
 
 [[engine]]
 name = "Cache-DiT"
 repo = "vipshop/cache-dit"
 license = "Apache-2.0"
-description = "PyTorch-native inference engine for diffusion transformers with caching, parallelism, quantization and CPU offload."
+description = "Silnik inference natywny dla PyTorch, przeznaczony do transformerów dyfuzyjnych, z cache'owaniem, równoległością, kwantyzacją i offloadem na CPU."
 
 [[engine]]
 name = "ComfyUI"
 repo = "Comfy-Org/ComfyUI"
 license = "GPL-3.0"
-description = "Node-graph engine and GUI for running diffusion models locally for image, video, 3D and audio generation, with weight streaming for low-VRAM GPUs."
+description = "Silnik i GUI oparte na grafie węzłów do lokalnego uruchamiania modeli dyfuzyjnych do generowania obrazów, wideo, 3D i audio, ze streamingiem wag dla GPU z małą ilością VRAM."
 
 [[engine]]
 name = "Diffusers"
 repo = "huggingface/diffusers"
 license = "Apache-2.0"
-description = "Library of pretrained diffusion pipelines for generating images, audio and 3D molecular structures, with interchangeable noise schedulers and few-line inference."
+description = "Biblioteka pretrenowanych pipeline'ów dyfuzyjnych do generowania obrazów, audio i struktur molekularnych 3D, z wymiennymi schedulerami szumu i inference w kilku linijkach kodu."
 
 [[engine]]
 name = "DistriFusion"
 repo = "mit-han-lab/distrifuser"
 license = "MIT"
-description = "Research code for a training-free method that runs diffusion model inference in parallel across multiple GPUs for high-resolution images."
+description = "Kod badawczy metody niewymagającej treningu, która równolegle uruchamia inference modeli dyfuzyjnych na wielu GPU dla obrazów w wysokiej rozdzielczości."
 
 [[engine]]
 name = "FastVideo"
 repo = "hao-ai-lab/FastVideo"
 license = "Apache-2.0"
-description = "Unified post-training and real-time inference framework for video generation, supporting full and LoRA finetuning, distillation and sparse attention."
+description = "Ujednolicony framework do post-trainingu i inference w czasie rzeczywistym dla generowania wideo, z obsługą pełnego finetuningu i LoRA, destylacji oraz sparse attention."
 
 [[engine]]
 name = "h3-metal"
 repo = "antirez/h3.c"
 license = "MIT"
-description = "Native Metal inference for the MiniMax-H3 model on Apple Silicon, supporting prompt-to-video/audio and first/last-frame conditioning."
+description = "Natywna implementacja inference w Metal dla modelu MiniMax-H3 na Apple Silicon, z obsługą generowania wideo/audio z promptu i warunkowania pierwszą/ostatnią klatką."
 
 [[engine]]
 name = "InvokeAI"
 repo = "invoke-ai/InvokeAI"
 license = "Apache-2.0"
-description = "Creative engine and web UI for generating images with diffusion models locally, with workflows and node-based pipelines."
+description = "Silnik kreatywny i web UI do lokalnego generowania obrazów modelami dyfuzyjnymi, z workflowami i pipeline'ami opartymi na węzłach."
 
 [[engine]]
 name = "LightX2V"
 repo = "ModelTC/LightX2V"
 license = "Apache-2.0"
-description = "Inference framework for image, video and multimodal models covering generation, editing, restoration and super-resolution."
+description = "Framework inference dla modeli obrazu, wideo i multimodalnych, obejmujący generowanie, edycję, restaurację i super-resolution."
 
 [[engine]]
 name = "Maple Diffusion"
 repo = "madebyollin/maple-diffusion"
 license = "MIT"
-description = "Swift implementation that runs Stable Diffusion locally on macOS and iOS using MPSGraph instead of Python."
+description = "Implementacja w Swifcie, która uruchamia Stable Diffusion lokalnie na macOS i iOS przez MPSGraph zamiast Pythona."
 
 [[engine]]
 name = "MFLUX"
 repo = "mflux-community/mflux"
 license = "MIT"
-description = "Line-by-line MLX ports of generative image models from Hugging Face Diffusers and Transformers that run locally on Macs."
+description = "Porty generatywnych modeli obrazu z Hugging Face Diffusers i Transformers do MLX, przepisane linijka po linijce i działające lokalnie na Macach."
 
 [[engine]]
 name = "MLX-Video"
 repo = "Blaizzy/mlx-video"
 license = "MIT"
-description = "Python package for inference and finetuning of image, video and audio generation models on Macs using MLX."
+description = "Pakiet Pythona do inference i finetuningu modeli generowania obrazów, wideo i audio na Macach z użyciem MLX."
 
 [[engine]]
 name = "Mochi Diffusion"
 repo = "MochiDiffusion/MochiDiffusion"
 license = "GPL-3.0"
-description = "Native macOS app that generates images locally and offline using Apple's Core ML Stable Diffusion implementation."
+description = "Natywna aplikacja na macOS, która generuje obrazy lokalnie i offline przy użyciu implementacji Stable Diffusion w Core ML od Apple."
 
 [[engine]]
 name = "Native Diffusion"
 repo = "mortenjust/native-diffusion"
 license = "MIT"
-description = "Swift package that runs Stable Diffusion locally on macOS and iOS with MPSGraph, adding image-to-image generation to the Maple Diffusion pipeline."
+description = "Pakiet Swift, który uruchamia Stable Diffusion lokalnie na macOS i iOS przez MPSGraph, dodając generowanie obrazu z obrazu do pipeline'u Maple Diffusion."
 
 [[engine]]
 name = "Nunchaku"
 repo = "nunchux-ai/nunchaku"
 license = "Apache-2.0"
-description = "Inference engine for 4-bit quantized diffusion models based on SVDQuant, with Python APIs and ComfyUI nodes with LoRA support."
+description = "Silnik inference dla modeli dyfuzyjnych skwantyzowanych do 4 bitów w oparciu o SVDQuant, z API w Pythonie i węzłami ComfyUI z obsługą LoRA."
 
 [[engine]]
 name = "OneDiff"
 repo = "siliconflow/onediff"
 license = "Apache-2.0"
-description = "Acceleration library for diffusion models with PyTorch compilation tools and optimized GPU kernels, integrating with Hugging Face diffusers and ComfyUI."
+description = "Biblioteka do przyspieszania modeli dyfuzyjnych z narzędziami do kompilacji PyTorch i zoptymalizowanymi kernelami GPU, integrująca się z Hugging Face diffusers i ComfyUI."
 
 [[engine]]
 name = "SD.Next"
 repo = "vladmandic/sdnext"
 license = "Apache-2.0"
-description = "Web interface that runs diffusion models for image and video generation and editing on NVIDIA, AMD, Intel, Apple Silicon or CPU setups."
+description = "Interfejs webowy, który uruchamia modele dyfuzyjne do generowania i edycji obrazów i wideo na konfiguracjach z NVIDIA, AMD, Intel, Apple Silicon lub CPU."
 
 [[engine]]
 name = "Stable Diffusion web UI"
 repo = "AUTOMATIC1111/stable-diffusion-webui"
 license = "AGPL-3.0"
-description = "Gradio web interface for running Stable Diffusion locally, with txt2img, img2img, inpainting, outpainting and extension support."
+description = "Interfejs webowy w Gradio do lokalnego uruchamiania Stable Diffusion, z obsługą txt2img, img2img, inpaintingu, outpaintingu i rozszerzeń."
 
 [[engine]]
 name = "Stable Diffusion-NCNN"
 repo = "EdVince/Stable-Diffusion-NCNN"
 license = "BSD-3-Clause"
-description = "C++ implementation of Stable Diffusion on the ncnn framework that supports text-to-image and image-to-image."
+description = "Implementacja Stable Diffusion w C++ na frameworku ncnn, która obsługuje generowanie obrazu z tekstu i z obrazu."
 
 [[engine]]
 name = "TurboDiffusion"
 repo = "thu-ml/TurboDiffusion"
 license = "Apache-2.0"
-description = "Research framework that accelerates video diffusion generation with sparse-linear attention and step distillation, with checkpoints for Wan models."
+description = "Framework badawczy, który przyspiesza dyfuzyjne generowanie wideo dzięki sparse-linear attention i destylacji kroków, z checkpointami dla modeli Wan."
 
 [[engine]]
 name = "Web Stable Diffusion"
 repo = "mlc-ai/web-stable-diffusion"
 license = "Apache-2.0"
-description = "Research prototype that runs Stable Diffusion entirely in the browser with no server support."
+description = "Prototyp badawczy, który uruchamia Stable Diffusion w całości w przeglądarce, bez wsparcia serwera."
 
 [[engine]]
 name = "WorldFoundry"
 repo = "OpenEnvision/WorldFoundry"
 license = "Apache-2.0"
-description = "Inference and evaluation framework that runs many world models, including video generation, through one CLI, Python API and browser workspace."
+description = "Framework do inference i ewaluacji, który uruchamia wiele modeli świata, w tym modele generowania wideo, przez jedno CLI, API w Pythonie i przestrzeń roboczą w przeglądarce."
 
 [[engine]]
 name = "xDiT"
 repo = "xdit-project/xDiT"
 license = "Apache-2.0"
-description = "Inference engine for image, video and audiovisual diffusion transformers on one or more devices, with a CLI that configures parallel execution."
+description = "Silnik inference dla transformerów dyfuzyjnych do obrazu, wideo i treści audiowizualnych na jednym lub wielu urządzeniach, z CLI, które konfiguruje wykonanie równoległe."
