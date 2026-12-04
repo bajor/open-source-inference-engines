@@ -175,3 +175,74 @@ td:nth-child(6) {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: end;
+  margin-top: 1.25rem;
+}
+
+.controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.controls label.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--fg);
+}
+
+.controls input[type="search"],
+.controls select {
+  min-width: 16rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+.summary {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+thead button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+thead button::after {
+  content: " \2195";
+  color: var(--muted);
+}
+
+th[aria-sort="ascending"] button::after {
+  content: " \2191";
+  color: var(--fg);
+}
+
+th[aria-sort="descending"] button::after {
+  content: " \2193";
+  color: var(--fg);
+}
+
+thead button:focus-visible,
+.controls :focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
