@@ -510,7 +510,54 @@ Engines for speech recognition, text-to-speech and other audio models.
 
 | Engine | Description | License |
 | --- | --- | --- |
+| [Argmax Open-Source SDK](https://github.com/argmaxinc/argmax-oss-swift) | Swift SDK of on-device inference frameworks: WhisperKit for speech-to-text, SpeakerKit for speaker diarization and TTSKit for text-to-speech. | MIT |
+| [audio.cpp](https://github.com/0xShug0/audio.cpp) | C++ audio inference framework built on ggml that runs TTS, ASR, music generation, voice cloning and other audio models locally through a CLI, server API and WebUI. | Apache-2.0 |
+| [bark.cpp](https://github.com/PABannier/bark.cpp) | Plain C/C++ inference of Suno's Bark text-to-speech model with AVX support and CPU and GPU backends, built on ggml. | MIT |
+| [Coqui STT](https://github.com/coqui-ai/STT) | Speech-to-text toolkit for training and deploying models across platforms, with pre-trained models; no longer actively maintained. | MPL-2.0 |
+| [Coqui TTS](https://github.com/coqui-ai/TTS) | Text-to-speech library with pretrained models in 1100+ languages and XTTS streaming, plus tools for training and fine-tuning. | MPL-2.0 |
+| [DeepSpeech](https://github.com/mozilla/DeepSpeech) | Open-source speech-to-text engine based on Baidu's Deep Speech paper and TensorFlow; the project is discontinued. | MPL-2.0 |
+| [DragonianVoice](https://github.com/PriesiaMioShirakana/DragonianVoice) | ONNX-based C and C++ inference framework for TTS, singing voice conversion and singing voice synthesis models such as VITS, RVC and DiffSinger. | AGPL-3.0 |
+| [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | Reimplementation of OpenAI's Whisper speech recognition on the CTranslate2 engine, with 8-bit quantization on CPU and GPU. | MIT |
+| [FluidAudio](https://github.com/FluidInference/FluidAudio) | Swift SDK for local audio AI on Apple devices, running Core ML models for transcription, text-to-speech, voice activity detection and speaker diarization on the Neural Engine. | Apache-2.0 |
+| [FunASR](https://github.com/modelscope/FunASR) | Speech recognition toolkit for offline, streaming and edge deployment, with VAD, punctuation, speaker pipelines and OpenAI-compatible serving. | MIT |
+| [GENIE](https://github.com/High-Logic/Genie-TTS) | Inference engine for GPT-SoVITS text-to-speech (V2 and V2ProPlus) with ONNX model conversion and an API server, running on CPU. | MIT |
+| [IndexTTS-vLLM](https://github.com/Ksuriuri/index-tts-vllm) | Reimplements the IndexTTS GPT model inference with vLLM for faster text-to-speech, with IndexTTS2 web UI and API support. | Apache-2.0 |
+| [Izwi](https://github.com/izwi-ai/izwi) | Runs speech recognition, text-to-speech, voice chat and chat models locally, with a desktop app, web UI, CLI and an OpenAI-compatible server. | Apache-2.0 |
+| [Julius](https://github.com/julius-speech/julius) | Large vocabulary continuous speech recognition decoder using word N-gram language models and HMM acoustic models, for Linux, Windows, Mac and Android. | BSD-3-Clause |
+| [MaryTTS](https://github.com/marytts/marytts) | Multilingual client-server text-to-speech platform written in pure Java. | LGPL-3.0 |
+| [MLX-Audio](https://github.com/Neywa-Labs/mlx-audio) | Library for running text-to-speech, speech-to-text, speech-to-speech, music generation and video-to-audio models on Apple Silicon using MLX. | MIT |
+| [MLXAudio](https://github.com/Neywa-Labs/mlx-audio-swift) | Modular Swift SDK for audio models on Apple Silicon using MLX, including text-to-speech, speech-to-text and audio codec models. | MIT |
+| [Moonshine Voice](https://github.com/moonshine-ai/moonshine) | On-device speech-to-text and text-to-speech toolkit with Python, JavaScript/WASM, iOS, Android, desktop and Raspberry Pi libraries; some non-English models are non-commercial. | MIT |
+| [OuteTTS](https://github.com/edwko/OuteTTS) | Python interface for running OuteTTS text-to-speech models with several inference backends. | Apache-2.0 |
+| [parakeet.cpp](https://github.com/Frikallo/parakeet.cpp) | C++ speech recognition engine for NVIDIA Parakeet models, built on the axiom tensor library with Metal GPU acceleration. | MIT |
+| [Phonon](https://github.com/fermionresearch/phonon) | Speech recognition engine that runs Phonon models on Apple silicon via MLX, on CPUs and on NVIDIA GPUs, with a CLI, live microphone mode and OpenAI-compatible server. | Apache-2.0 |
+| [Piper](https://github.com/OHF-Voice/piper1-gpl) | Fast, local neural text-to-speech engine that embeds espeak-ng for phonemization, installable as the piper-tts Python package. | GPL-3.0 |
+| [Piper (rhasspy)](https://github.com/rhasspy/piper) | Original fast, local neural text-to-speech system. Superseded by [Piper](https://github.com/OHF-Voice/piper1-gpl). | MIT |
+| [PocketSphinx](https://github.com/cmusphinx/pocketsphinx) | Small speaker-independent continuous speech recognition engine from Carnegie Mellon University, built with CMake for Linux and Windows. | BSD-2-Clause |
+| [pocketsphinx-go](https://github.com/xlab/pocketsphinx-go) | Go bindings for the CMU PocketSphinx speech recognition engine. | MIT |
+| [Rapid ASR](https://github.com/RapidAI/RapidASR) | Cross-platform Paraformer speech recognition converted for ONNX Runtime. Superseded by [FunASR](https://github.com/modelscope/FunASR). | MIT |
+| [sherpa](https://github.com/k2-fsa/sherpa) | Speech-to-text inference framework on PyTorch for transducer and CTC models, with C++ and Python APIs. | Apache-2.0 |
+| [sherpa-ncnn](https://github.com/k2-fsa/sherpa-ncnn) | Real-time speech recognition and voice activity detection with next-gen Kaldi on ncnn, offline, on all platforms ncnn supports. | Apache-2.0 |
+| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | Speech toolkit for recognition, synthesis, speaker diarization, VAD, enhancement and source separation that runs on Android, iOS, Windows, macOS, Linux and HarmonyOS. | Apache-2.0 |
+| [Speaches](https://github.com/speaches-ai/speaches) | OpenAI API-compatible server for streaming transcription, translation and speech generation, using faster-whisper for speech-to-text. | MIT |
+| [Speech Swift](https://github.com/soniqo/speech-swift) | Swift package for on-device speech recognition, synthesis and understanding on Apple Silicon using MLX Swift and CoreML; some bundled model weights are non-commercial. | Apache-2.0 |
+| [speech.cpp](https://github.com/nyosegawa/speech.cpp) | C++ command and library on ggml for speech synthesis, speech recognition, voice activity detection and speaker diarization on CPU, Metal and Vulkan. | MIT |
+| [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) | C/C++ speech-to-text library that runs 16 model families from GGUF files on the ggml runtime, with Metal, Vulkan, CUDA and CPU backends. | MIT |
+| [Useful Transformers](https://github.com/moonshine-ai/useful-transformers) | Library for running Transformer models on low-cost edge processors, with an initial implementation of OpenAI Whisper transcription on the Rockchip RK3588 NPU. | GPL-3.0 |
+| [Vosk](https://github.com/alphacep/vosk-api) | Offline speech recognition toolkit with small models for 20+ languages, a streaming API and bindings for Python, Java, Node.js, C#, Rust, Go and others. | Apache-2.0 |
+| [Voxtral Mini 4B Realtime (Rust)](https://github.com/TrevorS/voxtral-mini-realtime-rs) | Pure Rust implementation of Mistral's Voxtral Mini 4B Realtime for streaming speech recognition and text-to-speech, running natively and in the browser. | Apache-2.0 |
+| [WeNet](https://github.com/wenet-e2e/wenet) | End-to-end speech recognition toolkit with a Python package and a runtime for production deployment. | Apache-2.0 |
+| [Whisper (Const-me)](https://github.com/Const-me/Whisper) | Windows port of whisper.cpp with GPU-accelerated Whisper speech recognition via Direct3D; unmaintained since 2023. | MPL-2.0 |
+| [Whisper ASR Webservice](https://github.com/ahmetoner/whisper-asr-webservice) | Self-hosted REST API in Docker for speech recognition, translation and language identification with Whisper, Faster Whisper and WhisperX engines on CPU or NVIDIA GPU. | MIT |
+| [Whisper JAX](https://github.com/sanchit-gandhi/whisper-jax) | JAX implementation of OpenAI Whisper for CPU, GPU and TPU, runnable standalone or as an inference endpoint. | Apache-2.0 |
+| [Whisper Turbo](https://github.com/FL33TW00D/whisper-turbo) | Cross-platform Whisper implementation that runs client-side in the browser or in Electron apps on WebGPU, built on the Ratchet Rust library. | Apache-2.0 |
 | [whisper.cpp](https://github.com/ggml-org/whisper.cpp) | Dependency-free C/C++ inference of OpenAI's Whisper speech recognition model, optimized for Apple silicon, x86 and GPUs. | MIT |
+| [WhisperLive](https://github.com/collabora/WhisperLive) | Real-time transcription server and client based on OpenAI Whisper, for live microphone audio and recorded files. | MIT |
+| [WhisperLiveKit](https://github.com/QuentinFuxa/WhisperLiveKit) | Local real-time speech-to-text with streaming ASR, speaker diarization and translation, serving OpenAI- and Deepgram-compatible APIs. | Apache-2.0 |
+| [WhisperS2T](https://github.com/shashikg/WhisperS2T) | Speech-to-text pipeline for Whisper models with multiple inference backends including CTranslate2 and TensorRT-LLM, plus transcript export to txt, json, tsv, srt and vtt. | MIT |
+| [WhisperX](https://github.com/m-bain/whisperX) | Speech recognition pipeline on faster-whisper with batched inference, word-level timestamps from wav2vec2 alignment and speaker diarization. | BSD-2-Clause |
+| [Willow Inference Server](https://github.com/toverainc/willow-inference-server) | Self-hosted inference server for Whisper speech recognition, text-to-speech and LLMs on CUDA GPUs or CPU, reachable over REST, WebRTC and WebSockets. | Apache-2.0 |
+| [xn-ptts](https://github.com/gradium-ai/xn-ptts) | Rust text-to-speech runtime for the Phonon model that runs on phones, laptops, browsers and local services without PyTorch. | Apache-2.0 |
 
 ## Image and video generation
 

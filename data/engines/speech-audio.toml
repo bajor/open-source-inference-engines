@@ -7,3 +7,287 @@ name = "whisper.cpp"
 repo = "ggml-org/whisper.cpp"
 license = "MIT"
 description = "Dependency-free C/C++ inference of OpenAI's Whisper speech recognition model, optimized for Apple silicon, x86 and GPUs."
+
+[[engine]]
+name = "Argmax Open-Source SDK"
+repo = "argmaxinc/argmax-oss-swift"
+license = "MIT"
+description = "Swift SDK of on-device inference frameworks: WhisperKit for speech-to-text, SpeakerKit for speaker diarization and TTSKit for text-to-speech."
+
+[[engine]]
+name = "audio.cpp"
+repo = "0xShug0/audio.cpp"
+license = "Apache-2.0"
+description = "C++ audio inference framework built on ggml that runs TTS, ASR, music generation, voice cloning and other audio models locally through a CLI, server API and WebUI."
+
+[[engine]]
+name = "bark.cpp"
+repo = "PABannier/bark.cpp"
+license = "MIT"
+description = "Plain C/C++ inference of Suno's Bark text-to-speech model with AVX support and CPU and GPU backends, built on ggml."
+
+[[engine]]
+name = "Coqui STT"
+repo = "coqui-ai/STT"
+license = "MPL-2.0"
+description = "Speech-to-text toolkit for training and deploying models across platforms, with pre-trained models; no longer actively maintained."
+
+[[engine]]
+name = "Coqui TTS"
+repo = "coqui-ai/TTS"
+license = "MPL-2.0"
+description = "Text-to-speech library with pretrained models in 1100+ languages and XTTS streaming, plus tools for training and fine-tuning."
+
+[[engine]]
+name = "DeepSpeech"
+repo = "mozilla/DeepSpeech"
+license = "MPL-2.0"
+description = "Open-source speech-to-text engine based on Baidu's Deep Speech paper and TensorFlow; the project is discontinued."
+
+[[engine]]
+name = "DragonianVoice"
+repo = "PriesiaMioShirakana/DragonianVoice"
+license = "AGPL-3.0"
+description = "ONNX-based C and C++ inference framework for TTS, singing voice conversion and singing voice synthesis models such as VITS, RVC and DiffSinger."
+
+[[engine]]
+name = "faster-whisper"
+repo = "SYSTRAN/faster-whisper"
+license = "MIT"
+description = "Reimplementation of OpenAI's Whisper speech recognition on the CTranslate2 engine, with 8-bit quantization on CPU and GPU."
+
+[[engine]]
+name = "FluidAudio"
+repo = "FluidInference/FluidAudio"
+license = "Apache-2.0"
+description = "Swift SDK for local audio AI on Apple devices, running Core ML models for transcription, text-to-speech, voice activity detection and speaker diarization on the Neural Engine."
+
+[[engine]]
+name = "FunASR"
+repo = "modelscope/FunASR"
+license = "MIT"
+description = "Speech recognition toolkit for offline, streaming and edge deployment, with VAD, punctuation, speaker pipelines and OpenAI-compatible serving."
+
+[[engine]]
+name = "GENIE"
+repo = "High-Logic/Genie-TTS"
+license = "MIT"
+description = "Inference engine for GPT-SoVITS text-to-speech (V2 and V2ProPlus) with ONNX model conversion and an API server, running on CPU."
+
+[[engine]]
+name = "IndexTTS-vLLM"
+repo = "Ksuriuri/index-tts-vllm"
+license = "Apache-2.0"
+description = "Reimplements the IndexTTS GPT model inference with vLLM for faster text-to-speech, with IndexTTS2 web UI and API support."
+
+[[engine]]
+name = "Izwi"
+repo = "izwi-ai/izwi"
+license = "Apache-2.0"
+description = "Runs speech recognition, text-to-speech, voice chat and chat models locally, with a desktop app, web UI, CLI and an OpenAI-compatible server."
+
+[[engine]]
+name = "Julius"
+repo = "julius-speech/julius"
+license = "BSD-3-Clause"
+description = "Large vocabulary continuous speech recognition decoder using word N-gram language models and HMM acoustic models, for Linux, Windows, Mac and Android."
+
+[[engine]]
+name = "MaryTTS"
+repo = "marytts/marytts"
+license = "LGPL-3.0"
+description = "Multilingual client-server text-to-speech platform written in pure Java."
+
+[[engine]]
+name = "MLX-Audio"
+repo = "Neywa-Labs/mlx-audio"
+license = "MIT"
+description = "Library for running text-to-speech, speech-to-text, speech-to-speech, music generation and video-to-audio models on Apple Silicon using MLX."
+
+[[engine]]
+name = "MLXAudio"
+repo = "Neywa-Labs/mlx-audio-swift"
+license = "MIT"
+description = "Modular Swift SDK for audio models on Apple Silicon using MLX, including text-to-speech, speech-to-text and audio codec models."
+
+[[engine]]
+name = "Moonshine Voice"
+repo = "moonshine-ai/moonshine"
+license = "MIT"
+description = "On-device speech-to-text and text-to-speech toolkit with Python, JavaScript/WASM, iOS, Android, desktop and Raspberry Pi libraries; some non-English models are non-commercial."
+
+[[engine]]
+name = "OuteTTS"
+repo = "edwko/OuteTTS"
+license = "Apache-2.0"
+description = "Python interface for running OuteTTS text-to-speech models with several inference backends."
+
+[[engine]]
+name = "parakeet.cpp"
+repo = "Frikallo/parakeet.cpp"
+license = "MIT"
+description = "C++ speech recognition engine for NVIDIA Parakeet models, built on the axiom tensor library with Metal GPU acceleration."
+
+[[engine]]
+name = "Phonon"
+repo = "fermionresearch/phonon"
+license = "Apache-2.0"
+description = "Speech recognition engine that runs Phonon models on Apple silicon via MLX, on CPUs and on NVIDIA GPUs, with a CLI, live microphone mode and OpenAI-compatible server."
+
+[[engine]]
+name = "Piper"
+repo = "OHF-Voice/piper1-gpl"
+license = "GPL-3.0"
+description = "Fast, local neural text-to-speech engine that embeds espeak-ng for phonemization, installable as the piper-tts Python package."
+
+[[engine]]
+name = "Piper (rhasspy)"
+repo = "rhasspy/piper"
+license = "MIT"
+description = "Original fast, local neural text-to-speech system."
+superseded_by = "OHF-Voice/piper1-gpl"
+
+[[engine]]
+name = "PocketSphinx"
+repo = "cmusphinx/pocketsphinx"
+license = "BSD-2-Clause"
+description = "Small speaker-independent continuous speech recognition engine from Carnegie Mellon University, built with CMake for Linux and Windows."
+
+[[engine]]
+name = "pocketsphinx-go"
+repo = "xlab/pocketsphinx-go"
+license = "MIT"
+description = "Go bindings for the CMU PocketSphinx speech recognition engine."
+
+[[engine]]
+name = "Rapid ASR"
+repo = "RapidAI/RapidASR"
+license = "MIT"
+description = "Cross-platform Paraformer speech recognition converted for ONNX Runtime."
+superseded_by = "modelscope/FunASR"
+
+[[engine]]
+name = "sherpa"
+repo = "k2-fsa/sherpa"
+license = "Apache-2.0"
+description = "Speech-to-text inference framework on PyTorch for transducer and CTC models, with C++ and Python APIs."
+
+[[engine]]
+name = "sherpa-ncnn"
+repo = "k2-fsa/sherpa-ncnn"
+license = "Apache-2.0"
+description = "Real-time speech recognition and voice activity detection with next-gen Kaldi on ncnn, offline, on all platforms ncnn supports."
+
+[[engine]]
+name = "sherpa-onnx"
+repo = "k2-fsa/sherpa-onnx"
+license = "Apache-2.0"
+description = "Speech toolkit for recognition, synthesis, speaker diarization, VAD, enhancement and source separation that runs on Android, iOS, Windows, macOS, Linux and HarmonyOS."
+
+[[engine]]
+name = "Speaches"
+repo = "speaches-ai/speaches"
+license = "MIT"
+description = "OpenAI API-compatible server for streaming transcription, translation and speech generation, using faster-whisper for speech-to-text."
+
+[[engine]]
+name = "Speech Swift"
+repo = "soniqo/speech-swift"
+license = "Apache-2.0"
+description = "Swift package for on-device speech recognition, synthesis and understanding on Apple Silicon using MLX Swift and CoreML; some bundled model weights are non-commercial."
+
+[[engine]]
+name = "speech.cpp"
+repo = "nyosegawa/speech.cpp"
+license = "MIT"
+description = "C++ command and library on ggml for speech synthesis, speech recognition, voice activity detection and speaker diarization on CPU, Metal and Vulkan."
+
+[[engine]]
+name = "transcribe.cpp"
+repo = "handy-computer/transcribe.cpp"
+license = "MIT"
+description = "C/C++ speech-to-text library that runs 16 model families from GGUF files on the ggml runtime, with Metal, Vulkan, CUDA and CPU backends."
+
+[[engine]]
+name = "Useful Transformers"
+repo = "moonshine-ai/useful-transformers"
+license = "GPL-3.0"
+description = "Library for running Transformer models on low-cost edge processors, with an initial implementation of OpenAI Whisper transcription on the Rockchip RK3588 NPU."
+
+[[engine]]
+name = "Vosk"
+repo = "alphacep/vosk-api"
+license = "Apache-2.0"
+description = "Offline speech recognition toolkit with small models for 20+ languages, a streaming API and bindings for Python, Java, Node.js, C#, Rust, Go and others."
+
+[[engine]]
+name = "Voxtral Mini 4B Realtime (Rust)"
+repo = "TrevorS/voxtral-mini-realtime-rs"
+license = "Apache-2.0"
+description = "Pure Rust implementation of Mistral's Voxtral Mini 4B Realtime for streaming speech recognition and text-to-speech, running natively and in the browser."
+
+[[engine]]
+name = "WeNet"
+repo = "wenet-e2e/wenet"
+license = "Apache-2.0"
+description = "End-to-end speech recognition toolkit with a Python package and a runtime for production deployment."
+
+[[engine]]
+name = "Whisper (Const-me)"
+repo = "Const-me/Whisper"
+license = "MPL-2.0"
+description = "Windows port of whisper.cpp with GPU-accelerated Whisper speech recognition via Direct3D; unmaintained since 2023."
+
+[[engine]]
+name = "Whisper ASR Webservice"
+repo = "ahmetoner/whisper-asr-webservice"
+license = "MIT"
+description = "Self-hosted REST API in Docker for speech recognition, translation and language identification with Whisper, Faster Whisper and WhisperX engines on CPU or NVIDIA GPU."
+
+[[engine]]
+name = "Whisper JAX"
+repo = "sanchit-gandhi/whisper-jax"
+license = "Apache-2.0"
+description = "JAX implementation of OpenAI Whisper for CPU, GPU and TPU, runnable standalone or as an inference endpoint."
+
+[[engine]]
+name = "Whisper Turbo"
+repo = "FL33TW00D/whisper-turbo"
+license = "Apache-2.0"
+description = "Cross-platform Whisper implementation that runs client-side in the browser or in Electron apps on WebGPU, built on the Ratchet Rust library."
+
+[[engine]]
+name = "WhisperLive"
+repo = "collabora/WhisperLive"
+license = "MIT"
+description = "Real-time transcription server and client based on OpenAI Whisper, for live microphone audio and recorded files."
+
+[[engine]]
+name = "WhisperLiveKit"
+repo = "QuentinFuxa/WhisperLiveKit"
+license = "Apache-2.0"
+description = "Local real-time speech-to-text with streaming ASR, speaker diarization and translation, serving OpenAI- and Deepgram-compatible APIs."
+
+[[engine]]
+name = "WhisperS2T"
+repo = "shashikg/WhisperS2T"
+license = "MIT"
+description = "Speech-to-text pipeline for Whisper models with multiple inference backends including CTranslate2 and TensorRT-LLM, plus transcript export to txt, json, tsv, srt and vtt."
+
+[[engine]]
+name = "WhisperX"
+repo = "m-bain/whisperX"
+license = "BSD-2-Clause"
+description = "Speech recognition pipeline on faster-whisper with batched inference, word-level timestamps from wav2vec2 alignment and speaker diarization."
+
+[[engine]]
+name = "Willow Inference Server"
+repo = "toverainc/willow-inference-server"
+license = "Apache-2.0"
+description = "Self-hosted inference server for Whisper speech recognition, text-to-speech and LLMs on CUDA GPUs or CPU, reachable over REST, WebRTC and WebSockets."
+
+[[engine]]
+name = "xn-ptts"
+repo = "gradium-ai/xn-ptts"
+license = "Apache-2.0"
+description = "Rust text-to-speech runtime for the Phonon model that runs on phones, laptops, browsers and local services without PyTorch."
