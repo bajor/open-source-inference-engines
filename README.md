@@ -27,14 +27,14 @@ z nich generowana.
 - [Silniki dla konkretnych modeli](#silniki-dla-konkretnych-modeli)
 - [Gotowe lokalne runnery](#gotowe-lokalne-runnery)
 - [Implementacje badawcze i edukacyjne](#implementacje-badawcze-i-edukacyjne)
-- [Distributed serving infrastructure](#distributed-serving-infrastructure)
-- [Model servers and serving frameworks](#model-servers-and-serving-frameworks)
-- [General-purpose inference runtimes](#general-purpose-inference-runtimes)
-- [Inference compilers](#inference-compilers)
-- [Speech and audio](#speech-and-audio)
-- [Image and video generation](#image-and-video-generation)
-- [Embeddings and reranking](#embeddings-and-reranking)
-- [Decision models](#decision-models)
+- [Infrastruktura rozproszonego servingu](#infrastruktura-rozproszonego-servingu)
+- [Serwery modeli i frameworki do servingu](#serwery-modeli-i-frameworki-do-servingu)
+- [Uniwersalne runtime'y inference](#uniwersalne-runtimey-inference)
+- [Kompilatory inference](#kompilatory-inference)
+- [Mowa i audio](#mowa-i-audio)
+- [Generowanie obrazów i wideo](#generowanie-obrazów-i-wideo)
+- [Embeddingi i reranking](#embeddingi-i-reranking)
+- [Modele decyzyjne](#modele-decyzyjne)
 - [Projekty spoza katalogu](#projekty-spoza-katalogu)
 
 ## Lokalne inference na CPU i GPU
@@ -393,229 +393,229 @@ Prototypy badawcze z publikacji i zwięzłe implementacje napisane do nauki.
 | [tiny-vllm](https://github.com/jmaczan/tiny-vllm) | Edukacyjny serwer inference LLM w C++ i CUDA, mniejszy brat vLLM, wraz z kursem, który przeprowadza przez jego implementację. | Apache-2.0 |
 | [vAttention](https://github.com/microsoft/vattention) | Badawczy menedżer pamięci KV cache do servingu LLM, korzystający z API pamięci wirtualnej CUDA, dostarczany ze zmodyfikowanym Sarathi-Serve do porównania z PagedAttention. | MIT |
 
-## Distributed serving infrastructure
+## Infrastruktura rozproszonego servingu
 
-Orchestration, request routing, disaggregated prefill and decode, and KV-cache layers that run engines across many GPUs and nodes.
-
-| Silnik | Opis | Licencja |
-| --- | --- | --- |
-| [AI Horde](https://github.com/Haidra-Org/AI-Horde) | Community-run service that distributes image and text generation requests to volunteer GPU workers, with a REST API and an OpenAI-compatible endpoint. | AGPL-3.0 |
-| [AIBrix](https://github.com/vllm-project/aibrix) | Kubernetes control plane for LLM inference that routes requests from live engine state to vLLM, SGLang or TensorRT-LLM and handles autoscaling and LoRA adapters. | Apache-2.0 |
-| [CacheRoute](https://github.com/AstraNetLab/CacheRoute) | LLM scheduling framework built on vLLM and LMCache for flexible KV cache reuse across LLM systems. | Apache-2.0 |
-| [GPUStack](https://github.com/gpustack/gpustack) | GPU cluster manager that configures inference engines such as vLLM, SGLang and TensorRT-LLM across clusters, with prefill/decode disaggregation and APIs for LLM, voice, image and video models. | Apache-2.0 |
-| [InfiniStore](https://github.com/bytedance/InfiniStore) | KV store for LLM inference clusters that transfers and reuses KV cache between prefill and decode nodes or acts as an extra cache pool, integrated with vLLM through LMCache. | Apache-2.0 |
-| [KubeAI](https://github.com/kubeai-project/kubeai) | Kubernetes operator that deploys and scales LLM, embedding, reranking and speech-to-text model servers, operating vLLM, Ollama and FasterWhisper. | Apache-2.0 |
-| [kvcached](https://github.com/ovg-project/kvcached) | KV cache library for LLM serving on shared GPUs that gives elastic, demand-driven KV allocation via virtual memory; integrates with vLLM and SGLang. | Apache-2.0 |
-| [LeaderWorkerSet](https://github.com/kubernetes-sigs/lws) | Kubernetes APIs LeaderWorkerSet and DisaggregatedSet for deploying multi-host and disaggregated LLM inference workloads, co-designed with llm-d. | Apache-2.0 |
-| [llm-d](https://github.com/llm-d/llm-d) | Kubernetes serving stack above vLLM and SGLang with prefix-cache-aware routing, tiered KV-cache management and prefill/decode disaggregation. | Apache-2.0 |
-| [llmaz](https://github.com/InftyAI/llmaz) | Alpha inference platform for LLMs on Kubernetes that integrates with inference backends such as vLLM, SGLang and llama.cpp. | Apache-2.0 |
-| [Llumnix (Ray-based v0)](https://github.com/llumnix-project/llumnix-ray) | Multi-instance LLM serving system with a Ray-based architecture for scheduling requests across instances, suited to local deployments and scheduling experiments. | Apache-2.0 |
-| [LMCache](https://github.com/LMCache/LMCache) | KV cache management layer for scalable LLM inference that plugs into LLM serving engines. | Apache-2.0 |
-| [ModelSphere](https://github.com/modelsphere/modelsphere) | LLM inference platform that deploys SGLang and vLLM on Kubernetes across heterogeneous accelerators, with auto scaling, prefill/decode disaggregation and a shared KV cache pool. | Apache-2.0 |
-| [Mooncake](https://github.com/kvcache-ai/Mooncake) | KVCache-centric disaggregated architecture for LLM serving from Moonshot AI, with a transfer engine published on PyPI for CUDA, non-CUDA and NPU builds. | Apache-2.0 |
-| [NVIDIA Dynamo](https://github.com/ai-dynamo/dynamo) | Datacenter-scale orchestration layer that turns SGLang, TensorRT-LLM or vLLM into a multi-node service with KV-aware routing and disaggregated prefill and decode. | Apache-2.0 |
-| [NVIDIA Personal AI Router](https://github.com/NVIDIA/Personal-AI-Router) | Local router that discovers computers on a network, manages their inference engines and sends each request to a suitable node via Ollama, OpenAI and Anthropic APIs. | Apache-2.0 |
-| [OME](https://github.com/ome-projects/ome) | Kubernetes operator for LLM serving that manages models, selects runtimes and deploys engines such as SGLang with prefill-decode disaggregation and multi-node inference. | Apache-2.0 |
-| [Paddler](https://github.com/intentee/paddler) | LLM load balancer and serving platform with a built-in llama.cpp engine, dynamically added agents for autoscaling, request buffering and model swapping. | Apache-2.0 |
-| [ServerlessLLM](https://github.com/ServerlessLLM/ServerlessLLM) | System for deploying multiple LLMs on shared GPUs with fast model loading, run as a cluster with a deploy CLI and a store for torch checkpoints. | Apache-2.0 |
-| [Unified Cache Manager](https://github.com/ModelEngine-Group/unified-cache-management) | KV cache layer between inference engines and storage that manages reuse, placement and movement of cache, including prefill/decode transfer. | MIT |
-| [vLLM Production Stack](https://github.com/vllm-project/production-stack) | Reference implementation of a Kubernetes inference stack on top of vLLM, with request routing, KV cache offloading and a metrics dashboard. | Apache-2.0 |
-
-## Model servers and serving frameworks
-
-General-purpose servers and frameworks that put models from many frameworks behind an API.
+Orkiestracja, routing requestów, disaggregated prefill/decode oraz warstwy KV cache do uruchamiania silników na wielu GPU i węzłach.
 
 | Silnik | Opis | Licencja |
 | --- | --- | --- |
-| [BentoML](https://github.com/bentoml/BentoML) | Python library for building online serving systems and inference APIs for any AI model, with dynamic batching, multi-model pipelines and Docker or Kubernetes deployment. | Apache-2.0 |
-| [BlindAI](https://github.com/mithril-security/blindai) | Server and Python client for querying and deploying AI models inside hardware Trusted Execution Environments to keep inputs confidential; the project is no longer actively maintained. | Apache-2.0 |
-| [DeepDetect](https://github.com/jolibrain/deepdetect) | Deep learning runtime, CLI and REST server for Torch and TensorRT that serves models for images, text, tabular data, time series and segmentation. | LGPL-3.0 |
-| [dl\_inference](https://github.com/wuba/dl_inference) | Inference service from 58.com that serves TensorFlow, PyTorch and Caffe models, including TensorRT-optimized ones, from a model directory with multi-node load balancing and a unified RPC interface. | Apache-2.0 |
-| [Flama](https://github.com/vortico/flama) | Python framework that serves predictive and generative models as production APIs on a Rust-powered core. | Apache-2.0 |
-| [Inference](https://github.com/roboflow/inference) | Self-hosted computer vision inference server with Workflows for cameras and edge devices; enterprise directories and bundled models use separate licenses. | Apache-2.0 |
-| [KServe](https://github.com/kserve/kserve) | Kubernetes platform for serving generative and predictive models from multiple frameworks, with vLLM and llm-d backends and an OpenAI-compatible inference protocol. | Apache-2.0 |
-| [LitServe](https://github.com/Lightning-AI/LitServe) | Minimal Python framework for building custom AI inference servers with control over batching, routing, streaming and multi-GPU autoscaling, usable with any PyTorch model or vLLM. | Apache-2.0 |
-| [MLServer](https://github.com/SeldonIO/MLServer) | Inference server for machine learning models over REST and gRPC, compatible with the KFServing V2 Dataplane, with multi-model serving and parallel inference workers. | Apache-2.0 |
-| [Mosec](https://github.com/mosecorg/mosec) | Model serving framework with a Rust web layer and Python interface, offering dynamic batching and pipelined CPU/GPU stages for any ML framework. | Apache-2.0 |
-| [Multi Model Server](https://github.com/awslabs/multi-model-server) | Archived tool for serving deep learning models trained in any framework over HTTP endpoints, with a server CLI and prebuilt Docker images. | Apache-2.0 |
-| [OpenLLM](https://github.com/bentoml/OpenLLM) | CLI that runs open-source or custom LLMs as OpenAI-compatible API endpoints with a single command, with a built-in chat UI. | Apache-2.0 |
-| [Pinferencia](https://github.com/underneathall/pinferencia) | Python model inference server that serves any model, even a single function, with a few extra lines of code. | Apache-2.0 |
-| [PyTriton](https://github.com/triton-inference-server/pytriton) | Flask/FastAPI-like Python framework for serving models and Python functions through NVIDIA Triton Inference Server. | Apache-2.0 |
-| [Ray Serve](https://github.com/ray-project/ray) | Model serving library built on Ray with model composition, autoscaling and LLM serving APIs; the repository covers all of Ray. | Apache-2.0 |
-| [SIE](https://github.com/superlinked/sie) | Inference server that exposes embedding, retrieval, document conversion, structured output and chat models through one OpenAI-compatible API, with Kubernetes and Helm configs. | Apache-2.0 |
-| [TensorFlow Serving](https://github.com/tensorflow/serving) | Serving system that manages versions of trained models and exposes gRPC and HTTP inference endpoints, with TensorFlow integration and support for other model types. | Apache-2.0 |
-| [TorchServe](https://github.com/pytorch/serve) | Tool for serving and scaling PyTorch models in production; the README states it is no longer actively maintained. | Apache-2.0 |
-| [transformer-deploy](https://github.com/ELS-RD/transformer-deploy) | Command-line tool that optimizes Hugging Face Transformer models and deploys them for production using ONNX Runtime, TensorRT and Triton Inference Server. | Apache-2.0 |
-| [Triton Inference Server](https://github.com/triton-inference-server/server) | Inference server that deploys models from TensorRT, PyTorch, ONNX, OpenVINO, Python and other frameworks on NVIDIA GPUs, x86 and ARM CPUs, or AWS Inferentia. | BSD-3-Clause |
-| [Truss](https://github.com/basetenlabs/truss) | CLI and Python model-serving framework that packages model code and dependencies and serves models built with transformers, diffusers, vLLM, SGLang or TensorRT-LLM. | MIT |
-| [Xinference](https://github.com/xorbitsai/inference) | Distributed inference platform that runs built-in language, vision, embedding, reranking, image, audio and video models on hardware from a laptop to a cluster. | Apache-2.0 |
+| [AI Horde](https://github.com/Haidra-Org/AI-Horde) | Prowadzona przez społeczność usługa, która rozsyła requesty generowania obrazów i tekstu do wolontariackich workerów GPU, z REST API i endpointem zgodnym z OpenAI. | AGPL-3.0 |
+| [AIBrix](https://github.com/vllm-project/aibrix) | Control plane Kubernetes dla inference LLM, który kieruje requesty do vLLM, SGLang lub TensorRT-LLM na podstawie bieżącego stanu silników i obsługuje autoscaling oraz adaptery LoRA. | Apache-2.0 |
+| [CacheRoute](https://github.com/AstraNetLab/CacheRoute) | Framework do schedulingu LLM zbudowany na vLLM i LMCache, umożliwiający elastyczne ponowne wykorzystanie KV cache między systemami LLM. | Apache-2.0 |
+| [GPUStack](https://github.com/gpustack/gpustack) | Menedżer klastrów GPU, który konfiguruje w klastrach silniki inference, takie jak vLLM, SGLang i TensorRT-LLM, z prefill/decode disaggregation i API dla modeli LLM, głosowych, obrazowych i wideo. | Apache-2.0 |
+| [InfiniStore](https://github.com/bytedance/InfiniStore) | KV store dla klastrów inference LLM, który przesyła i ponownie wykorzystuje KV cache między węzłami prefill i decode lub służy jako dodatkowa pula cache, zintegrowany z vLLM przez LMCache. | Apache-2.0 |
+| [KubeAI](https://github.com/kubeai-project/kubeai) | Operator Kubernetes, który wdraża i skaluje serwery modeli LLM, embeddingowych, rerankingowych i speech-to-text, obsługując vLLM, Ollama i FasterWhisper. | Apache-2.0 |
+| [kvcached](https://github.com/ovg-project/kvcached) | Biblioteka KV cache do servingu LLM na współdzielonych GPU, zapewniająca elastyczną alokację KV zależną od zapotrzebowania dzięki pamięci wirtualnej; integruje się z vLLM i SGLang. | Apache-2.0 |
+| [LeaderWorkerSet](https://github.com/kubernetes-sigs/lws) | API Kubernetes LeaderWorkerSet i DisaggregatedSet do wdrażania workloadów inference LLM typu multi-host i disaggregated, projektowane wspólnie z llm-d. | Apache-2.0 |
+| [llm-d](https://github.com/llm-d/llm-d) | Stack do servingu na Kubernetes działający nad vLLM i SGLang, z routingiem uwzględniającym prefix cache, wielopoziomowym zarządzaniem KV cache i prefill/decode disaggregation. | Apache-2.0 |
+| [llmaz](https://github.com/InftyAI/llmaz) | Platforma inference w fazie alfa dla modeli LLM na Kubernetes, integrująca się z backendami inference, takimi jak vLLM, SGLang i llama.cpp. | Apache-2.0 |
+| [Llumnix (Ray-based v0)](https://github.com/llumnix-project/llumnix-ray) | Wieloinstancyjny system servingu LLM z architekturą opartą na Ray do schedulingu requestów między instancjami, nadający się do lokalnych wdrożeń i eksperymentów ze schedulingiem. | Apache-2.0 |
+| [LMCache](https://github.com/LMCache/LMCache) | Warstwa zarządzania KV cache dla skalowalnego inference LLM, którą podłącza się do silników servingu LLM. | Apache-2.0 |
+| [ModelSphere](https://github.com/modelsphere/modelsphere) | Platforma inference LLM, która wdraża SGLang i vLLM na Kubernetes, na heterogenicznych akceleratorach, z autoscalingiem, prefill/decode disaggregation i współdzieloną pulą KV cache. | Apache-2.0 |
+| [Mooncake](https://github.com/kvcache-ai/Mooncake) | Architektura servingu LLM typu disaggregated od Moonshot AI, zbudowana wokół KVCache, z transfer engine opublikowanym na PyPI w buildach dla CUDA, bez CUDA i dla NPU. | Apache-2.0 |
+| [NVIDIA Dynamo](https://github.com/ai-dynamo/dynamo) | Warstwa orkiestracji w skali centrum danych, która zamienia SGLang, TensorRT-LLM lub vLLM w usługę wielowęzłową z routingiem uwzględniającym KV cache i disaggregated prefill and decode. | Apache-2.0 |
+| [NVIDIA Personal AI Router](https://github.com/NVIDIA/Personal-AI-Router) | Lokalny router, który wykrywa komputery w sieci, zarządza ich silnikami inference i kieruje każdy request do odpowiedniego węzła przez API Ollama, OpenAI i Anthropic. | Apache-2.0 |
+| [OME](https://github.com/ome-projects/ome) | Operator Kubernetes do servingu LLM, który zarządza modelami, dobiera runtime'y i wdraża silniki, takie jak SGLang, z prefill-decode disaggregation i inference na wielu węzłach. | Apache-2.0 |
+| [Paddler](https://github.com/intentee/paddler) | Load balancer i platforma servingu LLM z wbudowanym silnikiem llama.cpp, dynamicznie dodawanymi agentami do autoscalingu, buforowaniem requestów i podmianą modeli. | Apache-2.0 |
+| [ServerlessLLM](https://github.com/ServerlessLLM/ServerlessLLM) | System do wdrażania wielu modeli LLM na współdzielonych GPU z szybkim ładowaniem modeli, działający jako klaster z CLI do deployu i magazynem checkpointów torch. | Apache-2.0 |
+| [Unified Cache Manager](https://github.com/ModelEngine-Group/unified-cache-management) | Warstwa KV cache, która między silnikami inference a pamięcią masową zarządza ponownym użyciem, rozmieszczeniem i przenoszeniem cache, w tym transferem prefill/decode. | MIT |
+| [vLLM Production Stack](https://github.com/vllm-project/production-stack) | Referencyjna implementacja stacku inference na Kubernetes opartego na vLLM, z routingiem requestów, offloadingiem KV cache i dashboardem metryk. | Apache-2.0 |
 
-## General-purpose inference runtimes
+## Serwery modeli i frameworki do servingu
 
-Run trained neural networks from formats such as ONNX and TFLite on servers, PCs and edge devices.
-
-| Silnik | Opis | Licencja |
-| --- | --- | --- |
-| [Adlik](https://github.com/Adlik/Adlik) | End-to-end framework that compiles deep learning models and deploys them with an inference engine in cloud containers and on embedded devices. | Apache-2.0 |
-| [Anakin](https://github.com/PaddlePaddle/Anakin) | Cross-platform inference engine from Baidu for neural networks on GPU, x86 and ARM, with graph fusion, memory reuse and NVIDIA TensorRT integration; the repository is archived. | Apache-2.0 |
-| [Bolt](https://github.com/huawei-noah/bolt) | Light-weight deep learning library for deploying neural networks, automating the deployment pipeline across heterogeneous devices. | MIT |
-| [FlashRT](https://github.com/flashrt-project/FlashRT) | Realtime inference engine for small-batch latency-sensitive workloads such as robot policies and driving models, with CUDA, HIP and AscendC backends. | Apache-2.0 |
-| [frugally-deep](https://github.com/Dobiasd/frugally-deep) | Header-only C++ library that runs Keras models for inference without linking TensorFlow. | MIT |
-| [InfiniTensor](https://github.com/InfiniTensor/InfiniTensor) | Runtime that imports ONNX computation graphs and executes them on a native CPU runtime or on accelerators through InfiniOps and InfiniRT. | Apache-2.0 |
-| [LiteRT](https://github.com/google-ai-edge/LiteRT) | Google's on-device runtime for ML and GenAI on edge platforms with GPU and NPU acceleration, successor to TensorFlow Lite. | Apache-2.0 |
-| [Msnhnet](https://github.com/msnh2012/Msnhnet) | C++ mini inference framework inspired by darknet and PyTorch, with optional OpenBLAS and support for Windows, Linux and macOS. | MIT |
-| [ncnn](https://github.com/Tencent/ncnn) | Neural network inference framework for mobile, embedded and desktop with CPU and Vulkan GPU backends and pnnx for converting PyTorch and ONNX models. | BSD-3-Clause |
-| [Neuropod](https://github.com/uber/neuropod) | Library with a uniform interface for running deep learning models from TensorFlow, PyTorch, TorchScript, Keras and Ludwig in C++ and Python. | Apache-2.0 |
-| [nndeploy](https://github.com/nndeploy/nndeploy) | AI deployment framework with visual workflows that integrates 13 inference frameworks for desktop, mobile and edge devices. | Apache-2.0 |
-| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | Cross-platform inference and training accelerator for ONNX models, with execution providers for CPUs, GPUs and NPUs and bindings for many languages. **Repozytorium niedostępne:** Microsoft made its ONNX Runtime repositories private around 2026-11-18 while investigating malicious content. | MIT |
-| [onnx-go](https://github.com/oramasearch/onnx-go) | Go library that decodes ONNX models into a computation backend such as Gorgonia so they can be run from Go code. | MIT |
-| [OpenVINO](https://github.com/openvinotoolkit/openvino) | Toolkit for optimizing and deploying deep learning inference for models from PyTorch, TensorFlow, ONNX and other frameworks on x86 and ARM CPUs, Intel GPUs and AI accelerators. | Apache-2.0 |
-| [PPLNN](https://github.com/OpenPPL/ppl.nn) | Deep-learning inference engine from OpenPPL that runs ONNX models and includes LLM features. | Apache-2.0 |
-| [RTen](https://github.com/robertknight/rten) | Machine learning runtime written in Rust that runs ONNX models trained in frameworks such as PyTorch. | Apache-2.0 |
-| [RTNeural](https://github.com/jatinchowdhury18/RTNeural) | Lightweight C++ neural network inference engine designed for real-time systems, especially real-time audio processing. | BSD-3-Clause |
-| [TNN](https://github.com/Tencent/TNN) | Neural network inference framework from Tencent Youtu Lab for mobile, desktop and server, with ARM, OpenCL, Metal, NPU, X86 and CUDA backends. | BSD-3-Clause |
-| [tract](https://github.com/sonos/tract) | Rust inference engine that loads ONNX and NNEF models and runs them on embedded ARM CPUs, NVIDIA and Apple GPUs, WebAssembly and desktop systems. | Apache-2.0 OR MIT |
-| [TurboTransformers](https://github.com/Tencent/TurboTransformers) | Runtime for transformer encoder and decoder inference on CPU and GPU with Python and C++ APIs, variable-length inputs and smart batching. | BSD-3-Clause |
-| [Wonnx](https://github.com/webonnx/wonnx) | GPU-accelerated ONNX inference runtime written in Rust that runs natively through Vulkan, Metal and DX12 and on the web; the repository is archived. | Apache-2.0 |
-
-## Inference compilers
-
-Compile models into optimized code or kernels for a target device.
+Uniwersalne serwery i frameworki, które udostępniają przez API modele z wielu frameworków.
 
 | Silnik | Opis | Licencja |
 | --- | --- | --- |
-| [AITemplate](https://github.com/facebookincubator/AITemplate) | Python framework that renders neural networks into CUDA or HIP C++ code for inference on NVIDIA and AMD GPUs, compiling each model into a self-contained binary. | Apache-2.0 |
-| [Apache TVM](https://github.com/apache/tvm) | Open machine learning compilation framework that optimizes models and generates code for CPUs, GPUs and other accelerators. | Apache-2.0 |
-| [BladeDISC](https://github.com/alibaba/BladeDISC) | Dynamic shape compiler for machine learning workloads with TensorFlow and PyTorch front ends. | Apache-2.0 |
-| [Buddy MLIR](https://github.com/buddy-compiler/buddy-mlir) | MLIR-based compiler framework bridging domain-specific languages to domain-specific architectures. | Apache-2.0 |
-| [Hidet](https://github.com/hidet-org/hidet) | Python deep learning compiler that compiles PyTorch and ONNX models end to end into CUDA kernels, targeting inference on NVIDIA GPUs. | Apache-2.0 |
-| [hls4ml](https://github.com/fastmachinelearning/hls4ml) | Python package that translates trained machine learning models into FPGA firmware through high-level synthesis for ultra-low-latency inference. | Apache-2.0 |
-| [Hummingbird](https://github.com/microsoft/hummingbird) | Library that compiles trained traditional ML models (scikit-learn, LightGBM, XGBoost) into tensor computations for PyTorch, ONNX or TVM execution. | MIT |
-| [IREE](https://github.com/iree-org/iree) | MLIR-based end-to-end compiler and runtime that lowers ML models to a unified IR for datacenter, mobile and edge deployment. | Apache-2.0 WITH LLVM-exception |
-| [Luminal](https://github.com/luminal-ai/luminal) | General-purpose inference compiler written in Rust, with a reference runtime. | Apache-2.0 |
-| [MagiCompiler](https://github.com/SandAI-org/MagiCompiler) | Compiler and runtime framework on top of torch.compile that does whole-graph compilation for multi-modality inference and FSDP-aware training. | Apache-2.0 |
-| [nGraph](https://github.com/NervanaSystems/ngraph) | Archived graph library for running models from popular frameworks with Python wheels; development moved to OpenVINO. Następca: [OpenVINO](https://github.com/openvinotoolkit/openvino). | Apache-2.0 |
-| [ONNX-MLIR](https://github.com/onnx/onnx-mlir) | Compiler that lowers ONNX graphs through MLIR to LLVM bytecode and C or Java libraries, with Python, C, C++ and Java runtimes and support for IBM Telum accelerators. | Apache-2.0 |
-| [Timber](https://github.com/kossisoroyce/timber) | Ahead-of-time compiler that turns XGBoost, LightGBM, scikit-learn, CatBoost and ONNX tree and linear models into native C99 inference code. | Apache-2.0 |
-| [Torch-TensorRT](https://github.com/pytorch/TensorRT) | Compiler that brings NVIDIA TensorRT to PyTorch, usable through torch.compile or as a model export path for NVIDIA GPUs. | BSD-3-Clause |
-| [XLA](https://github.com/openxla/xla) | Machine learning compiler that optimizes models from PyTorch, TensorFlow and JAX for execution on GPUs, CPUs and ML accelerators. | Apache-2.0 |
+| [BentoML](https://github.com/bentoml/BentoML) | Biblioteka w Pythonie do budowania systemów servingu online i API inference dla dowolnych modeli AI, z dynamicznym batchingiem, pipeline'ami wielomodelowymi i wdrażaniem na Docker lub Kubernetes. | Apache-2.0 |
+| [BlindAI](https://github.com/mithril-security/blindai) | Serwer i klient w Pythonie do odpytywania i wdrażania modeli AI w sprzętowych Trusted Execution Environments, by zachować poufność danych wejściowych; projekt nie jest już aktywnie utrzymywany. | Apache-2.0 |
+| [DeepDetect](https://github.com/jolibrain/deepdetect) | Runtime do deep learningu, CLI i serwer REST dla Torch i TensorRT, serwujący modele do obrazów, tekstu, danych tabelarycznych, szeregów czasowych i segmentacji. | LGPL-3.0 |
+| [dl\_inference](https://github.com/wuba/dl_inference) | Usługa inference od 58.com serwująca modele TensorFlow, PyTorch i Caffe, w tym zoptymalizowane w TensorRT, z katalogu modeli, z wielowęzłowym load balancingiem i ujednoliconym interfejsem RPC. | Apache-2.0 |
+| [Flama](https://github.com/vortico/flama) | Framework w Pythonie, który serwuje modele predykcyjne i generatywne jako produkcyjne API na rdzeniu w Rust. | Apache-2.0 |
+| [Inference](https://github.com/roboflow/inference) | Self-hostowany serwer inference do computer vision z Workflows dla kamer i urządzeń edge; katalogi enterprise i dołączone modele mają osobne licencje. | Apache-2.0 |
+| [KServe](https://github.com/kserve/kserve) | Platforma na Kubernetes do servingu modeli generatywnych i predykcyjnych z wielu frameworków, z backendami vLLM i llm-d oraz protokołem inference zgodnym z OpenAI. | Apache-2.0 |
+| [LitServe](https://github.com/Lightning-AI/LitServe) | Minimalny framework w Pythonie do budowy własnych serwerów inference AI z kontrolą nad batchingiem, routingiem, streamingiem i autoscalingiem multi-GPU, działający z dowolnym modelem PyTorch lub vLLM. | Apache-2.0 |
+| [MLServer](https://github.com/SeldonIO/MLServer) | Serwer inference dla modeli uczenia maszynowego przez REST i gRPC, zgodny z KFServing V2 Dataplane, z servingiem wielu modeli i równoległymi workerami inference. | Apache-2.0 |
+| [Mosec](https://github.com/mosecorg/mosec) | Framework do servingu modeli z warstwą webową w Rust i interfejsem w Pythonie, oferujący dynamiczny batching i etapy CPU/GPU w pipeline dla dowolnego frameworka ML. | Apache-2.0 |
+| [Multi Model Server](https://github.com/awslabs/multi-model-server) | Zarchiwizowane narzędzie do servingu modeli deep learning wytrenowanych w dowolnym frameworku przez endpointy HTTP, z CLI serwera i gotowymi obrazami Docker. | Apache-2.0 |
+| [OpenLLM](https://github.com/bentoml/OpenLLM) | CLI, które jedną komendą uruchamia otwarte lub własne modele LLM jako endpointy API zgodne z OpenAI, z wbudowanym UI do czatu. | Apache-2.0 |
+| [Pinferencia](https://github.com/underneathall/pinferencia) | Serwer inference modeli w Pythonie, który serwuje dowolny model, nawet pojedynczą funkcję, za pomocą kilku dodatkowych linii kodu. | Apache-2.0 |
+| [PyTriton](https://github.com/triton-inference-server/pytriton) | Framework w Pythonie w stylu Flask/FastAPI do servingu modeli i funkcji Pythona przez NVIDIA Triton Inference Server. | Apache-2.0 |
+| [Ray Serve](https://github.com/ray-project/ray) | Biblioteka do servingu modeli zbudowana na Ray, z kompozycją modeli, autoscalingiem i API do servingu LLM; repozytorium obejmuje cały Ray. | Apache-2.0 |
+| [SIE](https://github.com/superlinked/sie) | Serwer inference, który udostępnia modele do embeddingów, retrievalu, konwersji dokumentów, structured output i czatu przez jedno API zgodne z OpenAI, z konfiguracjami Kubernetes i Helm. | Apache-2.0 |
+| [TensorFlow Serving](https://github.com/tensorflow/serving) | System servingu, który zarządza wersjami wytrenowanych modeli i udostępnia endpointy inference gRPC i HTTP, z integracją z TensorFlow i obsługą innych typów modeli. | Apache-2.0 |
+| [TorchServe](https://github.com/pytorch/serve) | Narzędzie do servingu i skalowania modeli PyTorch na produkcji; według README nie jest już aktywnie utrzymywane. | Apache-2.0 |
+| [transformer-deploy](https://github.com/ELS-RD/transformer-deploy) | Narzędzie wiersza poleceń, które optymalizuje modele Hugging Face Transformer i wdraża je na produkcję z użyciem ONNX Runtime, TensorRT i Triton Inference Server. | Apache-2.0 |
+| [Triton Inference Server](https://github.com/triton-inference-server/server) | Serwer inference, który wdraża modele z TensorRT, PyTorch, ONNX, OpenVINO, Python i innych frameworków na GPU NVIDIA, CPU x86 i ARM lub AWS Inferentia. | BSD-3-Clause |
+| [Truss](https://github.com/basetenlabs/truss) | CLI i framework do servingu modeli w Pythonie, który pakuje kod modelu i zależności oraz serwuje modele zbudowane z użyciem transformers, diffusers, vLLM, SGLang lub TensorRT-LLM. | MIT |
+| [Xinference](https://github.com/xorbitsai/inference) | Rozproszona platforma inference, która uruchamia wbudowane modele językowe, wizyjne, embeddingowe, rerankingowe, obrazowe, audio i wideo na sprzęcie od laptopa po klaster. | Apache-2.0 |
 
-## Speech and audio
+## Uniwersalne runtime'y inference
 
-Engines for speech recognition, text-to-speech and other audio models.
-
-| Silnik | Opis | Licencja |
-| --- | --- | --- |
-| [Argmax Open-Source SDK](https://github.com/argmaxinc/argmax-oss-swift) | Swift SDK of on-device inference frameworks: WhisperKit for speech-to-text, SpeakerKit for speaker diarization and TTSKit for text-to-speech. | MIT |
-| [audio.cpp](https://github.com/0xShug0/audio.cpp) | C++ audio inference framework built on ggml that runs TTS, ASR, music generation, voice cloning and other audio models locally through a CLI, server API and WebUI. | Apache-2.0 |
-| [bark.cpp](https://github.com/PABannier/bark.cpp) | Plain C/C++ inference of Suno's Bark text-to-speech model with AVX support and CPU and GPU backends, built on ggml. | MIT |
-| [Coqui STT](https://github.com/coqui-ai/STT) | Speech-to-text toolkit for training and deploying models across platforms, with pre-trained models; no longer actively maintained. | MPL-2.0 |
-| [Coqui TTS](https://github.com/coqui-ai/TTS) | Text-to-speech library with pretrained models in 1100+ languages and XTTS streaming, plus tools for training and fine-tuning. | MPL-2.0 |
-| [DeepSpeech](https://github.com/mozilla/DeepSpeech) | Open-source speech-to-text engine based on Baidu's Deep Speech paper and TensorFlow; the project is discontinued. | MPL-2.0 |
-| [DragonianVoice](https://github.com/PriesiaMioShirakana/DragonianVoice) | ONNX-based C and C++ inference framework for TTS, singing voice conversion and singing voice synthesis models such as VITS, RVC and DiffSinger. | AGPL-3.0 |
-| [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | Reimplementation of OpenAI's Whisper speech recognition on the CTranslate2 engine, with 8-bit quantization on CPU and GPU. | MIT |
-| [FluidAudio](https://github.com/FluidInference/FluidAudio) | Swift SDK for local audio AI on Apple devices, running Core ML models for transcription, text-to-speech, voice activity detection and speaker diarization on the Neural Engine. | Apache-2.0 |
-| [FunASR](https://github.com/modelscope/FunASR) | Speech recognition toolkit for offline, streaming and edge deployment, with VAD, punctuation, speaker pipelines and OpenAI-compatible serving. | MIT |
-| [GENIE](https://github.com/High-Logic/Genie-TTS) | Inference engine for GPT-SoVITS text-to-speech (V2 and V2ProPlus) with ONNX model conversion and an API server, running on CPU. | MIT |
-| [IndexTTS-vLLM](https://github.com/Ksuriuri/index-tts-vllm) | Reimplements the IndexTTS GPT model inference with vLLM for faster text-to-speech, with IndexTTS2 web UI and API support. | Apache-2.0 |
-| [Izwi](https://github.com/izwi-ai/izwi) | Runs speech recognition, text-to-speech, voice chat and chat models locally, with a desktop app, web UI, CLI and an OpenAI-compatible server. | Apache-2.0 |
-| [Julius](https://github.com/julius-speech/julius) | Large vocabulary continuous speech recognition decoder using word N-gram language models and HMM acoustic models, for Linux, Windows, Mac and Android. | BSD-3-Clause |
-| [MaryTTS](https://github.com/marytts/marytts) | Multilingual client-server text-to-speech platform written in pure Java. | LGPL-3.0 |
-| [MLX-Audio](https://github.com/Neywa-Labs/mlx-audio) | Library for running text-to-speech, speech-to-text, speech-to-speech, music generation and video-to-audio models on Apple Silicon using MLX. | MIT |
-| [MLXAudio](https://github.com/Neywa-Labs/mlx-audio-swift) | Modular Swift SDK for audio models on Apple Silicon using MLX, including text-to-speech, speech-to-text and audio codec models. | MIT |
-| [Moonshine Voice](https://github.com/moonshine-ai/moonshine) | On-device speech-to-text and text-to-speech toolkit with Python, JavaScript/WASM, iOS, Android, desktop and Raspberry Pi libraries; some non-English models are non-commercial. | MIT |
-| [OuteTTS](https://github.com/edwko/OuteTTS) | Python interface for running OuteTTS text-to-speech models with several inference backends. | Apache-2.0 |
-| [parakeet.cpp](https://github.com/Frikallo/parakeet.cpp) | C++ speech recognition engine for NVIDIA Parakeet models, built on the axiom tensor library with Metal GPU acceleration. | MIT |
-| [Phonon](https://github.com/fermionresearch/phonon) | Speech recognition engine that runs Phonon models on Apple silicon via MLX, on CPUs and on NVIDIA GPUs, with a CLI, live microphone mode and OpenAI-compatible server. | Apache-2.0 |
-| [Piper](https://github.com/OHF-Voice/piper1-gpl) | Fast, local neural text-to-speech engine that embeds espeak-ng for phonemization, installable as the piper-tts Python package. | GPL-3.0 |
-| [Piper (rhasspy)](https://github.com/rhasspy/piper) | Original fast, local neural text-to-speech system. Następca: [Piper](https://github.com/OHF-Voice/piper1-gpl). | MIT |
-| [PocketSphinx](https://github.com/cmusphinx/pocketsphinx) | Small speaker-independent continuous speech recognition engine from Carnegie Mellon University, built with CMake for Linux and Windows. | BSD-2-Clause |
-| [pocketsphinx-go](https://github.com/xlab/pocketsphinx-go) | Go bindings for the CMU PocketSphinx speech recognition engine. | MIT |
-| [Rapid ASR](https://github.com/RapidAI/RapidASR) | Cross-platform Paraformer speech recognition converted for ONNX Runtime. Następca: [FunASR](https://github.com/modelscope/FunASR). | MIT |
-| [sherpa](https://github.com/k2-fsa/sherpa) | Speech-to-text inference framework on PyTorch for transducer and CTC models, with C++ and Python APIs. | Apache-2.0 |
-| [sherpa-ncnn](https://github.com/k2-fsa/sherpa-ncnn) | Real-time speech recognition and voice activity detection with next-gen Kaldi on ncnn, offline, on all platforms ncnn supports. | Apache-2.0 |
-| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | Speech toolkit for recognition, synthesis, speaker diarization, VAD, enhancement and source separation that runs on Android, iOS, Windows, macOS, Linux and HarmonyOS. | Apache-2.0 |
-| [Speaches](https://github.com/speaches-ai/speaches) | OpenAI API-compatible server for streaming transcription, translation and speech generation, using faster-whisper for speech-to-text. | MIT |
-| [Speech Swift](https://github.com/soniqo/speech-swift) | Swift package for on-device speech recognition, synthesis and understanding on Apple Silicon using MLX Swift and CoreML; some bundled model weights are non-commercial. | Apache-2.0 |
-| [speech.cpp](https://github.com/nyosegawa/speech.cpp) | C++ command and library on ggml for speech synthesis, speech recognition, voice activity detection and speaker diarization on CPU, Metal and Vulkan. | MIT |
-| [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) | C/C++ speech-to-text library that runs 16 model families from GGUF files on the ggml runtime, with Metal, Vulkan, CUDA and CPU backends. | MIT |
-| [Useful Transformers](https://github.com/moonshine-ai/useful-transformers) | Library for running Transformer models on low-cost edge processors, with an initial implementation of OpenAI Whisper transcription on the Rockchip RK3588 NPU. | GPL-3.0 |
-| [Vosk](https://github.com/alphacep/vosk-api) | Offline speech recognition toolkit with small models for 20+ languages, a streaming API and bindings for Python, Java, Node.js, C#, Rust, Go and others. | Apache-2.0 |
-| [Voxtral Mini 4B Realtime (Rust)](https://github.com/TrevorS/voxtral-mini-realtime-rs) | Pure Rust implementation of Mistral's Voxtral Mini 4B Realtime for streaming speech recognition and text-to-speech, running natively and in the browser. | Apache-2.0 |
-| [WeNet](https://github.com/wenet-e2e/wenet) | End-to-end speech recognition toolkit with a Python package and a runtime for production deployment. | Apache-2.0 |
-| [Whisper (Const-me)](https://github.com/Const-me/Whisper) | Windows port of whisper.cpp with GPU-accelerated Whisper speech recognition via Direct3D; unmaintained since 2023. | MPL-2.0 |
-| [Whisper ASR Webservice](https://github.com/ahmetoner/whisper-asr-webservice) | Self-hosted REST API in Docker for speech recognition, translation and language identification with Whisper, Faster Whisper and WhisperX engines on CPU or NVIDIA GPU. | MIT |
-| [Whisper JAX](https://github.com/sanchit-gandhi/whisper-jax) | JAX implementation of OpenAI Whisper for CPU, GPU and TPU, runnable standalone or as an inference endpoint. | Apache-2.0 |
-| [Whisper Turbo](https://github.com/FL33TW00D/whisper-turbo) | Cross-platform Whisper implementation that runs client-side in the browser or in Electron apps on WebGPU, built on the Ratchet Rust library. | Apache-2.0 |
-| [whisper.cpp](https://github.com/ggml-org/whisper.cpp) | Dependency-free C/C++ inference of OpenAI's Whisper speech recognition model, optimized for Apple silicon, x86 and GPUs. | MIT |
-| [WhisperLive](https://github.com/collabora/WhisperLive) | Real-time transcription server and client based on OpenAI Whisper, for live microphone audio and recorded files. | MIT |
-| [WhisperLiveKit](https://github.com/QuentinFuxa/WhisperLiveKit) | Local real-time speech-to-text with streaming ASR, speaker diarization and translation, serving OpenAI- and Deepgram-compatible APIs. | Apache-2.0 |
-| [WhisperS2T](https://github.com/shashikg/WhisperS2T) | Speech-to-text pipeline for Whisper models with multiple inference backends including CTranslate2 and TensorRT-LLM, plus transcript export to txt, json, tsv, srt and vtt. | MIT |
-| [WhisperX](https://github.com/m-bain/whisperX) | Speech recognition pipeline on faster-whisper with batched inference, word-level timestamps from wav2vec2 alignment and speaker diarization. | BSD-2-Clause |
-| [Willow Inference Server](https://github.com/toverainc/willow-inference-server) | Self-hosted inference server for Whisper speech recognition, text-to-speech and LLMs on CUDA GPUs or CPU, reachable over REST, WebRTC and WebSockets. | Apache-2.0 |
-| [xn-ptts](https://github.com/gradium-ai/xn-ptts) | Rust text-to-speech runtime for the Phonon model that runs on phones, laptops, browsers and local services without PyTorch. | Apache-2.0 |
-
-## Image and video generation
-
-Engines for diffusion and other image and video generation models.
+Uruchamiają wytrenowane sieci neuronowe z formatów takich jak ONNX i TFLite na serwerach, komputerach PC i urządzeniach edge.
 
 | Silnik | Opis | Licencja |
 | --- | --- | --- |
-| [ADI](https://github.com/Windsander/ADI-Stable-Diffusion) | C++17 library and CLI that runs Stable Diffusion, SD3.5, FLUX and SVD ONNX models through ONNXRuntime without Python at inference time. | GPL-3.0 |
-| [Cache-DiT](https://github.com/vipshop/cache-dit) | PyTorch-native inference engine for diffusion transformers with caching, parallelism, quantization and CPU offload. | Apache-2.0 |
-| [ComfyUI](https://github.com/Comfy-Org/ComfyUI) | Node-graph engine and GUI for running diffusion models locally for image, video, 3D and audio generation, with weight streaming for low-VRAM GPUs. | GPL-3.0 |
-| [Diffusers](https://github.com/huggingface/diffusers) | Library of pretrained diffusion pipelines for generating images, audio and 3D molecular structures, with interchangeable noise schedulers and few-line inference. | Apache-2.0 |
-| [DistriFusion](https://github.com/mit-han-lab/distrifuser) | Research code for a training-free method that runs diffusion model inference in parallel across multiple GPUs for high-resolution images. | MIT |
-| [FastVideo](https://github.com/hao-ai-lab/FastVideo) | Unified post-training and real-time inference framework for video generation, supporting full and LoRA finetuning, distillation and sparse attention. | Apache-2.0 |
-| [h3-metal](https://github.com/antirez/h3.c) | Native Metal inference for the MiniMax-H3 model on Apple Silicon, supporting prompt-to-video/audio and first/last-frame conditioning. | MIT |
-| [InvokeAI](https://github.com/invoke-ai/InvokeAI) | Creative engine and web UI for generating images with diffusion models locally, with workflows and node-based pipelines. | Apache-2.0 |
-| [LightX2V](https://github.com/ModelTC/LightX2V) | Inference framework for image, video and multimodal models covering generation, editing, restoration and super-resolution. | Apache-2.0 |
-| [Maple Diffusion](https://github.com/madebyollin/maple-diffusion) | Swift implementation that runs Stable Diffusion locally on macOS and iOS using MPSGraph instead of Python. | MIT |
-| [MFLUX](https://github.com/mflux-community/mflux) | Line-by-line MLX ports of generative image models from Hugging Face Diffusers and Transformers that run locally on Macs. | MIT |
-| [MLX-Video](https://github.com/Blaizzy/mlx-video) | Python package for inference and finetuning of image, video and audio generation models on Macs using MLX. | MIT |
-| [Mochi Diffusion](https://github.com/MochiDiffusion/MochiDiffusion) | Native macOS app that generates images locally and offline using Apple's Core ML Stable Diffusion implementation. | GPL-3.0 |
-| [Native Diffusion](https://github.com/mortenjust/native-diffusion) | Swift package that runs Stable Diffusion locally on macOS and iOS with MPSGraph, adding image-to-image generation to the Maple Diffusion pipeline. | MIT |
-| [Nunchaku](https://github.com/nunchux-ai/nunchaku) | Inference engine for 4-bit quantized diffusion models based on SVDQuant, with Python APIs and ComfyUI nodes with LoRA support. | Apache-2.0 |
-| [OneDiff](https://github.com/siliconflow/onediff) | Acceleration library for diffusion models with PyTorch compilation tools and optimized GPU kernels, integrating with Hugging Face diffusers and ComfyUI. | Apache-2.0 |
-| [SD.Next](https://github.com/vladmandic/sdnext) | Web interface that runs diffusion models for image and video generation and editing on NVIDIA, AMD, Intel, Apple Silicon or CPU setups. | Apache-2.0 |
-| [Stable Diffusion web UI](https://github.com/AUTOMATIC1111/stable-diffusion-webui) | Gradio web interface for running Stable Diffusion locally, with txt2img, img2img, inpainting, outpainting and extension support. | AGPL-3.0 |
-| [Stable Diffusion-NCNN](https://github.com/EdVince/Stable-Diffusion-NCNN) | C++ implementation of Stable Diffusion on the ncnn framework that supports text-to-image and image-to-image. | BSD-3-Clause |
-| [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) | Pure C/C++ inference for diffusion models such as Stable Diffusion, Flux and Wan. | MIT |
-| [TurboDiffusion](https://github.com/thu-ml/TurboDiffusion) | Research framework that accelerates video diffusion generation with sparse-linear attention and step distillation, with checkpoints for Wan models. | Apache-2.0 |
-| [Web Stable Diffusion](https://github.com/mlc-ai/web-stable-diffusion) | Research prototype that runs Stable Diffusion entirely in the browser with no server support. | Apache-2.0 |
-| [WorldFoundry](https://github.com/OpenEnvision/WorldFoundry) | Inference and evaluation framework that runs many world models, including video generation, through one CLI, Python API and browser workspace. | Apache-2.0 |
-| [xDiT](https://github.com/xdit-project/xDiT) | Inference engine for image, video and audiovisual diffusion transformers on one or more devices, with a CLI that configures parallel execution. | Apache-2.0 |
+| [Adlik](https://github.com/Adlik/Adlik) | Framework end-to-end, który kompiluje modele deep learning i wdraża je z silnikiem inference w kontenerach w chmurze i na urządzeniach embedded. | Apache-2.0 |
+| [Anakin](https://github.com/PaddlePaddle/Anakin) | Wieloplatformowy silnik inference od Baidu dla sieci neuronowych na GPU, x86 i ARM, z fuzją grafu, ponownym użyciem pamięci i integracją NVIDIA TensorRT; repozytorium jest zarchiwizowane. | Apache-2.0 |
+| [Bolt](https://github.com/huawei-noah/bolt) | Lekka biblioteka deep learning do wdrażania sieci neuronowych, automatyzująca pipeline wdrożeniowy na heterogenicznych urządzeniach. | MIT |
+| [FlashRT](https://github.com/flashrt-project/FlashRT) | Silnik inference czasu rzeczywistego dla workloadów z małym batchem wrażliwych na latency, takich jak polityki robotów i modele do prowadzenia pojazdów, z backendami CUDA, HIP i AscendC. | Apache-2.0 |
+| [frugally-deep](https://github.com/Dobiasd/frugally-deep) | Biblioteka C++ typu header-only, która wykonuje inference modeli Keras bez linkowania TensorFlow. | MIT |
+| [InfiniTensor](https://github.com/InfiniTensor/InfiniTensor) | Runtime, który importuje grafy obliczeniowe ONNX i wykonuje je na natywnym runtime CPU lub na akceleratorach przez InfiniOps i InfiniRT. | Apache-2.0 |
+| [LiteRT](https://github.com/google-ai-edge/LiteRT) | Runtime od Google do ML i GenAI na urządzeniu, na platformach edge z akceleracją GPU i NPU; następca TensorFlow Lite. | Apache-2.0 |
+| [Msnhnet](https://github.com/msnh2012/Msnhnet) | Mini framework inference w C++ inspirowany przez darknet i PyTorch, z opcjonalnym OpenBLAS i obsługą systemów Windows, Linux i macOS. | MIT |
+| [ncnn](https://github.com/Tencent/ncnn) | Framework inference sieci neuronowych na platformy mobilne, embedded i desktopowe, z backendami CPU i Vulkan GPU oraz pnnx do konwersji modeli PyTorch i ONNX. | BSD-3-Clause |
+| [Neuropod](https://github.com/uber/neuropod) | Biblioteka z jednolitym interfejsem do uruchamiania modeli deep learning z TensorFlow, PyTorch, TorchScript, Keras i Ludwig w C++ i Pythonie. | Apache-2.0 |
+| [nndeploy](https://github.com/nndeploy/nndeploy) | Framework do wdrażania AI z wizualnymi workflowami, który integruje 13 frameworków inference dla urządzeń desktopowych, mobilnych i edge. | Apache-2.0 |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | Wieloplatformowy akcelerator inference i treningu dla modeli ONNX, z execution providerami dla CPU, GPU i NPU oraz bindingami dla wielu języków. **Repozytorium niedostępne:** Microsoft około 2026-11-18 zmienił swoje repozytoria ONNX Runtime na prywatne w trakcie badania złośliwej zawartości. | MIT |
+| [onnx-go](https://github.com/oramasearch/onnx-go) | Biblioteka w Go, która dekoduje modele ONNX do backendu obliczeniowego, takiego jak Gorgonia, aby można je było uruchamiać z kodu w Go. | MIT |
+| [OpenVINO](https://github.com/openvinotoolkit/openvino) | Toolkit do optymalizacji i wdrażania inference deep learning dla modeli z PyTorch, TensorFlow, ONNX i innych frameworków na CPU x86 i ARM, GPU Intel i akceleratorach AI. | Apache-2.0 |
+| [PPLNN](https://github.com/OpenPPL/ppl.nn) | Silnik inference deep learning od OpenPPL, który uruchamia modele ONNX i zawiera funkcje dla LLM. | Apache-2.0 |
+| [RTen](https://github.com/robertknight/rten) | Runtime uczenia maszynowego napisany w Rust, który uruchamia modele ONNX wytrenowane we frameworkach takich jak PyTorch. | Apache-2.0 |
+| [RTNeural](https://github.com/jatinchowdhury18/RTNeural) | Lekki silnik inference sieci neuronowych w C++, zaprojektowany dla systemów czasu rzeczywistego, zwłaszcza do przetwarzania audio w czasie rzeczywistym. | BSD-3-Clause |
+| [TNN](https://github.com/Tencent/TNN) | Framework inference sieci neuronowych od Tencent Youtu Lab na platformy mobilne, desktopowe i serwerowe, z backendami ARM, OpenCL, Metal, NPU, X86 i CUDA. | BSD-3-Clause |
+| [tract](https://github.com/sonos/tract) | Silnik inference napisany w Rust, który ładuje modele ONNX i NNEF i uruchamia je na CPU ARM klasy embedded, GPU NVIDIA i Apple, WebAssembly i systemach desktopowych. | Apache-2.0 OR MIT |
+| [TurboTransformers](https://github.com/Tencent/TurboTransformers) | Runtime do inference enkoderów i dekoderów transformerowych na CPU i GPU, z API w Pythonie i C++, wejściami o zmiennej długości i smart batchingiem. | BSD-3-Clause |
+| [Wonnx](https://github.com/webonnx/wonnx) | Runtime inference ONNX z akceleracją GPU, napisany w Rust, działający natywnie przez Vulkan, Metal i DX12 oraz w przeglądarce; repozytorium jest zarchiwizowane. | Apache-2.0 |
 
-## Embeddings and reranking
+## Kompilatory inference
 
-Servers and libraries optimized for embedding, reranking and classification models.
+Kompilują modele do zoptymalizowanego kodu lub kerneli dla urządzenia docelowego.
 
 | Silnik | Opis | Licencja |
 | --- | --- | --- |
-| [CLIP-as-service](https://github.com/jina-ai/clip-as-service) | Embedding server and client for images and sentences using CLIP models, as the separate clip-server and clip-client Python packages. | Apache-2.0 |
-| [EmbedAnything](https://github.com/StarlightSearch/EmbedAnything) | Rust embedding pipeline for text, images, audio and PDFs that runs models through Candle or ONNX backends without PyTorch, with GPU support. | Apache-2.0 |
-| [FastEmbed](https://github.com/qdrant/fastembed) | Python library for generating text embeddings with ONNX Runtime, usable without a GPU and with an optional GPU package. | Apache-2.0 |
-| [FastEmbed-rs](https://github.com/anush008/fastembed-rs) | Rust library for generating vector embeddings and reranking locally with ONNX Runtime. | Apache-2.0 |
-| [Infinity](https://github.com/michaelfeil/infinity) | Server for embeddings, reranking, classification and typed decision models through a REST API; the v3 server is written in Rust on LibTorch and a Python v2 server also exists. | MIT |
-| [Sentence Transformers](https://github.com/huggingface/sentence-transformers) | Framework for computing embeddings and reranking scores with over 15,000 pretrained models, and for training embedding and reranker models. | Apache-2.0 |
-| [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) | Hugging Face's high-throughput server for text embedding, reranking and sequence classification models. | Apache-2.0 |
+| [AITemplate](https://github.com/facebookincubator/AITemplate) | Framework w Pythonie, który przekłada sieci neuronowe na kod CUDA lub HIP C++ do inference na GPU NVIDIA i AMD, kompilując każdy model do samodzielnego pliku binarnego. | Apache-2.0 |
+| [Apache TVM](https://github.com/apache/tvm) | Otwarty framework kompilatorowy dla uczenia maszynowego, który optymalizuje modele i generuje kod dla CPU, GPU i innych akceleratorów. | Apache-2.0 |
+| [BladeDISC](https://github.com/alibaba/BladeDISC) | Kompilator z obsługą dynamicznych kształtów dla obciążeń uczenia maszynowego, z frontendami dla TensorFlow i PyTorch. | Apache-2.0 |
+| [Buddy MLIR](https://github.com/buddy-compiler/buddy-mlir) | Framework kompilatorowy oparty na MLIR, który łączy języki dziedzinowe z architekturami dziedzinowymi. | Apache-2.0 |
+| [Hidet](https://github.com/hidet-org/hidet) | Kompilator do deep learningu w Pythonie, który kompiluje modele PyTorch i ONNX w całości do kerneli CUDA, z myślą o inference na GPU NVIDIA. | Apache-2.0 |
+| [hls4ml](https://github.com/fastmachinelearning/hls4ml) | Pakiet Pythona, który przekłada wytrenowane modele uczenia maszynowego na firmware FPGA przez syntezę wysokiego poziomu, z myślą o inference z ultraniskim latency. | Apache-2.0 |
+| [Hummingbird](https://github.com/microsoft/hummingbird) | Biblioteka, która kompiluje wytrenowane klasyczne modele ML (scikit-learn, LightGBM, XGBoost) do obliczeń tensorowych wykonywanych w PyTorch, ONNX lub TVM. | MIT |
+| [IREE](https://github.com/iree-org/iree) | Kompilator end-to-end i runtime oparte na MLIR, które sprowadzają modele ML do ujednoliconego IR na potrzeby wdrożeń w centrach danych, na urządzeniach mobilnych i edge. | Apache-2.0 WITH LLVM-exception |
+| [Luminal](https://github.com/luminal-ai/luminal) | Kompilator inference ogólnego przeznaczenia napisany w Rust, z referencyjnym runtime'em. | Apache-2.0 |
+| [MagiCompiler](https://github.com/SandAI-org/MagiCompiler) | Framework kompilatora i runtime'u zbudowany na torch.compile, który kompiluje cały graf na potrzeby multimodalnego inference i treningu uwzględniającego FSDP. | Apache-2.0 |
+| [nGraph](https://github.com/NervanaSystems/ngraph) | Zarchiwizowana biblioteka grafowa do uruchamiania modeli z popularnych frameworków, z pakietami wheel dla Pythona; rozwój przeniesiono do OpenVINO. Następca: [OpenVINO](https://github.com/openvinotoolkit/openvino). | Apache-2.0 |
+| [ONNX-MLIR](https://github.com/onnx/onnx-mlir) | Kompilator, który przez MLIR sprowadza grafy ONNX do bytecode'u LLVM i bibliotek w C lub Javie, z runtime'ami dla Pythona, C, C++ i Javy oraz obsługą akceleratorów IBM Telum. | Apache-2.0 |
+| [Timber](https://github.com/kossisoroyce/timber) | Kompilator ahead-of-time, który zamienia drzewiaste i liniowe modele XGBoost, LightGBM, scikit-learn, CatBoost i ONNX w natywny kod inference w C99. | Apache-2.0 |
+| [Torch-TensorRT](https://github.com/pytorch/TensorRT) | Kompilator, który wprowadza NVIDIA TensorRT do PyTorch, do użycia przez torch.compile lub jako ścieżka eksportu modeli na GPU NVIDIA. | BSD-3-Clause |
+| [XLA](https://github.com/openxla/xla) | Kompilator dla uczenia maszynowego, który optymalizuje modele z PyTorch, TensorFlow i JAX do uruchamiania na GPU, CPU i akceleratorach ML. | Apache-2.0 |
 
-## Decision models
+## Mowa i audio
 
-Engines for typed-decision models that return calibrated probabilities over a fixed set of answers instead of generating text.
+Silniki do rozpoznawania mowy (ASR), syntezy mowy (TTS) i innych modeli audio.
 
 | Silnik | Opis | Licencja |
 | --- | --- | --- |
-| [@receptron/laya](https://github.com/receptron/laya) | Node.js and TypeScript runner for the Laya decision model on ONNX Runtime that returns calibrated probabilities for typed questions in one forward pass. | MIT |
-| [AnyJev](https://github.com/nokia-applied-research/AnyJev) | Turns an LLM into a decision model that returns a typed answer with option probabilities in one forward pass, running on transformers or vLLM. | Apache-2.0 |
-| [basal](https://github.com/rkinas/basal) | Server for basal typed-decision models that answer choice, yes/no and score questions about Polish or English input with calibrated probabilities, on NVIDIA GPUs and Apple silicon. | Apache-2.0 |
-| [Flide](https://github.com/OmniJev/Flide) | Inference server for Jev-style decision models using state forking, running on NVIDIA and AMD Instinct GPUs and Apple silicon Macs. | Apache-2.0 |
-| [jevos](https://github.com/feder-cr/jev) | CPU decision-model server that answers yes/no, multiple-choice and score questions about a text with a probability per answer, via a Jev-compatible API. | MIT |
-| [Laya-CoreML](https://github.com/mizorewww/laya-coreml) | Runs Laya typed-decision weights as Core ML programs on the CPU, GPU or Neural Engine, returning calibrated probabilities for constrained questions without generating tokens. | Apache-2.0 |
-| [Laya-MLX](https://github.com/mizorewww/laya-mlx) | MLX runtime for Laya typed decision models on Apple Silicon that returns calibrated probabilities for constrained questions without generating tokens. | Apache-2.0 |
-| [Ollaya](https://github.com/ollaya-dev/ollaya) | Local daemon and CLI that pulls and serves open decision models behind a self-hosted, Jev-compatible API, returning calibrated probabilities for typed questions. | Apache-2.0 |
-| [StartLux-Decision](https://github.com/StartLuxLabs/StartLux-Decision) | Inference engine and HTTP server for open decision models that return a probability for every option of typed choice, yes/no and score questions. | Apache-2.0 |
-| [vegaml](https://github.com/NandhaKishorM/vegaml) | Python decision engine that returns calibrated probabilities, conformal answer sets and abstain flags over fixed answers, using a frozen language model as reader. | Apache-2.0 |
+| [Argmax Open-Source SDK](https://github.com/argmaxinc/argmax-oss-swift) | SDK w Swifcie z frameworkami do inference na urządzeniu: WhisperKit do zamiany mowy na tekst, SpeakerKit do diaryzacji mówców i TTSKit do syntezy mowy. | MIT |
+| [audio.cpp](https://github.com/0xShug0/audio.cpp) | Framework do inference audio w C++ oparty na ggml, który lokalnie uruchamia modele TTS, ASR, generowania muzyki, klonowania głosu i inne modele audio przez CLI, API serwera i WebUI. | Apache-2.0 |
+| [bark.cpp](https://github.com/PABannier/bark.cpp) | Implementacja inference modelu syntezy mowy Bark od Suno w czystym C/C++, z obsługą AVX i backendami CPU oraz GPU, oparta na ggml. | MIT |
+| [Coqui STT](https://github.com/coqui-ai/STT) | Zestaw narzędzi do zamiany mowy na tekst, służący do trenowania i wdrażania modeli na wielu platformach, z pretrenowanymi modelami; nie jest już aktywnie utrzymywany. | MPL-2.0 |
+| [Coqui TTS](https://github.com/coqui-ai/TTS) | Biblioteka do syntezy mowy z pretrenowanymi modelami w ponad 1100 językach i streamingiem XTTS, a także z narzędziami do trenowania i fine-tuningu. | MPL-2.0 |
+| [DeepSpeech](https://github.com/mozilla/DeepSpeech) | Silnik open source do zamiany mowy na tekst oparty na publikacji Deep Speech od Baidu i na TensorFlow; projekt został zakończony. | MPL-2.0 |
+| [DragonianVoice](https://github.com/PriesiaMioShirakana/DragonianVoice) | Framework inference w C i C++ oparty na ONNX, dla modeli TTS oraz konwersji i syntezy głosu śpiewającego, takich jak VITS, RVC i DiffSinger. | AGPL-3.0 |
+| [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | Reimplementacja rozpoznawania mowy Whisper od OpenAI na silniku CTranslate2, z 8-bitową kwantyzacją na CPU i GPU. | MIT |
+| [FluidAudio](https://github.com/FluidInference/FluidAudio) | SDK w Swifcie do lokalnej AI dla audio na urządzeniach Apple, które uruchamia modele Core ML do transkrypcji, syntezy mowy, wykrywania aktywności głosowej i diaryzacji mówców na Neural Engine. | Apache-2.0 |
+| [FunASR](https://github.com/modelscope/FunASR) | Zestaw narzędzi do rozpoznawania mowy przeznaczony do wdrożeń offline, strumieniowych i edge, z VAD, interpunkcją, pipeline'ami do analizy mówców i servingiem zgodnym z OpenAI. | MIT |
+| [GENIE](https://github.com/High-Logic/Genie-TTS) | Silnik inference dla syntezy mowy GPT-SoVITS (V2 i V2ProPlus) z konwersją modeli do ONNX i serwerem API, działający na CPU. | MIT |
+| [IndexTTS-vLLM](https://github.com/Ksuriuri/index-tts-vllm) | Reimplementuje inference modelu GPT z IndexTTS z użyciem vLLM dla szybszej syntezy mowy, z obsługą web UI i API dla IndexTTS2. | Apache-2.0 |
+| [Izwi](https://github.com/izwi-ai/izwi) | Uruchamia lokalnie modele rozpoznawania mowy, syntezy mowy, czatu głosowego i czatu, z aplikacją desktopową, web UI, CLI i serwerem zgodnym z OpenAI. | Apache-2.0 |
+| [Julius](https://github.com/julius-speech/julius) | Dekoder do rozpoznawania mowy ciągłej z dużym słownikiem, korzystający ze słownych modeli językowych N-gram i modeli akustycznych HMM, na platformy Linux, Windows, Mac i Android. | BSD-3-Clause |
+| [MaryTTS](https://github.com/marytts/marytts) | Wielojęzyczna platforma syntezy mowy w architekturze klient-serwer, napisana w czystej Javie. | LGPL-3.0 |
+| [MLX-Audio](https://github.com/Neywa-Labs/mlx-audio) | Biblioteka do uruchamiania modeli syntezy mowy, zamiany mowy na tekst, zamiany mowy na mowę, generowania muzyki i generowania audio z wideo na Apple Silicon z użyciem MLX. | MIT |
+| [MLXAudio](https://github.com/Neywa-Labs/mlx-audio-swift) | Modułowe SDK w Swifcie dla modeli audio na Apple Silicon z użyciem MLX, w tym modeli syntezy mowy, zamiany mowy na tekst i kodeków audio. | MIT |
+| [Moonshine Voice](https://github.com/moonshine-ai/moonshine) | Toolkit do zamiany mowy na tekst i syntezy mowy na urządzeniu z bibliotekami dla Pythona, JavaScript/WASM, iOS, Androida, desktopu i Raspberry Pi; część nieanglojęzycznych modeli jest niekomercyjna. | MIT |
+| [OuteTTS](https://github.com/edwko/OuteTTS) | Interfejs w Pythonie do uruchamiania modeli syntezy mowy OuteTTS z kilkoma backendami inference. | Apache-2.0 |
+| [parakeet.cpp](https://github.com/Frikallo/parakeet.cpp) | Silnik rozpoznawania mowy w C++ dla modeli NVIDIA Parakeet, zbudowany na bibliotece tensorowej axiom z akceleracją GPU przez Metal. | MIT |
+| [Phonon](https://github.com/fermionresearch/phonon) | Silnik rozpoznawania mowy, który uruchamia modele Phonon na Apple silicon przez MLX, na CPU i na GPU NVIDIA, z CLI, trybem mikrofonu na żywo i serwerem zgodnym z OpenAI. | Apache-2.0 |
+| [Piper](https://github.com/OHF-Voice/piper1-gpl) | Szybki, lokalny neuronowy silnik syntezy mowy z wbudowanym espeak-ng do fonemizacji, instalowany jako pakiet Pythona piper-tts. | GPL-3.0 |
+| [Piper (rhasspy)](https://github.com/rhasspy/piper) | Oryginalny szybki, lokalny neuronowy system syntezy mowy. Następca: [Piper](https://github.com/OHF-Voice/piper1-gpl). | MIT |
+| [PocketSphinx](https://github.com/cmusphinx/pocketsphinx) | Mały, niezależny od mówcy silnik rozpoznawania mowy ciągłej z Carnegie Mellon University, budowany przez CMake na systemy Linux i Windows. | BSD-2-Clause |
+| [pocketsphinx-go](https://github.com/xlab/pocketsphinx-go) | Bindingi Go do silnika rozpoznawania mowy CMU PocketSphinx. | MIT |
+| [Rapid ASR](https://github.com/RapidAI/RapidASR) | Wieloplatformowe rozpoznawanie mowy Paraformer przekonwertowane dla ONNX Runtime. Następca: [FunASR](https://github.com/modelscope/FunASR). | MIT |
+| [sherpa](https://github.com/k2-fsa/sherpa) | Framework inference do zamiany mowy na tekst oparty na PyTorch, dla modeli transducer i CTC, z API w C++ i Pythonie. | Apache-2.0 |
+| [sherpa-ncnn](https://github.com/k2-fsa/sherpa-ncnn) | Rozpoznawanie mowy i wykrywanie aktywności głosowej w czasie rzeczywistym z next-gen Kaldi na ncnn, offline, na wszystkich platformach obsługiwanych przez ncnn. | Apache-2.0 |
+| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | Zestaw narzędzi do rozpoznawania i syntezy mowy, diaryzacji mówców, VAD, poprawy jakości i separacji źródeł, działający na systemach Android, iOS, Windows, macOS, Linux i HarmonyOS. | Apache-2.0 |
+| [Speaches](https://github.com/speaches-ai/speaches) | Serwer zgodny z API OpenAI do strumieniowej transkrypcji, tłumaczenia i generowania mowy, używający faster-whisper do zamiany mowy na tekst. | MIT |
+| [Speech Swift](https://github.com/soniqo/speech-swift) | Pakiet Swift do rozpoznawania, syntezy i rozumienia mowy na urządzeniu z Apple Silicon przy użyciu MLX Swift i CoreML; część dołączonych wag modeli jest niekomercyjna. | Apache-2.0 |
+| [speech.cpp](https://github.com/nyosegawa/speech.cpp) | Komenda i biblioteka w C++ oparte na ggml do syntezy mowy, rozpoznawania mowy, wykrywania aktywności głosowej i diaryzacji mówców na CPU, Metal i Vulkan. | MIT |
+| [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) | Biblioteka do zamiany mowy na tekst w C/C++, która uruchamia 16 rodzin modeli z plików GGUF przez runtime ggml, z backendami Metal, Vulkan, CUDA i CPU. | MIT |
+| [Useful Transformers](https://github.com/moonshine-ai/useful-transformers) | Biblioteka do uruchamiania modeli Transformer na tanich procesorach edge, z pierwszą implementacją transkrypcji OpenAI Whisper na NPU Rockchip RK3588. | GPL-3.0 |
+| [Vosk](https://github.com/alphacep/vosk-api) | Zestaw narzędzi do rozpoznawania mowy offline z małymi modelami dla ponad 20 języków, strumieniowym API i bindingami dla Pythona, Javy, Node.js, C#, Rust, Go i innych. | Apache-2.0 |
+| [Voxtral Mini 4B Realtime (Rust)](https://github.com/TrevorS/voxtral-mini-realtime-rs) | Implementacja Voxtral Mini 4B Realtime od Mistral w czystym Rust do strumieniowego rozpoznawania mowy i syntezy mowy, działająca natywnie i w przeglądarce. | Apache-2.0 |
+| [WeNet](https://github.com/wenet-e2e/wenet) | Zestaw narzędzi do rozpoznawania mowy end-to-end z pakietem Pythona i runtime'em do wdrożeń produkcyjnych. | Apache-2.0 |
+| [Whisper (Const-me)](https://github.com/Const-me/Whisper) | Port whisper.cpp na system Windows z rozpoznawaniem mowy Whisper przyspieszanym na GPU przez Direct3D; nieutrzymywany od 2023 roku. | MPL-2.0 |
+| [Whisper ASR Webservice](https://github.com/ahmetoner/whisper-asr-webservice) | Samodzielnie hostowane REST API w Dockerze do rozpoznawania mowy, tłumaczenia i identyfikacji języka z silnikami Whisper, Faster Whisper i WhisperX na CPU lub GPU NVIDIA. | MIT |
+| [Whisper JAX](https://github.com/sanchit-gandhi/whisper-jax) | Implementacja OpenAI Whisper w JAX na CPU, GPU i TPU, którą można uruchomić samodzielnie lub jako endpoint inference. | Apache-2.0 |
+| [Whisper Turbo](https://github.com/FL33TW00D/whisper-turbo) | Wieloplatformowa implementacja Whisper działająca po stronie klienta w przeglądarce lub w aplikacjach Electron na WebGPU, zbudowana na bibliotece Ratchet w Rust. | Apache-2.0 |
+| [whisper.cpp](https://github.com/ggml-org/whisper.cpp) | Implementacja inference modelu rozpoznawania mowy Whisper od OpenAI w C/C++ bez zależności, zoptymalizowana pod kątem Apple silicon, x86 i GPU. | MIT |
+| [WhisperLive](https://github.com/collabora/WhisperLive) | Serwer i klient do transkrypcji w czasie rzeczywistym oparte na OpenAI Whisper, dla dźwięku z mikrofonu na żywo i nagranych plików. | MIT |
+| [WhisperLiveKit](https://github.com/QuentinFuxa/WhisperLiveKit) | Lokalna zamiana mowy na tekst w czasie rzeczywistym ze strumieniowym ASR, diaryzacją mówców i tłumaczeniem, udostępniająca API zgodne z OpenAI i Deepgram. | Apache-2.0 |
+| [WhisperS2T](https://github.com/shashikg/WhisperS2T) | Pipeline zamiany mowy na tekst dla modeli Whisper z wieloma backendami inference, w tym CTranslate2 i TensorRT-LLM, oraz eksportem transkrypcji do txt, json, tsv, srt i vtt. | MIT |
+| [WhisperX](https://github.com/m-bain/whisperX) | Pipeline rozpoznawania mowy oparty na faster-whisper z inference w batchach, znacznikami czasu na poziomie słów z wyrównania wav2vec2 i diaryzacją mówców. | BSD-2-Clause |
+| [Willow Inference Server](https://github.com/toverainc/willow-inference-server) | Samodzielnie hostowany serwer inference do rozpoznawania mowy Whisper, syntezy mowy i modeli LLM na GPU z CUDA lub CPU, dostępny przez REST, WebRTC i WebSockets. | Apache-2.0 |
+| [xn-ptts](https://github.com/gradium-ai/xn-ptts) | Runtime syntezy mowy w Rust dla modelu Phonon, który działa na telefonach, laptopach, w przeglądarkach i w lokalnych usługach bez PyTorch. | Apache-2.0 |
+
+## Generowanie obrazów i wideo
+
+Silniki do modeli dyfuzyjnych i innych modeli generujących obrazy i wideo.
+
+| Silnik | Opis | Licencja |
+| --- | --- | --- |
+| [ADI](https://github.com/Windsander/ADI-Stable-Diffusion) | Biblioteka i CLI w C++17, które uruchamiają modele ONNX Stable Diffusion, SD3.5, FLUX i SVD przez ONNXRuntime, bez Pythona w czasie inference. | GPL-3.0 |
+| [Cache-DiT](https://github.com/vipshop/cache-dit) | Silnik inference natywny dla PyTorch, przeznaczony do transformerów dyfuzyjnych, z cache'owaniem, równoległością, kwantyzacją i offloadem na CPU. | Apache-2.0 |
+| [ComfyUI](https://github.com/Comfy-Org/ComfyUI) | Silnik i GUI oparte na grafie węzłów do lokalnego uruchamiania modeli dyfuzyjnych do generowania obrazów, wideo, 3D i audio, ze streamingiem wag dla GPU z małą ilością VRAM. | GPL-3.0 |
+| [Diffusers](https://github.com/huggingface/diffusers) | Biblioteka pretrenowanych pipeline'ów dyfuzyjnych do generowania obrazów, audio i struktur molekularnych 3D, z wymiennymi schedulerami szumu i inference w kilku linijkach kodu. | Apache-2.0 |
+| [DistriFusion](https://github.com/mit-han-lab/distrifuser) | Kod badawczy metody niewymagającej treningu, która równolegle uruchamia inference modeli dyfuzyjnych na wielu GPU dla obrazów w wysokiej rozdzielczości. | MIT |
+| [FastVideo](https://github.com/hao-ai-lab/FastVideo) | Ujednolicony framework do post-trainingu i inference w czasie rzeczywistym dla generowania wideo, z obsługą pełnego finetuningu i LoRA, destylacji oraz sparse attention. | Apache-2.0 |
+| [h3-metal](https://github.com/antirez/h3.c) | Natywna implementacja inference w Metal dla modelu MiniMax-H3 na Apple Silicon, z obsługą generowania wideo/audio z promptu i warunkowania pierwszą/ostatnią klatką. | MIT |
+| [InvokeAI](https://github.com/invoke-ai/InvokeAI) | Silnik kreatywny i web UI do lokalnego generowania obrazów modelami dyfuzyjnymi, z workflowami i pipeline'ami opartymi na węzłach. | Apache-2.0 |
+| [LightX2V](https://github.com/ModelTC/LightX2V) | Framework inference dla modeli obrazu, wideo i multimodalnych, obejmujący generowanie, edycję, restaurację i super-resolution. | Apache-2.0 |
+| [Maple Diffusion](https://github.com/madebyollin/maple-diffusion) | Implementacja w Swifcie, która uruchamia Stable Diffusion lokalnie na macOS i iOS przez MPSGraph zamiast Pythona. | MIT |
+| [MFLUX](https://github.com/mflux-community/mflux) | Porty generatywnych modeli obrazu z Hugging Face Diffusers i Transformers do MLX, przepisane linijka po linijce i działające lokalnie na Macach. | MIT |
+| [MLX-Video](https://github.com/Blaizzy/mlx-video) | Pakiet Pythona do inference i finetuningu modeli generowania obrazów, wideo i audio na Macach z użyciem MLX. | MIT |
+| [Mochi Diffusion](https://github.com/MochiDiffusion/MochiDiffusion) | Natywna aplikacja na macOS, która generuje obrazy lokalnie i offline przy użyciu implementacji Stable Diffusion w Core ML od Apple. | GPL-3.0 |
+| [Native Diffusion](https://github.com/mortenjust/native-diffusion) | Pakiet Swift, który uruchamia Stable Diffusion lokalnie na macOS i iOS przez MPSGraph, dodając generowanie obrazu z obrazu do pipeline'u Maple Diffusion. | MIT |
+| [Nunchaku](https://github.com/nunchux-ai/nunchaku) | Silnik inference dla modeli dyfuzyjnych skwantyzowanych do 4 bitów w oparciu o SVDQuant, z API w Pythonie i węzłami ComfyUI z obsługą LoRA. | Apache-2.0 |
+| [OneDiff](https://github.com/siliconflow/onediff) | Biblioteka do przyspieszania modeli dyfuzyjnych z narzędziami do kompilacji PyTorch i zoptymalizowanymi kernelami GPU, integrująca się z Hugging Face diffusers i ComfyUI. | Apache-2.0 |
+| [SD.Next](https://github.com/vladmandic/sdnext) | Interfejs webowy, który uruchamia modele dyfuzyjne do generowania i edycji obrazów i wideo na konfiguracjach z NVIDIA, AMD, Intel, Apple Silicon lub CPU. | Apache-2.0 |
+| [Stable Diffusion web UI](https://github.com/AUTOMATIC1111/stable-diffusion-webui) | Interfejs webowy w Gradio do lokalnego uruchamiania Stable Diffusion, z obsługą txt2img, img2img, inpaintingu, outpaintingu i rozszerzeń. | AGPL-3.0 |
+| [Stable Diffusion-NCNN](https://github.com/EdVince/Stable-Diffusion-NCNN) | Implementacja Stable Diffusion w C++ na frameworku ncnn, która obsługuje generowanie obrazu z tekstu i z obrazu. | BSD-3-Clause |
+| [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) | Implementacja inference w czystym C/C++ dla modeli dyfuzyjnych, takich jak Stable Diffusion, Flux i Wan. | MIT |
+| [TurboDiffusion](https://github.com/thu-ml/TurboDiffusion) | Framework badawczy, który przyspiesza dyfuzyjne generowanie wideo dzięki sparse-linear attention i destylacji kroków, z checkpointami dla modeli Wan. | Apache-2.0 |
+| [Web Stable Diffusion](https://github.com/mlc-ai/web-stable-diffusion) | Prototyp badawczy, który uruchamia Stable Diffusion w całości w przeglądarce, bez wsparcia serwera. | Apache-2.0 |
+| [WorldFoundry](https://github.com/OpenEnvision/WorldFoundry) | Framework do inference i ewaluacji, który uruchamia wiele modeli świata, w tym modele generowania wideo, przez jedno CLI, API w Pythonie i przestrzeń roboczą w przeglądarce. | Apache-2.0 |
+| [xDiT](https://github.com/xdit-project/xDiT) | Silnik inference dla transformerów dyfuzyjnych do obrazu, wideo i treści audiowizualnych na jednym lub wielu urządzeniach, z CLI, które konfiguruje wykonanie równoległe. | Apache-2.0 |
+
+## Embeddingi i reranking
+
+Serwery i biblioteki zoptymalizowane dla modeli embeddingów, rerankingu i klasyfikacji.
+
+| Silnik | Opis | Licencja |
+| --- | --- | --- |
+| [CLIP-as-service](https://github.com/jina-ai/clip-as-service) | Serwer i klient embeddingów dla obrazów i zdań z użyciem modeli CLIP, w postaci osobnych pakietów Pythona clip-server i clip-client. | Apache-2.0 |
+| [EmbedAnything](https://github.com/StarlightSearch/EmbedAnything) | Pipeline embeddingów w Rust dla tekstu, obrazów, audio i PDF-ów, który uruchamia modele przez backendy Candle lub ONNX bez PyTorch, z obsługą GPU. | Apache-2.0 |
+| [FastEmbed](https://github.com/qdrant/fastembed) | Biblioteka Pythona do generowania embeddingów tekstu z ONNX Runtime, działająca bez GPU, z opcjonalnym pakietem dla GPU. | Apache-2.0 |
+| [FastEmbed-rs](https://github.com/anush008/fastembed-rs) | Biblioteka w Rust do lokalnego generowania embeddingów wektorowych i do rerankingu z użyciem ONNX Runtime. | Apache-2.0 |
+| [Infinity](https://github.com/michaelfeil/infinity) | Serwer embeddingów, rerankingu, klasyfikacji i typowanych modeli decyzyjnych przez REST API; serwer v3 jest napisany w Rust na LibTorch, istnieje też serwer v2 w Pythonie. | MIT |
+| [Sentence Transformers](https://github.com/huggingface/sentence-transformers) | Framework do obliczania embeddingów i wyników rerankingu, oferujący ponad 15 000 pretrenowanych modeli, a także do trenowania modeli embeddingów i rerankerów. | Apache-2.0 |
+| [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) | Serwer od Hugging Face nastawiony na wysoki throughput, dla modeli embeddingów tekstu, rerankingu i klasyfikacji sekwencji. | Apache-2.0 |
+
+## Modele decyzyjne
+
+Silniki dla typowanych modeli decyzyjnych, które zamiast generować tekst zwracają skalibrowane prawdopodobieństwa dla ustalonego zbioru odpowiedzi.
+
+| Silnik | Opis | Licencja |
+| --- | --- | --- |
+| [@receptron/laya](https://github.com/receptron/laya) | Runner w Node.js i TypeScript dla modelu decyzyjnego Laya na ONNX Runtime, który zwraca skalibrowane prawdopodobieństwa dla typowanych pytań w jednym forward passie. | MIT |
+| [AnyJev](https://github.com/nokia-applied-research/AnyJev) | Zamienia LLM w model decyzyjny, który w jednym forward passie zwraca typowaną odpowiedź z prawdopodobieństwami opcji, działając na transformers lub vLLM. | Apache-2.0 |
+| [basal](https://github.com/rkinas/basal) | Serwer typowanych modeli decyzyjnych basal, odpowiadających skalibrowanymi prawdopodobieństwami na pytania wyboru, tak/nie i o ocenę do wejścia po polsku lub angielsku, na GPU NVIDIA i Apple silicon. | Apache-2.0 |
+| [Flide](https://github.com/OmniJev/Flide) | Serwer inference dla modeli decyzyjnych w stylu Jev, wykorzystujący forkowanie stanu, działający na GPU NVIDIA i AMD Instinct oraz Macach z Apple silicon. | Apache-2.0 |
+| [jevos](https://github.com/feder-cr/jev) | Serwer modeli decyzyjnych na CPU, który odpowiada na pytania tak/nie, wielokrotnego wyboru i o ocenę dotyczące tekstu, z prawdopodobieństwem dla każdej odpowiedzi, przez API zgodne z Jev. | MIT |
+| [Laya-CoreML](https://github.com/mizorewww/laya-coreml) | Uruchamia wagi Laya do typowanych decyzji jako programy Core ML na CPU, GPU lub Neural Engine i zwraca skalibrowane prawdopodobieństwa dla pytań z ograniczonymi odpowiedziami bez generowania tokenów. | Apache-2.0 |
+| [Laya-MLX](https://github.com/mizorewww/laya-mlx) | Runtime MLX dla typowanych modeli decyzyjnych Laya na Apple Silicon, który zwraca skalibrowane prawdopodobieństwa dla pytań z ograniczonymi odpowiedziami bez generowania tokenów. | Apache-2.0 |
+| [Ollaya](https://github.com/ollaya-dev/ollaya) | Lokalny daemon i CLI, które pobierają i serwują otwarte modele decyzyjne przez samodzielnie hostowane API zgodne z Jev, zwracając skalibrowane prawdopodobieństwa dla typowanych pytań. | Apache-2.0 |
+| [StartLux-Decision](https://github.com/StartLuxLabs/StartLux-Decision) | Silnik inference i serwer HTTP dla otwartych modeli decyzyjnych, które zwracają prawdopodobieństwo dla każdej opcji typowanych pytań wyboru, tak/nie i o ocenę. | Apache-2.0 |
+| [vegaml](https://github.com/NandhaKishorM/vegaml) | Silnik decyzyjny w Pythonie zwracający skalibrowane prawdopodobieństwa, konformalne zbiory odpowiedzi i flagi wstrzymania się dla ustalonych odpowiedzi, z zamrożonym modelem językowym jako readerem. | Apache-2.0 |
 
 ## Projekty spoza katalogu
 
@@ -623,34 +623,34 @@ Projekty często nazywane silnikami inference, które nie spełniają [kryterió
 
 | Projekt | Powód |
 | --- | --- |
-| [Burn](https://github.com/tracel-ai/burn) | General deep learning framework for training and inference, not a dedicated inference engine. |
-| [Cactus engine](https://github.com/cactus-compute/engine) | Released under a custom Cactus Compute license that is not OSI-approved; the Cactus runtime is listed. |
-| [Cake](https://github.com/evilsocket/cake) | Released under the FAIR license, which limits use to individuals and researchers. |
-| [DeepSparse](https://github.com/neuralmagic/deepsparse) | Released under the Neural Magic DeepSparse Community License, which is not OSI-approved. |
-| [DeepSpeed](https://github.com/deepspeedai/DeepSpeed) | Training-focused optimization library; its inference engine is listed as DeepSpeed-MII. |
-| [FastFlowLM](https://github.com/ROCm/FastFlowLM) | Its only license covers the NPU kernel binaries and engine libraries, which it states are not open source. |
-| [Fish Speech](https://github.com/fishaudio/fish-speech) | Released under the Fish Audio Community License, which is not OSI-approved. |
-| [FlashInfer](https://github.com/flashinfer-ai/flashinfer) | Kernel library that LLM serving engines build on, not an engine itself. |
-| [ggml](https://github.com/ggml-org/ggml) | Tensor library underneath llama.cpp and whisper.cpp, not an engine itself. |
-| [IndexTTS](https://github.com/index-tts/index-tts) | Released under the bilibili Model Use License Agreement, which is not OSI-approved; the index-tts-vllm reimplementation is listed. |
-| [Kaldi](https://github.com/kaldi-asr/kaldi) | Speech recognition toolkit for research and training; Vosk, which builds offline recognition on Kaldi, is listed. |
-| [Krasis](https://github.com/brontoguana/krasis) | Released under the Server Side Public License, which is not OSI-approved. |
-| [LiteLLM](https://github.com/BerriAI/litellm) | Gateway that forwards requests to model APIs; it does not run models. |
-| LM Studio | Closed-source desktop application. |
-| [MLX](https://github.com/ml-explore/mlx) | General array framework for Apple silicon; engines built on it, such as MLX LM, are listed instead. |
-| [Modular MAX](https://github.com/modular/modular) | Parts of MAX are licensed under the MAX License, which is not OSI-approved. |
-| [NanoFlow](https://github.com/efeslab/Nanoflow) | The repository publishes no license. |
-| [NVIDIA TensorRT](https://github.com/NVIDIA/TensorRT) | Only the plugins, ONNX parser and samples are open source; the core inference library is proprietary. |
-| [Open WebUI](https://github.com/open-webui/open-webui) | Self-hosted chat platform that connects to engines such as Ollama rather than running LLMs itself. |
-| [picoLLM](https://github.com/Picovoice/picollm) | The SDKs are Apache-2.0, but running models requires a Picovoice AccessKey. |
-| [PyTorch](https://github.com/pytorch/pytorch) | General tensor framework; its deployment stacks, such as ExecuTorch, are listed instead. |
-| [RunAnywhere SDKs](https://github.com/RunanywhereAI/runanywhere-sdks) | Released under the custom RunAnywhere License, which is not OSI-approved. |
-| [RustingStrata](https://github.com/RustingStudio/RustingStrata) | Released under the custom RustingStrata License, which reserves rights that OSI-approved licenses grant. |
-| [Seldon Core 2](https://github.com/SeldonIO/seldon-core) | Licensed under the Business Source License 1.1 since version 2, which is not OSI-approved. |
-| [StartLux Prism](https://github.com/StartLuxLabs/StartLux-Prism) | The repository publishes no license; StartLux-Decision is listed. |
-| [TheWhisper](https://github.com/TheStageAI/TheWhisper) | Its optimized NVIDIA engines need a commercial license beyond a free tier for small organizations. |
-| [Triton](https://github.com/triton-lang/triton) | Language and compiler for writing GPU kernels, not a model inference engine; Triton Inference Server is listed. |
-| [Unsloth](https://github.com/unslothai/unsloth) | Fine-tuning library and studio that runs models through llama.cpp, which is listed. |
+| [Burn](https://github.com/tracel-ai/burn) | Ogólny framework do deep learningu, służący do treningu i inference, a nie dedykowany silnik inference. |
+| [Cactus engine](https://github.com/cactus-compute/engine) | Udostępniony na własnej licencji Cactus Compute, która nie jest zatwierdzona przez OSI; na liście jest runtime Cactus. |
+| [Cake](https://github.com/evilsocket/cake) | Udostępniony na licencji FAIR, która ogranicza użycie do osób indywidualnych i badaczy. |
+| [DeepSparse](https://github.com/neuralmagic/deepsparse) | Udostępniony na licencji Neural Magic DeepSparse Community License, która nie jest zatwierdzona przez OSI. |
+| [DeepSpeed](https://github.com/deepspeedai/DeepSpeed) | Biblioteka optymalizacyjna skupiona na treningu; jej silnik inference jest na liście jako DeepSpeed-MII. |
+| [FastFlowLM](https://github.com/ROCm/FastFlowLM) | Jego jedyna licencja obejmuje pliki binarne kerneli NPU i biblioteki silnika, które, jak sama zaznacza, nie są open source. |
+| [Fish Speech](https://github.com/fishaudio/fish-speech) | Udostępniony na licencji Fish Audio Community License, która nie jest zatwierdzona przez OSI. |
+| [FlashInfer](https://github.com/flashinfer-ai/flashinfer) | Biblioteka kerneli, na której opierają się silniki do servingu LLM, a nie silnik sam w sobie. |
+| [ggml](https://github.com/ggml-org/ggml) | Biblioteka tensorowa leżąca u podstaw llama.cpp i whisper.cpp, a nie silnik sam w sobie. |
+| [IndexTTS](https://github.com/index-tts/index-tts) | Udostępniony na podstawie umowy bilibili Model Use License Agreement, która nie jest zatwierdzona przez OSI; na liście jest reimplementacja index-tts-vllm. |
+| [Kaldi](https://github.com/kaldi-asr/kaldi) | Zestaw narzędzi do rozpoznawania mowy przeznaczony do badań i treningu; na liście jest Vosk, który opiera rozpoznawanie offline na Kaldi. |
+| [Krasis](https://github.com/brontoguana/krasis) | Udostępniony na licencji Server Side Public License, która nie jest zatwierdzona przez OSI. |
+| [LiteLLM](https://github.com/BerriAI/litellm) | Gateway, który przekazuje żądania do API modeli; nie uruchamia modeli. |
+| LM Studio | Aplikacja desktopowa o zamkniętym kodzie źródłowym. |
+| [MLX](https://github.com/ml-explore/mlx) | Ogólny framework do operacji na tablicach dla Apple silicon; zamiast niego na liście są zbudowane na nim silniki, takie jak MLX LM. |
+| [Modular MAX](https://github.com/modular/modular) | Części MAX są udostępniane na licencji MAX License, która nie jest zatwierdzona przez OSI. |
+| [NanoFlow](https://github.com/efeslab/Nanoflow) | Repozytorium nie publikuje żadnej licencji. |
+| [NVIDIA TensorRT](https://github.com/NVIDIA/TensorRT) | Tylko pluginy, parser ONNX i przykłady są open source; główna biblioteka inference jest własnościowa. |
+| [Open WebUI](https://github.com/open-webui/open-webui) | Samodzielnie hostowana platforma czatu, która łączy się z silnikami takimi jak Ollama, zamiast sama uruchamiać modele LLM. |
+| [picoLLM](https://github.com/Picovoice/picollm) | SDK są na licencji Apache-2.0, ale uruchamianie modeli wymaga klucza Picovoice AccessKey. |
+| [PyTorch](https://github.com/pytorch/pytorch) | Ogólny framework tensorowy; zamiast niego na liście są jego stacki wdrożeniowe, takie jak ExecuTorch. |
+| [RunAnywhere SDKs](https://github.com/RunanywhereAI/runanywhere-sdks) | Udostępnione na własnej licencji RunAnywhere License, która nie jest zatwierdzona przez OSI. |
+| [RustingStrata](https://github.com/RustingStudio/RustingStrata) | Udostępniony na własnej licencji RustingStrata License, która zastrzega prawa, jakie przyznają licencje zatwierdzone przez OSI. |
+| [Seldon Core 2](https://github.com/SeldonIO/seldon-core) | Od wersji 2 udostępniany na licencji Business Source License 1.1, która nie jest zatwierdzona przez OSI. |
+| [StartLux Prism](https://github.com/StartLuxLabs/StartLux-Prism) | Repozytorium nie publikuje żadnej licencji; na liście jest StartLux-Decision. |
+| [TheWhisper](https://github.com/TheStageAI/TheWhisper) | Jego silniki zoptymalizowane pod NVIDIA wymagają licencji komercyjnej poza bezpłatnym planem dla małych organizacji. |
+| [Triton](https://github.com/triton-lang/triton) | Język i kompilator do pisania kerneli GPU, a nie silnik inference modeli; na liście jest Triton Inference Server. |
+| [Unsloth](https://github.com/unslothai/unsloth) | Biblioteka i studio do fine-tuningu, które uruchamiają modele przez llama.cpp; llama.cpp jest na liście. |
 <!-- catalog:end -->
 
 ## Kryteria włączenia

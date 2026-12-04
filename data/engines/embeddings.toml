@@ -1,45 +1,45 @@
-title = "Embeddings and reranking"
-description = "Servers and libraries optimized for embedding, reranking and classification models."
+title = "Embeddingi i reranking"
+description = "Serwery i biblioteki zoptymalizowane dla modeli embeddingów, rerankingu i klasyfikacji."
 order = 19
 
 [[engine]]
 name = "Text Embeddings Inference"
 repo = "huggingface/text-embeddings-inference"
 license = "Apache-2.0"
-description = "Hugging Face's high-throughput server for text embedding, reranking and sequence classification models."
+description = "Serwer od Hugging Face nastawiony na wysoki throughput, dla modeli embeddingów tekstu, rerankingu i klasyfikacji sekwencji."
 
 [[engine]]
 name = "CLIP-as-service"
 repo = "jina-ai/clip-as-service"
 license = "Apache-2.0"
-description = "Embedding server and client for images and sentences using CLIP models, as the separate clip-server and clip-client Python packages."
+description = "Serwer i klient embeddingów dla obrazów i zdań z użyciem modeli CLIP, w postaci osobnych pakietów Pythona clip-server i clip-client."
 
 [[engine]]
 name = "EmbedAnything"
 repo = "StarlightSearch/EmbedAnything"
 license = "Apache-2.0"
-description = "Rust embedding pipeline for text, images, audio and PDFs that runs models through Candle or ONNX backends without PyTorch, with GPU support."
+description = "Pipeline embeddingów w Rust dla tekstu, obrazów, audio i PDF-ów, który uruchamia modele przez backendy Candle lub ONNX bez PyTorch, z obsługą GPU."
 
 [[engine]]
 name = "FastEmbed"
 repo = "qdrant/fastembed"
 license = "Apache-2.0"
-description = "Python library for generating text embeddings with ONNX Runtime, usable without a GPU and with an optional GPU package."
+description = "Biblioteka Pythona do generowania embeddingów tekstu z ONNX Runtime, działająca bez GPU, z opcjonalnym pakietem dla GPU."
 
 [[engine]]
 name = "FastEmbed-rs"
 repo = "anush008/fastembed-rs"
 license = "Apache-2.0"
-description = "Rust library for generating vector embeddings and reranking locally with ONNX Runtime."
+description = "Biblioteka w Rust do lokalnego generowania embeddingów wektorowych i do rerankingu z użyciem ONNX Runtime."
 
 [[engine]]
 name = "Infinity"
 repo = "michaelfeil/infinity"
 license = "MIT"
-description = "Server for embeddings, reranking, classification and typed decision models through a REST API; the v3 server is written in Rust on LibTorch and a Python v2 server also exists."
+description = "Serwer embeddingów, rerankingu, klasyfikacji i typowanych modeli decyzyjnych przez REST API; serwer v3 jest napisany w Rust na LibTorch, istnieje też serwer v2 w Pythonie."
 
 [[engine]]
 name = "Sentence Transformers"
 repo = "huggingface/sentence-transformers"
 license = "Apache-2.0"
-description = "Framework for computing embeddings and reranking scores with over 15,000 pretrained models, and for training embedding and reranker models."
+description = "Framework do obliczania embeddingów i wyników rerankingu, oferujący ponad 15 000 pretrenowanych modeli, a także do trenowania modeli embeddingów i rerankerów."

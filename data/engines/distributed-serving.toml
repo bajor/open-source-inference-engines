@@ -1,129 +1,129 @@
-title = "Distributed serving infrastructure"
-description = "Orchestration, request routing, disaggregated prefill and decode, and KV-cache layers that run engines across many GPUs and nodes."
+title = "Infrastruktura rozproszonego servingu"
+description = "Orkiestracja, routing requestów, disaggregated prefill/decode oraz warstwy KV cache do uruchamiania silników na wielu GPU i węzłach."
 order = 13
 
 [[engine]]
 name = "NVIDIA Dynamo"
 repo = "ai-dynamo/dynamo"
 license = "Apache-2.0"
-description = "Datacenter-scale orchestration layer that turns SGLang, TensorRT-LLM or vLLM into a multi-node service with KV-aware routing and disaggregated prefill and decode."
+description = "Warstwa orkiestracji w skali centrum danych, która zamienia SGLang, TensorRT-LLM lub vLLM w usługę wielowęzłową z routingiem uwzględniającym KV cache i disaggregated prefill and decode."
 
 [[engine]]
 name = "AI Horde"
 repo = "Haidra-Org/AI-Horde"
 license = "AGPL-3.0"
-description = "Community-run service that distributes image and text generation requests to volunteer GPU workers, with a REST API and an OpenAI-compatible endpoint."
+description = "Prowadzona przez społeczność usługa, która rozsyła requesty generowania obrazów i tekstu do wolontariackich workerów GPU, z REST API i endpointem zgodnym z OpenAI."
 
 [[engine]]
 name = "AIBrix"
 repo = "vllm-project/aibrix"
 license = "Apache-2.0"
-description = "Kubernetes control plane for LLM inference that routes requests from live engine state to vLLM, SGLang or TensorRT-LLM and handles autoscaling and LoRA adapters."
+description = "Control plane Kubernetes dla inference LLM, który kieruje requesty do vLLM, SGLang lub TensorRT-LLM na podstawie bieżącego stanu silników i obsługuje autoscaling oraz adaptery LoRA."
 
 [[engine]]
 name = "CacheRoute"
 repo = "AstraNetLab/CacheRoute"
 license = "Apache-2.0"
-description = "LLM scheduling framework built on vLLM and LMCache for flexible KV cache reuse across LLM systems."
+description = "Framework do schedulingu LLM zbudowany na vLLM i LMCache, umożliwiający elastyczne ponowne wykorzystanie KV cache między systemami LLM."
 
 [[engine]]
 name = "GPUStack"
 repo = "gpustack/gpustack"
 license = "Apache-2.0"
-description = "GPU cluster manager that configures inference engines such as vLLM, SGLang and TensorRT-LLM across clusters, with prefill/decode disaggregation and APIs for LLM, voice, image and video models."
+description = "Menedżer klastrów GPU, który konfiguruje w klastrach silniki inference, takie jak vLLM, SGLang i TensorRT-LLM, z prefill/decode disaggregation i API dla modeli LLM, głosowych, obrazowych i wideo."
 
 [[engine]]
 name = "InfiniStore"
 repo = "bytedance/InfiniStore"
 license = "Apache-2.0"
-description = "KV store for LLM inference clusters that transfers and reuses KV cache between prefill and decode nodes or acts as an extra cache pool, integrated with vLLM through LMCache."
+description = "KV store dla klastrów inference LLM, który przesyła i ponownie wykorzystuje KV cache między węzłami prefill i decode lub służy jako dodatkowa pula cache, zintegrowany z vLLM przez LMCache."
 
 [[engine]]
 name = "KubeAI"
 repo = "kubeai-project/kubeai"
 license = "Apache-2.0"
-description = "Kubernetes operator that deploys and scales LLM, embedding, reranking and speech-to-text model servers, operating vLLM, Ollama and FasterWhisper."
+description = "Operator Kubernetes, który wdraża i skaluje serwery modeli LLM, embeddingowych, rerankingowych i speech-to-text, obsługując vLLM, Ollama i FasterWhisper."
 
 [[engine]]
 name = "kvcached"
 repo = "ovg-project/kvcached"
 license = "Apache-2.0"
-description = "KV cache library for LLM serving on shared GPUs that gives elastic, demand-driven KV allocation via virtual memory; integrates with vLLM and SGLang."
+description = "Biblioteka KV cache do servingu LLM na współdzielonych GPU, zapewniająca elastyczną alokację KV zależną od zapotrzebowania dzięki pamięci wirtualnej; integruje się z vLLM i SGLang."
 
 [[engine]]
 name = "LeaderWorkerSet"
 repo = "kubernetes-sigs/lws"
 license = "Apache-2.0"
-description = "Kubernetes APIs LeaderWorkerSet and DisaggregatedSet for deploying multi-host and disaggregated LLM inference workloads, co-designed with llm-d."
+description = "API Kubernetes LeaderWorkerSet i DisaggregatedSet do wdrażania workloadów inference LLM typu multi-host i disaggregated, projektowane wspólnie z llm-d."
 
 [[engine]]
 name = "llm-d"
 repo = "llm-d/llm-d"
 license = "Apache-2.0"
-description = "Kubernetes serving stack above vLLM and SGLang with prefix-cache-aware routing, tiered KV-cache management and prefill/decode disaggregation."
+description = "Stack do servingu na Kubernetes działający nad vLLM i SGLang, z routingiem uwzględniającym prefix cache, wielopoziomowym zarządzaniem KV cache i prefill/decode disaggregation."
 
 [[engine]]
 name = "llmaz"
 repo = "InftyAI/llmaz"
 license = "Apache-2.0"
-description = "Alpha inference platform for LLMs on Kubernetes that integrates with inference backends such as vLLM, SGLang and llama.cpp."
+description = "Platforma inference w fazie alfa dla modeli LLM na Kubernetes, integrująca się z backendami inference, takimi jak vLLM, SGLang i llama.cpp."
 
 [[engine]]
 name = "Llumnix (Ray-based v0)"
 repo = "llumnix-project/llumnix-ray"
 license = "Apache-2.0"
-description = "Multi-instance LLM serving system with a Ray-based architecture for scheduling requests across instances, suited to local deployments and scheduling experiments."
+description = "Wieloinstancyjny system servingu LLM z architekturą opartą na Ray do schedulingu requestów między instancjami, nadający się do lokalnych wdrożeń i eksperymentów ze schedulingiem."
 
 [[engine]]
 name = "LMCache"
 repo = "LMCache/LMCache"
 license = "Apache-2.0"
-description = "KV cache management layer for scalable LLM inference that plugs into LLM serving engines."
+description = "Warstwa zarządzania KV cache dla skalowalnego inference LLM, którą podłącza się do silników servingu LLM."
 
 [[engine]]
 name = "ModelSphere"
 repo = "modelsphere/modelsphere"
 license = "Apache-2.0"
-description = "LLM inference platform that deploys SGLang and vLLM on Kubernetes across heterogeneous accelerators, with auto scaling, prefill/decode disaggregation and a shared KV cache pool."
+description = "Platforma inference LLM, która wdraża SGLang i vLLM na Kubernetes, na heterogenicznych akceleratorach, z autoscalingiem, prefill/decode disaggregation i współdzieloną pulą KV cache."
 
 [[engine]]
 name = "Mooncake"
 repo = "kvcache-ai/Mooncake"
 license = "Apache-2.0"
-description = "KVCache-centric disaggregated architecture for LLM serving from Moonshot AI, with a transfer engine published on PyPI for CUDA, non-CUDA and NPU builds."
+description = "Architektura servingu LLM typu disaggregated od Moonshot AI, zbudowana wokół KVCache, z transfer engine opublikowanym na PyPI w buildach dla CUDA, bez CUDA i dla NPU."
 
 [[engine]]
 name = "NVIDIA Personal AI Router"
 repo = "NVIDIA/Personal-AI-Router"
 license = "Apache-2.0"
-description = "Local router that discovers computers on a network, manages their inference engines and sends each request to a suitable node via Ollama, OpenAI and Anthropic APIs."
+description = "Lokalny router, który wykrywa komputery w sieci, zarządza ich silnikami inference i kieruje każdy request do odpowiedniego węzła przez API Ollama, OpenAI i Anthropic."
 
 [[engine]]
 name = "OME"
 repo = "ome-projects/ome"
 license = "Apache-2.0"
-description = "Kubernetes operator for LLM serving that manages models, selects runtimes and deploys engines such as SGLang with prefill-decode disaggregation and multi-node inference."
+description = "Operator Kubernetes do servingu LLM, który zarządza modelami, dobiera runtime'y i wdraża silniki, takie jak SGLang, z prefill-decode disaggregation i inference na wielu węzłach."
 
 [[engine]]
 name = "Paddler"
 repo = "intentee/paddler"
 license = "Apache-2.0"
-description = "LLM load balancer and serving platform with a built-in llama.cpp engine, dynamically added agents for autoscaling, request buffering and model swapping."
+description = "Load balancer i platforma servingu LLM z wbudowanym silnikiem llama.cpp, dynamicznie dodawanymi agentami do autoscalingu, buforowaniem requestów i podmianą modeli."
 
 [[engine]]
 name = "ServerlessLLM"
 repo = "ServerlessLLM/ServerlessLLM"
 license = "Apache-2.0"
-description = "System for deploying multiple LLMs on shared GPUs with fast model loading, run as a cluster with a deploy CLI and a store for torch checkpoints."
+description = "System do wdrażania wielu modeli LLM na współdzielonych GPU z szybkim ładowaniem modeli, działający jako klaster z CLI do deployu i magazynem checkpointów torch."
 
 [[engine]]
 name = "Unified Cache Manager"
 repo = "ModelEngine-Group/unified-cache-management"
 license = "MIT"
-description = "KV cache layer between inference engines and storage that manages reuse, placement and movement of cache, including prefill/decode transfer."
+description = "Warstwa KV cache, która między silnikami inference a pamięcią masową zarządza ponownym użyciem, rozmieszczeniem i przenoszeniem cache, w tym transferem prefill/decode."
 
 [[engine]]
 name = "vLLM Production Stack"
 repo = "vllm-project/production-stack"
 license = "Apache-2.0"
-description = "Reference implementation of a Kubernetes inference stack on top of vLLM, with request routing, KV cache offloading and a metrics dashboard."
+description = "Referencyjna implementacja stacku inference na Kubernetes opartego na vLLM, z routingiem requestów, offloadingiem KV cache i dashboardem metryk."

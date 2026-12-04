@@ -1,63 +1,63 @@
-title = "Decision models"
-description = "Engines for typed-decision models that return calibrated probabilities over a fixed set of answers instead of generating text."
+title = "Modele decyzyjne"
+description = "Silniki dla typowanych modeli decyzyjnych, które zamiast generować tekst zwracają skalibrowane prawdopodobieństwa dla ustalonego zbioru odpowiedzi."
 order = 20
 
 [[engine]]
 name = "basal"
 repo = "rkinas/basal"
 license = "Apache-2.0"
-description = "Server for basal typed-decision models that answer choice, yes/no and score questions about Polish or English input with calibrated probabilities, on NVIDIA GPUs and Apple silicon."
+description = "Serwer typowanych modeli decyzyjnych basal, odpowiadających skalibrowanymi prawdopodobieństwami na pytania wyboru, tak/nie i o ocenę do wejścia po polsku lub angielsku, na GPU NVIDIA i Apple silicon."
 
 [[engine]]
 name = "@receptron/laya"
 repo = "receptron/laya"
 license = "MIT"
-description = "Node.js and TypeScript runner for the Laya decision model on ONNX Runtime that returns calibrated probabilities for typed questions in one forward pass."
+description = "Runner w Node.js i TypeScript dla modelu decyzyjnego Laya na ONNX Runtime, który zwraca skalibrowane prawdopodobieństwa dla typowanych pytań w jednym forward passie."
 
 [[engine]]
 name = "AnyJev"
 repo = "nokia-applied-research/AnyJev"
 license = "Apache-2.0"
-description = "Turns an LLM into a decision model that returns a typed answer with option probabilities in one forward pass, running on transformers or vLLM."
+description = "Zamienia LLM w model decyzyjny, który w jednym forward passie zwraca typowaną odpowiedź z prawdopodobieństwami opcji, działając na transformers lub vLLM."
 
 [[engine]]
 name = "Flide"
 repo = "OmniJev/Flide"
 license = "Apache-2.0"
-description = "Inference server for Jev-style decision models using state forking, running on NVIDIA and AMD Instinct GPUs and Apple silicon Macs."
+description = "Serwer inference dla modeli decyzyjnych w stylu Jev, wykorzystujący forkowanie stanu, działający na GPU NVIDIA i AMD Instinct oraz Macach z Apple silicon."
 
 [[engine]]
 name = "jevos"
 repo = "feder-cr/jev"
 license = "MIT"
-description = "CPU decision-model server that answers yes/no, multiple-choice and score questions about a text with a probability per answer, via a Jev-compatible API."
+description = "Serwer modeli decyzyjnych na CPU, który odpowiada na pytania tak/nie, wielokrotnego wyboru i o ocenę dotyczące tekstu, z prawdopodobieństwem dla każdej odpowiedzi, przez API zgodne z Jev."
 
 [[engine]]
 name = "Laya-CoreML"
 repo = "mizorewww/laya-coreml"
 license = "Apache-2.0"
-description = "Runs Laya typed-decision weights as Core ML programs on the CPU, GPU or Neural Engine, returning calibrated probabilities for constrained questions without generating tokens."
+description = "Uruchamia wagi Laya do typowanych decyzji jako programy Core ML na CPU, GPU lub Neural Engine i zwraca skalibrowane prawdopodobieństwa dla pytań z ograniczonymi odpowiedziami bez generowania tokenów."
 
 [[engine]]
 name = "Laya-MLX"
 repo = "mizorewww/laya-mlx"
 license = "Apache-2.0"
-description = "MLX runtime for Laya typed decision models on Apple Silicon that returns calibrated probabilities for constrained questions without generating tokens."
+description = "Runtime MLX dla typowanych modeli decyzyjnych Laya na Apple Silicon, który zwraca skalibrowane prawdopodobieństwa dla pytań z ograniczonymi odpowiedziami bez generowania tokenów."
 
 [[engine]]
 name = "Ollaya"
 repo = "ollaya-dev/ollaya"
 license = "Apache-2.0"
-description = "Local daemon and CLI that pulls and serves open decision models behind a self-hosted, Jev-compatible API, returning calibrated probabilities for typed questions."
+description = "Lokalny daemon i CLI, które pobierają i serwują otwarte modele decyzyjne przez samodzielnie hostowane API zgodne z Jev, zwracając skalibrowane prawdopodobieństwa dla typowanych pytań."
 
 [[engine]]
 name = "StartLux-Decision"
 repo = "StartLuxLabs/StartLux-Decision"
 license = "Apache-2.0"
-description = "Inference engine and HTTP server for open decision models that return a probability for every option of typed choice, yes/no and score questions."
+description = "Silnik inference i serwer HTTP dla otwartych modeli decyzyjnych, które zwracają prawdopodobieństwo dla każdej opcji typowanych pytań wyboru, tak/nie i o ocenę."
 
 [[engine]]
 name = "vegaml"
 repo = "NandhaKishorM/vegaml"
 license = "Apache-2.0"
-description = "Python decision engine that returns calibrated probabilities, conformal answer sets and abstain flags over fixed answers, using a frozen language model as reader."
+description = "Silnik decyzyjny w Pythonie zwracający skalibrowane prawdopodobieństwa, konformalne zbiory odpowiedzi i flagi wstrzymania się dla ustalonych odpowiedzi, z zamrożonym modelem językowym jako readerem."

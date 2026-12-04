@@ -1,130 +1,130 @@
-title = "General-purpose inference runtimes"
-description = "Run trained neural networks from formats such as ONNX and TFLite on servers, PCs and edge devices."
+title = "Uniwersalne runtime'y inference"
+description = "Uruchamiają wytrenowane sieci neuronowe z formatów takich jak ONNX i TFLite na serwerach, komputerach PC i urządzeniach edge."
 order = 15
 
 [[engine]]
 name = "ONNX Runtime"
 repo = "microsoft/onnxruntime"
 license = "MIT"
-description = "Cross-platform inference and training accelerator for ONNX models, with execution providers for CPUs, GPUs and NPUs and bindings for many languages."
-unavailable = "Microsoft made its ONNX Runtime repositories private around 2026-11-18 while investigating malicious content."
+description = "Wieloplatformowy akcelerator inference i treningu dla modeli ONNX, z execution providerami dla CPU, GPU i NPU oraz bindingami dla wielu języków."
+unavailable = "Microsoft około 2026-11-18 zmienił swoje repozytoria ONNX Runtime na prywatne w trakcie badania złośliwej zawartości."
 
 [[engine]]
 name = "Adlik"
 repo = "Adlik/Adlik"
 license = "Apache-2.0"
-description = "End-to-end framework that compiles deep learning models and deploys them with an inference engine in cloud containers and on embedded devices."
+description = "Framework end-to-end, który kompiluje modele deep learning i wdraża je z silnikiem inference w kontenerach w chmurze i na urządzeniach embedded."
 
 [[engine]]
 name = "Anakin"
 repo = "PaddlePaddle/Anakin"
 license = "Apache-2.0"
-description = "Cross-platform inference engine from Baidu for neural networks on GPU, x86 and ARM, with graph fusion, memory reuse and NVIDIA TensorRT integration; the repository is archived."
+description = "Wieloplatformowy silnik inference od Baidu dla sieci neuronowych na GPU, x86 i ARM, z fuzją grafu, ponownym użyciem pamięci i integracją NVIDIA TensorRT; repozytorium jest zarchiwizowane."
 
 [[engine]]
 name = "Bolt"
 repo = "huawei-noah/bolt"
 license = "MIT"
-description = "Light-weight deep learning library for deploying neural networks, automating the deployment pipeline across heterogeneous devices."
+description = "Lekka biblioteka deep learning do wdrażania sieci neuronowych, automatyzująca pipeline wdrożeniowy na heterogenicznych urządzeniach."
 
 [[engine]]
 name = "FlashRT"
 repo = "flashrt-project/FlashRT"
 license = "Apache-2.0"
-description = "Realtime inference engine for small-batch latency-sensitive workloads such as robot policies and driving models, with CUDA, HIP and AscendC backends."
+description = "Silnik inference czasu rzeczywistego dla workloadów z małym batchem wrażliwych na latency, takich jak polityki robotów i modele do prowadzenia pojazdów, z backendami CUDA, HIP i AscendC."
 
 [[engine]]
 name = "frugally-deep"
 repo = "Dobiasd/frugally-deep"
 license = "MIT"
-description = "Header-only C++ library that runs Keras models for inference without linking TensorFlow."
+description = "Biblioteka C++ typu header-only, która wykonuje inference modeli Keras bez linkowania TensorFlow."
 
 [[engine]]
 name = "InfiniTensor"
 repo = "InfiniTensor/InfiniTensor"
 license = "Apache-2.0"
-description = "Runtime that imports ONNX computation graphs and executes them on a native CPU runtime or on accelerators through InfiniOps and InfiniRT."
+description = "Runtime, który importuje grafy obliczeniowe ONNX i wykonuje je na natywnym runtime CPU lub na akceleratorach przez InfiniOps i InfiniRT."
 
 [[engine]]
 name = "LiteRT"
 repo = "google-ai-edge/LiteRT"
 license = "Apache-2.0"
-description = "Google's on-device runtime for ML and GenAI on edge platforms with GPU and NPU acceleration, successor to TensorFlow Lite."
+description = "Runtime od Google do ML i GenAI na urządzeniu, na platformach edge z akceleracją GPU i NPU; następca TensorFlow Lite."
 
 [[engine]]
 name = "Msnhnet"
 repo = "msnh2012/Msnhnet"
 license = "MIT"
-description = "C++ mini inference framework inspired by darknet and PyTorch, with optional OpenBLAS and support for Windows, Linux and macOS."
+description = "Mini framework inference w C++ inspirowany przez darknet i PyTorch, z opcjonalnym OpenBLAS i obsługą systemów Windows, Linux i macOS."
 
 [[engine]]
 name = "ncnn"
 repo = "Tencent/ncnn"
 license = "BSD-3-Clause"
-description = "Neural network inference framework for mobile, embedded and desktop with CPU and Vulkan GPU backends and pnnx for converting PyTorch and ONNX models."
+description = "Framework inference sieci neuronowych na platformy mobilne, embedded i desktopowe, z backendami CPU i Vulkan GPU oraz pnnx do konwersji modeli PyTorch i ONNX."
 
 [[engine]]
 name = "Neuropod"
 repo = "uber/neuropod"
 license = "Apache-2.0"
-description = "Library with a uniform interface for running deep learning models from TensorFlow, PyTorch, TorchScript, Keras and Ludwig in C++ and Python."
+description = "Biblioteka z jednolitym interfejsem do uruchamiania modeli deep learning z TensorFlow, PyTorch, TorchScript, Keras i Ludwig w C++ i Pythonie."
 
 [[engine]]
 name = "nndeploy"
 repo = "nndeploy/nndeploy"
 license = "Apache-2.0"
-description = "AI deployment framework with visual workflows that integrates 13 inference frameworks for desktop, mobile and edge devices."
+description = "Framework do wdrażania AI z wizualnymi workflowami, który integruje 13 frameworków inference dla urządzeń desktopowych, mobilnych i edge."
 
 [[engine]]
 name = "onnx-go"
 repo = "oramasearch/onnx-go"
 license = "MIT"
-description = "Go library that decodes ONNX models into a computation backend such as Gorgonia so they can be run from Go code."
+description = "Biblioteka w Go, która dekoduje modele ONNX do backendu obliczeniowego, takiego jak Gorgonia, aby można je było uruchamiać z kodu w Go."
 
 [[engine]]
 name = "OpenVINO"
 repo = "openvinotoolkit/openvino"
 license = "Apache-2.0"
-description = "Toolkit for optimizing and deploying deep learning inference for models from PyTorch, TensorFlow, ONNX and other frameworks on x86 and ARM CPUs, Intel GPUs and AI accelerators."
+description = "Toolkit do optymalizacji i wdrażania inference deep learning dla modeli z PyTorch, TensorFlow, ONNX i innych frameworków na CPU x86 i ARM, GPU Intel i akceleratorach AI."
 
 [[engine]]
 name = "PPLNN"
 repo = "OpenPPL/ppl.nn"
 license = "Apache-2.0"
-description = "Deep-learning inference engine from OpenPPL that runs ONNX models and includes LLM features."
+description = "Silnik inference deep learning od OpenPPL, który uruchamia modele ONNX i zawiera funkcje dla LLM."
 
 [[engine]]
 name = "RTen"
 repo = "robertknight/rten"
 license = "Apache-2.0"
-description = "Machine learning runtime written in Rust that runs ONNX models trained in frameworks such as PyTorch."
+description = "Runtime uczenia maszynowego napisany w Rust, który uruchamia modele ONNX wytrenowane we frameworkach takich jak PyTorch."
 
 [[engine]]
 name = "RTNeural"
 repo = "jatinchowdhury18/RTNeural"
 license = "BSD-3-Clause"
-description = "Lightweight C++ neural network inference engine designed for real-time systems, especially real-time audio processing."
+description = "Lekki silnik inference sieci neuronowych w C++, zaprojektowany dla systemów czasu rzeczywistego, zwłaszcza do przetwarzania audio w czasie rzeczywistym."
 
 [[engine]]
 name = "TNN"
 repo = "Tencent/TNN"
 license = "BSD-3-Clause"
-description = "Neural network inference framework from Tencent Youtu Lab for mobile, desktop and server, with ARM, OpenCL, Metal, NPU, X86 and CUDA backends."
+description = "Framework inference sieci neuronowych od Tencent Youtu Lab na platformy mobilne, desktopowe i serwerowe, z backendami ARM, OpenCL, Metal, NPU, X86 i CUDA."
 
 [[engine]]
 name = "tract"
 repo = "sonos/tract"
 license = "Apache-2.0 OR MIT"
-description = "Rust inference engine that loads ONNX and NNEF models and runs them on embedded ARM CPUs, NVIDIA and Apple GPUs, WebAssembly and desktop systems."
+description = "Silnik inference napisany w Rust, który ładuje modele ONNX i NNEF i uruchamia je na CPU ARM klasy embedded, GPU NVIDIA i Apple, WebAssembly i systemach desktopowych."
 
 [[engine]]
 name = "TurboTransformers"
 repo = "Tencent/TurboTransformers"
 license = "BSD-3-Clause"
-description = "Runtime for transformer encoder and decoder inference on CPU and GPU with Python and C++ APIs, variable-length inputs and smart batching."
+description = "Runtime do inference enkoderów i dekoderów transformerowych na CPU i GPU, z API w Pythonie i C++, wejściami o zmiennej długości i smart batchingiem."
 
 [[engine]]
 name = "Wonnx"
 repo = "webonnx/wonnx"
 license = "Apache-2.0"
-description = "GPU-accelerated ONNX inference runtime written in Rust that runs natively through Vulkan, Metal and DX12 and on the web; the repository is archived."
+description = "Runtime inference ONNX z akceleracją GPU, napisany w Rust, działający natywnie przez Vulkan, Metal i DX12 oraz w przeglądarce; repozytorium jest zarchiwizowane."
