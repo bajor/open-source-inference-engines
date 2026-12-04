@@ -13,3 +13,156 @@ name = "vLLM"
 repo = "vllm-project/vllm"
 license = "Apache-2.0"
 description = "High-throughput, memory-efficient LLM inference and serving engine with PagedAttention, continuous batching and an OpenAI-compatible API."
+
+[[engine]]
+name = "Atlas"
+repo = "Avarok-Cybersecurity/atlas"
+license = "AGPL-3.0"
+description = "LLM inference engine in pure Rust and CUDA serving OpenAI, Anthropic and Responses APIs from a single binary without Python or PyTorch; also sold under a commercial license."
+
+[[engine]]
+name = "Chitu"
+repo = "thu-pacman/chitu"
+license = "Apache-2.0"
+description = "LLM inference framework with multi-node, multi-instance and prefill/decode disaggregated deployment on Ascend, NVIDIA, MetaX, Hygon and Moore Threads GPUs."
+
+[[engine]]
+name = "DashInfer"
+repo = "modelscope/dash-infer"
+license = "Apache-2.0"
+description = "C++ LLM inference engine with C++ and Python interfaces for CUDA, x86 and ARMv9, offering prefix caching, guided decoding and optimized GQA attention."
+notable_because = "Requested by the catalog owner."
+
+[[engine]]
+name = "DeepSpeed-MII"
+repo = "deepspeedai/DeepSpeed-MII"
+license = "Apache-2.0"
+description = "Python library for LLM inference on DeepSpeed with blocked KV caching, continuous batching, Dynamic SplitFuse and tensor parallelism."
+
+[[engine]]
+name = "FastDeploy"
+repo = "PaddlePaddle/FastDeploy"
+license = "Apache-2.0"
+description = "PaddlePaddle-based toolkit for deploying LLMs and VLMs with prefill/decode disaggregation and a vLLM-compatible OpenAI API, on NVIDIA GPUs and several Chinese accelerators."
+
+[[engine]]
+name = "FasterTransformer"
+repo = "NVIDIA/FasterTransformer"
+license = "Apache-2.0"
+description = "NVIDIA library of optimized transformer encoder and decoder components such as BERT and GPT."
+superseded_by = "NVIDIA/TensorRT-LLM"
+
+[[engine]]
+name = "KsanaLLM"
+repo = "Tencent/KsanaLLM"
+license = "Apache-2.0"
+description = "Engine for LLM inference and serving using optimized CUDA kernels and PagedAttention for key-value memory."
+
+[[engine]]
+name = "LightLLM"
+repo = "ModelTC/LightLLM"
+license = "Apache-2.0"
+description = "Python framework for LLM inference and serving with a lightweight design, with support for prefix KV cache transfer between data-parallel ranks."
+
+[[engine]]
+name = "LMDeploy"
+repo = "InternLM/lmdeploy"
+license = "Apache-2.0"
+description = "Toolkit for compressing, deploying and serving LLMs with TurboMind and PyTorch engines, using persistent batching, blocked KV cache and tensor parallelism."
+
+[[engine]]
+name = "LoRAX"
+repo = "predibase/lorax"
+license = "Apache-2.0"
+description = "Multi-LoRA inference server that serves thousands of fine-tuned LLMs on a single GPU; the repository is archived."
+
+[[engine]]
+name = "OmniServe"
+repo = "mit-han-lab/omniserve"
+license = "Apache-2.0"
+description = "LLM inference framework that unifies QServe low-bit quantization and LServe long-sequence optimizations for large-scale serving."
+
+[[engine]]
+name = "PegaInfer"
+repo = "pegainfer-project/pegainfer"
+license = "Apache-2.0"
+description = "Pure Rust and CUDA LLM inference engine with an OpenAI-compatible API, serving models from Qwen3 to Kimi-K2 without PyTorch or Python."
+
+[[engine]]
+name = "PPL LLM Serving"
+repo = "OpenPPL/ppl.llm.serving"
+license = "Apache-2.0"
+description = "gRPC server built on ppl.nn for serving LLMs such as LLaMA, part of the PPL.LLM system, for CUDA and CPU."
+notable_because = "Requested by the catalog owner."
+
+[[engine]]
+name = "RTP-LLM"
+repo = "alibaba/rtp-llm"
+license = "Apache-2.0"
+description = "LLM inference acceleration engine from Alibaba that supports prefill/decode separation and runs Qwen and BERT embedding models, including on ARM CPUs."
+
+[[engine]]
+name = "ScaleLLM"
+repo = "vectorch-ai/ScaleLLM"
+license = "Apache-2.0"
+description = "LLM inference system installable from PyPI, with CUDA graph, prefix cache, chunked prefill and speculative decoding for popular open models; the repository is archived."
+
+[[engine]]
+name = "SGLang"
+repo = "sgl-project/sglang"
+license = "Apache-2.0"
+description = "Inference framework for large language, vision-language and diffusion models, aimed at agentic workloads, large-scale serving and RL rollouts."
+
+[[engine]]
+name = "SGLang-Omni"
+repo = "sgl-project/sglang-omni"
+license = "Apache-2.0"
+description = "Multi-stage serving runtime for omni, speech and TTS models that composes with SGLang and exposes an OpenAI-compatible serving surface."
+
+[[engine]]
+name = "Sonar"
+repo = "dphnAI/sonar"
+license = "AGPL-3.0"
+description = "vLLM-based inference engine, formerly Aphrodite Engine, for Hugging Face-compatible language and multimodal models, with continuous batching, quantization and speculative decoding."
+
+[[engine]]
+name = "TensorRT LLM"
+repo = "NVIDIA/TensorRT-LLM"
+license = "Apache-2.0"
+description = "Python API and runtime for LLM and visual generation inference on NVIDIA GPUs; mostly Apache-2.0, with some kernel binaries under the NVIDIA Software License Agreement."
+
+[[engine]]
+name = "TileRT"
+repo = "tile-ai/TileRT"
+license = "MIT"
+description = "Tile-level runtime engine for serving LLMs in ultra-low-latency scenarios, with multi-token prediction and prefill-decode disaggregation."
+
+[[engine]]
+name = "TokenSpeed"
+repo = "lightseekorg/tokenspeed"
+license = "MIT"
+description = "LLM inference engine for agentic workloads with a C++ scheduler, pluggable kernels and a Rust entrypoint, used on NVIDIA Blackwell and AMD Instinct GPUs."
+
+[[engine]]
+name = "vLLM-Omni"
+repo = "vllm-project/vllm-omni"
+license = "Apache-2.0"
+description = "Serving framework extending vLLM to omni-modality models (text, image, audio, video, action), including diffusion transformers and non-autoregressive architectures."
+
+[[engine]]
+name = "vllm.cpp"
+repo = "localai-org/vllm.cpp"
+license = "Apache-2.0"
+description = "Community C++ port of vLLM with continuous batching and paged KV cache, built as a single binary without Python and embeddable through a versioned C ABI."
+
+[[engine]]
+name = "xLLM"
+repo = "xLLM-AI/xllm"
+license = "Apache-2.0"
+description = "LLM inference framework for LLM, VLM and DiT models optimized for Chinese AI accelerators such as Ascend NPU, Cambricon MLU and Moore Threads GPU."
+
+[[engine]]
+name = "ZhiLight"
+repo = "zhihu/ZhiLight"
+license = "Apache-2.0"
+description = "LLM inference engine from Zhihu and ModelBest for Llama and its variants, including DeepSeek-V3/R1 and DeepSeek-VL2 support."

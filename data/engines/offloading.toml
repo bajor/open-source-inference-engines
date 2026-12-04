@@ -7,3 +7,99 @@ name = "FlexLLMGen"
 repo = "FMInference/FlexLLMGen"
 license = "Apache-2.0"
 description = "Throughput-oriented LLM generation on a single GPU with limited memory, using IO-efficient offloading to CPU and disk plus compression; formerly FlexGen."
+
+[[engine]]
+name = "AirLLM"
+repo = "lyogavin/airllm"
+license = "Apache-2.0"
+description = "Python library that cuts inference memory so large language models run on a single low-memory GPU without quantization, distillation or pruning."
+
+[[engine]]
+name = "Basalt"
+repo = "jesdga95/basalt"
+license = "MIT"
+description = "Local LLM inference engine for NVIDIA Blackwell GPUs that keeps mixture-of-experts weights that do not fit in VRAM in system RAM, with OpenAI and Anthropic APIs."
+
+[[engine]]
+name = "BigMoeOnEdge"
+repo = "Helldez/BigMoeOnEdge"
+license = "Apache-2.0"
+description = "Engine built on llama.cpp that runs Mixture-of-Experts GGUF models larger than device memory by keeping hot experts in memory and reading the rest from flash."
+
+[[engine]]
+name = "colibri"
+repo = "JustVugg/colibri"
+license = "Apache-2.0"
+description = "Pure C engine for very large mixture-of-experts models that keeps active experts in RAM and reads the rest from disk, with CPU, Vulkan and CUDA backends and GGUF support."
+
+[[engine]]
+name = "FreeToken"
+repo = "FlashML-org/FreeToken"
+license = "Apache-2.0"
+description = "Edge-native Mixture-of-Experts serving engine that runs large open-weight MoE models on consumer hardware with CPU-GPU co-execution and expert caching."
+
+[[engine]]
+name = "InferSSD"
+repo = "wici-ai/inferssd"
+license = "Apache-2.0"
+description = "Runs large mixture-of-experts models from SSD on top of llama.cpp using standard GGUF files, with browser chat and an OpenAI-compatible API."
+
+[[engine]]
+name = "KTransformers"
+repo = "kvcache-ai/ktransformers"
+license = "Apache-2.0"
+description = "Framework for LLM inference and fine-tuning through CPU-GPU heterogeneous computing, with CPU expert offload for large MoE models."
+
+[[engine]]
+name = "KVMem"
+repo = "kvmem/kvmem"
+license = "Apache-2.0"
+description = "Keeps full KV history in system RAM or SSD and bounds the GPU working set for long-context inference on consumer GPUs, behind one OpenAI-compatible API over several backends."
+
+[[engine]]
+name = "LvLLM"
+repo = "guqiong96/Lvllm"
+license = "Apache-2.0"
+description = "vLLM extended with lk_moe, a NUMA-aware CPU+GPU hybrid MoE engine, plus SM80/86/89 adaptation and SM120 fixes for recent models."
+
+[[engine]]
+name = "Magnitude"
+repo = "magnitudedev/magnitude"
+license = "Apache-2.0"
+description = "Inference engine that spreads models across GPU, RAM and SSD; runs on Apple Silicon, NVIDIA, AMD, Intel or CPU and connects to coding agents."
+
+[[engine]]
+name = "MoE-Infinity"
+repo = "EfficientMoE/MoE-Infinity"
+license = "Apache-2.0"
+description = "Library for Mixture-of-Experts inference that offloads expert weights to host memory and SSD, with an activation-aware GPU expert cache."
+
+[[engine]]
+name = "PowerInfer"
+repo = "Tiiny-AI/PowerInfer"
+license = "MIT"
+description = "CPU/GPU hybrid LLM inference engine that exploits activation locality to run large models on consumer-grade GPUs."
+
+[[engine]]
+name = "Project Maya"
+repo = "mw00/project-maya"
+license = "MIT"
+description = "Engine for running very large MoE models such as GLM-5.3 and DeepSeek-V4.1-Flash across GPU, RAM and NVMe SSD, with an OpenAI- and Anthropic-compatible API."
+
+[[engine]]
+name = "Strata"
+repo = "Niko1221/Strata"
+license = "MIT"
+description = "Desktop app and CLI that runs large GGUF models locally on NVIDIA, AMD, Intel Arc and Apple Silicon hardware, with OpenAI- and Anthropic-compatible APIs."
+
+[[engine]]
+name = "WARP"
+repo = "sqliteai/warp"
+license = "Apache-2.0"
+description = "Embeddable C inference engine that keeps the model trunk in RAM and streams mixture-of-experts experts from disk with a RAM cache, to run very large models on consumer hardware."
+
+[[engine]]
+name = "Xolotl"
+repo = "Indras-Mirror/Xolotl"
+license = "MIT"
+description = "Engine for running large MoE models such as DeepSeek-V4.1-Flash on one gaming PC by tiering experts across GPU and system RAM, built on the Strata engine."

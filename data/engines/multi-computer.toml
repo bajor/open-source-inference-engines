@@ -7,3 +7,34 @@ name = "exo"
 repo = "exo-explore/exo"
 license = "Apache-2.0"
 description = "Connects your devices into one AI cluster with automatic discovery, so models too large for one device run across several."
+
+[[engine]]
+name = "Distributed Llama"
+repo = "b4rtaz/distributed-llama"
+license = "MIT"
+description = "Connects home devices into a cluster for LLM inference using tensor parallelism over Ethernet, on ARM and x86_64 CPUs under Linux, macOS and Windows, with optional Vulkan GPU support."
+
+[[engine]]
+name = "Parallax"
+repo = "GradientHQ/parallax"
+license = "Apache-2.0"
+description = "Decentralized inference engine that shards a model across distributed nodes with pipeline parallelism, using SGLang and vLLM on GPUs and MLX LM on Macs."
+
+[[engine]]
+name = "Petals"
+repo = "bigscience-workshop/petals"
+license = "MIT"
+description = "Runs large language models such as Llama 3.1, Mixtral, Falcon and BLOOM by spreading model layers over a community swarm of GPUs, with a Transformers-style Python API."
+
+[[engine]]
+name = "Pooled"
+repo = "Nehanth/pooled"
+license = "MIT"
+description = "Browser-based peer-to-peer inference that splits one open model's layers across several devices connected over WebRTC and runs them on each device's GPU with WGSL kernels."
+
+[[engine]]
+name = "prima.cpp"
+repo = "OpenCPIL/prima.cpp"
+license = "MIT"
+description = "Distributed implementation of llama.cpp that runs 70B-class models across everyday devices such as laptops, desktops, phones and tablets."
+notable_because = "Requested by the catalog owner."

@@ -43,9 +43,41 @@ Engines that run models on a single machine, on CPUs and consumer or workstation
 
 | Engine | Description | License |
 | --- | --- | --- |
+| [Betelgeuse](https://github.com/Betelgeuse-AI/Betelgeuse) | C++ inference engine based on llama.cpp with a native engine for Inkling 2 Mini checkpoints and GGUF support, aimed at consumer NVIDIA GPUs. | MIT |
+| [Candle-vLLM](https://github.com/EricLBuehler/candle-vllm) | Rust platform for inference and serving of local LLMs with an OpenAI-compatible API server, built-in web UI and MCP tool calling, with CUDA and Metal builds. | MIT |
+| [ChatLLM.cpp](https://github.com/foldl/chatllm.cpp) | Pure C++ inference of models from under 1B to over 300B parameters for real-time multimodal chat with RAG on CPU and GPU, built on ggml. | MIT |
+| [crabml](https://github.com/crabml/crabml) | llama.cpp-compatible inference engine written in Rust that focuses solely on inference, with SIMD acceleration, mmap loading, quantization and WebGPU support. | Apache-2.0 |
+| [Crane](https://github.com/lucasjinreal/Crane) | Rust inference framework on Candle for LLMs, VLMs, TTS and OCR models on CPU or NVIDIA CUDA, with an OpenAI-compatible crane-serve server. | MIT |
+| [CTranslate2](https://github.com/OpenNMT/CTranslate2) | C++ and Python library for inference of Transformer models with a custom runtime using weight quantization and layer fusion, plus converters from several frameworks. | MIT |
+| [dotLLM](https://github.com/kkokosa/dotLLM) | LLM inference engine written in pure C#/.NET with SIMD CPU compute and CUDA kernels, an OpenAI-compatible server, speculative decoding, paged KV-cache and constrained decoding. | GPL-3.0 |
+| [eLLM](https://github.com/lucienhuangfu/eLLM) | LLM inference framework for CPU servers that uses large DDR memory to run long-prompt prefill and decode on CPUs. | AGPL-3.0 |
 | [ExLlamaV2](https://github.com/turboderp-org/exllamav2) | Inference library for running quantized LLMs on consumer GPUs with the EXL2 quantization format. Superseded by [ExLlamaV3](https://github.com/turboderp-org/exllamav3). | MIT |
 | [ExLlamaV3](https://github.com/turboderp-org/exllamav3) | Inference library for running local LLMs on consumer GPUs, with EXL3 quantization based on QTIP and tensor- and expert-parallel inference. | MIT |
+| [FastLLM](https://github.com/ztxz16/fastllm) | C++ inference engine without PyTorch for running and serving LLMs, image and video generation models, with GPU/CPU/NUMA/disk hybrid inference and OpenAI-compatible APIs. | Apache-2.0 |
+| [ik\_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp) | Fork of llama.cpp that adds extra quantization types and faster CPU and CUDA paths, including graph-parallel multi-GPU inference and hybrid CPU/GPU inference for MoE models. | MIT |
+| [Inferflow](https://github.com/inferflow/inferflow) | Configuration-driven inference engine for transformer LLMs with mixture-of-experts support, able to serve 34B and 40B models on a single 24GB GPU. | MIT |
+| [InferLLM](https://github.com/MegEngine/InferLLM) | Lightweight LLM inference framework that borrows from llama.cpp, separating the framework from the kernels and defining a dedicated KV storage type. | Apache-2.0 |
+| [Janas](https://github.com/prabanta-dev/janas) | C engine and tools that run large language models, especially mixture-of-experts, on CPU or Vulkan GPU, with a terminal chat, a server and a desktop app. | GPL-3.0 |
+| [Jlama](https://github.com/tjake/Jlama) | LLM inference engine for Java supporting Llama, Gemma, Mistral, Qwen2, Granite, GPT-2 and BERT models, with paged attention, MoE, embeddings and distributed inference. | Apache-2.0 |
+| [Kronk](https://github.com/ardanlabs/kronk) | Go SDK and model server for hardware-accelerated local inference of text, vision, embedding, reranking, decision and text-to-speech models through llama.cpp and yzma. | Apache-2.0 |
+| [LARQL](https://github.com/chrishayuk/larql) | Rust model runtime that chats with, serves over an OpenAI-compatible API and inspects Hugging Face models using its VINDEX3 executable model format. | Apache-2.0 |
+| [llama-modchip](https://github.com/synchopate/llama-modchip) | CPU inference engine rebased onto llama.cpp for large mixture-of-experts models on machines with 16, 32 or 64 GB of RAM, with Linux, macOS and Windows setup. | Apache-2.0 |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) | LLM and multimodal inference in C/C++ with minimal setup on a wide range of hardware, GGUF quantization and an OpenAI-compatible server. | MIT |
+| [llama.go](https://github.com/gotzmann/llama.go) | LLaMA inference in pure Go with tensor math written in Go, based on ggml; the author points to the FastTensors and Booster projects for newer work. | MIT |
+| [mistral.rs](https://github.com/EricLBuehler/mistral.rs) | Rust inference engine for text, vision, video and audio models with GGUF loading, paged attention, a CLI, SDKs and OpenAI-compatible endpoints. | MIT |
+| [NightRun](https://github.com/hardrave/NIGHTRUN) | Local LLM runtime written in Rust that boots from USB via UEFI and runs quantized models with no operating system underneath. | MIT |
+| [NobodyWho](https://github.com/nobodywho-ooo/nobodywho) | Inference engine for running chat LLMs locally and offline, with tool calling, multimodal input, speech-to-text, text-to-speech and bindings for Flutter, Python and Godot. | EUPL-1.2 |
+| [openset-llm](https://github.com/opensetlabs/openset-llm) | LLM inference engine for plain CPUs that serves an OpenAI-compatible API and runs a 27B model in 8 GB of RAM with no GPU. | MIT |
+| [quant.cpp](https://github.com/quantumaikr/quant.cpp) | Pure C LLM inference engine and embeddable library for GGUF models with KV cache compression, an Ollama-style CLI and a Python package. | Apache-2.0 |
+| [Shimmy](https://github.com/Michael-A-Kuykendall/shimmy) | Local GGUF inference server and CLI written in Rust and WGSL, with an OpenAI-compatible API. | Apache-2.0 |
+| [TabbyAPI](https://github.com/theroyallab/tabbyAPI) | FastAPI server that generates text with LLMs through the ExLlamaV3 backend and serves as its official API backend. | AGPL-3.0 |
+| [TensorFold](https://github.com/ashhart/TensorFold) | Zig inference engine that serves language models on Apple Silicon (Metal) and NVIDIA GPUs (CUDA) without a Python or MLX installation. | Apache-2.0 |
+| [TensorSharp](https://github.com/zhongkaifu/TensorSharp) | .NET inference engine for local GGUF models with CLI, browser chat and Ollama/OpenAI-compatible APIs, using managed CPU kernels or CUDA, Metal and Vulkan backends. | BSD-3-Clause |
+| [TinyChatEngine](https://github.com/mit-han-lab/TinyChatEngine) | From-scratch C/C++ on-device LLM and VLM inference library for x86, ARM (Apple M1/M2, Raspberry Pi) and CUDA GPUs, using SmoothQuant and AWQ models. | MIT |
+| [torchchat](https://github.com/pytorch/torchchat) | Small codebase for running LLMs from Python, in C/C++ desktop or server apps, and on iOS and Android; no longer actively developed. | BSD-3-Clause |
+| [uzu](https://github.com/trymirai/uzu) | Rust inference engine for AI models with a CLI and OpenAI-compatible server, running on Apple Silicon (Metal), Linux and Windows (Vulkan) and Android. | MIT |
+| [xInfer](https://github.com/guoqingbao/xinfer) | Pure Rust LLM inference engine with no PyTorch or Python runtime, for CUDA and Metal, with OpenAI and Anthropic APIs, web UI, speculative decoding and MoE expert offloading. | MIT |
+| [ZINC](https://github.com/zolotukhin/zinc) | Zig inference engine that runs GGUF language models on AMD GPUs and Apple Silicon through a CLI and OpenAI-compatible API in one native binary. | MIT |
 
 ## GPU servers
 
@@ -53,8 +85,33 @@ High-throughput engines for serving LLMs on datacenter GPUs and other accelerato
 
 | Engine | Description | License |
 | --- | --- | --- |
+| [Atlas](https://github.com/Avarok-Cybersecurity/atlas) | LLM inference engine in pure Rust and CUDA serving OpenAI, Anthropic and Responses APIs from a single binary without Python or PyTorch; also sold under a commercial license. | AGPL-3.0 |
+| [Chitu](https://github.com/thu-pacman/chitu) | LLM inference framework with multi-node, multi-instance and prefill/decode disaggregated deployment on Ascend, NVIDIA, MetaX, Hygon and Moore Threads GPUs. | Apache-2.0 |
+| [DashInfer](https://github.com/modelscope/dash-infer) | C++ LLM inference engine with C++ and Python interfaces for CUDA, x86 and ARMv9, offering prefix caching, guided decoding and optimized GQA attention. | Apache-2.0 |
+| [DeepSpeed-MII](https://github.com/deepspeedai/DeepSpeed-MII) | Python library for LLM inference on DeepSpeed with blocked KV caching, continuous batching, Dynamic SplitFuse and tensor parallelism. | Apache-2.0 |
+| [FastDeploy](https://github.com/PaddlePaddle/FastDeploy) | PaddlePaddle-based toolkit for deploying LLMs and VLMs with prefill/decode disaggregation and a vLLM-compatible OpenAI API, on NVIDIA GPUs and several Chinese accelerators. | Apache-2.0 |
+| [FasterTransformer](https://github.com/NVIDIA/FasterTransformer) | NVIDIA library of optimized transformer encoder and decoder components such as BERT and GPT. Superseded by [TensorRT LLM](https://github.com/NVIDIA/TensorRT-LLM). | Apache-2.0 |
+| [KsanaLLM](https://github.com/Tencent/KsanaLLM) | Engine for LLM inference and serving using optimized CUDA kernels and PagedAttention for key-value memory. | Apache-2.0 |
+| [LightLLM](https://github.com/ModelTC/LightLLM) | Python framework for LLM inference and serving with a lightweight design, with support for prefix KV cache transfer between data-parallel ranks. | Apache-2.0 |
+| [LMDeploy](https://github.com/InternLM/lmdeploy) | Toolkit for compressing, deploying and serving LLMs with TurboMind and PyTorch engines, using persistent batching, blocked KV cache and tensor parallelism. | Apache-2.0 |
+| [LoRAX](https://github.com/predibase/lorax) | Multi-LoRA inference server that serves thousands of fine-tuned LLMs on a single GPU; the repository is archived. | Apache-2.0 |
+| [OmniServe](https://github.com/mit-han-lab/omniserve) | LLM inference framework that unifies QServe low-bit quantization and LServe long-sequence optimizations for large-scale serving. | Apache-2.0 |
+| [PegaInfer](https://github.com/pegainfer-project/pegainfer) | Pure Rust and CUDA LLM inference engine with an OpenAI-compatible API, serving models from Qwen3 to Kimi-K2 without PyTorch or Python. | Apache-2.0 |
+| [PPL LLM Serving](https://github.com/OpenPPL/ppl.llm.serving) | gRPC server built on ppl.nn for serving LLMs such as LLaMA, part of the PPL.LLM system, for CUDA and CPU. | Apache-2.0 |
+| [RTP-LLM](https://github.com/alibaba/rtp-llm) | LLM inference acceleration engine from Alibaba that supports prefill/decode separation and runs Qwen and BERT embedding models, including on ARM CPUs. | Apache-2.0 |
+| [ScaleLLM](https://github.com/vectorch-ai/ScaleLLM) | LLM inference system installable from PyPI, with CUDA graph, prefix cache, chunked prefill and speculative decoding for popular open models; the repository is archived. | Apache-2.0 |
+| [SGLang](https://github.com/sgl-project/sglang) | Inference framework for large language, vision-language and diffusion models, aimed at agentic workloads, large-scale serving and RL rollouts. | Apache-2.0 |
+| [SGLang-Omni](https://github.com/sgl-project/sglang-omni) | Multi-stage serving runtime for omni, speech and TTS models that composes with SGLang and exposes an OpenAI-compatible serving surface. | Apache-2.0 |
+| [Sonar](https://github.com/dphnAI/sonar) | vLLM-based inference engine, formerly Aphrodite Engine, for Hugging Face-compatible language and multimodal models, with continuous batching, quantization and speculative decoding. | AGPL-3.0 |
+| [TensorRT LLM](https://github.com/NVIDIA/TensorRT-LLM) | Python API and runtime for LLM and visual generation inference on NVIDIA GPUs; mostly Apache-2.0, with some kernel binaries under the NVIDIA Software License Agreement. | Apache-2.0 |
 | [Text Generation Inference](https://github.com/huggingface/text-generation-inference) | Hugging Face's production LLM server with continuous batching, tensor parallelism and quantization; Hugging Face now recommends vLLM, SGLang, llama.cpp or MLX instead. | Apache-2.0 |
+| [TileRT](https://github.com/tile-ai/TileRT) | Tile-level runtime engine for serving LLMs in ultra-low-latency scenarios, with multi-token prediction and prefill-decode disaggregation. | MIT |
+| [TokenSpeed](https://github.com/lightseekorg/tokenspeed) | LLM inference engine for agentic workloads with a C++ scheduler, pluggable kernels and a Rust entrypoint, used on NVIDIA Blackwell and AMD Instinct GPUs. | MIT |
 | [vLLM](https://github.com/vllm-project/vllm) | High-throughput, memory-efficient LLM inference and serving engine with PagedAttention, continuous batching and an OpenAI-compatible API. | Apache-2.0 |
+| [vLLM-Omni](https://github.com/vllm-project/vllm-omni) | Serving framework extending vLLM to omni-modality models (text, image, audio, video, action), including diffusion transformers and non-autoregressive architectures. | Apache-2.0 |
+| [vllm.cpp](https://github.com/localai-org/vllm.cpp) | Community C++ port of vLLM with continuous batching and paged KV cache, built as a single binary without Python and embeddable through a versioned C ABI. | Apache-2.0 |
+| [xLLM](https://github.com/xLLM-AI/xllm) | LLM inference framework for LLM, VLM and DiT models optimized for Chinese AI accelerators such as Ascend NPU, Cambricon MLU and Moore Threads GPU. | Apache-2.0 |
+| [ZhiLight](https://github.com/zhihu/ZhiLight) | LLM inference engine from Zhihu and ModelBest for Llama and its variants, including DeepSeek-V3/R1 and DeepSeek-VL2 support. | Apache-2.0 |
 
 ## CPU/GPU memory offloading
 
@@ -62,7 +119,23 @@ Engines that run models larger than GPU memory by offloading weights, activation
 
 | Engine | Description | License |
 | --- | --- | --- |
+| [AirLLM](https://github.com/lyogavin/airllm) | Python library that cuts inference memory so large language models run on a single low-memory GPU without quantization, distillation or pruning. | Apache-2.0 |
+| [Basalt](https://github.com/jesdga95/basalt) | Local LLM inference engine for NVIDIA Blackwell GPUs that keeps mixture-of-experts weights that do not fit in VRAM in system RAM, with OpenAI and Anthropic APIs. | MIT |
+| [BigMoeOnEdge](https://github.com/Helldez/BigMoeOnEdge) | Engine built on llama.cpp that runs Mixture-of-Experts GGUF models larger than device memory by keeping hot experts in memory and reading the rest from flash. | Apache-2.0 |
+| [colibri](https://github.com/JustVugg/colibri) | Pure C engine for very large mixture-of-experts models that keeps active experts in RAM and reads the rest from disk, with CPU, Vulkan and CUDA backends and GGUF support. | Apache-2.0 |
 | [FlexLLMGen](https://github.com/FMInference/FlexLLMGen) | Throughput-oriented LLM generation on a single GPU with limited memory, using IO-efficient offloading to CPU and disk plus compression; formerly FlexGen. | Apache-2.0 |
+| [FreeToken](https://github.com/FlashML-org/FreeToken) | Edge-native Mixture-of-Experts serving engine that runs large open-weight MoE models on consumer hardware with CPU-GPU co-execution and expert caching. | Apache-2.0 |
+| [InferSSD](https://github.com/wici-ai/inferssd) | Runs large mixture-of-experts models from SSD on top of llama.cpp using standard GGUF files, with browser chat and an OpenAI-compatible API. | Apache-2.0 |
+| [KTransformers](https://github.com/kvcache-ai/ktransformers) | Framework for LLM inference and fine-tuning through CPU-GPU heterogeneous computing, with CPU expert offload for large MoE models. | Apache-2.0 |
+| [KVMem](https://github.com/kvmem/kvmem) | Keeps full KV history in system RAM or SSD and bounds the GPU working set for long-context inference on consumer GPUs, behind one OpenAI-compatible API over several backends. | Apache-2.0 |
+| [LvLLM](https://github.com/guqiong96/Lvllm) | vLLM extended with lk\_moe, a NUMA-aware CPU+GPU hybrid MoE engine, plus SM80/86/89 adaptation and SM120 fixes for recent models. | Apache-2.0 |
+| [Magnitude](https://github.com/magnitudedev/magnitude) | Inference engine that spreads models across GPU, RAM and SSD; runs on Apple Silicon, NVIDIA, AMD, Intel or CPU and connects to coding agents. | Apache-2.0 |
+| [MoE-Infinity](https://github.com/EfficientMoE/MoE-Infinity) | Library for Mixture-of-Experts inference that offloads expert weights to host memory and SSD, with an activation-aware GPU expert cache. | Apache-2.0 |
+| [PowerInfer](https://github.com/Tiiny-AI/PowerInfer) | CPU/GPU hybrid LLM inference engine that exploits activation locality to run large models on consumer-grade GPUs. | MIT |
+| [Project Maya](https://github.com/mw00/project-maya) | Engine for running very large MoE models such as GLM-5.3 and DeepSeek-V4.1-Flash across GPU, RAM and NVMe SSD, with an OpenAI- and Anthropic-compatible API. | MIT |
+| [Strata](https://github.com/Niko1221/Strata) | Desktop app and CLI that runs large GGUF models locally on NVIDIA, AMD, Intel Arc and Apple Silicon hardware, with OpenAI- and Anthropic-compatible APIs. | MIT |
+| [WARP](https://github.com/sqliteai/warp) | Embeddable C inference engine that keeps the model trunk in RAM and streams mixture-of-experts experts from disk with a RAM cache, to run very large models on consumer hardware. | Apache-2.0 |
+| [Xolotl](https://github.com/Indras-Mirror/Xolotl) | Engine for running large MoE models such as DeepSeek-V4.1-Flash on one gaming PC by tiering experts across GPU and system RAM, built on the Strata engine. | MIT |
 
 ## Inference across multiple computers
 
@@ -70,7 +143,12 @@ Split one model across several machines or consumer devices connected over a net
 
 | Engine | Description | License |
 | --- | --- | --- |
+| [Distributed Llama](https://github.com/b4rtaz/distributed-llama) | Connects home devices into a cluster for LLM inference using tensor parallelism over Ethernet, on ARM and x86\_64 CPUs under Linux, macOS and Windows, with optional Vulkan GPU support. | MIT |
 | [exo](https://github.com/exo-explore/exo) | Connects your devices into one AI cluster with automatic discovery, so models too large for one device run across several. | Apache-2.0 |
+| [Parallax](https://github.com/GradientHQ/parallax) | Decentralized inference engine that shards a model across distributed nodes with pipeline parallelism, using SGLang and vLLM on GPUs and MLX LM on Macs. | Apache-2.0 |
+| [Petals](https://github.com/bigscience-workshop/petals) | Runs large language models such as Llama 3.1, Mixtral, Falcon and BLOOM by spreading model layers over a community swarm of GPUs, with a Transformers-style Python API. | MIT |
+| [Pooled](https://github.com/Nehanth/pooled) | Browser-based peer-to-peer inference that splits one open model's layers across several devices connected over WebRTC and runs them on each device's GPU with WGSL kernels. | MIT |
+| [prima.cpp](https://github.com/OpenCPIL/prima.cpp) | Distributed implementation of llama.cpp that runs 70B-class models across everyday devices such as laptops, desktops, phones and tablets. | MIT |
 
 ## Apple silicon
 

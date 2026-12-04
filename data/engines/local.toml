@@ -20,3 +20,196 @@ name = "llama.cpp"
 repo = "ggml-org/llama.cpp"
 license = "MIT"
 description = "LLM and multimodal inference in C/C++ with minimal setup on a wide range of hardware, GGUF quantization and an OpenAI-compatible server."
+
+[[engine]]
+name = "Betelgeuse"
+repo = "Betelgeuse-AI/Betelgeuse"
+license = "MIT"
+description = "C++ inference engine based on llama.cpp with a native engine for Inkling 2 Mini checkpoints and GGUF support, aimed at consumer NVIDIA GPUs."
+
+[[engine]]
+name = "Candle-vLLM"
+repo = "EricLBuehler/candle-vllm"
+license = "MIT"
+description = "Rust platform for inference and serving of local LLMs with an OpenAI-compatible API server, built-in web UI and MCP tool calling, with CUDA and Metal builds."
+
+[[engine]]
+name = "ChatLLM.cpp"
+repo = "foldl/chatllm.cpp"
+license = "MIT"
+description = "Pure C++ inference of models from under 1B to over 300B parameters for real-time multimodal chat with RAG on CPU and GPU, built on ggml."
+
+[[engine]]
+name = "crabml"
+repo = "crabml/crabml"
+license = "Apache-2.0"
+description = "llama.cpp-compatible inference engine written in Rust that focuses solely on inference, with SIMD acceleration, mmap loading, quantization and WebGPU support."
+
+[[engine]]
+name = "Crane"
+repo = "lucasjinreal/Crane"
+license = "MIT"
+description = "Rust inference framework on Candle for LLMs, VLMs, TTS and OCR models on CPU or NVIDIA CUDA, with an OpenAI-compatible crane-serve server."
+
+[[engine]]
+name = "CTranslate2"
+repo = "OpenNMT/CTranslate2"
+license = "MIT"
+description = "C++ and Python library for inference of Transformer models with a custom runtime using weight quantization and layer fusion, plus converters from several frameworks."
+
+[[engine]]
+name = "dotLLM"
+repo = "kkokosa/dotLLM"
+license = "GPL-3.0"
+description = "LLM inference engine written in pure C#/.NET with SIMD CPU compute and CUDA kernels, an OpenAI-compatible server, speculative decoding, paged KV-cache and constrained decoding."
+
+[[engine]]
+name = "eLLM"
+repo = "lucienhuangfu/eLLM"
+license = "AGPL-3.0"
+description = "LLM inference framework for CPU servers that uses large DDR memory to run long-prompt prefill and decode on CPUs."
+
+[[engine]]
+name = "FastLLM"
+repo = "ztxz16/fastllm"
+license = "Apache-2.0"
+description = "C++ inference engine without PyTorch for running and serving LLMs, image and video generation models, with GPU/CPU/NUMA/disk hybrid inference and OpenAI-compatible APIs."
+
+[[engine]]
+name = "ik_llama.cpp"
+repo = "ikawrakow/ik_llama.cpp"
+license = "MIT"
+description = "Fork of llama.cpp that adds extra quantization types and faster CPU and CUDA paths, including graph-parallel multi-GPU inference and hybrid CPU/GPU inference for MoE models."
+
+[[engine]]
+name = "Inferflow"
+repo = "inferflow/inferflow"
+license = "MIT"
+description = "Configuration-driven inference engine for transformer LLMs with mixture-of-experts support, able to serve 34B and 40B models on a single 24GB GPU."
+notable_because = "Requested by the catalog owner."
+
+[[engine]]
+name = "InferLLM"
+repo = "MegEngine/InferLLM"
+license = "Apache-2.0"
+description = "Lightweight LLM inference framework that borrows from llama.cpp, separating the framework from the kernels and defining a dedicated KV storage type."
+
+[[engine]]
+name = "Janas"
+repo = "prabanta-dev/janas"
+license = "GPL-3.0"
+description = "C engine and tools that run large language models, especially mixture-of-experts, on CPU or Vulkan GPU, with a terminal chat, a server and a desktop app."
+
+[[engine]]
+name = "Jlama"
+repo = "tjake/Jlama"
+license = "Apache-2.0"
+description = "LLM inference engine for Java supporting Llama, Gemma, Mistral, Qwen2, Granite, GPT-2 and BERT models, with paged attention, MoE, embeddings and distributed inference."
+
+[[engine]]
+name = "Kronk"
+repo = "ardanlabs/kronk"
+license = "Apache-2.0"
+description = "Go SDK and model server for hardware-accelerated local inference of text, vision, embedding, reranking, decision and text-to-speech models through llama.cpp and yzma."
+
+[[engine]]
+name = "LARQL"
+repo = "chrishayuk/larql"
+license = "Apache-2.0"
+description = "Rust model runtime that chats with, serves over an OpenAI-compatible API and inspects Hugging Face models using its VINDEX3 executable model format."
+
+[[engine]]
+name = "llama-modchip"
+repo = "synchopate/llama-modchip"
+license = "Apache-2.0"
+description = "CPU inference engine rebased onto llama.cpp for large mixture-of-experts models on machines with 16, 32 or 64 GB of RAM, with Linux, macOS and Windows setup."
+
+[[engine]]
+name = "llama.go"
+repo = "gotzmann/llama.go"
+license = "MIT"
+description = "LLaMA inference in pure Go with tensor math written in Go, based on ggml; the author points to the FastTensors and Booster projects for newer work."
+
+[[engine]]
+name = "mistral.rs"
+repo = "EricLBuehler/mistral.rs"
+license = "MIT"
+description = "Rust inference engine for text, vision, video and audio models with GGUF loading, paged attention, a CLI, SDKs and OpenAI-compatible endpoints."
+
+[[engine]]
+name = "NightRun"
+repo = "hardrave/NIGHTRUN"
+license = "MIT"
+description = "Local LLM runtime written in Rust that boots from USB via UEFI and runs quantized models with no operating system underneath."
+
+[[engine]]
+name = "NobodyWho"
+repo = "nobodywho-ooo/nobodywho"
+license = "EUPL-1.2"
+description = "Inference engine for running chat LLMs locally and offline, with tool calling, multimodal input, speech-to-text, text-to-speech and bindings for Flutter, Python and Godot."
+
+[[engine]]
+name = "openset-llm"
+repo = "opensetlabs/openset-llm"
+license = "MIT"
+description = "LLM inference engine for plain CPUs that serves an OpenAI-compatible API and runs a 27B model in 8 GB of RAM with no GPU."
+
+[[engine]]
+name = "quant.cpp"
+repo = "quantumaikr/quant.cpp"
+license = "Apache-2.0"
+description = "Pure C LLM inference engine and embeddable library for GGUF models with KV cache compression, an Ollama-style CLI and a Python package."
+
+[[engine]]
+name = "Shimmy"
+repo = "Michael-A-Kuykendall/shimmy"
+license = "Apache-2.0"
+description = "Local GGUF inference server and CLI written in Rust and WGSL, with an OpenAI-compatible API."
+
+[[engine]]
+name = "TabbyAPI"
+repo = "theroyallab/tabbyAPI"
+license = "AGPL-3.0"
+description = "FastAPI server that generates text with LLMs through the ExLlamaV3 backend and serves as its official API backend."
+
+[[engine]]
+name = "TensorFold"
+repo = "ashhart/TensorFold"
+license = "Apache-2.0"
+description = "Zig inference engine that serves language models on Apple Silicon (Metal) and NVIDIA GPUs (CUDA) without a Python or MLX installation."
+
+[[engine]]
+name = "TensorSharp"
+repo = "zhongkaifu/TensorSharp"
+license = "BSD-3-Clause"
+description = ".NET inference engine for local GGUF models with CLI, browser chat and Ollama/OpenAI-compatible APIs, using managed CPU kernels or CUDA, Metal and Vulkan backends."
+
+[[engine]]
+name = "TinyChatEngine"
+repo = "mit-han-lab/TinyChatEngine"
+license = "MIT"
+description = "From-scratch C/C++ on-device LLM and VLM inference library for x86, ARM (Apple M1/M2, Raspberry Pi) and CUDA GPUs, using SmoothQuant and AWQ models."
+
+[[engine]]
+name = "torchchat"
+repo = "pytorch/torchchat"
+license = "BSD-3-Clause"
+description = "Small codebase for running LLMs from Python, in C/C++ desktop or server apps, and on iOS and Android; no longer actively developed."
+
+[[engine]]
+name = "uzu"
+repo = "trymirai/uzu"
+license = "MIT"
+description = "Rust inference engine for AI models with a CLI and OpenAI-compatible server, running on Apple Silicon (Metal), Linux and Windows (Vulkan) and Android."
+
+[[engine]]
+name = "xInfer"
+repo = "guoqingbao/xinfer"
+license = "MIT"
+description = "Pure Rust LLM inference engine with no PyTorch or Python runtime, for CUDA and Metal, with OpenAI and Anthropic APIs, web UI, speculative decoding and MoE expert offloading."
+
+[[engine]]
+name = "ZINC"
+repo = "zolotukhin/zinc"
+license = "MIT"
+description = "Zig inference engine that runs GGUF language models on AMD GPUs and Apple Silicon through a CLI and OpenAI-compatible API in one native binary."
