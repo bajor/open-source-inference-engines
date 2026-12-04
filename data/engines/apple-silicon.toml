@@ -1,0 +1,9 @@
+title = "Apple silicon"
+description = "Engines built for Macs and other Apple devices, using Metal, MLX or the Neural Engine."
+order = 5
+
+[[engine]]
+name = "MLX LM"
+repo = "ml-explore/mlx-lm"
+license = "MIT"
+description = "Python package for generating text with and fine-tuning LLMs on Apple silicon using MLX."

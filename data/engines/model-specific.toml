@@ -1,0 +1,9 @@
+title = "Model-specific engines"
+description = "Engines written for one model or model family."
+order = 10
+
+[[engine]]
+name = "gemma.cpp"
+repo = "google/gemma.cpp"
+license = "Apache-2.0"
+description = "Lightweight, standalone C++ inference engine for Google's Gemma models."

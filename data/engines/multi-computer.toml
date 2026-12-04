@@ -1,0 +1,9 @@
+title = "Inference across multiple computers"
+description = "Split one model across several machines or consumer devices connected over a network."
+order = 4
+
+[[engine]]
+name = "exo"
+repo = "exo-explore/exo"
+license = "Apache-2.0"
+description = "Connects your devices into one AI cluster with automatic discovery, so models too large for one device run across several."

@@ -1,0 +1,56 @@
+# Projects people often expect in this list that fail the inclusion criteria.
+# Each needs a one-sentence reason; `repo` is optional for closed-source software.
+
+[[project]]
+name = "DeepSparse"
+repo = "neuralmagic/deepsparse"
+reason = "Released under the Neural Magic DeepSparse Community License, which is not OSI-approved."
+
+[[project]]
+name = "FlashInfer"
+repo = "flashinfer-ai/flashinfer"
+reason = "Kernel library that LLM serving engines build on, not an engine itself."
+
+[[project]]
+name = "ggml"
+repo = "ggml-org/ggml"
+reason = "Tensor library underneath llama.cpp and whisper.cpp, not an engine itself."
+
+[[project]]
+name = "LiteLLM"
+repo = "BerriAI/litellm"
+reason = "Gateway that forwards requests to model APIs; it does not run models."
+
+[[project]]
+name = "LM Studio"
+reason = "Closed-source desktop application."
+
+[[project]]
+name = "MLX"
+repo = "ml-explore/mlx"
+reason = "General array framework for Apple silicon; engines built on it, such as MLX LM, are listed instead."
+
+[[project]]
+name = "Modular MAX"
+repo = "modular/modular"
+reason = "Parts of MAX are licensed under the MAX License, which is not OSI-approved."
+
+[[project]]
+name = "NVIDIA TensorRT"
+repo = "NVIDIA/TensorRT"
+reason = "Only the plugins, ONNX parser and samples are open source; the core inference library is proprietary."
+
+[[project]]
+name = "Open WebUI"
+repo = "open-webui/open-webui"
+reason = "Self-hosted chat platform that connects to engines such as Ollama rather than running LLMs itself."
+
+[[project]]
+name = "PyTorch"
+repo = "pytorch/pytorch"
+reason = "General tensor framework; its deployment stacks, such as ExecuTorch, are listed instead."
+
+[[project]]
+name = "Seldon Core 2"
+repo = "SeldonIO/seldon-core"
+reason = "Licensed under the Business Source License 1.1 since version 2, which is not OSI-approved."

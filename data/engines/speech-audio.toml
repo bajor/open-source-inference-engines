@@ -1,0 +1,9 @@
+title = "Speech and audio"
+description = "Engines for speech recognition, text-to-speech and other audio models."
+order = 17
+
+[[engine]]
+name = "whisper.cpp"
+repo = "ggml-org/whisper.cpp"
+license = "MIT"
+description = "Dependency-free C/C++ inference of OpenAI's Whisper speech recognition model, optimized for Apple silicon, x86 and GPUs."

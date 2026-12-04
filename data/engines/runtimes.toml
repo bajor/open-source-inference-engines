@@ -1,0 +1,10 @@
+title = "General-purpose inference runtimes"
+description = "Run trained neural networks from formats such as ONNX and TFLite on servers, PCs and edge devices."
+order = 15
+
+[[engine]]
+name = "ONNX Runtime"
+repo = "microsoft/onnxruntime"
+license = "MIT"
+description = "Cross-platform inference and training accelerator for ONNX models, with execution providers for CPUs, GPUs and NPUs and bindings for many languages."
+unavailable = "Microsoft made its ONNX Runtime repositories private around 2026-11-18 while investigating malicious content."

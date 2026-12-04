@@ -1,0 +1,9 @@
+title = "Browsers"
+description = "Run models inside a web browser with WebGPU or WebAssembly, without a server."
+order = 7
+
+[[engine]]
+name = "WebLLM"
+repo = "mlc-ai/web-llm"
+license = "Apache-2.0"
+description = "In-browser LLM inference engine accelerated with WebGPU, with an OpenAI-style JavaScript API."

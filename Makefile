@@ -1,0 +1,32 @@
+# Local gate; CI runs `make check`. Tools come from requirements-dev.txt: make
+# uses .venv when it exists, so local runs match CI's pinned versions.
+# Run `make actionlint` (actionlint 1.7.12) too when workflows change.
+VENV ?= .venv
+PYTHON ?= $(if $(wildcard $(VENV)/bin/python),$(VENV)/bin/python,python3)
+export PYTHONPATH := scripts
+
+.PHONY: check python-version lint typecheck test validate actionlint
+
+check: python-version lint typecheck test validate
+
+# CI installs the version in .python-version. Require the same major.minor:
+# validation depends on the interpreter's Unicode tables.
+python-version:
+	@$(PYTHON) -c 'import sys; want = tuple(map(int, open(".python-version").read().split(".")[:2])); sys.exit(0 if sys.version_info[:2] == want else f"Python {want} required, got {sys.version}")'
+
+lint:
+	$(PYTHON) -m ruff check .
+	$(PYTHON) -m ruff format --check .
+
+typecheck:
+	# Pass the interpreter: the PyPI pyright wrapper otherwise uses python3 on PATH.
+	$(PYTHON) -m pyright --pythonpath "$$($(PYTHON) -c 'import sys; print(sys.executable)')"
+
+test:
+	$(PYTHON) -m unittest discover --start-directory tests --verbose
+
+validate:
+	$(PYTHON) scripts/build.py
+
+actionlint:
+	actionlint

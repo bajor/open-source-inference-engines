@@ -1,0 +1,10 @@
+title = "Inference libraries"
+description = "Libraries for loading and running pretrained models from your own code."
+order = 8
+
+[[engine]]
+name = "ONNX Runtime GenAI"
+repo = "microsoft/onnxruntime-genai"
+license = "MIT"
+description = "Generative AI extension for ONNX Runtime that runs the generation loop for LLMs, including sampling and KV-cache management."
+unavailable = "Microsoft made its ONNX Runtime repositories private around 2026-11-18 while investigating malicious content."

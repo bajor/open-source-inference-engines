@@ -1,0 +1,9 @@
+title = "Mobile and embedded"
+description = "Run models on phones, single-board computers, robots, wearables and microcontrollers."
+order = 6
+
+[[engine]]
+name = "ExecuTorch"
+repo = "pytorch/executorch"
+license = "BSD-3-Clause"
+description = "PyTorch's stack for running models on phones, wearables, embedded systems and microcontrollers: export with torch.export, then run from C++, Python, Swift, Kotlin or JavaScript."

@@ -1,0 +1,9 @@
+title = "CPU/GPU memory offloading"
+description = "Engines that run models larger than GPU memory by offloading weights, activations or KV cache to CPU memory or disk."
+order = 3
+
+[[engine]]
+name = "FlexLLMGen"
+repo = "FMInference/FlexLLMGen"
+license = "Apache-2.0"
+description = "Throughput-oriented LLM generation on a single GPU with limited memory, using IO-efficient offloading to CPU and disk plus compression; formerly FlexGen."

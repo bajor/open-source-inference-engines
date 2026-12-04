@@ -1,0 +1,15 @@
+title = "GPU servers"
+description = "High-throughput engines for serving LLMs on datacenter GPUs and other accelerators."
+order = 2
+
+[[engine]]
+name = "Text Generation Inference"
+repo = "huggingface/text-generation-inference"
+license = "Apache-2.0"
+description = "Hugging Face's production LLM server with continuous batching, tensor parallelism and quantization; Hugging Face now recommends vLLM, SGLang, llama.cpp or MLX instead."
+
+[[engine]]
+name = "vLLM"
+repo = "vllm-project/vllm"
+license = "Apache-2.0"
+description = "High-throughput, memory-efficient LLM inference and serving engine with PagedAttention, continuous batching and an OpenAI-compatible API."

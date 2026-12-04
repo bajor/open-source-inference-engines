@@ -1,0 +1,6 @@
+line-length = 100
+target-version = "py313"  # ruff cannot read .python-version; keep in step
+src = ["scripts", "tests"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]
