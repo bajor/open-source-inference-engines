@@ -101,13 +101,6 @@ license = "Apache-2.0"
 description = "Library for LLM inference on Intel platforms using low-bit quantization and optimized CPU kernels; no longer maintained by Intel."
 
 [[engine]]
-name = "NeuronX Distributed Inference"
-repo = "aws-neuron/neuronx-distributed-inference"
-license = "Apache-2.0"
-description = "Model hub for running LLM inference on AWS Neuron through NeuronX Distributed (NxD) Inference, with examples such as a Llama generation demo."
-notable_because = "Requested by the catalog owner."
-
-[[engine]]
 name = "nncase"
 repo = "kendryte/nncase"
 license = "Apache-2.0"
@@ -172,13 +165,6 @@ name = "TrnRT"
 repo = "RunanywhereAI/trnrt"
 license = "Apache-2.0"
 description = "Inference engine for large language models on AWS Trainium that serves an OpenAI-compatible API from one trn2.48xlarge instance using NKI kernels."
-
-[[engine]]
-name = "TT Transformers"
-repo = "tenstorrent/tt-transformers"
-license = "Apache-2.0"
-description = "Developer-preview package of TTNN transformer modules, LLM runtime components, sampling utilities and model implementations for Tenstorrent hardware."
-notable_because = "Requested by the catalog owner."
 
 [[engine]]
 name = "vLLM Ascend"

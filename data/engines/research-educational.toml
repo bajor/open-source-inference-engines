@@ -33,13 +33,6 @@ license = "MIT"
 description = "Minimal vLLM-style inference engine for Gemma 2 built only on FlexAttention, with no flash-attn dependency or custom Triton kernel."
 
 [[engine]]
-name = "FlexFlow Serve"
-repo = "flexflow/flexflow-serve"
-license = "Apache-2.0"
-description = "Open-source compiler and distributed system for LLM serving, covering single-node multi-GPU and multi-node multi-GPU inference."
-notable_because = "Requested by the catalog owner."
-
-[[engine]]
 name = "gpt-fast"
 repo = "meta-pytorch/gpt-fast"
 license = "BSD-3-Clause"
