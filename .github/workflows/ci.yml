@@ -26,3 +26,7 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Lint, type-check, test and check the generated README
         run: make check
+      - name: Check every entry against GitHub
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: make online

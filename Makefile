@@ -5,7 +5,7 @@ VENV ?= .venv
 PYTHON ?= $(if $(wildcard $(VENV)/bin/python),$(VENV)/bin/python,python3)
 export PYTHONPATH := scripts
 
-.PHONY: check python-version lint typecheck test readme readme-check actionlint
+.PHONY: check python-version lint typecheck test readme readme-check online actionlint
 
 check: python-version lint typecheck test readme-check
 
@@ -31,6 +31,10 @@ readme:
 # Validates the catalog and fails when README.md does not match it.
 readme-check:
 	$(PYTHON) scripts/build.py --check
+
+# Also checks every repository on GitHub; needs GITHUB_TOKEN=$(gh auth token).
+online:
+	$(PYTHON) scripts/build.py --check --online
 
 actionlint:
 	actionlint

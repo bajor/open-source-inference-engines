@@ -124,6 +124,7 @@ ENGINE_SCHEMA: Schema = {
     "description": (str, True),
     "superseded_by": (str, False),
     "unavailable": (str, False),
+    "notable_because": (str, False),
 }
 EXCLUDED_FILE_SCHEMA: Schema = {"project": (list, False)}
 EXCLUDED_SCHEMA: Schema = {"name": (str, True), "reason": (str, True), "repo": (str, False)}
@@ -153,6 +154,7 @@ class Engine:
     description: str
     superseded_by: str | None = None
     unavailable: str | None = None
+    notable_because: str | None = None
 
     def __post_init__(self) -> None:
         problems = [
@@ -167,6 +169,8 @@ class Engine:
             problems.append("superseded_by points to the engine itself")
         if self.unavailable is not None:
             problems += _sentence_problems(field="unavailable", value=self.unavailable)
+        if self.notable_because is not None:
+            problems += _sentence_problems(field="notable_because", value=self.notable_because)
         _raise_if(problems=problems)
 
 
@@ -527,6 +531,11 @@ def _license_problems(expression: str) -> list[str]:
         if exception and license_id not in LICENSE_EXCEPTIONS.get(exception, frozenset())
     ]
     return problems
+
+
+def license_ids(expression: str) -> frozenset[str]:
+    """License ids in a valid SPDX expression, without exceptions."""
+    return frozenset(license_id for license_id, _ in _spdx_terms(expression=expression))
 
 
 def _spdx_terms(expression: str) -> list[LicenseTerm]:
