@@ -7,3 +7,148 @@ name = "MLX LM"
 repo = "ml-explore/mlx-lm"
 license = "MIT"
 description = "Python package for generating text with and fine-tuning LLMs on Apple silicon using MLX."
+
+[[engine]]
+name = "AFM"
+repo = "scouzi1966/maclocal-api"
+license = "MIT"
+description = "macOS server and CLI that runs Apple Foundation Models and MLX models locally on Apple Silicon through an OpenAI-compatible API."
+
+[[engine]]
+name = "ANEMLL"
+repo = "Anemll/Anemll"
+license = "MIT"
+description = "Project for porting LLMs to tensor processors and running them there, starting with the Apple Neural Engine; MIT-licensed according to its README."
+
+[[engine]]
+name = "Espetero"
+repo = "JarJarFran/espetero"
+license = "MIT"
+description = "Native Metal engine in C++20 for Apple silicon that serves MLX-format models behind OpenAI, Anthropic and Ollama APIs and batches chats, images and classifications in one GPU pass."
+notable_because = "Requested by the catalog owner."
+
+[[engine]]
+name = "Kapitsa"
+repo = "nace-ai/kapitsa"
+license = "Apache-2.0"
+description = "Inference engine for Apple silicon that runs Qwen, Nemotron and Flint models locally and launches coding agents such as Claude Code and Codex on them."
+
+[[engine]]
+name = "lithos-metal"
+repo = "lithos-ai/lithos-metal"
+license = "Apache-2.0"
+description = "Inference engine that generates Metal megakernels for LLMs on Apple silicon, with local serving and DSpark speculative decoding."
+
+[[engine]]
+name = "LLM.swift"
+repo = "eastriverlee/LLM.swift"
+license = "MIT"
+description = "Swift library for running large language models locally on macOS, iOS, watchOS, tvOS and visionOS."
+
+[[engine]]
+name = "MLX Omni Server"
+repo = "madroidmaq/mlx-omni-server"
+license = "MIT"
+description = "Local inference server for Apple Silicon built on MLX, with OpenAI- and Anthropic-compatible APIs."
+
+[[engine]]
+name = "MLX Swift LM"
+repo = "ml-explore/mlx-swift-lm"
+license = "MIT"
+description = "Swift package for building apps with large language models and vision language models on MLX Swift."
+
+[[engine]]
+name = "mlx-engine"
+repo = "lmstudio-ai/mlx-engine"
+license = "MIT"
+description = "MLX inference engine used by LM Studio, built on mlx-lm and mlx-vlm with Outlines for structured output."
+
+[[engine]]
+name = "mlx-llm"
+repo = "riccardomusmeci/mlx-llm"
+license = "MIT"
+description = "Python package of LLM applications and tools that run in real time on Apple Silicon with Apple MLX, installable with pip."
+
+[[engine]]
+name = "mlx-openai-server"
+repo = "cubist38/mlx-openai-server"
+license = "MIT"
+description = "OpenAI-compatible API server for MLX models on Apple Silicon that serves text, multimodal, image, embedding and Whisper models."
+
+[[engine]]
+name = "MLX-Serve"
+repo = "ddalcu/mlx-serve"
+license = "MIT"
+description = "Native Mac app and local server for open models on Apple Silicon that speaks the OpenAI, Anthropic and Ollama APIs; the MIT terms cover its own code, with third-party parts under their own licenses."
+
+[[engine]]
+name = "MLX-VLM"
+repo = "Neywa-Labs/mlx-vlm"
+license = "MIT"
+description = "Package for running and fine-tuning vision-language and multimodal models on Apple Silicon Macs using MLX, with a CLI and speculative decoding."
+
+[[engine]]
+name = "mlxcel"
+repo = "lablup/mlxcel"
+license = "Apache-2.0"
+description = "Rust CLI and model server that runs MLX SafeTensors LLM, VLM, embedding, reranking, image and audio models on Apple Silicon, NVIDIA CUDA and AMD ROCm, with OpenAI-compatible APIs."
+
+[[engine]]
+name = "MTPLX"
+repo = "youssofal/MTPLX"
+license = "Apache-2.0"
+description = "Mac app and command line that run local language models on Apple Silicon using the models' own multi-token prediction heads, with an mtplx serve server."
+
+[[engine]]
+name = "oMLX"
+repo = "jundot/omlx"
+license = "Apache-2.0"
+description = "LLM inference server for Apple Silicon with continuous batching and tiered KV caching, an OpenAI-compatible API and a macOS menu bar app."
+
+[[engine]]
+name = "PMetal"
+repo = "Epistates/pmetal"
+license = "Apache-2.0"
+description = "Rust framework for LLM inference, serving and LoRA fine-tuning on Apple Silicon GPU and Neural Engine, with CLI, TUI, GUI and Python bindings."
+
+[[engine]]
+name = "Rapid-MLX"
+repo = "raullenchai/Rapid-MLX"
+license = "Apache-2.0"
+description = "Local LLM server for Apple Silicon built on MLX, with OpenAI- and Anthropic-compatible APIs and launchers for coding agents such as Claude Code and Codex."
+
+[[engine]]
+name = "Splash"
+repo = "incoai/splash"
+license = "Apache-2.0"
+description = "Local inference engine for Apple silicon with DFlash 2 speculative decoding, Metal kernels, vision, tool calling and OpenAI or Anthropic compatible APIs."
+
+[[engine]]
+name = "Swama"
+repo = "Trans-N-ai/swama"
+license = "MIT"
+description = "Swift runtime on MLX for Apple Silicon Macs that runs language, vision, embedding, speech and text-to-speech models behind an OpenAI-compatible API, a CLI and a menu bar app."
+
+[[engine]]
+name = "SwiftLM"
+repo = "SharpAI/SwiftLM"
+license = "MIT"
+description = "Native Swift inference server for MLX models on Apple Silicon with a strict OpenAI-compatible API, shipped as a single binary without Python."
+
+[[engine]]
+name = "vLLM Metal"
+repo = "vllm-project/vllm-metal"
+license = "Apache-2.0"
+description = "Community-maintained plugin that runs vLLM on Apple Silicon Macs with MLX as the main compute backend."
+
+[[engine]]
+name = "vllm-mlx"
+repo = "waybarrios/vllm-mlx"
+license = "Apache-2.0"
+description = "vLLM-style inference server for Apple Silicon Macs with continuous batching, paged and prefix KV caches, and OpenAI and Anthropic compatible APIs."
+
+[[engine]]
+name = "vMLX"
+repo = "jjang-ai/vmlx"
+license = "Apache-2.0"
+description = "Self-hosted inference server for LLMs, VLMs and image generation on Apple Silicon with OpenAI, Anthropic and Ollama compatible HTTP APIs."

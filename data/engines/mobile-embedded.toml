@@ -7,3 +7,172 @@ name = "ExecuTorch"
 repo = "pytorch/executorch"
 license = "BSD-3-Clause"
 description = "PyTorch's stack for running models on phones, wearables, embedded systems and microcontrollers: export with torch.export, then run from C++, Python, Swift, Kotlin or JavaScript."
+
+[[engine]]
+name = "AubAI"
+repo = "BrutalCoding/aub.ai"
+license = "AGPL-3.0"
+description = "Flutter and Dart package for running generative AI models on-device and offline inside apps across platforms."
+
+[[engine]]
+name = "BitNetMCU"
+repo = "cpldcpu/BitNetMCU"
+license = "GPL-3.0"
+description = "Training pipeline and ANSI-C inference engine for low-bit quantized neural networks on low-end microcontrollers such as the CH32V003."
+
+[[engine]]
+name = "Cactus"
+repo = "cactus-compute/cactus"
+license = "Apache-2.0"
+description = "Python package that runs text, speech and vision models locally on consumer devices, with tool calling, structured extraction and transcription."
+
+[[engine]]
+name = "CosmoEdge"
+repo = "cosmo-wander-ai/cosmo-edge"
+license = "Apache-2.0"
+description = "C++ edge AI engine for video analytics and VLM workloads on Sophon, Rockchip and x86 devices, with model import and an alarm console; some preset models are separately licensed."
+
+[[engine]]
+name = "dabnn"
+repo = "JDAI-CV/dabnn"
+license = "BSD-3-Clause"
+description = "Inference framework for binary neural networks on mobile platforms, with binary convolutions implemented in ARM assembly."
+
+[[engine]]
+name = "deepC"
+repo = "ai-techsystems/deepC"
+license = "Apache-2.0"
+description = "Vendor-independent deep learning library, compiler and inference framework for microcontrollers, IoT and edge devices that compiles ONNX models."
+
+[[engine]]
+name = "emlearn"
+repo = "emlearn/emlearn"
+license = "MIT"
+description = "Machine learning inference engine for microcontrollers and embedded systems: train in Python, then run on any device with a C99 compiler."
+
+[[engine]]
+name = "libonnx"
+repo = "xboot/libonnx"
+license = "MIT"
+description = "Lightweight portable pure C99 ONNX inference engine for embedded devices with hardware acceleration support."
+
+[[engine]]
+name = "LiteRT-LM"
+repo = "google-ai-edge/LiteRT-LM"
+license = "Apache-2.0"
+description = "Google's open-source orchestration layer for running LLMs with LiteRT on edge devices across platforms, with NPU executor support."
+
+[[engine]]
+name = "llama.rn"
+repo = "mybigday/llama.rn"
+license = "MIT"
+description = "React Native binding of llama.cpp with Metal on iOS, experimental Hexagon NPU on Android, multimodal input, parallel decoding and experimental text-to-speech."
+
+[[engine]]
+name = "MACE"
+repo = "XiaoMi/mace"
+license = "Apache-2.0"
+description = "Mobile AI Compute Engine, a deep learning inference framework for Android, iOS, Linux and Windows devices, optimized with NEON, OpenCL and Hexagon."
+
+[[engine]]
+name = "MediaPipe"
+repo = "google-ai-edge/mediapipe"
+license = "Apache-2.0"
+description = "Cross-platform framework of on-device ML solutions for Android, iOS, web, desktop, edge and IoT, with task APIs for vision, audio, text and LLM inference."
+
+[[engine]]
+name = "MLC LLM"
+repo = "mlc-ai/mlc-llm"
+license = "Apache-2.0"
+description = "Machine learning compiler and deployment engine for large language models that targets AMD, NVIDIA, Apple and Intel GPUs on many platforms."
+
+[[engine]]
+name = "mllm"
+repo = "UbiquitousLearning/mllm"
+license = "MIT"
+description = "Multimodal LLM inference engine for mobile and edge devices, with ARM CPU, Qualcomm QNN, Ascend NPU and NVIDIA Jetson support."
+
+[[engine]]
+name = "MNN"
+repo = "alibaba/MNN"
+license = "Apache-2.0"
+description = "Lightweight deep learning framework for on-device inference, with MNN-LLM and MNN-Diffusion runtimes for phones, PCs and IoT devices."
+
+[[engine]]
+name = "OlliteRT"
+repo = "NightMean/OlliteRT"
+license = "Apache-2.0"
+description = "Android app that turns a phone into an OpenAI-compatible LLM server, running models on the mobile GPU or CPU through Google's LiteRT-LM runtime."
+
+[[engine]]
+name = "ONE"
+repo = "Samsung/ONE"
+license = "Apache-2.0"
+description = "On-device neural network inference framework from Samsung with a runtime for Linux, Tizen and Android and a compiler toolchain, targeting CPU, GPU, DSP and NPU."
+
+[[engine]]
+name = "OnnxStream"
+repo = "vitoplantamura/OnnxStream"
+license = "MIT"
+description = "Lightweight C++ inference library for ONNX files that runs Stable Diffusion on a Raspberry Pi Zero 2 and also TinyLlama and Mistral 7B, with WebAssembly support."
+
+[[engine]]
+name = "Paddle Lite"
+repo = "PaddlePaddle/Paddle-Lite"
+license = "Apache-2.0"
+description = "Lightweight deep learning inference framework from PaddlePaddle for mobile, embedded and edge hardware, with release libraries for Android, iOS, x86 and macOS."
+
+[[engine]]
+name = "PicoLM"
+repo = "RightNow-AI/picolm"
+license = "MIT"
+description = "Pure C inference runtime with no dependencies that runs GGUF language models on low-cost boards with 256 MB of RAM."
+
+[[engine]]
+name = "PowerServe"
+repo = "powerserve-project/PowerServe"
+license = "Apache-2.0"
+description = "LLM serving framework for local deployment on phones, with NPU speculative inference and support for Android and HarmonyOS NEXT."
+notable_because = "Requested by the catalog owner."
+
+[[engine]]
+name = "React Native ExecuTorch"
+repo = "software-mansion/react-native-executorch"
+license = "MIT"
+description = "On-device inference library for React Native on top of ExecuTorch, with hooks for LLMs, vision, speech and embeddings and XNNPACK, Core ML, Vulkan and QNN backends."
+
+[[engine]]
+name = "react-native-fast-tflite"
+repo = "margelo/react-native-fast-tflite"
+license = "MIT"
+description = "React Native library for running TensorFlow Lite models with zero-copy ArrayBuffers and GPU-accelerated delegates such as CoreML, Metal and OpenGL."
+
+[[engine]]
+name = "Tengine"
+repo = "OAID/Tengine"
+license = "Apache-2.0"
+description = "Modular inference engine for deploying deep learning models on embedded devices, with CPU, GPU and NPU backend reference code and a tmfile model parser."
+
+[[engine]]
+name = "TensorFlow Lite for Microcontrollers"
+repo = "tensorflow/tflite-micro"
+license = "Apache-2.0"
+description = "Runtime for deep learning models on bare-metal systems, DSPs and microcontrollers with tens to hundreds of kilobytes of memory, running models converted via LiteRT."
+
+[[engine]]
+name = "TensorRT Edge-LLM"
+repo = "NVIDIA/TensorRT-Edge-LLM"
+license = "Apache-2.0"
+description = "NVIDIA C++ inference runtime for text, vision, audio, speech and action models on Jetson, DRIVE and DGX Spark."
+
+[[engine]]
+name = "TinyEngine"
+repo = "mit-han-lab/tinyengine"
+license = "MIT"
+description = "Memory-efficient neural network inference library for microcontrollers, part of MCUNet, with patch-based inference for tiny deep learning."
+
+[[engine]]
+name = "Z-Ant"
+repo = "ZantFoundation/Z-Ant"
+license = "Apache-2.0"
+description = "Inference engine and compiler framework written in Zig that deploys ONNX neural networks to microcontrollers such as ARM Cortex-M and RISC-V."
