@@ -1,0 +1,9 @@
+title = "Embeddings and reranking"
+description = "Servers and libraries optimized for embedding, reranking and classification models."
+order = 19
+
+[[engine]]
+name = "Text Embeddings Inference"
+repo = "huggingface/text-embeddings-inference"
+license = "Apache-2.0"
+description = "Hugging Face's high-throughput server for text embedding, reranking and sequence classification models."

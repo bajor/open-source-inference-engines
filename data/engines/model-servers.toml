@@ -1,0 +1,9 @@
+title = "Model servers and serving frameworks"
+description = "General-purpose servers and frameworks that put models from many frameworks behind an API."
+order = 14
+
+[[engine]]
+name = "Ray Serve"
+repo = "ray-project/ray"
+license = "Apache-2.0"
+description = "Model serving library built on Ray with model composition, autoscaling and LLM serving APIs; the repository covers all of Ray."

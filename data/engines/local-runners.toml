@@ -1,0 +1,15 @@
+title = "Packaged local runners"
+description = "Applications and servers that bundle an engine, download models and run them locally with little setup."
+order = 11
+
+[[engine]]
+name = "KoboldCpp"
+repo = "LostRuins/koboldcpp"
+license = "AGPL-3.0"
+description = "Single-file app for running GGUF models locally, built on llama.cpp, with a web UI and KoboldAI-, OpenAI- and Ollama-compatible APIs."
+
+[[engine]]
+name = "Ollama"
+repo = "ollama/ollama"
+license = "MIT"
+description = "Runs open models from a model library with one command, behind a CLI and a REST API, on macOS, Windows and Linux."

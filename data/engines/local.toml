@@ -1,0 +1,22 @@
+title = "Local CPU and GPU inference"
+description = "Engines that run models on a single machine, on CPUs and consumer or workstation GPUs."
+order = 1
+
+[[engine]]
+name = "ExLlamaV2"
+repo = "turboderp-org/exllamav2"
+license = "MIT"
+description = "Inference library for running quantized LLMs on consumer GPUs with the EXL2 quantization format."
+superseded_by = "turboderp-org/exllamav3"
+
+[[engine]]
+name = "ExLlamaV3"
+repo = "turboderp-org/exllamav3"
+license = "MIT"
+description = "Inference library for running local LLMs on consumer GPUs, with EXL3 quantization based on QTIP and tensor- and expert-parallel inference."
+
+[[engine]]
+name = "llama.cpp"
+repo = "ggml-org/llama.cpp"
+license = "MIT"
+description = "LLM and multimodal inference in C/C++ with minimal setup on a wide range of hardware, GGUF quantization and an OpenAI-compatible server."

@@ -1,0 +1,9 @@
+title = "Decision models"
+description = "Engines for typed-decision models that return calibrated probabilities over a fixed set of answers instead of generating text."
+order = 20
+
+[[engine]]
+name = "basal"
+repo = "rkinas/basal"
+license = "Apache-2.0"
+description = "Server for basal typed-decision models that answer choice, yes/no and score questions about Polish or English input with calibrated probabilities, on NVIDIA GPUs and Apple silicon."

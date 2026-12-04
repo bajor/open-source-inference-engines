@@ -1,0 +1,9 @@
+title = "Research and educational implementations"
+description = "Research prototypes from papers and compact implementations written for learning."
+order = 12
+
+[[engine]]
+name = "Nano-vLLM"
+repo = "GeeeekExplorer/nano-vllm"
+license = "MIT"
+description = "vLLM-style engine written from scratch in about 1,200 lines of Python, with prefix caching, tensor parallelism and CUDA graphs."

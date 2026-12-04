@@ -1,0 +1,9 @@
+title = "Image and video generation"
+description = "Engines for diffusion and other image and video generation models."
+order = 18
+
+[[engine]]
+name = "stable-diffusion.cpp"
+repo = "leejet/stable-diffusion.cpp"
+license = "MIT"
+description = "Pure C/C++ inference for diffusion models such as Stable Diffusion, Flux and Wan."

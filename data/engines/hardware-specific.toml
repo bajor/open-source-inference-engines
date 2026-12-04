@@ -1,0 +1,9 @@
+title = "Hardware-specific runtimes"
+description = "Runtimes built for one vendor's accelerators."
+order = 9
+
+[[engine]]
+name = "OpenVINO GenAI"
+repo = "openvinotoolkit/openvino.genai"
+license = "Apache-2.0"
+description = "Library of generative AI pipelines for LLMs, vision-language, speech and image models on OpenVINO Runtime, for Intel CPUs, GPUs and NPUs."

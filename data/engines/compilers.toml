@@ -1,0 +1,9 @@
+title = "Inference compilers"
+description = "Compile models into optimized code or kernels for a target device."
+order = 16
+
+[[engine]]
+name = "Apache TVM"
+repo = "apache/tvm"
+license = "Apache-2.0"
+description = "Open machine learning compilation framework that optimizes models and generates code for CPUs, GPUs and other accelerators."
