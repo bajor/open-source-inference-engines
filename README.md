@@ -156,7 +156,31 @@ Engines built for Macs and other Apple devices, using Metal, MLX or the Neural E
 
 | Engine | Description | License |
 | --- | --- | --- |
+| [AFM](https://github.com/scouzi1966/maclocal-api) | macOS server and CLI that runs Apple Foundation Models and MLX models locally on Apple Silicon through an OpenAI-compatible API. | MIT |
+| [ANEMLL](https://github.com/Anemll/Anemll) | Project for porting LLMs to tensor processors and running them there, starting with the Apple Neural Engine; MIT-licensed according to its README. | MIT |
+| [Espetero](https://github.com/JarJarFran/espetero) | Native Metal engine in C++20 for Apple silicon that serves MLX-format models behind OpenAI, Anthropic and Ollama APIs and batches chats, images and classifications in one GPU pass. | MIT |
+| [Kapitsa](https://github.com/nace-ai/kapitsa) | Inference engine for Apple silicon that runs Qwen, Nemotron and Flint models locally and launches coding agents such as Claude Code and Codex on them. | Apache-2.0 |
+| [lithos-metal](https://github.com/lithos-ai/lithos-metal) | Inference engine that generates Metal megakernels for LLMs on Apple silicon, with local serving and DSpark speculative decoding. | Apache-2.0 |
+| [LLM.swift](https://github.com/eastriverlee/LLM.swift) | Swift library for running large language models locally on macOS, iOS, watchOS, tvOS and visionOS. | MIT |
 | [MLX LM](https://github.com/ml-explore/mlx-lm) | Python package for generating text with and fine-tuning LLMs on Apple silicon using MLX. | MIT |
+| [MLX Omni Server](https://github.com/madroidmaq/mlx-omni-server) | Local inference server for Apple Silicon built on MLX, with OpenAI- and Anthropic-compatible APIs. | MIT |
+| [MLX Swift LM](https://github.com/ml-explore/mlx-swift-lm) | Swift package for building apps with large language models and vision language models on MLX Swift. | MIT |
+| [mlx-engine](https://github.com/lmstudio-ai/mlx-engine) | MLX inference engine used by LM Studio, built on mlx-lm and mlx-vlm with Outlines for structured output. | MIT |
+| [mlx-llm](https://github.com/riccardomusmeci/mlx-llm) | Python package of LLM applications and tools that run in real time on Apple Silicon with Apple MLX, installable with pip. | MIT |
+| [mlx-openai-server](https://github.com/cubist38/mlx-openai-server) | OpenAI-compatible API server for MLX models on Apple Silicon that serves text, multimodal, image, embedding and Whisper models. | MIT |
+| [MLX-Serve](https://github.com/ddalcu/mlx-serve) | Native Mac app and local server for open models on Apple Silicon that speaks the OpenAI, Anthropic and Ollama APIs; the MIT terms cover its own code, with third-party parts under their own licenses. | MIT |
+| [MLX-VLM](https://github.com/Neywa-Labs/mlx-vlm) | Package for running and fine-tuning vision-language and multimodal models on Apple Silicon Macs using MLX, with a CLI and speculative decoding. | MIT |
+| [mlxcel](https://github.com/lablup/mlxcel) | Rust CLI and model server that runs MLX SafeTensors LLM, VLM, embedding, reranking, image and audio models on Apple Silicon, NVIDIA CUDA and AMD ROCm, with OpenAI-compatible APIs. | Apache-2.0 |
+| [MTPLX](https://github.com/youssofal/MTPLX) | Mac app and command line that run local language models on Apple Silicon using the models' own multi-token prediction heads, with an mtplx serve server. | Apache-2.0 |
+| [oMLX](https://github.com/jundot/omlx) | LLM inference server for Apple Silicon with continuous batching and tiered KV caching, an OpenAI-compatible API and a macOS menu bar app. | Apache-2.0 |
+| [PMetal](https://github.com/Epistates/pmetal) | Rust framework for LLM inference, serving and LoRA fine-tuning on Apple Silicon GPU and Neural Engine, with CLI, TUI, GUI and Python bindings. | Apache-2.0 |
+| [Rapid-MLX](https://github.com/raullenchai/Rapid-MLX) | Local LLM server for Apple Silicon built on MLX, with OpenAI- and Anthropic-compatible APIs and launchers for coding agents such as Claude Code and Codex. | Apache-2.0 |
+| [Splash](https://github.com/incoai/splash) | Local inference engine for Apple silicon with DFlash 2 speculative decoding, Metal kernels, vision, tool calling and OpenAI or Anthropic compatible APIs. | Apache-2.0 |
+| [Swama](https://github.com/Trans-N-ai/swama) | Swift runtime on MLX for Apple Silicon Macs that runs language, vision, embedding, speech and text-to-speech models behind an OpenAI-compatible API, a CLI and a menu bar app. | MIT |
+| [SwiftLM](https://github.com/SharpAI/SwiftLM) | Native Swift inference server for MLX models on Apple Silicon with a strict OpenAI-compatible API, shipped as a single binary without Python. | MIT |
+| [vLLM Metal](https://github.com/vllm-project/vllm-metal) | Community-maintained plugin that runs vLLM on Apple Silicon Macs with MLX as the main compute backend. | Apache-2.0 |
+| [vllm-mlx](https://github.com/waybarrios/vllm-mlx) | vLLM-style inference server for Apple Silicon Macs with continuous batching, paged and prefix KV caches, and OpenAI and Anthropic compatible APIs. | Apache-2.0 |
+| [vMLX](https://github.com/jjang-ai/vmlx) | Self-hosted inference server for LLMs, VLMs and image generation on Apple Silicon with OpenAI, Anthropic and Ollama compatible HTTP APIs. | Apache-2.0 |
 
 ## Mobile and embedded
 
@@ -164,7 +188,35 @@ Run models on phones, single-board computers, robots, wearables and microcontrol
 
 | Engine | Description | License |
 | --- | --- | --- |
+| [AubAI](https://github.com/BrutalCoding/aub.ai) | Flutter and Dart package for running generative AI models on-device and offline inside apps across platforms. | AGPL-3.0 |
+| [BitNetMCU](https://github.com/cpldcpu/BitNetMCU) | Training pipeline and ANSI-C inference engine for low-bit quantized neural networks on low-end microcontrollers such as the CH32V003. | GPL-3.0 |
+| [Cactus](https://github.com/cactus-compute/cactus) | Python package that runs text, speech and vision models locally on consumer devices, with tool calling, structured extraction and transcription. | Apache-2.0 |
+| [CosmoEdge](https://github.com/cosmo-wander-ai/cosmo-edge) | C++ edge AI engine for video analytics and VLM workloads on Sophon, Rockchip and x86 devices, with model import and an alarm console; some preset models are separately licensed. | Apache-2.0 |
+| [dabnn](https://github.com/JDAI-CV/dabnn) | Inference framework for binary neural networks on mobile platforms, with binary convolutions implemented in ARM assembly. | BSD-3-Clause |
+| [deepC](https://github.com/ai-techsystems/deepC) | Vendor-independent deep learning library, compiler and inference framework for microcontrollers, IoT and edge devices that compiles ONNX models. | Apache-2.0 |
+| [emlearn](https://github.com/emlearn/emlearn) | Machine learning inference engine for microcontrollers and embedded systems: train in Python, then run on any device with a C99 compiler. | MIT |
 | [ExecuTorch](https://github.com/pytorch/executorch) | PyTorch's stack for running models on phones, wearables, embedded systems and microcontrollers: export with torch.export, then run from C++, Python, Swift, Kotlin or JavaScript. | BSD-3-Clause |
+| [libonnx](https://github.com/xboot/libonnx) | Lightweight portable pure C99 ONNX inference engine for embedded devices with hardware acceleration support. | MIT |
+| [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) | Google's open-source orchestration layer for running LLMs with LiteRT on edge devices across platforms, with NPU executor support. | Apache-2.0 |
+| [llama.rn](https://github.com/mybigday/llama.rn) | React Native binding of llama.cpp with Metal on iOS, experimental Hexagon NPU on Android, multimodal input, parallel decoding and experimental text-to-speech. | MIT |
+| [MACE](https://github.com/XiaoMi/mace) | Mobile AI Compute Engine, a deep learning inference framework for Android, iOS, Linux and Windows devices, optimized with NEON, OpenCL and Hexagon. | Apache-2.0 |
+| [MediaPipe](https://github.com/google-ai-edge/mediapipe) | Cross-platform framework of on-device ML solutions for Android, iOS, web, desktop, edge and IoT, with task APIs for vision, audio, text and LLM inference. | Apache-2.0 |
+| [MLC LLM](https://github.com/mlc-ai/mlc-llm) | Machine learning compiler and deployment engine for large language models that targets AMD, NVIDIA, Apple and Intel GPUs on many platforms. | Apache-2.0 |
+| [mllm](https://github.com/UbiquitousLearning/mllm) | Multimodal LLM inference engine for mobile and edge devices, with ARM CPU, Qualcomm QNN, Ascend NPU and NVIDIA Jetson support. | MIT |
+| [MNN](https://github.com/alibaba/MNN) | Lightweight deep learning framework for on-device inference, with MNN-LLM and MNN-Diffusion runtimes for phones, PCs and IoT devices. | Apache-2.0 |
+| [OlliteRT](https://github.com/NightMean/OlliteRT) | Android app that turns a phone into an OpenAI-compatible LLM server, running models on the mobile GPU or CPU through Google's LiteRT-LM runtime. | Apache-2.0 |
+| [ONE](https://github.com/Samsung/ONE) | On-device neural network inference framework from Samsung with a runtime for Linux, Tizen and Android and a compiler toolchain, targeting CPU, GPU, DSP and NPU. | Apache-2.0 |
+| [OnnxStream](https://github.com/vitoplantamura/OnnxStream) | Lightweight C++ inference library for ONNX files that runs Stable Diffusion on a Raspberry Pi Zero 2 and also TinyLlama and Mistral 7B, with WebAssembly support. | MIT |
+| [Paddle Lite](https://github.com/PaddlePaddle/Paddle-Lite) | Lightweight deep learning inference framework from PaddlePaddle for mobile, embedded and edge hardware, with release libraries for Android, iOS, x86 and macOS. | Apache-2.0 |
+| [PicoLM](https://github.com/RightNow-AI/picolm) | Pure C inference runtime with no dependencies that runs GGUF language models on low-cost boards with 256 MB of RAM. | MIT |
+| [PowerServe](https://github.com/powerserve-project/PowerServe) | LLM serving framework for local deployment on phones, with NPU speculative inference and support for Android and HarmonyOS NEXT. | Apache-2.0 |
+| [React Native ExecuTorch](https://github.com/software-mansion/react-native-executorch) | On-device inference library for React Native on top of ExecuTorch, with hooks for LLMs, vision, speech and embeddings and XNNPACK, Core ML, Vulkan and QNN backends. | MIT |
+| [react-native-fast-tflite](https://github.com/margelo/react-native-fast-tflite) | React Native library for running TensorFlow Lite models with zero-copy ArrayBuffers and GPU-accelerated delegates such as CoreML, Metal and OpenGL. | MIT |
+| [Tengine](https://github.com/OAID/Tengine) | Modular inference engine for deploying deep learning models on embedded devices, with CPU, GPU and NPU backend reference code and a tmfile model parser. | Apache-2.0 |
+| [TensorFlow Lite for Microcontrollers](https://github.com/tensorflow/tflite-micro) | Runtime for deep learning models on bare-metal systems, DSPs and microcontrollers with tens to hundreds of kilobytes of memory, running models converted via LiteRT. | Apache-2.0 |
+| [TensorRT Edge-LLM](https://github.com/NVIDIA/TensorRT-Edge-LLM) | NVIDIA C++ inference runtime for text, vision, audio, speech and action models on Jetson, DRIVE and DGX Spark. | Apache-2.0 |
+| [TinyEngine](https://github.com/mit-han-lab/tinyengine) | Memory-efficient neural network inference library for microcontrollers, part of MCUNet, with patch-based inference for tiny deep learning. | MIT |
+| [Z-Ant](https://github.com/ZantFoundation/Z-Ant) | Inference engine and compiler framework written in Zig that deploys ONNX neural networks to microcontrollers such as ARM Cortex-M and RISC-V. | Apache-2.0 |
 
 ## Browsers
 
@@ -172,7 +224,14 @@ Run models inside a web browser with WebGPU or WebAssembly, without a server.
 
 | Engine | Description | License |
 | --- | --- | --- |
+| [BrowserAI](https://github.com/sauravpanda/BrowserAI) | TypeScript SDK that runs LLMs in the browser with WebGPU, switching between MLC, Transformers and Flare (GGUF via WASM) engines. | MIT |
+| [Paddle.js](https://github.com/PaddlePaddle/Paddle.js) | Browser deep learning framework for PaddlePaddle that loads pre-trained models or converted Paddle Hub models, with WebGL and WebAssembly backends. | Apache-2.0 |
+| [TensorFlow.js](https://github.com/tensorflow/tfjs) | JavaScript library for training and running machine learning models in the browser and Node.js, with hardware acceleration and converters for existing TensorFlow models. | Apache-2.0 |
+| [Transformers.js](https://github.com/huggingface/transformers.js) | JavaScript library that runs Hugging Face Transformers models in the browser through ONNX Runtime, covering NLP, vision, audio and multimodal tasks. | Apache-2.0 |
+| [Web-RWKV](https://github.com/cryscan/web-rwkv) | Inference engine for the RWKV language model in pure WebGPU and Rust, with no CUDA or Python dependency and WASM support for running in the browser. | MIT OR Apache-2.0 |
+| [WebDNN](https://github.com/mil-tokyo/webdnn) | Runs ONNX neural network models in the web browser with WebGPU, WebGL and WebAssembly backends. | MIT |
 | [WebLLM](https://github.com/mlc-ai/web-llm) | In-browser LLM inference engine accelerated with WebGPU, with an OpenAI-style JavaScript API. | Apache-2.0 |
+| [wllama](https://github.com/ngxson/wllama) | WebAssembly binding for llama.cpp that runs LLM inference in the browser, with WebGPU support, speculative decoding and LoRA adapters. | MIT |
 
 ## Inference libraries
 
@@ -180,7 +239,28 @@ Libraries for loading and running pretrained models from your own code.
 
 | Engine | Description | License |
 | --- | --- | --- |
+| [candle](https://github.com/huggingface/candle) | Minimalist ML framework for Rust with CPU and GPU support, with examples that run Whisper, LLaMA2, T5, YOLO and Segment Anything. | Apache-2.0 OR MIT |
+| [cppflow](https://github.com/serizba/cppflow) | C++ library that runs TensorFlow saved models without Bazel or a TensorFlow installation, with eager execution and tensor manipulation. | MIT |
+| [go-tflite](https://github.com/mattn/go-tflite) | Go binding for TensorFlow Lite for running TFLite models from Go programs. | MIT |
+| [jitLLM](https://github.com/beehive-lab/jitllm) | JVM-native LLM inference and serving engine in Java that compiles transformer kernels for GPUs through TornadoVM. | Apache-2.0 |
+| [Kalosm](https://github.com/floneum/kalosm) | Rust crates for running local pre-trained language, audio and image models behind a simple interface, plus Fusor, a compiler-backed runtime for quantized inference on CPUs and WebGPU. | Apache-2.0 |
+| [LightSeq](https://github.com/bytedance/lightseq) | Library for training and inference of Transformer sequence models with an inference server; the repository is archived. | Apache-2.0 |
+| [Lite.Ai.ToolKit](https://github.com/xlite-dev/lite.ai.toolkit) | C++ toolkit of 100+ pretrained vision models for detection, segmentation and generation, run through MNN, ONNX Runtime or TensorRT. | GPL-3.0 |
+| [LitGPT](https://github.com/Lightning-AI/litgpt) | Library of from-scratch implementations of over 20 LLMs with recipes to pretrain, finetune and deploy them, including inference and serving. | Apache-2.0 |
+| [llama-node](https://github.com/Atome-FE/llama-node) | Archived Node.js library for inferencing LLaMA, RWKV and derived models, built on llm (llama-rs), llama.cpp and rwkv.cpp. | Apache-2.0 |
+| [LLamaSharp](https://github.com/SciSharp/LLamaSharp) | Cross-platform C#/.NET library for running LLaMA-family models locally on CPU and GPU, based on llama.cpp. | MIT |
+| [LLM for Unity](https://github.com/undreamai/LLMUnity) | Unity package that runs LLMs locally inside the game engine through LlamaLib, a C++ and C# library built on llama.cpp, with a RAG system. | Apache-2.0 |
+| [node-llama-cpp](https://github.com/withcatai/node-llama-cpp) | Node.js bindings for llama.cpp that run models locally with Metal, CUDA and Vulkan, with JSON-schema constrained output, function calling and embeddings. | MIT |
 | [ONNX Runtime GenAI](https://github.com/microsoft/onnxruntime-genai) | Generative AI extension for ONNX Runtime that runs the generation loop for LLMs, including sampling and KV-cache management. **Repository unavailable:** Microsoft made its ONNX Runtime repositories private around 2026-11-18 while investigating malicious content. | MIT |
+| [onnxruntime-rs](https://github.com/nbigaouette/onnxruntime-rs) | Rust wrapper for the ONNX Runtime 1.8 C API, split into a low-level sys crate and a safe wrapper crate. | Apache-2.0 |
+| [onnxruntime\_go](https://github.com/yalue/onnxruntime_go) | Go library wrapping Microsoft ONNX Runtime for loading and executing neural networks from Go code. | MIT |
+| [ort](https://github.com/pykeio/ort) | Rust interface for hardware-accelerated inference and training of ONNX models, primarily a wrapper around Microsoft's ONNX Runtime. | Apache-2.0 |
+| [rust-llama.cpp](https://github.com/mdrokz/rust-llama.cpp) | Rust bindings for llama.cpp, based on go-llama.cpp. | MIT |
+| [Transformers](https://github.com/huggingface/transformers) | Model-definition library in PyTorch for text, vision, audio, video and multimodal models, used for both inference and training. | Apache-2.0 |
+| [usls](https://github.com/jamjamjon/usls) | Rust library on ONNX Runtime for inference of vision and vision-language models, with CUDA, TensorRT, CoreML and OpenVINO execution providers. | MIT |
+| [Xybrid](https://github.com/xybrid-ai/xybrid) | Cross-platform SDK for running LLMs, speech recognition and text-to-speech offline in apps and games, with bindings for Flutter, Swift, Kotlin, React Native, Unity and Rust. | Apache-2.0 |
+| [yzma](https://github.com/hybridgroup/yzma) | Go library that integrates llama.cpp without CGo for local LLM and VLM inference with CUDA, Metal, OpenVINO or Vulkan acceleration on Linux, macOS and Windows. | Apache-2.0 |
+| [ZML](https://github.com/zml/zml) | Inference stack written in Zig, MLIR and Bazel that compiles models for NVIDIA, AMD, Intel, TPU and Trainium accelerators from one codebase. | Apache-2.0 |
 
 ## Hardware-specific runtimes
 

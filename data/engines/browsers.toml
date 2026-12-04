@@ -7,3 +7,45 @@ name = "WebLLM"
 repo = "mlc-ai/web-llm"
 license = "Apache-2.0"
 description = "In-browser LLM inference engine accelerated with WebGPU, with an OpenAI-style JavaScript API."
+
+[[engine]]
+name = "BrowserAI"
+repo = "sauravpanda/BrowserAI"
+license = "MIT"
+description = "TypeScript SDK that runs LLMs in the browser with WebGPU, switching between MLC, Transformers and Flare (GGUF via WASM) engines."
+
+[[engine]]
+name = "Paddle.js"
+repo = "PaddlePaddle/Paddle.js"
+license = "Apache-2.0"
+description = "Browser deep learning framework for PaddlePaddle that loads pre-trained models or converted Paddle Hub models, with WebGL and WebAssembly backends."
+
+[[engine]]
+name = "TensorFlow.js"
+repo = "tensorflow/tfjs"
+license = "Apache-2.0"
+description = "JavaScript library for training and running machine learning models in the browser and Node.js, with hardware acceleration and converters for existing TensorFlow models."
+
+[[engine]]
+name = "Transformers.js"
+repo = "huggingface/transformers.js"
+license = "Apache-2.0"
+description = "JavaScript library that runs Hugging Face Transformers models in the browser through ONNX Runtime, covering NLP, vision, audio and multimodal tasks."
+
+[[engine]]
+name = "Web-RWKV"
+repo = "cryscan/web-rwkv"
+license = "MIT OR Apache-2.0"
+description = "Inference engine for the RWKV language model in pure WebGPU and Rust, with no CUDA or Python dependency and WASM support for running in the browser."
+
+[[engine]]
+name = "WebDNN"
+repo = "mil-tokyo/webdnn"
+license = "MIT"
+description = "Runs ONNX neural network models in the web browser with WebGPU, WebGL and WebAssembly backends."
+
+[[engine]]
+name = "wllama"
+repo = "ngxson/wllama"
+license = "MIT"
+description = "WebAssembly binding for llama.cpp that runs LLM inference in the browser, with WebGPU support, speculative decoding and LoRA adapters."
