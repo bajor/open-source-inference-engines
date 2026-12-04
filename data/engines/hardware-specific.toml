@@ -7,3 +7,187 @@ name = "OpenVINO GenAI"
 repo = "openvinotoolkit/openvino.genai"
 license = "Apache-2.0"
 description = "Library of generative AI pipelines for LLMs, vision-language, speech and image models on OpenVINO Runtime, for Intel CPUs, GPUs and NPUs."
+
+[[engine]]
+name = "1Cat-LLM"
+repo = "1CatAI/1Cat-vLLM"
+license = "Apache-2.0"
+description = "LLM inference engine for NVIDIA Tesla V100 (SM70) GPUs with GGUF checkpoint support; the project is being renamed from 1Cat-vLLM to 1Cat-LLM."
+
+[[engine]]
+name = "AMD MIGraphX"
+repo = "ROCm/AMDMIGraphX"
+license = "MIT"
+description = "AMD graph inference engine that accelerates machine learning model inference on ROCm."
+
+[[engine]]
+name = "Arm NN"
+repo = "ARM-software/armnn"
+license = "MIT"
+description = "Legacy, no longer maintained ML inference SDK for Android and Linux that runs models on Arm Cortex-A CPUs, Mali GPUs and Ethos-N NPUs."
+
+[[engine]]
+name = "ATOM"
+repo = "ROCm/ATOM"
+license = "MIT"
+description = "AMD's lightweight vLLM-like engine built on AITER for Instinct GPUs, with an OpenAI-compatible server, speculative decoding and prefill/decode disaggregation."
+notable_because = "Requested by the catalog owner."
+
+[[engine]]
+name = "Forward"
+repo = "Tencent/Forward"
+license = "Apache-2.0"
+description = "Tencent GPU inference framework that loads TensorFlow, PyTorch, Keras and ONNX models and converts them into TensorRT engines."
+
+[[engine]]
+name = "GenieX"
+repo = "qualcomm/GenieX"
+license = "BSD-3-Clause"
+description = "On-device runtime that runs GGUF LLMs and VLMs on Qualcomm Snapdragon NPU, GPU and CPU through CLI, Python, Java, Docker and OpenAI-compatible server interfaces."
+
+[[engine]]
+name = "Gufo"
+repo = "gufo-org/gufo"
+license = "MIT"
+description = "Inference engine for AMD Strix Halo that serves text, embedding, speech, image and video models over OpenAI-compatible APIs from a single binary."
+
+[[engine]]
+name = "hipfire"
+repo = "warpfront/hipfire"
+license = "Apache-2.0 AND MIT"
+description = "Rust inference engine for AMD GPUs with its own runtime, HIP kernels and quantization formats, plus a CLI to pull, run, chat and serve models."
+
+[[engine]]
+name = "IPEX-LLM"
+repo = "intel/ipex-llm"
+license = "Apache-2.0"
+description = "Archived LLM acceleration library for Intel GPUs and NPUs, with integrations for llama.cpp, Ollama and vLLM."
+
+[[engine]]
+name = "jetson-inference"
+repo = "dusty-nv/jetson-inference"
+license = "MIT"
+description = "Vision DNN inference library and tutorial for NVIDIA Jetson devices using TensorRT, covering classification, detection and segmentation."
+
+[[engine]]
+name = "JetStream"
+repo = "AI-Hypercomputer/JetStream"
+license = "Apache-2.0"
+description = "Throughput and memory optimized LLM inference engine for XLA devices, starting with TPUs, with reference engines for Jax and PyTorch models; archived in favor of tpu-inference."
+superseded_by = "vllm-project/tpu-inference"
+
+[[engine]]
+name = "LLM-TPU"
+repo = "sophgo/LLM-TPU"
+license = "BSD-2-Clause"
+description = "Deploys LLMs and vision-language models on SOPHGO BM1684X, BM1688 and CV186X TPUs with a model compilation flow and single-command run."
+
+[[engine]]
+name = "Lucebox"
+repo = "Luce-Org/lucebox"
+license = "Apache-2.0"
+description = "Inference engine for AMD R9700 and Ryzen AI MAX+ that runs Qwen, DeepSeek and other models with speculative decoding, paged attention and OpenAI-compatible APIs, plus a CUDA build."
+
+[[engine]]
+name = "NanoLLM"
+repo = "dusty-nv/NanoLLM"
+license = "MIT"
+description = "Local LLM inference library with HuggingFace-like APIs for NVIDIA Jetson, covering quantization, vision-language models, speech, vector databases and RAG."
+
+[[engine]]
+name = "Neural Speed"
+repo = "intel/neural-speed"
+license = "Apache-2.0"
+description = "Library for LLM inference on Intel platforms using low-bit quantization and optimized CPU kernels; no longer maintained by Intel."
+
+[[engine]]
+name = "NeuronX Distributed Inference"
+repo = "aws-neuron/neuronx-distributed-inference"
+license = "Apache-2.0"
+description = "Model hub for running LLM inference on AWS Neuron through NeuronX Distributed (NxD) Inference, with examples such as a Llama generation demo."
+notable_because = "Requested by the catalog owner."
+
+[[engine]]
+name = "nncase"
+repo = "kendryte/nncase"
+license = "Apache-2.0"
+description = "Neural network compiler for Kendryte AI accelerators such as the K230."
+
+[[engine]]
+name = "OpenArc"
+repo = "SearchSavior/OpenArc"
+license = "Apache-2.0"
+description = "Inference engine for Intel devices that serves LLMs, VLMs, Whisper, Kokoro-TTS, embedding and reranker models over OpenAI-compatible endpoints using OpenVINO."
+
+[[engine]]
+name = "OpenVINO Model Server"
+repo = "openvinotoolkit/model_server"
+license = "Apache-2.0"
+description = "C++ inference server built on OpenVINO for Intel CPUs, GPUs and NPUs, with OpenAI-compatible and KServe APIs for generative AI and classic models."
+
+[[engine]]
+name = "Optimum Intel"
+repo = "huggingface/optimum-intel"
+license = "Apache-2.0"
+description = "Interface between Transformers, Diffusers, Sentence Transformers and timm and OpenVINO for running inference on Intel CPUs, GPUs and accelerators."
+
+[[engine]]
+name = "PS5LM"
+repo = "cobanov/PS5LM"
+license = "GPL-3.0"
+description = "Model server for jailbroken PS5 consoles that loads a GGUF model onto the console GPU through llama.cpp and serves OpenAI and Anthropic compatible APIs."
+
+[[engine]]
+name = "RKLLama"
+repo = "NotPunchnox/rkllama"
+license = "GPL-3.0"
+description = "LLM server and client for Rockchip RK3588 and RK3576 NPUs."
+
+[[engine]]
+name = "SGL-JAX"
+repo = "sgl-project/sglang-jax"
+license = "Apache-2.0"
+description = "JAX-based LLM inference engine for Google TPUs with continuous batching, radix-tree KV cache, tensor parallelism and an OpenAI-compatible API."
+
+[[engine]]
+name = "tkDNN"
+repo = "ceccocats/tkDNN"
+license = "GPL-2.0"
+description = "Deep neural network library built on cuDNN and TensorRT primitives for inference on NVIDIA Jetson boards and discrete GPUs; it does not support training."
+
+[[engine]]
+name = "tpu-inference"
+repo = "vllm-project/tpu-inference"
+license = "Apache-2.0"
+description = "TPU backend for vLLM with unified JAX and PyTorch support, being renamed vLLM JAX and moving to vllm-project/vllm-jax."
+
+[[engine]]
+name = "TPU-MLIR"
+repo = "sophgo/tpu-mlir"
+license = "BSD-2-Clause"
+description = "MLIR-based compiler that converts PyTorch, ONNX, TFLite and Caffe models and Hugging Face LLMs into bmodel files that run on Sophgo TPUs."
+
+[[engine]]
+name = "TrnRT"
+repo = "RunanywhereAI/trnrt"
+license = "Apache-2.0"
+description = "Inference engine for large language models on AWS Trainium that serves an OpenAI-compatible API from one trn2.48xlarge instance using NKI kernels."
+
+[[engine]]
+name = "TT Transformers"
+repo = "tenstorrent/tt-transformers"
+license = "Apache-2.0"
+description = "Developer-preview package of TTNN transformer modules, LLM runtime components, sampling utilities and model implementations for Tenstorrent hardware."
+notable_because = "Requested by the catalog owner."
+
+[[engine]]
+name = "vLLM Ascend"
+repo = "vllm-project/vllm-ascend"
+license = "Apache-2.0"
+description = "Community-maintained hardware plugin that runs vLLM on Huawei Ascend NPUs."
+
+[[engine]]
+name = "xFasterTransformer"
+repo = "intel/xFasterTransformer"
+license = "Apache-2.0"
+description = "LLM inference solution for x86 CPUs that can run in distributed mode across multiple sockets and nodes; the project is archived by Intel."

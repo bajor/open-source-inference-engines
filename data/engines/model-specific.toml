@@ -7,3 +7,141 @@ name = "gemma.cpp"
 repo = "google/gemma.cpp"
 license = "Apache-2.0"
 description = "Lightweight, standalone C++ inference engine for Google's Gemma models."
+
+[[engine]]
+name = "AI00 RWKV Server"
+repo = "Ai00-X/ai00_server"
+license = "MIT"
+description = "Inference API server for RWKV language models built on the web-rwkv engine, running on any Vulkan GPU with an OpenAI-compatible interface."
+
+[[engine]]
+name = "Backburner"
+repo = "StayLameBro/backburner"
+license = "MIT"
+description = "Splits Qwen3.8-27B layers between a Mac and an iPhone connected by USB-C to speed up prefill and extend context, using a llama.cpp fork as engine."
+
+[[engine]]
+name = "bitnet.cpp"
+repo = "microsoft/BitNet"
+license = "MIT"
+description = "Official inference framework for 1-bit LLMs such as BitNet b1.58, with optimized kernels for CPU and GPU."
+
+[[engine]]
+name = "ByteTransformer"
+repo = "bytedance/ByteTransformer"
+license = "Apache-2.0"
+description = "Inference library for BERT-like transformers on NVIDIA GPUs with padding-free optimizations, Python and C++ APIs and a PyTorch plugin."
+
+[[engine]]
+name = "cuBERT"
+repo = "zhihu/cuBERT"
+license = "MIT"
+description = "BERT inference implementation directly on NVIDIA CUDA/cuBLAS or Intel MKL without TensorFlow."
+
+[[engine]]
+name = "DeepInfer"
+repo = "deepseek-ai/DeepInfer"
+license = "Apache-2.0"
+description = "Inference framework used for DeepSeek production serving, offering offline inference for DeepSeek-V4.1-Flash with MoE parallelism, speculative decoding and structured outputs."
+
+[[engine]]
+name = "deepseek-ocr.rs"
+repo = "TimmyOVO/deepseek-ocr.rs"
+license = "Apache-2.0"
+description = "Rust inference stack for DeepSeek-OCR, PaddleOCR-VL and DotsOCR with a CLI and an OpenAI-compatible HTTP server, built on Candle."
+
+[[engine]]
+name = "Deltafin"
+repo = "gavamedia/deltafin"
+license = "MIT"
+description = "Single native binary that runs the full Kimi K3 2.8T MoE model on consumer hardware, with macOS arm64 and Linux x86-64/aarch64 builds using Metal, CUDA or CPU."
+
+[[engine]]
+name = "dInfer"
+repo = "inclusionAI/dInfer"
+license = "Apache-2.0"
+description = "Inference framework for diffusion LLMs such as LLaDA, LLaDA-MoE and LLaDA2, with a modular diffusion iteration manager, decoder and KV-cache manager and batched inference."
+
+[[engine]]
+name = "DwarfStar"
+repo = "antirez/ds4"
+license = "MIT"
+description = "Native inference engine for DeepSeek V4 Flash and a few GLM and Qwen models on consumer hardware, with Metal, CUDA and ROCm backends and its own GGUF files."
+
+[[engine]]
+name = "Edge0"
+repo = "Edge0-AI/Edge0"
+license = "Apache-2.0"
+description = "GGML-based inference engine with CLI and local API server, plus latent MoE models that stream weights from SSD, for macOS, iOS, Android, Windows and Linux."
+
+[[engine]]
+name = "Infernix"
+repo = "Wallawalla47/Infernix"
+license = "Apache-2.0"
+description = "C++/CUDA inference engine for agentic workloads on a single NVIDIA RTX 5090, running Qwen models and Inkling 2 Mini; forked from NInfer."
+
+[[engine]]
+name = "kimi-k3-in-c"
+repo = "FareedKhan-dev/kimi-k3-in-c"
+license = "Apache-2.0"
+description = "Portable C99 inference engine for the Kimi K3 model with no BLAS, framework or GPU requirement, streaming weights from disk on small-RAM machines."
+
+[[engine]]
+name = "LLaMA_MPS"
+repo = "jankais3r/LLaMA_MPS"
+license = "GPL-3.0"
+description = "Archived project that runs LLaMA and Stanford Alpaca inference on Apple Silicon GPUs through PyTorch MPS."
+
+[[engine]]
+name = "Mistral Inference"
+repo = "mistralai/mistral-inference"
+license = "Apache-2.0"
+description = "Archived official library with minimal code to run Mistral AI models."
+
+[[engine]]
+name = "mojo-dllm"
+repo = "dllm-labs/mojo-dllm"
+license = "Apache-2.0"
+description = "Mojo engine for local inference of diffusion language models such as LLaDA and Dream from quantized GGUF files, on CPU with optional NVIDIA GPU."
+
+[[engine]]
+name = "rec"
+repo = "recursive-oss/rec"
+license = "Apache-2.0"
+description = "Custom inference engine that runs Recursive's language models locally, for single-session use."
+
+[[engine]]
+name = "rwkv.cpp"
+repo = "RWKV/rwkv.cpp"
+license = "MIT"
+description = "Port of RWKV to ggml for CPU-focused FP16 and INT4, INT5 and INT8 inference with optional cuBLAS, a C library and a Python wrapper, supporting RWKV v4 to v7."
+
+[[engine]]
+name = "slotstream"
+repo = "carloslfu/slotstream"
+license = "MIT"
+description = "Native Swift engine on MLX and Metal that runs Qwen3.8-Flash-Next on 16 to 64 GB Apple Silicon Macs by streaming experts from SSD into a RAM cache."
+
+[[engine]]
+name = "Swiftlet"
+repo = "leonickson1/Swiftlet"
+license = "Apache-2.0"
+description = "Swift and Metal runtime for the Qwen3-Next and Qwen3.5/3.6 MoE model family on Apple devices that keeps the dense core in memory and streams expert weights from storage."
+
+[[engine]]
+name = "vit.cpp"
+repo = "staghado/vit.cpp"
+license = "MIT"
+description = "Plain C/C++ implementation of Vision Transformer (ViT) model inference on ggml with no extra dependencies."
+
+[[engine]]
+name = "YoloDotNet"
+repo = "NickSwardh/YoloDotNet"
+license = "MIT"
+description = ".NET library for real-time YOLO inference covering YOLOv5u through YOLOv26, YOLO-World, YOLO-E and RT-DETR, built on ONNX Runtime."
+
+[[engine]]
+name = "YOLOs-CPP"
+repo = "Geekgineer/YOLOs-CPP"
+license = "AGPL-3.0"
+description = "C++ inference engine for YOLO models covering detection, segmentation and depth estimation, with batch inference and in-memory model loading."
