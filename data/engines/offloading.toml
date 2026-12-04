@@ -1,105 +1,105 @@
-title = "CPU/GPU memory offloading"
-description = "Engines that run models larger than GPU memory by offloading weights, activations or KV cache to CPU memory or disk."
+title = "Offloading pamięci CPU/GPU"
+description = "Silniki uruchamiające modele większe niż pamięć GPU dzięki offloadingowi wag, aktywacji lub KV cache do pamięci CPU albo na dysk."
 order = 3
 
 [[engine]]
 name = "FlexLLMGen"
 repo = "FMInference/FlexLLMGen"
 license = "Apache-2.0"
-description = "Throughput-oriented LLM generation on a single GPU with limited memory, using IO-efficient offloading to CPU and disk plus compression; formerly FlexGen."
+description = "Nastawione na throughput generowanie z modeli LLM na jednym GPU z ograniczoną pamięcią, z efektywnym pod kątem IO offloadingiem na CPU i dysk oraz kompresją; dawniej FlexGen."
 
 [[engine]]
 name = "AirLLM"
 repo = "lyogavin/airllm"
 license = "Apache-2.0"
-description = "Python library that cuts inference memory so large language models run on a single low-memory GPU without quantization, distillation or pruning."
+description = "Biblioteka w Pythonie, która zmniejsza zużycie pamięci przy inference, dzięki czemu duże modele językowe działają na jednym GPU z małą pamięcią bez kwantyzacji, destylacji ani pruningu."
 
 [[engine]]
 name = "Basalt"
 repo = "jesdga95/basalt"
 license = "MIT"
-description = "Local LLM inference engine for NVIDIA Blackwell GPUs that keeps mixture-of-experts weights that do not fit in VRAM in system RAM, with OpenAI and Anthropic APIs."
+description = "Lokalny silnik inference LLM dla GPU NVIDIA Blackwell, który trzyma niemieszczące się w VRAM wagi mixture-of-experts w RAM systemu, z API OpenAI i Anthropic."
 
 [[engine]]
 name = "BigMoeOnEdge"
 repo = "Helldez/BigMoeOnEdge"
 license = "Apache-2.0"
-description = "Engine built on llama.cpp that runs Mixture-of-Experts GGUF models larger than device memory by keeping hot experts in memory and reading the rest from flash."
+description = "Silnik oparty na llama.cpp, który uruchamia modele Mixture-of-Experts w GGUF większe niż pamięć urządzenia, trzymając gorących ekspertów w pamięci i czytając resztę z pamięci flash."
 
 [[engine]]
 name = "colibri"
 repo = "JustVugg/colibri"
 license = "Apache-2.0"
-description = "Pure C engine for very large mixture-of-experts models that keeps active experts in RAM and reads the rest from disk, with CPU, Vulkan and CUDA backends and GGUF support."
+description = "Silnik w czystym C dla bardzo dużych modeli mixture-of-experts, który trzyma aktywnych ekspertów w RAM i czyta resztę z dysku, z backendami CPU, Vulkan i CUDA oraz obsługą GGUF."
 
 [[engine]]
 name = "FreeToken"
 repo = "FlashML-org/FreeToken"
 license = "Apache-2.0"
-description = "Edge-native Mixture-of-Experts serving engine that runs large open-weight MoE models on consumer hardware with CPU-GPU co-execution and expert caching."
+description = "Natywny dla edge silnik servingu Mixture-of-Experts, który uruchamia duże modele MoE z otwartymi wagami na sprzęcie konsumenckim, ze wspólnym wykonywaniem na CPU i GPU oraz cache'owaniem ekspertów."
 
 [[engine]]
 name = "InferSSD"
 repo = "wici-ai/inferssd"
 license = "Apache-2.0"
-description = "Runs large mixture-of-experts models from SSD on top of llama.cpp using standard GGUF files, with browser chat and an OpenAI-compatible API."
+description = "Uruchamia duże modele mixture-of-experts z dysku SSD na bazie llama.cpp, korzystając ze standardowych plików GGUF, z czatem w przeglądarce i API zgodnym z OpenAI."
 
 [[engine]]
 name = "KTransformers"
 repo = "kvcache-ai/ktransformers"
 license = "Apache-2.0"
-description = "Framework for LLM inference and fine-tuning through CPU-GPU heterogeneous computing, with CPU expert offload for large MoE models."
+description = "Framework do inference i fine-tuningu LLM z wykorzystaniem heterogenicznych obliczeń CPU-GPU, z offloadingiem ekspertów na CPU dla dużych modeli MoE."
 
 [[engine]]
 name = "KVMem"
 repo = "kvmem/kvmem"
 license = "Apache-2.0"
-description = "Keeps full KV history in system RAM or SSD and bounds the GPU working set for long-context inference on consumer GPUs, behind one OpenAI-compatible API over several backends."
+description = "Trzyma pełną historię KV w RAM systemu lub na SSD i ogranicza zbiór roboczy GPU przy inference z długim kontekstem na konsumenckich GPU, z jednym API zgodnym z OpenAI dla kilku backendów."
 
 [[engine]]
 name = "LvLLM"
 repo = "guqiong96/Lvllm"
 license = "Apache-2.0"
-description = "vLLM extended with lk_moe, a NUMA-aware CPU+GPU hybrid MoE engine, plus SM80/86/89 adaptation and SM120 fixes for recent models."
+description = "vLLM rozszerzony o lk_moe, hybrydowy silnik MoE na CPU+GPU uwzględniający NUMA, oraz o adaptację do SM80/86/89 i poprawki SM120 dla nowszych modeli."
 
 [[engine]]
 name = "Magnitude"
 repo = "magnitudedev/magnitude"
 license = "Apache-2.0"
-description = "Inference engine that spreads models across GPU, RAM and SSD; runs on Apple Silicon, NVIDIA, AMD, Intel or CPU and connects to coding agents."
+description = "Silnik inference, który rozkłada modele na GPU, RAM i SSD; działa na Apple Silicon, NVIDIA, AMD, Intel lub CPU i łączy się z agentami kodującymi."
 
 [[engine]]
 name = "MoE-Infinity"
 repo = "EfficientMoE/MoE-Infinity"
 license = "Apache-2.0"
-description = "Library for Mixture-of-Experts inference that offloads expert weights to host memory and SSD, with an activation-aware GPU expert cache."
+description = "Biblioteka do inference Mixture-of-Experts z offloadingiem wag ekspertów do pamięci hosta i na SSD oraz cache'em ekspertów na GPU uwzględniającym aktywacje."
 
 [[engine]]
 name = "PowerInfer"
 repo = "Tiiny-AI/PowerInfer"
 license = "MIT"
-description = "CPU/GPU hybrid LLM inference engine that exploits activation locality to run large models on consumer-grade GPUs."
+description = "Hybrydowy silnik inference LLM na CPU/GPU, który wykorzystuje lokalność aktywacji, aby uruchamiać duże modele na konsumenckich GPU."
 
 [[engine]]
 name = "Project Maya"
 repo = "mw00/project-maya"
 license = "MIT"
-description = "Engine for running very large MoE models such as GLM-5.3 and DeepSeek-V4.1-Flash across GPU, RAM and NVMe SSD, with an OpenAI- and Anthropic-compatible API."
+description = "Silnik do uruchamiania bardzo dużych modeli MoE, takich jak GLM-5.3 i DeepSeek-V4.1-Flash, rozłożonych na GPU, RAM i SSD NVMe, z API zgodnym z OpenAI i Anthropic."
 
 [[engine]]
 name = "Strata"
 repo = "Niko1221/Strata"
 license = "MIT"
-description = "Desktop app and CLI that runs large GGUF models locally on NVIDIA, AMD, Intel Arc and Apple Silicon hardware, with OpenAI- and Anthropic-compatible APIs."
+description = "Aplikacja desktopowa i CLI do lokalnego uruchamiania dużych modeli GGUF na sprzęcie NVIDIA, AMD, Intel Arc i Apple Silicon, z API zgodnymi z OpenAI i Anthropic."
 
 [[engine]]
 name = "WARP"
 repo = "sqliteai/warp"
 license = "Apache-2.0"
-description = "Embeddable C inference engine that keeps the model trunk in RAM and streams mixture-of-experts experts from disk with a RAM cache, to run very large models on consumer hardware."
+description = "Osadzalny silnik inference w C, który trzyma trzon modelu w RAM i strumieniuje ekspertów mixture-of-experts z dysku z cache'em w RAM, by uruchamiać bardzo duże modele na sprzęcie konsumenckim."
 
 [[engine]]
 name = "Xolotl"
 repo = "Indras-Mirror/Xolotl"
 license = "MIT"
-description = "Engine for running large MoE models such as DeepSeek-V4.1-Flash on one gaming PC by tiering experts across GPU and system RAM, built on the Strata engine."
+description = "Silnik do uruchamiania dużych modeli MoE, takich jak DeepSeek-V4.1-Flash, na jednym PC do gier dzięki wielopoziomowemu rozmieszczeniu ekspertów na GPU i w RAM systemu, oparty na silniku Strata."

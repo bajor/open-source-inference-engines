@@ -1,51 +1,51 @@
-title = "Browsers"
-description = "Run models inside a web browser with WebGPU or WebAssembly, without a server."
+title = "Przeglądarki"
+description = "Uruchamianie modeli w przeglądarce internetowej z użyciem WebGPU lub WebAssembly, bez serwera."
 order = 7
 
 [[engine]]
 name = "WebLLM"
 repo = "mlc-ai/web-llm"
 license = "Apache-2.0"
-description = "In-browser LLM inference engine accelerated with WebGPU, with an OpenAI-style JavaScript API."
+description = "Silnik inference modeli LLM działający w przeglądarce, akcelerowany przez WebGPU, z API JavaScript w stylu OpenAI."
 
 [[engine]]
 name = "BrowserAI"
 repo = "sauravpanda/BrowserAI"
 license = "MIT"
-description = "TypeScript SDK that runs LLMs in the browser with WebGPU, switching between MLC, Transformers and Flare (GGUF via WASM) engines."
+description = "SDK w TypeScripcie, które uruchamia modele LLM w przeglądarce z użyciem WebGPU, przełączając się między silnikami MLC, Transformers i Flare (GGUF przez WASM)."
 
 [[engine]]
 name = "Paddle.js"
 repo = "PaddlePaddle/Paddle.js"
 license = "Apache-2.0"
-description = "Browser deep learning framework for PaddlePaddle that loads pre-trained models or converted Paddle Hub models, with WebGL and WebAssembly backends."
+description = "Framework do deep learningu w przeglądarce dla PaddlePaddle, który ładuje pretrenowane modele lub skonwertowane modele z Paddle Hub, z backendami WebGL i WebAssembly."
 
 [[engine]]
 name = "TensorFlow.js"
 repo = "tensorflow/tfjs"
 license = "Apache-2.0"
-description = "JavaScript library for training and running machine learning models in the browser and Node.js, with hardware acceleration and converters for existing TensorFlow models."
+description = "Biblioteka JavaScript do trenowania i uruchamiania modeli uczenia maszynowego w przeglądarce i Node.js, z akceleracją sprzętową i konwerterami istniejących modeli TensorFlow."
 
 [[engine]]
 name = "Transformers.js"
 repo = "huggingface/transformers.js"
 license = "Apache-2.0"
-description = "JavaScript library that runs Hugging Face Transformers models in the browser through ONNX Runtime, covering NLP, vision, audio and multimodal tasks."
+description = "Biblioteka JavaScript, która uruchamia modele Hugging Face Transformers w przeglądarce przez ONNX Runtime i obsługuje zadania NLP, wizyjne, audio oraz multimodalne."
 
 [[engine]]
 name = "Web-RWKV"
 repo = "cryscan/web-rwkv"
 license = "MIT OR Apache-2.0"
-description = "Inference engine for the RWKV language model in pure WebGPU and Rust, with no CUDA or Python dependency and WASM support for running in the browser."
+description = "Silnik inference modelu językowego RWKV w czystym WebGPU i Rust, bez zależności od CUDA ani Pythona, z obsługą WASM do uruchamiania w przeglądarce."
 
 [[engine]]
 name = "WebDNN"
 repo = "mil-tokyo/webdnn"
 license = "MIT"
-description = "Runs ONNX neural network models in the web browser with WebGPU, WebGL and WebAssembly backends."
+description = "Uruchamia modele sieci neuronowych ONNX w przeglądarce internetowej z backendami WebGPU, WebGL i WebAssembly."
 
 [[engine]]
 name = "wllama"
 repo = "ngxson/wllama"
 license = "MIT"
-description = "WebAssembly binding for llama.cpp that runs LLM inference in the browser, with WebGPU support, speculative decoding and LoRA adapters."
+description = "Binding WebAssembly dla llama.cpp, który uruchamia inference modeli LLM w przeglądarce, z obsługą WebGPU, speculative decoding i adapterów LoRA."
