@@ -13,3 +13,117 @@ name = "Ollama"
 repo = "ollama/ollama"
 license = "MIT"
 description = "Runs open models from a model library with one command, behind a CLI and a REST API, on macOS, Windows and Linux."
+
+[[engine]]
+name = "AI Runner"
+repo = "Capsize-Games/airunner"
+license = "Apache-2.0"
+description = "Headless Python service with model workers and HTTP and WebSocket APIs for local LLM, speech-to-text, text-to-speech and image generation."
+
+[[engine]]
+name = "Atomic Chat"
+repo = "AtomicBot-ai/Atomic-Chat"
+license = "Apache-2.0"
+description = "Desktop app and inference engine that runs open-weight LLMs locally and serves an OpenAI-compatible API on localhost:1337."
+
+[[engine]]
+name = "biniou"
+repo = "Woolverine94/biniou"
+license = "GPL-3.0"
+description = "Self-hosted web UI that installs its own engines to run chatbot, image and other generative models on your own computer, even without a dedicated GPU."
+
+[[engine]]
+name = "CatAI"
+repo = "withcatai/catai"
+license = "MIT"
+description = "Runs GGUF models on your computer with a chat UI and a local API for Node.js, built on node-llama-cpp."
+
+[[engine]]
+name = "Cortex"
+repo = "janhq/cortex.cpp"
+license = "Apache-2.0"
+description = "Local AI server with a CLI to pull models from Hugging Face, run them and serve an HTTP API; the repository is archived."
+
+[[engine]]
+name = "Docker Model Runner"
+repo = "docker/model-runner"
+license = "Apache-2.0"
+description = "Docker tool for pulling, running and serving AI models through Docker Desktop, Docker Engine or a standalone dmr binary, with llama.cpp integration."
+
+[[engine]]
+name = "Edgen"
+repo = "edgenai/edgen"
+license = "Apache-2.0"
+description = "Local GenAI server with an OpenAI-compatible API for chat completions and Whisper speech-to-text, running without a GPU requirement."
+
+[[engine]]
+name = "GPT4All"
+repo = "nomic-ai/gpt4all"
+license = "MIT"
+description = "Desktop application that runs large language models privately on laptops and desktops without API calls or a GPU."
+
+[[engine]]
+name = "Jan"
+repo = "janhq/jan"
+license = "Apache-2.0"
+description = "Desktop app that downloads and runs open LLMs such as Llama, Gemma and Qwen from Hugging Face locally, and can also connect to cloud model providers."
+
+[[engine]]
+name = "Kolosal"
+repo = "KolosalAI/Kolosal"
+license = "Apache-2.0"
+description = "Open-source desktop application for running LLMs on your own device on AVX2 CPUs and AMD or NVIDIA GPUs, positioned as a lightweight alternative to LM Studio."
+
+[[engine]]
+name = "Lemonade"
+repo = "lemonade-sdk/lemonade"
+license = "Apache-2.0"
+description = "Local AI server for chat, coding, speech and image models on GPUs and NPUs, exposing OpenAI, Anthropic and Ollama APIs, with AMD Ryzen AI optimizations."
+
+[[engine]]
+name = "Llama"
+repo = "ggml-org/Llama-macOS"
+license = "MIT"
+description = "macOS menu bar app that runs a local llama.cpp server with an OpenAI-compatible API and built-in web UI, installing GGUF models from Hugging Face."
+
+[[engine]]
+name = "Llama for Windows"
+repo = "ggml-org/Llama-Windows"
+license = "MIT"
+description = "Windows 11 tray app that runs llama.cpp models locally, using an existing llama.exe or downloading one."
+
+[[engine]]
+name = "LlamaEdge"
+repo = "LlamaEdge/LlamaEdge"
+license = "Apache-2.0"
+description = "Project for running LLM inference apps and OpenAI-compatible API services for open-source LLMs locally or on the edge, covering text, embedding, speech-to-text and text-to-speech models."
+
+[[engine]]
+name = "llamafile"
+repo = "mozilla-ai/llamafile"
+license = "Apache-2.0"
+description = "Combines llama.cpp with Cosmopolitan Libc into single-file executables that run LLMs locally on most operating systems and CPU architectures, and includes whisperfile for speech-to-text."
+
+[[engine]]
+name = "LocalAI"
+repo = "mudler/LocalAI"
+license = "MIT"
+description = "Self-hosted server that runs open models for chat, images, speech and video behind OpenAI- and Anthropic-compatible APIs on NVIDIA, AMD, Intel, Apple Silicon, Vulkan or CPU."
+
+[[engine]]
+name = "Portable Local Studio"
+repo = "techjarves/Portable-Local-Studio"
+license = "MIT"
+description = "Portable GUI that bundles llama.cpp, stable-diffusion.cpp and whisper.cpp engines for local LLM chat, image generation and speech-to-text, plus Kokoro text-to-speech."
+
+[[engine]]
+name = "QVAC"
+repo = "tetherto/qvac"
+license = "Apache-2.0"
+description = "Local-first AI SDK for JavaScript, TypeScript and Python with an OpenAI-compatible HTTP server, running open models offline on Linux, macOS, Windows, Android and iOS."
+
+[[engine]]
+name = "RamaLama"
+repo = "containers/ramalama"
+license = "MIT"
+description = "Tool that serves and chats with AI models locally in OCI containers, pulling a container image matched to the host GPU."
