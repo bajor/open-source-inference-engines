@@ -1,6 +1,6 @@
 title = "Przeglądarki"
 description = "Uruchamianie modeli w przeglądarce internetowej z użyciem WebGPU lub WebAssembly, bez serwera."
-order = 7
+order = 4
 
 [[engine]]
 name = "WebLLM"

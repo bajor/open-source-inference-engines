@@ -2,28 +2,9 @@
 # Each needs a one-sentence reason; `repo` is optional for closed-source software.
 
 [[project]]
-name = "DeepSparse"
-repo = "neuralmagic/deepsparse"
-reason = "Udostępniony na licencji Neural Magic DeepSparse Community License, która nie jest zatwierdzona przez OSI."
-
-[[project]]
-name = "FlashInfer"
-repo = "flashinfer-ai/flashinfer"
-reason = "Biblioteka kerneli, na której opierają się silniki do servingu LLM, a nie silnik sam w sobie."
-
-[[project]]
 name = "ggml"
 repo = "ggml-org/ggml"
 reason = "Biblioteka tensorowa leżąca u podstaw llama.cpp i whisper.cpp, a nie silnik sam w sobie."
-
-[[project]]
-name = "LiteLLM"
-repo = "BerriAI/litellm"
-reason = "Gateway, który przekazuje żądania do API modeli; nie uruchamia modeli."
-
-[[project]]
-name = "LM Studio"
-reason = "Aplikacja desktopowa o zamkniętym kodzie źródłowym."
 
 [[project]]
 name = "MLX"
@@ -31,29 +12,9 @@ repo = "ml-explore/mlx"
 reason = "Ogólny framework do operacji na tablicach dla Apple silicon; zamiast niego na liście są zbudowane na nim silniki, takie jak MLX LM."
 
 [[project]]
-name = "Modular MAX"
-repo = "modular/modular"
-reason = "Części MAX są udostępniane na licencji MAX License, która nie jest zatwierdzona przez OSI."
-
-[[project]]
-name = "NVIDIA TensorRT"
-repo = "NVIDIA/TensorRT"
-reason = "Tylko pluginy, parser ONNX i przykłady są open source; główna biblioteka inference jest własnościowa."
-
-[[project]]
-name = "Open WebUI"
-repo = "open-webui/open-webui"
-reason = "Samodzielnie hostowana platforma czatu, która łączy się z silnikami takimi jak Ollama, zamiast sama uruchamiać modele LLM."
-
-[[project]]
 name = "PyTorch"
 repo = "pytorch/pytorch"
 reason = "Ogólny framework tensorowy; zamiast niego na liście są jego stacki wdrożeniowe, takie jak ExecuTorch."
-
-[[project]]
-name = "Seldon Core 2"
-repo = "SeldonIO/seldon-core"
-reason = "Od wersji 2 udostępniany na licencji Business Source License 1.1, która nie jest zatwierdzona przez OSI."
 
 [[project]]
 name = "Burn"
@@ -66,44 +27,9 @@ repo = "cactus-compute/engine"
 reason = "Udostępniony na własnej licencji Cactus Compute, która nie jest zatwierdzona przez OSI; na liście jest runtime Cactus."
 
 [[project]]
-name = "Cake"
-repo = "evilsocket/cake"
-reason = "Udostępniony na licencji FAIR, która ogranicza użycie do osób indywidualnych i badaczy."
-
-[[project]]
-name = "DeepSpeed"
-repo = "deepspeedai/DeepSpeed"
-reason = "Biblioteka optymalizacyjna skupiona na treningu; jej silnik inference jest na liście jako DeepSpeed-MII."
-
-[[project]]
 name = "FastFlowLM"
 repo = "ROCm/FastFlowLM"
 reason = "Jego jedyna licencja obejmuje pliki binarne kerneli NPU i biblioteki silnika, które, jak sama zaznacza, nie są open source."
-
-[[project]]
-name = "Fish Speech"
-repo = "fishaudio/fish-speech"
-reason = "Udostępniony na licencji Fish Audio Community License, która nie jest zatwierdzona przez OSI."
-
-[[project]]
-name = "IndexTTS"
-repo = "index-tts/index-tts"
-reason = "Udostępniony na podstawie umowy bilibili Model Use License Agreement, która nie jest zatwierdzona przez OSI; na liście jest reimplementacja index-tts-vllm."
-
-[[project]]
-name = "Kaldi"
-repo = "kaldi-asr/kaldi"
-reason = "Zestaw narzędzi do rozpoznawania mowy przeznaczony do badań i treningu; na liście jest Vosk, który opiera rozpoznawanie offline na Kaldi."
-
-[[project]]
-name = "Krasis"
-repo = "brontoguana/krasis"
-reason = "Udostępniony na licencji Server Side Public License, która nie jest zatwierdzona przez OSI."
-
-[[project]]
-name = "NanoFlow"
-repo = "efeslab/Nanoflow"
-reason = "Repozytorium nie publikuje żadnej licencji."
 
 [[project]]
 name = "picoLLM"
@@ -116,24 +42,9 @@ repo = "RunanywhereAI/runanywhere-sdks"
 reason = "Udostępnione na własnej licencji RunAnywhere License, która nie jest zatwierdzona przez OSI."
 
 [[project]]
-name = "RustingStrata"
-repo = "RustingStudio/RustingStrata"
-reason = "Udostępniony na własnej licencji RustingStrata License, która zastrzega prawa, jakie przyznają licencje zatwierdzone przez OSI."
-
-[[project]]
 name = "StartLux Prism"
 repo = "StartLuxLabs/StartLux-Prism"
 reason = "Repozytorium nie publikuje żadnej licencji; na liście jest StartLux-Decision."
-
-[[project]]
-name = "TheWhisper"
-repo = "TheStageAI/TheWhisper"
-reason = "Jego silniki zoptymalizowane pod NVIDIA wymagają licencji komercyjnej poza bezpłatnym planem dla małych organizacji."
-
-[[project]]
-name = "Triton"
-repo = "triton-lang/triton"
-reason = "Język i kompilator do pisania kerneli GPU, a nie silnik inference modeli; na liście jest Triton Inference Server."
 
 [[project]]
 name = "Unsloth"
