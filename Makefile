@@ -5,9 +5,10 @@ VENV ?= .venv
 PYTHON ?= $(if $(wildcard $(VENV)/bin/python),$(VENV)/bin/python,python3)
 export PYTHONPATH := scripts
 
-.PHONY: check python-version lint typecheck test readme readme-check online site actionlint
+.PHONY: check python-version lint typecheck test readme readme-check analyses-check online site \
+	actionlint
 
-check: python-version lint typecheck test readme-check
+check: python-version lint typecheck test readme-check analyses-check
 
 # CI installs the version in .python-version. Require the same major.minor:
 # validation depends on the interpreter's Unicode tables.
@@ -32,6 +33,10 @@ readme:
 # Validates the catalog and fails when README.md does not match it.
 readme-check:
 	$(PYTHON) scripts/build.py --check
+
+# Validates analyses/: the queue, the report links and that figures are safe SVG.
+analyses-check:
+	$(PYTHON) scripts/analyses.py check
 
 # Also checks every repository on GitHub; needs GITHUB_TOKEN=$(gh auth token).
 online:

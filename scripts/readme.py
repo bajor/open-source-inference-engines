@@ -78,7 +78,6 @@ def _contents(categories: tuple[Category, ...]) -> str:
 
 
 def _category_section(category: Category, catalog: Catalog) -> str:
-    engines = sorted(category.engines, key=lambda engine: engine.name.casefold())
     return "\n".join(
         [
             f"## {category.title}",
@@ -87,7 +86,7 @@ def _category_section(category: Category, catalog: Catalog) -> str:
             "",
             "| Silnik | Opis | Licencja |",
             "| --- | --- | --- |",
-            *(_engine_row(engine=engine, catalog=catalog) for engine in engines),
+            *(_engine_row(engine=engine, catalog=catalog) for engine in category.engines_by_name),
         ]
     )
 

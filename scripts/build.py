@@ -13,15 +13,13 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from catalog import Catalog, CatalogError, load_catalog
+from catalog import DATA_DIR, ROOT, Catalog, CatalogError, load_catalog
 from github import GitHubError, fetch_repos, graphql_post
 from online import online_problems
 from policy import is_notable
 from readme import ReadmeError, update_readme
 from site_page import write_site
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data"
 README_PATH = ROOT / "README.md"
 STALE_README = "README.md is out of date: run `make readme` and commit the result."
 TOKEN_VARIABLE = "GITHUB_TOKEN"

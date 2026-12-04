@@ -23,6 +23,8 @@ from typing import Any, cast
 
 ENGINES_DIR = "engines"  # data/<ENGINES_DIR>/<category id>.toml
 EXCLUDED_FILE = "excluded.toml"  # data/<EXCLUDED_FILE>
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
 MAX_NAME_CHARS = 40
 MAX_SENTENCE_CHARS = 200
 # Long enough for "(Apache-2.0 OR MIT) AND BSD-3-Clause"; also bounds parser recursion.
@@ -193,6 +195,11 @@ class Category:
         if not self.engines:
             problems.append("category has no [[engine]] entries")
         _raise_if(problems=problems)
+
+    @property
+    def engines_by_name(self) -> tuple[Engine, ...]:
+        """The engines in display order: by name, ignoring case."""
+        return tuple(sorted(self.engines, key=lambda engine: engine.name.casefold()))
 
 
 @dataclass(frozen=True)

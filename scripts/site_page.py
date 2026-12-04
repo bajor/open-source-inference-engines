@@ -61,7 +61,7 @@ def render_page(
                 now=now,
             )
             for category in catalog.categories
-            for engine in sorted(category.engines, key=lambda engine: engine.name.casefold())
+            for engine in category.engines_by_name
         ),
     }
     for placeholder, value in values.items():
