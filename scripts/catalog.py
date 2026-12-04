@@ -58,16 +58,16 @@ ORDINARY_SPACE = " "
 # Characters that break Markdown structure: the table cell separator, angle
 # brackets (raw HTML, including comments that hide content), and backticks and
 # backslashes, which change how the text around them renders or escapes.
-# Emphasis markers (*, _, ~) stay allowed; whatever renders the text must
-# escape them.
+# Emphasis markers (*, _, ~) stay allowed; scripts/readme.py escapes them.
 # Brackets would start Markdown links, and names are themselves link text.
 SENTENCE_FORBIDDEN_CHARS = frozenset("|<>`\\[]")
 NAME_FORBIDDEN_CHARS = SENTENCE_FORBIDDEN_CHARS
 # Category titles become Markdown headings and anchors, so they stay plain
 # ASCII text without emphasis or heading markers.
 CATEGORY_TITLE_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9 /&,'().+-]*")
-# Characters a Markdown heading anchor drops from a lowercase ASCII title.
-TITLE_ANCHOR_DROPPED = re.compile(r"[^a-z0-9 -]")
+# Unicode categories GitHub keeps in heading anchors besides letters and
+# marks (\p{Word}): decimal and letter numbers, connector punctuation.
+ANCHOR_CATEGORIES = frozenset({"Nd", "Nl", "Pc"})
 # A category description is a Markdown paragraph: it must start like prose,
 # not like a list item ("1." or "1)").
 DESCRIPTION_START_PATTERN = re.compile(r"(?!\d+[.)](?:\s|$))[^\W_]")
@@ -221,7 +221,7 @@ class Catalog:
                 *_duplicates(label="category id", values=[c.id for c in self.categories]),
                 *_duplicates(
                     label="category title anchor",
-                    values=[_title_anchor(title=c.title) for c in self.categories],
+                    values=[heading_anchor(text=c.title) for c in self.categories],
                 ),
                 *_duplicates(label="repo", values=listed_repos),
                 *_duplicates(label="engine name", values=listed_names),
@@ -240,6 +240,11 @@ class Catalog:
     @property
     def engines(self) -> tuple[Engine, ...]:
         return tuple(engine for category in self.categories for engine in category.engines)
+
+    def find(self, repo: str) -> Engine | None:
+        """The listed engine with this repo, compared as the duplicate checks do."""
+        key = _comparable(name=repo)
+        return next((e for e in self.engines if _comparable(name=e.repo) == key), None)
 
 
 def load_catalog(data_dir: Path) -> Catalog:
@@ -570,9 +575,17 @@ def _peek(tokens: list[str], position: int) -> str:
     return tokens[position] if position < len(tokens) else ""
 
 
-def _title_anchor(title: str) -> str:
-    """The Markdown heading anchor of a category title, which is plain ASCII."""
-    return TITLE_ANCHOR_DROPPED.sub(repl="", string=title.lower()).replace(" ", "-")
+def heading_anchor(text: str) -> str:
+    """GitHub's anchor for a plain-text heading: lowercase; keep letters, marks,
+    decimal and letter numbers, connector punctuation such as '_', spaces and
+    '-'; spaces become hyphens."""
+    kept = "".join(char for char in text.lower() if _kept_in_anchor(char=char))
+    return kept.replace(" ", "-")
+
+
+def _kept_in_anchor(char: str) -> bool:
+    category = unicodedata.category(char)
+    return category[0] in "LM" or category in ANCHOR_CATEGORIES or char in " -"
 
 
 def _order_problems(categories: tuple[Category, ...]) -> list[str]:

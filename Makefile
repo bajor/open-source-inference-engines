@@ -5,9 +5,9 @@ VENV ?= .venv
 PYTHON ?= $(if $(wildcard $(VENV)/bin/python),$(VENV)/bin/python,python3)
 export PYTHONPATH := scripts
 
-.PHONY: check python-version lint typecheck test validate actionlint
+.PHONY: check python-version lint typecheck test readme readme-check actionlint
 
-check: python-version lint typecheck test validate
+check: python-version lint typecheck test readme-check
 
 # CI installs the version in .python-version. Require the same major.minor:
 # validation depends on the interpreter's Unicode tables.
@@ -25,8 +25,12 @@ typecheck:
 test:
 	$(PYTHON) -m unittest discover --start-directory tests --verbose
 
-validate:
+readme:
 	$(PYTHON) scripts/build.py
+
+# Validates the catalog and fails when README.md does not match it.
+readme-check:
+	$(PYTHON) scripts/build.py --check
 
 actionlint:
 	actionlint
