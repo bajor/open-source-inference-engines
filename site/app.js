@@ -37,7 +37,7 @@ function applyFilters() {
     row.hidden = !isVisible(row, words);
     shown += row.hidden ? 0 : 1;
   }
-  summary.textContent = `Showing ${shown} of ${rows.length} engines.`;
+  summary.textContent = `Widoczne: ${shown} z ${rows.length} silników.`;
 }
 
 function valueOf(row, attribute) {

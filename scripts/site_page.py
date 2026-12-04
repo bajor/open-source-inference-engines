@@ -19,11 +19,13 @@ TEMPLATE_NAME = "index.html"
 STATIC_FILES = ("style.css", "app.js")
 GITHUB_URL = "https://github.com"
 MISSING = "—"
+# Polish groups thousands with a space; a comma would read as a decimal point.
+THOUSANDS_SEPARATOR = "\u00a0"  # no-break space, so a number never wraps
 STATUS_LABELS = {
-    Status.ACTIVE: "Active",
-    Status.INACTIVE: "Inactive",
-    Status.ARCHIVED: "Archived",
-    Status.UNAVAILABLE: "Unavailable",
+    Status.ACTIVE: "Aktywny",
+    Status.INACTIVE: "Nieaktywny",
+    Status.ARCHIVED: "Zarchiwizowany",
+    Status.UNAVAILABLE: "Niedostępny",
 }
 
 
@@ -89,7 +91,7 @@ def _row(
         _description(engine=engine, catalog=catalog),
         escape(engine.license),
         escape(fact.language or MISSING) if fact else MISSING,
-        MISSING if stars is None else f"{stars:,}",
+        MISSING if stars is None else f"{stars:,}".replace(",", THOUSANDS_SEPARATOR),
         f'<time datetime="{updated}">{updated}</time>' if updated else MISSING,
         f'<span class="status status-{status.value}">{STATUS_LABELS[status]}</span>',
     ]
@@ -102,10 +104,10 @@ def _description(engine: Engine, catalog: Catalog) -> str:
     successor = catalog.find(repo=engine.superseded_by) if engine.superseded_by else None
     if successor:
         link = _link(text=successor.name, url=f"{GITHUB_URL}/{successor.repo}")
-        parts.append(f'<span class="note">Superseded by {link}.</span>')
+        parts.append(f'<span class="note">Następca: {link}.</span>')
     if engine.unavailable:
         parts.append(
-            f'<span class="note">Repository unavailable: {escape(engine.unavailable)}</span>'
+            f'<span class="note">Repozytorium niedostępne: {escape(engine.unavailable)}</span>'
         )
     return " ".join(parts)
 

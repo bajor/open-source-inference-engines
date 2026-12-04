@@ -1,39 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Open-source inference engines</title>
-<meta name="description" content="A curated, searchable catalog of open-source inference engines: LLM serving engines, local and on-device runtimes, compilers, model servers and engines for speech, image and decision models.">
+<title>Silniki inference open source</title>
+<meta name="description" content="Katalog silników inference open source z wyszukiwarką: serving LLM, lokalne runtime'y i inference na urządzeniu, kompilatory, serwery modeli oraz silniki dla modeli mowy, obrazu i modeli decyzyjnych.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="page-header">
-  <h1>Open-source inference engines</h1>
-  <p class="lede">A curated catalog of <strong>{{ENGINE_COUNT}}</strong> open-source engines that run machine-learning models, in <strong>{{CATEGORY_COUNT}}</strong> categories: LLM serving, local and on-device runtimes, libraries, compilers, model servers, and engines for speech, image, embedding and decision models.</p>
-  <p class="meta">Inclusion criteria, data and how to add an engine: <a href="https://github.com/bajor/open-source-inference-engines">bajor/open-source-inference-engines</a>.</p>
+  <h1>Silniki inference open source</h1>
+  <p class="lede">Wybrany ręcznie katalog <strong>{{ENGINE_COUNT}}</strong> silników open source, które uruchamiają modele machine learning, w <strong>{{CATEGORY_COUNT}}</strong> kategoriach: serving LLM, lokalne runtime'y i inference na urządzeniu, biblioteki, kompilatory, serwery modeli oraz silniki dla modeli mowy, obrazu, embeddingów i modeli decyzyjnych.</p>
+  <p class="meta">Kryteria włączenia, dane i jak dodać silnik: <a href="https://github.com/bajor/open-source-inference-engines">bajor/open-source-inference-engines</a>.</p>
 </header>
 <main>
   <div id="controls" class="controls" hidden>
-    <label>Search <input id="search" type="search" placeholder="Name, hardware, license..." autocomplete="off"></label>
-    <label>Category <select id="category"><option value="">All categories</option>
+    <label>Szukaj <input id="search" type="search" placeholder="Nazwa, sprzęt, licencja..." autocomplete="off"></label>
+    <label>Kategoria <select id="category"><option value="">Wszystkie kategorie</option>
 {{CATEGORY_OPTIONS}}
     </select></label>
-    <label class="check"><input id="hide-archived" type="checkbox"> Hide archived</label>
+    <label class="check"><input id="hide-archived" type="checkbox"> Ukryj zarchiwizowane</label>
   </div>
   <p id="summary" class="summary" aria-live="polite"></p>
   <div class="table-wrap">
     <table id="engines">
-      <caption class="visually-hidden">Open-source inference engines with their category, license and GitHub activity</caption>
+      <caption class="visually-hidden">Silniki inference open source z kategorią, licencją i aktywnością na GitHubie</caption>
       <thead>
         <tr>
-          <th scope="col" aria-sort="none"><button type="button" data-sort="name">Engine</button></th>
-          <th scope="col" aria-sort="ascending"><button type="button" data-sort="category">Category</button></th>
-          <th scope="col">Description</th>
-          <th scope="col">License</th>
-          <th scope="col">Language</th>
-          <th scope="col" class="num" aria-sort="none"><button type="button" data-sort="stars">Stars</button></th>
-          <th scope="col" aria-sort="none"><button type="button" data-sort="updated">Last commit</button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-sort="name">Silnik</button></th>
+          <th scope="col" aria-sort="ascending"><button type="button" data-sort="category">Kategoria</button></th>
+          <th scope="col">Opis</th>
+          <th scope="col">Licencja</th>
+          <th scope="col">Język</th>
+          <th scope="col" class="num" aria-sort="none"><button type="button" data-sort="stars">Gwiazdki</button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-sort="updated">Ostatni commit</button></th>
           <th scope="col">Status</th>
         </tr>
       </thead>
@@ -44,7 +44,7 @@
   </div>
 </main>
 <footer class="page-footer">
-  <p>Stars, languages, last commits and statuses come from GitHub, as of {{DATA_AS_OF}}; the page is rebuilt weekly. Inactive means no commit on the default branch for a year.</p>
+  <p>Gwiazdki, języki, ostatnie commity i statusy pochodzą z GitHuba, stan na {{DATA_AS_OF}}; strona jest budowana od nowa co tydzień. Nieaktywny oznacza brak commitów na domyślnym branchu od roku.</p>
 </footer>
 <script type="module" src="app.js"></script>
 </body>

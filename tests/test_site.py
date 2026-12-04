@@ -70,7 +70,7 @@ class RenderPageTest(unittest.TestCase):
         )
 
         self.assertIn('data-status="active"', page)
-        self.assertIn("<td>98,203</td>", page)
+        self.assertIn("<td>98\u00a0203</td>", page)
 
     def test_given_a_template_without_a_placeholder_when_rendered_then_it_fails(self):
         with self.assertRaisesRegex(ValueError, "ENGINE_ROWS"):
