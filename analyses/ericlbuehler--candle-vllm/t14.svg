@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T14. TurboQuant: 3- i 4-bitowy KV cache z rotacją Walsha-Hadamarda</title>
+  <desc id="desc">Bajty KV cache na token, głowę i warstwę dla head_dim 128 w trybach auto, fp8, turbo8, turbo4 i turbo3, obliczone z wzorów alokacji w candle-vllm, obok stopni kompresji z README. Pod spodem schemat zapisu i odczytu w kernelach attention.rs.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">TurboQuant: K i V w 3–4 bitach ze skalą absmax na token i głowę</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Bajty na token, głowę KV i warstwę przy head_dim 128, z wzorów alokacji w cache_engine.rs i lib.rs (długości pasków w skali)</text>
+
+    <text x="32" y="116" font-size="14" font-weight="600">auto (bf16)</text>
+    <rect x="170" y="98" width="281.6" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="310" y="120" font-size="12" text-anchor="middle">K 256 B</text>
+    <rect x="451.6" y="98" width="281.6" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="592" y="120" font-size="12" text-anchor="middle">V 256 B</text>
+    <text x="752" y="113" font-size="13" font-weight="600">512 B, 1×</text>
+
+    <text x="32" y="164" font-size="14" font-weight="600">fp8 (T15)</text>
+    <text x="32" y="180" font-size="12" fill="#57606a">FP8 K + FP8 V</text>
+    <rect x="170" y="146" width="140.8" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="240" y="168" font-size="12" text-anchor="middle">K FP8 128 B</text>
+    <rect x="310.8" y="146" width="140.8" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="381" y="168" font-size="12" text-anchor="middle">V FP8 128 B</text>
+    <text x="752" y="161" font-size="13" font-weight="600">256 B, 2×</text>
+
+    <text x="32" y="212" font-size="14" font-weight="600">turbo8</text>
+    <text x="32" y="228" font-size="12" fill="#57606a">FP8 K + 4-bit V</text>
+    <rect x="170" y="194" width="140.8" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="240" y="216" font-size="12" text-anchor="middle">K FP8 128 B</text>
+    <rect x="310.8" y="194" width="140.8" height="34" fill="#fff8c5" stroke="#9a6700" stroke-dasharray="5 3"/>
+    <text x="381" y="216" font-size="12" text-anchor="middle">V FP8 128 B *</text>
+    <rect x="451.6" y="194" width="70.4" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="487" y="216" font-size="12" text-anchor="middle">V 4b 64</text>
+    <rect x="522" y="194" width="4.4" height="34" fill="#57606a"/>
+    <text x="752" y="209" font-size="13" font-weight="600">324 B, 1,58×</text>
+    <text x="752" y="225" font-size="12" fill="#57606a">README: ~2,6×</text>
+
+    <text x="32" y="260" font-size="14" font-weight="600">turbo4</text>
+    <text x="32" y="276" font-size="12" fill="#57606a">4-bit K + 4-bit V</text>
+    <rect x="170" y="242" width="70.4" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="205" y="264" font-size="12" text-anchor="middle">K 4b 64</text>
+    <rect x="240.4" y="242" width="4.4" height="34" fill="#57606a"/>
+    <rect x="244.8" y="242" width="70.4" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="280" y="264" font-size="12" text-anchor="middle">V 4b 64</text>
+    <rect x="315.2" y="242" width="4.4" height="34" fill="#57606a"/>
+    <text x="752" y="257" font-size="13" font-weight="600">136 B, 3,76×</text>
+    <text x="752" y="273" font-size="12" fill="#57606a">README: ~3,7×</text>
+
+    <text x="32" y="308" font-size="14" font-weight="600">turbo3</text>
+    <text x="32" y="324" font-size="12" fill="#57606a">3-bit K + 4-bit V</text>
+    <rect x="170" y="290" width="52.8" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="196" y="312" font-size="12" text-anchor="middle">K 3b 48</text>
+    <rect x="222.8" y="290" width="4.4" height="34" fill="#57606a"/>
+    <rect x="227.2" y="290" width="70.4" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="262" y="312" font-size="12" text-anchor="middle">V 4b 64</text>
+    <rect x="297.6" y="290" width="4.4" height="34" fill="#57606a"/>
+    <text x="752" y="305" font-size="13" font-weight="600">120 B, 4,27×</text>
+    <text x="752" y="321" font-size="12" fill="#57606a">README: ~4,7×</text>
+
+    <rect x="32" y="346" width="14" height="14" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="52" y="358" font-size="12">K</text>
+    <rect x="76" y="346" width="14" height="14" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="96" y="358" font-size="12">V</text>
+    <rect x="120" y="346" width="6" height="14" fill="#57606a"/>
+    <text x="134" y="358" font-size="12">skala absmax F32, 4 B</text>
+    <rect x="290" y="346" width="14" height="14" fill="#fff8c5" stroke="#9a6700" stroke-dasharray="3 2"/>
+    <text x="310" y="358" font-size="12">* główny cache V w FP8: alokowany i liczony w get_cache_config, użycie niesprawdzone</text>
+
+    <text x="32" y="396" font-size="14" font-weight="600">Zapis i odczyt w attention.rs (CUDA SM70+ i Metal, FlashInfer wyłączony)</text>
+    <text x="32" y="414" font-size="12" fill="#57606a">Schemat z README i kształtów buforów; kod kerneli nieczytany, kolejność kroków nieustalona</text>
+    <rect x="32" y="428" width="164" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="114" y="452" font-size="13" text-anchor="middle">K i V tokenu</text>
+    <text x="114" y="471" font-size="12" text-anchor="middle" fill="#57606a">przy zapisie do cache</text>
+    <rect x="215" y="428" width="164" height="56" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="297" y="452" font-size="13" text-anchor="middle">rotacja</text>
+    <text x="297" y="471" font-size="12" text-anchor="middle" fill="#57606a">Walsha-Hadamarda</text>
+    <rect x="398" y="428" width="164" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="480" y="452" font-size="13" text-anchor="middle">skala absmax F32</text>
+    <text x="480" y="471" font-size="12" text-anchor="middle" fill="#57606a">na token i głowę</text>
+    <rect x="581" y="428" width="164" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="663" y="452" font-size="13" text-anchor="middle">k_quant, v_quant</text>
+    <text x="663" y="471" font-size="12" text-anchor="middle" fill="#57606a">3 lub 4 bity w blokach</text>
+    <rect x="764" y="428" width="164" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="846" y="452" font-size="13" text-anchor="middle">flash attention</text>
+    <text x="846" y="471" font-size="12" text-anchor="middle" fill="#57606a">dekwantyzuje w locie</text>
+    <line x1="196" y1="456" x2="213" y2="456" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="379" y1="456" x2="396" y2="456" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="562" y1="456" x2="579" y2="456" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="745" y1="456" x2="762" y2="456" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="32" y="514" font-size="12" fill="#57606a">Interpretacja: 3-bit K i 4-bit V wobec 16 bitów to najwyżej 32/7 ≈ 4,57×. README nie podaje modelu ani sprzętu; brak pomiarów jakości i szybkości.</text>
+  </g>
+</svg>

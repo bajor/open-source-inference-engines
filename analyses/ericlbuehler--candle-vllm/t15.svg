@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">T15. FP8 KV cache</title>
+  <desc id="desc">Przy tym samym budżecie pamięci KV cache w FP8 E4M3 mieści dwa razy więcej bloków niż w bf16. Oś czasu pokazuje, kiedy FP8 KV zadziałał z kolejnymi backendami attention, a dolna ramka podaje odpowiednik w llama.cpp.</desc>
+  <rect width="960" height="470" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">FP8 KV cache: 1 B zamiast 2 B na wartość, dwa razy więcej tokenów</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Ten sam budżet KV cache, schematycznie (8 bloków bf16 wobec 16 bloków FP8)</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">bf16</text>
+    <text x="32" y="120" font-size="12" fill="#57606a">2 B na wartość</text>
+    <g fill="#ddf4ff" stroke="#0969da">
+      <rect x="170" y="90" width="90" height="34"/><rect x="260" y="90" width="90" height="34"/>
+      <rect x="350" y="90" width="90" height="34"/><rect x="440" y="90" width="90" height="34"/>
+      <rect x="530" y="90" width="90" height="34"/><rect x="620" y="90" width="90" height="34"/>
+      <rect x="710" y="90" width="90" height="34"/><rect x="800" y="90" width="90" height="34"/>
+    </g>
+
+    <text x="32" y="154" font-size="14" font-weight="600">FP8 E4M3</text>
+    <text x="32" y="170" font-size="12" fill="#57606a">1 B na wartość</text>
+    <g fill="#dafbe1" stroke="#1a7f37">
+      <rect x="170" y="140" width="45" height="34"/><rect x="215" y="140" width="45" height="34"/>
+      <rect x="260" y="140" width="45" height="34"/><rect x="305" y="140" width="45" height="34"/>
+      <rect x="350" y="140" width="45" height="34"/><rect x="395" y="140" width="45" height="34"/>
+      <rect x="440" y="140" width="45" height="34"/><rect x="485" y="140" width="45" height="34"/>
+      <rect x="530" y="140" width="45" height="34"/><rect x="575" y="140" width="45" height="34"/>
+      <rect x="620" y="140" width="45" height="34"/><rect x="665" y="140" width="45" height="34"/>
+      <rect x="710" y="140" width="45" height="34"/><rect x="755" y="140" width="45" height="34"/>
+      <rect x="800" y="140" width="45" height="34"/><rect x="845" y="140" width="45" height="34"/>
+    </g>
+    <text x="32" y="204" font-size="12" fill="#57606a">Kwantyzacja przy zapisie i dekwantyzacja w kernelu attention są w attention.rs; w candle-vllm nie ma k_scale ani v_scale.</text>
+
+    <text x="32" y="242" font-size="14" font-weight="600">Z którymi backendami attention działa FP8 KV</text>
+    <line x1="60" y1="268" x2="900" y2="268" stroke="#d0d7de" stroke-width="2"/>
+    <circle cx="120" cy="268" r="7" fill="#9a6700"/>
+    <circle cx="470" cy="268" r="7" fill="#1a7f37"/>
+    <circle cx="800" cy="268" r="7" fill="#0969da"/>
+    <text x="120" y="296" font-size="13" font-weight="600" text-anchor="middle">2025-10-10, #315</text>
+    <text x="120" y="314" font-size="12" text-anchor="middle">--fp8-kvcache, paged attention</text>
+    <text x="120" y="331" font-size="12" text-anchor="middle" fill="#9a6700">od #336 do #423 asercja</text>
+    <text x="120" y="347" font-size="12" text-anchor="middle" fill="#9a6700">blokuje flashattn i flashinfer</text>
+    <text x="470" y="296" font-size="13" font-weight="600" text-anchor="middle">2026-05-19, #423</text>
+    <text x="470" y="314" font-size="12" text-anchor="middle">FlashInfer, gdy has_flashinfer_fp8_e4m3()</text>
+    <text x="470" y="331" font-size="12" text-anchor="middle">FlashAttention tylko na SM90</text>
+    <text x="470" y="347" font-size="12" text-anchor="middle">Metal</text>
+    <text x="800" y="296" font-size="13" font-weight="600" text-anchor="middle">2026-05-27, #425</text>
+    <text x="800" y="314" font-size="12" text-anchor="middle">--kvcache-dtype fp8</text>
+    <text x="800" y="331" font-size="12" text-anchor="middle">wspólny enum z TurboQuant</text>
+
+    <rect x="32" y="372" width="896" height="74" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="48" y="396" font-size="13" font-weight="600">unpolar: ggml nie ma FP8 na CPU; odpowiednik to typ KV q8_0 (32 wartości int8 i skala F16, 8,5 bita na wartość)</text>
+    <text x="48" y="416" font-size="12">Interpretacja, jeśli 12,6 MB KV w ledgerze iOS to F16: ok. 6,7 MB po zmianie, czyli ok. 5,9 MB marginesu więcej.</text>
+    <text x="48" y="434" font-size="12">Warunek: odczyty w granicy 0,01 na iPhonie referencyjnym.</text>
+  </g>
+</svg>

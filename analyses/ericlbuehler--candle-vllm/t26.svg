@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T26. Swap bloków KV do pamięci CPU</title>
+  <desc id="desc">Na HEAD przy preempcji na CUDA do RAM hosta trafia tylko prywatny sufiks KV sekwencji; bloki wspólnego prefiksu i slot stanu GDN zostają na GPU, a powrót następuje najwcześniej po 300 ms. Na Metal i CPU swap jest wyłączony. Pod spodem historia swapu od 2023 do 2026.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Preempcja na CUDA: do RAM idzie tylko prywatny sufiks KV</text>
+
+    <rect x="32" y="64" width="896" height="118" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="86" font-size="14" font-weight="600">GPU (CUDA)</text>
+    <text x="141" y="110" font-size="12" text-anchor="middle" fill="#1a7f37">wspólny prefiks (T6) zostaje</text>
+    <text x="371" y="110" font-size="12" text-anchor="middle" fill="#0969da">prywatny sufiks sekwencji</text>
+    <text x="740" y="110" font-size="12" text-anchor="middle" fill="#9a6700">stan GDN (T17)</text>
+    <rect x="52" y="120" width="86" height="40" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="95" y="145" font-size="13" text-anchor="middle">blok 7</text>
+    <rect x="144" y="120" width="86" height="40" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="187" y="145" font-size="13" text-anchor="middle">blok 3</text>
+    <rect x="236" y="120" width="86" height="40" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="279" y="145" font-size="13" text-anchor="middle">blok 21</text>
+    <rect x="328" y="120" width="86" height="40" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="371" y="145" font-size="13" text-anchor="middle">blok 22</text>
+    <rect x="420" y="120" width="86" height="40" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="463" y="145" font-size="13" text-anchor="middle">blok 23</text>
+    <rect x="590" y="120" width="300" height="40" rx="6" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="740" y="145" font-size="13" text-anchor="middle">slot GDN zostaje rezydentny</text>
+
+    <line x1="279" y1="162" x2="279" y2="238" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="463" y1="238" x2="463" y2="162" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="289" y="206" font-size="12">swap_out</text>
+    <text x="289" y="222" font-size="12" fill="#57606a">transakcyjnie</text>
+    <text x="473" y="206" font-size="12">swap_in</text>
+    <text x="473" y="222" font-size="12" fill="#57606a">najwcześniej po 300 ms</text>
+
+    <rect x="32" y="240" width="896" height="100" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="236" y="250" width="86" height="40" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="279" y="275" font-size="13" text-anchor="middle">kopia 21</text>
+    <rect x="328" y="250" width="86" height="40" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="371" y="275" font-size="13" text-anchor="middle">kopia 22</text>
+    <rect x="420" y="250" width="86" height="40" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="463" y="275" font-size="13" text-anchor="middle">kopia 23</text>
+    <text x="48" y="266" font-size="14" font-weight="600">RAM hosta</text>
+    <text x="48" y="314" font-size="12">pula CPU = połowa liczby bloków GPU, gdy --kvcache-mem-cpu = 0 („Match xInfer's default CPU swap policy”)</text>
+    <text x="590" y="268" font-size="13" font-weight="600" fill="#cf222e">Metal i CPU: swap wyłączony</text>
+    <text x="590" y="286" font-size="12" fill="#57606a">pamięć zunifikowana, brak puli CPU</text>
+    <text x="48" y="332" font-size="12" fill="#57606a">kopie: attention_rs::cache::swap_blocks, także bufory TurboQuant (T14)</text>
+
+    <text x="32" y="376" font-size="14" font-weight="600">Historia swapu</text>
+    <rect x="32" y="388" width="206" height="72" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="135" y="410" font-size="13" font-weight="600" text-anchor="middle">2023-12: swap_blocks</text>
+    <text x="135" y="428" font-size="12" text-anchor="middle">kopia per blok, synchroniczna,</text>
+    <text x="135" y="445" font-size="12" text-anchor="middle">bez pinned memory</text>
+    <rect x="262" y="388" width="206" height="72" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="365" y="410" font-size="13" font-weight="600" text-anchor="middle">2025-02: 61981a0</text>
+    <text x="365" y="428" font-size="12" text-anchor="middle">pula „CPU” leżała na GPU,</text>
+    <text x="365" y="445" font-size="12" text-anchor="middle">poprawka: Device::Cpu</text>
+    <rect x="492" y="388" width="206" height="72" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="595" y="410" font-size="13" font-weight="600" text-anchor="middle">2026-05: fbe6860</text>
+    <text x="595" y="428" font-size="12" text-anchor="middle">bloki CPU z is_gpu: true,</text>
+    <text x="595" y="445" font-size="12" text-anchor="middle">poprawka alokatora</text>
+    <rect x="722" y="388" width="206" height="72" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="825" y="410" font-size="13" font-weight="600" text-anchor="middle">2026-07: #445</text>
+    <text x="825" y="428" font-size="12" text-anchor="middle">offload sufiksu KV,</text>
+    <text x="825" y="445" font-size="12" text-anchor="middle">tylko CUDA</text>
+    <line x1="238" y1="424" x2="260" y2="424" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="468" y1="424" x2="490" y2="424" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="698" y1="424" x2="720" y2="424" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="32" y="484" font-size="12" fill="#57606a">Czerwone: poprawki błędów, przez które swap marnował pamięć GPU albo mieszał pule; zielone: stan na HEAD.</text>
+  </g>
+</svg>

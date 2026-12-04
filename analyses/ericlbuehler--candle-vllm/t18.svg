@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 630" width="960" height="630" role="img" aria-labelledby="title desc">
+  <title id="title">T18. Snapshoty stanu GDN na granicach bloków dla prefix cache</title>
+  <desc id="desc">Request B dzieli z requestem A dziesięć bloków KV, ale stan GDN jest przywracany tylko z ostatniego snapshotu po ósmym bloku, więc reszta liczona jest od nowa; warmup skraca chunk do granicy dopasowania, żeby powstał snapshot. Niżej: dla unpolar dodatkowy slot stanu na 37-tokenowy prefiks przekracza limit 130 MB na iOS.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="630" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Trafienie w KV liczy się tylko do granicy, na której jest snapshot stanu GDN</text>
+    <text x="32" y="76" font-size="15" font-weight="600">candle-vllm (schematycznie: prostokąt = blok KV, block_size tokenów)</text>
+    <text x="268" y="100" font-size="12" text-anchor="middle" fill="#57606a">chunk 1</text>
+    <text x="444" y="100" font-size="12" text-anchor="middle" fill="#57606a">chunk 2</text>
+    <text x="664" y="100" font-size="12" text-anchor="middle" fill="#57606a">chunk 3</text>
+    <text x="32" y="128" font-size="14">request A</text>
+    <text x="32" y="144" font-size="12" fill="#57606a">prompt w 3 chunkach</text>
+    <rect x="180" y="108" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="224" y="108" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="268" y="108" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="312" y="108" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="356" y="108" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="400" y="108" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="444" y="108" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="488" y="108" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="532" y="108" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="576" y="108" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="620" y="108" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="664" y="108" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="708" y="108" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="752" y="108" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <line x1="356" y1="104" x2="356" y2="142" stroke="#1f2328" stroke-width="3"/>
+    <line x1="532" y1="104" x2="532" y2="142" stroke="#1f2328" stroke-width="3"/>
+    <line x1="796" y1="104" x2="796" y2="142" stroke="#1f2328" stroke-width="3"/>
+    <path d="M356,144 L364,152 L356,160 L348,152 z" fill="#1a7f37"/>
+    <path d="M532,144 L540,152 L532,160 L524,152 z" fill="#1a7f37"/>
+    <path d="M796,144 L804,152 L796,160 L788,152 z" fill="#1a7f37"/>
+    <text x="810" y="157" font-size="12" fill="#1a7f37">snapshot po chunku</text>
+    <line x1="180" y1="190" x2="620" y2="190" stroke="#0969da" stroke-width="2"/>
+    <line x1="180" y1="184" x2="180" y2="196" stroke="#0969da" stroke-width="2"/>
+    <line x1="620" y1="184" x2="620" y2="196" stroke="#0969da" stroke-width="2"/>
+    <text x="400" y="182" font-size="12" text-anchor="middle" fill="#0969da">dopasowanie hashy KV: 10 bloków</text>
+    <text x="32" y="220" font-size="14">request B</text>
+    <text x="32" y="236" font-size="12" fill="#57606a">te same 10 bloków</text>
+    <rect x="180" y="200" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="224" y="200" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="268" y="200" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="312" y="200" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="356" y="200" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="400" y="200" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="444" y="200" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="488" y="200" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="532" y="200" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="576" y="200" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="620" y="200" width="44" height="30" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="664" y="200" width="44" height="30" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="708" y="200" width="44" height="30" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="752" y="200" width="44" height="30" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="180" y="242" width="352" height="10" fill="#1a7f37"/>
+    <rect x="532" y="242" width="264" height="10" fill="#cf222e"/>
+    <text x="356" y="268" font-size="12" text-anchor="middle" fill="#1a7f37">z cache: KV + kopia snapshotu po 8 blokach</text>
+    <text x="664" y="268" font-size="12" text-anchor="middle" fill="#cf222e">prefill od nowa (KV i GDN)</text>
+    <text x="810" y="220" font-size="12" fill="#57606a">trafienie cofnięte</text>
+    <text x="810" y="236" font-size="12" fill="#57606a">do bloku 8</text>
+    <text x="400" y="308" font-size="12" text-anchor="middle" fill="#57606a">warmup: chunk skrócony do granicy dopasowania</text>
+    <text x="32" y="338" font-size="14">request C</text>
+    <text x="32" y="354" font-size="12" fill="#57606a">bez snapshotu</text>
+    <rect x="180" y="318" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="224" y="318" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="268" y="318" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="312" y="318" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="356" y="318" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="400" y="318" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="444" y="318" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="488" y="318" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="532" y="318" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="576" y="318" width="44" height="30" fill="#ddf4ff" stroke="#d0d7de"/>
+    <rect x="620" y="318" width="44" height="30" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="664" y="318" width="44" height="30" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="708" y="318" width="44" height="30" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="752" y="318" width="44" height="30" fill="#ffffff" stroke="#d0d7de"/>
+    <line x1="620" y1="314" x2="620" y2="352" stroke="#1f2328" stroke-width="3"/>
+    <path d="M620,354 L628,362 L620,370 L612,362 z" fill="#1a7f37"/>
+    <text x="634" y="367" font-size="12" fill="#1a7f37">nowy snapshot pod hashem 10 bloków</text>
+    <rect x="180" y="381" width="18" height="14" fill="#ddf4ff" stroke="#d0d7de"/>
+    <text x="206" y="392" font-size="12">te same tokeny co w A</text>
+    <path d="M372,380 L380,388 L372,396 L364,388 z" fill="#1a7f37"/>
+    <text x="388" y="392" font-size="12">snapshot: kopia slotu (stan conv + rekurencyjny)</text>
+    <line x1="704" y1="378" x2="704" y2="396" stroke="#1f2328" stroke-width="3"/>
+    <text x="714" y="392" font-size="12">granica chunka prefill</text>
+    <line x1="32" y1="410" x2="928" y2="410" stroke="#d0d7de"/>
+    <text x="32" y="438" font-size="15" font-weight="600">unpolar: wspólny prefiks 37 tokenów między elementami (interpretacja)</text>
+    <text x="32" y="476" font-size="14">prompt elementu</text>
+    <rect x="180" y="456" width="250" height="30" fill="#dafbe1" stroke="#1a7f37" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="305" y="476" font-size="12" text-anchor="middle">37 tokenów: szablon, system, State:</text>
+    <rect x="430" y="456" width="260" height="30" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="560" y="476" font-size="12" text-anchor="middle">tekst elementu</text>
+    <rect x="750" y="456" width="178" height="30" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="839" y="476" font-size="12" text-anchor="middle">pytanie filtra</text>
+    <line x1="692" y1="471" x2="748" y2="471" stroke="#0969da" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="305" y="504" font-size="12" text-anchor="middle" fill="#1a7f37">nowe: 3. sekwencja liczona raz, kopiowana</text>
+    <text x="720" y="504" font-size="12" text-anchor="middle" fill="#0969da">już jest: llama_memory_seq_cp</text>
+    <text x="32" y="576" font-size="14">iOS, szczyt</text>
+    <rect x="180" y="556" width="475.7" height="30" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="196" y="576" font-size="12">dziś 118,93 MB przy n_ubatch 64</text>
+    <rect x="655.7" y="556" width="80.8" height="30" fill="#cf222e"/>
+    <text x="660" y="576" font-size="12" fill="#ffffff">+20,2</text>
+    <line x1="700" y1="546" x2="700" y2="596" stroke="#1f2328" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="700" y="542" font-size="12" text-anchor="middle">limit 130 MB</text>
+    <text x="747" y="576" font-size="12" fill="#cf222e">ok. 139 MB: ponad limit</text>
+    <text x="32" y="612" font-size="13" fill="#57606a">Slot ok. 20,2 MB = 40,4 MB stanu rekurencyjnego / n_seq_max 2. Mac: 330,6 + 20,2 MB przy limicie 730 MB, mieści się.</text>
+  </g>
+</svg>

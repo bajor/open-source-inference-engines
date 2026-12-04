@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="title desc">
+<title id="title">T24. Przeplot kroków prefill i decode w schedulerze</title>
+<desc id="desc">Bez przeplotu pięć chunków prefillu długiego promptu idzie pod rząd, a dekodujące sekwencje stoją pięć kroków. Z przeplotem z PR #341 po każdym chunku prefillu scheduler wykonuje krok decode.</desc>
+<rect width="960" height="400" rx="12" fill="#ffffff"/>
+<g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+<text x="32" y="44" font-size="20" font-weight="600">Przeplot: po każdym chunku prefillu jeden krok decode</text>
+<text x="32" y="84" font-size="15" font-weight="600" fill="#cf222e">Bez przeplotu (przed PR #341)</text>
+<text x="32" y="114" font-size="13">długi prompt, 5 chunków</text>
+<rect x="240" y="98" width="50" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="265.0" y="115" font-size="12" text-anchor="middle">P1</text>
+<rect x="294" y="98" width="50" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="319.0" y="115" font-size="12" text-anchor="middle">P2</text>
+<rect x="348" y="98" width="50" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="373.0" y="115" font-size="12" text-anchor="middle">P3</text>
+<rect x="402" y="98" width="50" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="427.0" y="115" font-size="12" text-anchor="middle">P4</text>
+<rect x="456" y="98" width="50" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="481.0" y="115" font-size="12" text-anchor="middle">P5</text>
+<text x="32" y="146" font-size="13">sekwencje w decode</text>
+<rect x="240" y="130" width="266" height="24" rx="4" fill="#fff8c5" stroke="#9a6700"/><text x="373.0" y="147" font-size="12" text-anchor="middle">stoją przez cały prefill</text>
+<rect x="510" y="130" width="50" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="535.0" y="147" font-size="12" text-anchor="middle">D</text>
+<rect x="564" y="130" width="50" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="589.0" y="147" font-size="12" text-anchor="middle">D</text>
+<rect x="618" y="130" width="50" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="643.0" y="147" font-size="12" text-anchor="middle">D</text>
+<rect x="672" y="130" width="50" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="697.0" y="147" font-size="12" text-anchor="middle">D</text>
+<rect x="726" y="130" width="50" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="751.0" y="147" font-size="12" text-anchor="middle">D</text>
+<rect x="780" y="130" width="50" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="805.0" y="147" font-size="12" text-anchor="middle">D</text>
+<rect x="834" y="130" width="50" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="859.0" y="147" font-size="12" text-anchor="middle">D</text>
+<text x="32" y="194" font-size="15" font-weight="600" fill="#1a7f37">Z przeplotem (PR #341, poprawka w PR #419)</text>
+<text x="32" y="224" font-size="13">długi prompt, 5 chunków</text>
+<rect x="240" y="208" width="50" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="265.0" y="225" font-size="12" text-anchor="middle">P1</text>
+<rect x="348" y="208" width="50" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="373.0" y="225" font-size="12" text-anchor="middle">P2</text>
+<rect x="456" y="208" width="50" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="481.0" y="225" font-size="12" text-anchor="middle">P3</text>
+<rect x="564" y="208" width="50" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="589.0" y="225" font-size="12" text-anchor="middle">P4</text>
+<rect x="672" y="208" width="50" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="697.0" y="225" font-size="12" text-anchor="middle">P5</text>
+<text x="32" y="256" font-size="13">sekwencje w decode</text>
+<rect x="294" y="240" width="50" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="319.0" y="257" font-size="12" text-anchor="middle">D</text>
+<rect x="402" y="240" width="50" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="427.0" y="257" font-size="12" text-anchor="middle">D</text>
+<rect x="510" y="240" width="50" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="535.0" y="257" font-size="12" text-anchor="middle">D</text>
+<rect x="618" y="240" width="50" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="643.0" y="257" font-size="12" text-anchor="middle">D</text>
+<rect x="726" y="240" width="50" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="751.0" y="257" font-size="12" text-anchor="middle">D</text>
+<rect x="780" y="240" width="50" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="805.0" y="257" font-size="12" text-anchor="middle">D</text>
+<rect x="834" y="240" width="50" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="859.0" y="257" font-size="12" text-anchor="middle">D</text>
+<g font-size="12" fill="#57606a" text-anchor="middle">
+<text x="265.0" y="286">0</text>
+<text x="319.0" y="286">1</text>
+<text x="373.0" y="286">2</text>
+<text x="427.0" y="286">3</text>
+<text x="481.0" y="286">4</text>
+<text x="535.0" y="286">5</text>
+<text x="589.0" y="286">6</text>
+<text x="643.0" y="286">7</text>
+<text x="697.0" y="286">8</text>
+<text x="751.0" y="286">9</text>
+<text x="805.0" y="286">10</text>
+<text x="859.0" y="286">11</text>
+</g><text x="32" y="286" font-size="12" fill="#57606a">krok (schematycznie)</text>
+<rect x="32" y="302" width="896" height="74" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="48" y="326" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">if self.is_last_prefill &amp;&amp; pre_existing_running &gt; 0 { break; // interleaved scheduling }</text>
+<text x="48" y="348" font-size="12" fill="#57606a">is_last_prefill = true po batchu prefill, false po batchu decode (src/scheduler/mod.rs). P: chunk prefillu, D: krok decode.</text>
+<text x="48" y="366" font-size="12" fill="#57606a">Log z PR #261: prompt 40 636 tokenów = 4 chunki po 8 192 + reszta 7 868.</text>
+</g></svg>

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T10. Marlin W4A16 dla GPTQ i AWQ z przepakowaniem wag przy ładowaniu</title>
+  <desc id="desc">Przy ładowaniu zgodny checkpoint GPTQ lub AWQ jest przepakowany na GPU do kafli Marlina, a niezgodny trafia do naiwnego kernela f16. W kernelu wagi int4 są dekwantyzowane w rejestrach i mnożone instrukcją mma na tensor cores. Na dole prędkości z README dla LLaMa3.1 8B na A100.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Marlin: przepakowanie int4 przy ładowaniu i dekwantyzacja w rejestrach</text>
+
+    <text x="32" y="80" font-size="15" font-weight="600" fill="#0969da">Przy ładowaniu (3ebf3b8, b079b14)</text>
+    <rect x="32" y="92" width="200" height="62" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="132" y="118" font-size="14" text-anchor="middle">checkpoint GPTQ</text>
+    <text x="132" y="138" font-size="12" text-anchor="middle" fill="#57606a">qweight int4, scales</text>
+    <rect x="252" y="92" width="200" height="62" rx="8" fill="#f6f8fa" stroke="#9a6700" stroke-width="2"/>
+    <text x="352" y="112" font-size="14" text-anchor="middle">bramka zgodności</text>
+    <text x="352" y="130" font-size="12" text-anchor="middle" fill="#57606a">sym, 4 bity, grupa 128 lub −1,</text>
+    <text x="352" y="146" font-size="12" text-anchor="middle" fill="#57606a">bez desc_act</text>
+    <rect x="472" y="92" width="220" height="62" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="582" y="112" font-size="13" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">gptq_repack_kernel</text>
+    <text x="582" y="130" font-size="12" text-anchor="middle" fill="#57606a">na GPU: kafle Marlina 16×64</text>
+    <text x="582" y="146" font-size="12" text-anchor="middle" fill="#57606a">skale permutowane (scale_perm)</text>
+    <rect x="712" y="92" width="216" height="62" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="820" y="118" font-size="13" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">B [k/16, 2·n] u32</text>
+    <text x="820" y="138" font-size="12" text-anchor="middle" fill="#57606a">+ workspace na locks</text>
+    <line x1="232" y1="123" x2="250" y2="123" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="452" y1="123" x2="470" y2="123" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="692" y1="123" x2="710" y2="123" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="462" y="88" font-size="12" text-anchor="middle" fill="#1a7f37">tak</text>
+    <line x1="352" y1="154" x2="352" y2="172" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="360" y="168" font-size="12" fill="#cf222e">nie</text>
+    <rect x="252" y="174" width="200" height="46" rx="8" fill="#f6f8fa" stroke="#cf222e" stroke-width="2"/>
+    <text x="352" y="194" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">gemm_half_q_half_alt</text>
+    <text x="352" y="211" font-size="12" text-anchor="middle" fill="#cf222e">tylko f16, bez tensor cores</text>
+    <rect x="472" y="174" width="456" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="700" y="194" font-size="12" text-anchor="middle">AWQ (b079b14): awq_marlin_repack przy ładowaniu</text>
+    <text x="700" y="211" font-size="12" text-anchor="middle" fill="#57606a">zero-pointy: krok offline examples/convert_awq_marlin.py</text>
+
+    <text x="32" y="254" font-size="15" font-weight="600" fill="#0969da">W kernelu, dla każdego kafla (1b4b0d4, e62b7e1)</text>
+    <rect x="32" y="266" width="212" height="54" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="138" y="288" font-size="13" text-anchor="middle">global → shared</text>
+    <text x="138" y="307" font-size="12" text-anchor="middle" fill="#57606a">cp.async w pipeline</text>
+    <rect x="260" y="266" width="212" height="54" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="366" y="288" font-size="13" text-anchor="middle">dekwantyzacja w rejestrach</text>
+    <text x="366" y="307" font-size="12" text-anchor="middle" fill="#57606a">lop3 + 0x6400, wynik q − 8</text>
+    <rect x="488" y="266" width="212" height="54" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="594" y="288" font-size="13" text-anchor="middle">× skala grupy, mma.sync</text>
+    <text x="594" y="307" font-size="12" text-anchor="middle" fill="#57606a">m16n8k16, akumulacja f32</text>
+    <rect x="716" y="266" width="212" height="54" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="822" y="288" font-size="13" text-anchor="middle">pasy (stripes) po SM</text>
+    <text x="822" y="307" font-size="12" text-anchor="middle" fill="#57606a">redukcja przez locks</text>
+    <line x1="244" y1="293" x2="258" y2="293" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="472" y1="293" x2="486" y2="293" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="700" y1="293" x2="714" y2="293" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <text x="32" y="358" font-size="15" font-weight="600">LLaMa3.1 8B na A100, tokens/s (README z 1b4b0d4)</text>
+    <text x="32" y="384" font-size="13" font-weight="600">batch 1</text>
+    <rect x="32" y="394" width="170" height="20" fill="#57606a"/>
+    <text x="212" y="409" font-size="13">BF16: 65</text>
+    <rect x="32" y="420" width="196" height="20" fill="#9a6700"/>
+    <text x="238" y="435" font-size="13">Q4K (GGUF): 75</text>
+    <rect x="32" y="446" width="300" height="20" fill="#1a7f37"/>
+    <text x="342" y="461" font-size="13">Marlin: 115</text>
+    <text x="490" y="384" font-size="13" font-weight="600">batch 16 (inna skala)</text>
+    <rect x="490" y="394" width="190" height="20" fill="#57606a"/>
+    <text x="690" y="409" font-size="13">BF16: 553</text>
+    <rect x="490" y="420" width="260" height="20" fill="#1a7f37"/>
+    <text x="760" y="435" font-size="13">Marlin: 755 (PR: 753)</text>
+    <text x="32" y="496" font-size="12" fill="#57606a">README na HEAD (Hopper 80G, decode, input 4k): LLAMA 8B BF16 119, Q4K 163, Marlin 171 tks/s; Mistral 7B 122, 181, 190 tks/s.</text>
+  </g>
+</svg>

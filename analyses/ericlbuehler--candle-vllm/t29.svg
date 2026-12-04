@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T29. Packed QKV i gate-up: jeden GEMM zamiast dwóch lub trzech</title>
+  <desc id="desc">Zamiast trzech GEMM-ów Q, K, V i dwóch GEMM-ów gate i up candle-vllm skleja wagi przy ładowaniu i liczy po jednym GEMM-ie, a wynik dzieli na części. Na dole układ tensorów Qwen3.5 w loaderze GGUF candle-vllm, który wskazuje, co dałoby się skleić w modelu unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Projekcje sklejone przy ładowaniu: jeden GEMM zamiast trzech lub dwóch</text>
+
+    <text x="32" y="80" font-size="15" font-weight="600" fill="#cf222e">Osobne projekcje (QkvProjection::Separate)</text>
+    <rect x="32" y="96" width="56" height="112" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="60" y="157" font-size="14" text-anchor="middle">x</text>
+    <rect x="124" y="96" width="130" height="32" rx="6" fill="#f6f8fa" stroke="#cf222e" stroke-width="2"/>
+    <text x="189" y="117" font-size="13" text-anchor="middle">GEMM q_proj</text>
+    <rect x="124" y="136" width="130" height="32" rx="6" fill="#f6f8fa" stroke="#cf222e" stroke-width="2"/>
+    <text x="189" y="157" font-size="13" text-anchor="middle">GEMM k_proj</text>
+    <rect x="124" y="176" width="130" height="32" rx="6" fill="#f6f8fa" stroke="#cf222e" stroke-width="2"/>
+    <text x="189" y="197" font-size="13" text-anchor="middle">GEMM v_proj</text>
+    <line x1="88" y1="112" x2="122" y2="112" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="88" y1="152" x2="122" y2="152" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="88" y1="192" x2="122" y2="192" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="272" y="157" font-size="13" fill="#cf222e">3 GEMM-y, x czytane 3 razy</text>
+    <rect x="32" y="224" width="56" height="72" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="60" y="265" font-size="14" text-anchor="middle">x</text>
+    <rect x="124" y="224" width="130" height="32" rx="6" fill="#f6f8fa" stroke="#cf222e" stroke-width="2"/>
+    <text x="189" y="245" font-size="13" text-anchor="middle">GEMM gate_proj</text>
+    <rect x="124" y="264" width="130" height="32" rx="6" fill="#f6f8fa" stroke="#cf222e" stroke-width="2"/>
+    <text x="189" y="285" font-size="13" text-anchor="middle">GEMM up_proj</text>
+    <line x1="88" y1="240" x2="122" y2="240" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="88" y1="280" x2="122" y2="280" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="272" y="265" font-size="13" fill="#cf222e">2 GEMM-y</text>
+
+    <text x="488" y="80" font-size="15" font-weight="600" fill="#1a7f37">Spakowane przy ładowaniu (3764e23)</text>
+    <rect x="488" y="96" width="56" height="112" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="516" y="157" font-size="14" text-anchor="middle">x</text>
+    <rect x="572" y="122" width="200" height="60" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="672" y="145" font-size="13" text-anchor="middle">1 GEMM: [Wq; Wk; Wv]</text>
+    <text x="672" y="166" font-size="12" text-anchor="middle" fill="#57606a">[q_out + 2·kv_out, hidden]</text>
+    <line x1="544" y1="152" x2="570" y2="152" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="824" y="96" width="104" height="32" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="876" y="117" font-size="13" text-anchor="middle">q</text>
+    <rect x="824" y="136" width="104" height="32" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="876" y="157" font-size="13" text-anchor="middle">k</text>
+    <rect x="824" y="176" width="104" height="32" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="876" y="197" font-size="13" text-anchor="middle">v</text>
+    <line x1="772" y1="146" x2="822" y2="114" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="772" y1="152" x2="822" y2="152" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="772" y1="158" x2="822" y2="190" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="488" y="224" width="56" height="72" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="516" y="265" font-size="14" text-anchor="middle">x</text>
+    <rect x="572" y="234" width="200" height="52" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="672" y="265" font-size="13" text-anchor="middle">1 GEMM: [Wgate; Wup]</text>
+    <line x1="544" y1="260" x2="570" y2="260" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="824" y="224" width="104" height="32" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="876" y="245" font-size="13" text-anchor="middle">gate</text>
+    <rect x="824" y="264" width="104" height="32" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="876" y="285" font-size="13" text-anchor="middle">up</text>
+    <line x1="772" y1="256" x2="822" y2="242" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="772" y1="264" x2="822" y2="278" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="672" y="212" font-size="12" text-anchor="middle" fill="#57606a">podział wyniku: narrow + contiguous (kopie)</text>
+
+    <text x="32" y="338" font-size="12" fill="#57606a">Pakowanie tylko dla safetensors BF16/F16 i FP8 (blok skali nie może przekraczać granicy Q, K, V). ISQ, GPTQ/AWQ/Marlin i GGUF: osobne projekcje.</text>
+
+    <rect x="32" y="354" width="896" height="148" rx="8" fill="#f6f8fa" stroke="#0969da" stroke-width="2"/>
+    <text x="48" y="378" font-size="14" font-weight="600" fill="#0969da">unpolar: nazwy tensorów z loadera GGUF qwen35 w candle-vllm, liczby warstw z profilu unpolar</text>
+    <text x="48" y="402" font-size="13">18 warstw Gated DeltaNet: attn_qkv.weight jest już złączone</text>
+    <text x="48" y="424" font-size="13">6 warstw pełnej uwagi: attn_q (z bramką wyjścia), attn_k, attn_v osobno → do sklejenia, 2 matmul mniej na warstwę</text>
+    <text x="48" y="446" font-size="13">FFN w 24 warstwach: ffn_gate i ffn_up osobno → do sklejenia, 1 matmul mniej na warstwę</text>
+    <text x="48" y="472" font-size="13" fill="#9a6700">Interpretacja: 6·2 + 24 = 36 wywołań matmul mniej na ubatch, przy tych samych wagach i FLOP-ach.</text>
+    <text x="48" y="490" font-size="13" fill="#9a6700">Do sprawdzenia: układ tensorów w pico-t i gałąź dla złączonych wag w grafie qwen35 llama.cpp b12110.</text>
+  </g>
+</svg>

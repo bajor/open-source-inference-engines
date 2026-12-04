@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+<title id="title">T2. Continuous batching z iteracyjnym schedulerem</title>
+<desc id="desc">Dwie osie kroków dla trzech requestów: przy static batching request R3 czeka na koniec całego batcha, przy continuous batching wchodzi w najbliższym kroku prefill, który wstrzymuje decode pozostałych. Pod spodem pętla schedulera na HEAD i pomiar z PR #69: 74 tks/s dla jednego requestu i 386 tks/s dla 16 requestów.</desc>
+<rect width="960" height="560" rx="12" fill="#ffffff"/>
+<g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+<text x="32" y="44" font-size="20" font-weight="600">Continuous batching: nowy request wchodzi w najbliższym kroku</text>
+<text x="32" y="84" font-size="15" font-weight="600" fill="#cf222e">Static batching (PR #69, 2024-07): lock trzymany przez całe generate_once</text>
+<text x="32" y="114" font-size="13">R1, krótka odpowiedź</text>
+<rect x="200" y="98" width="38" height="22" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="219.0" y="114" font-size="12" text-anchor="middle">P</text>
+<rect x="242" y="98" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="261.0" y="114" font-size="12" text-anchor="middle">D</text>
+<rect x="284" y="98" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="303.0" y="114" font-size="12" text-anchor="middle">D</text>
+<rect x="326" y="98" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="345.0" y="114" font-size="12" text-anchor="middle">D</text>
+<rect x="368" y="98" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="387.0" y="114" font-size="12" text-anchor="middle">D</text>
+<rect x="410" y="98" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="429.0" y="114" font-size="12" text-anchor="middle">D</text>
+<text x="32" y="142" font-size="13">R2, długa odpowiedź</text>
+<rect x="200" y="126" width="38" height="22" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="219.0" y="142" font-size="12" text-anchor="middle">P</text>
+<rect x="242" y="126" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="261.0" y="142" font-size="12" text-anchor="middle">D</text>
+<rect x="284" y="126" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="303.0" y="142" font-size="12" text-anchor="middle">D</text>
+<rect x="326" y="126" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="345.0" y="142" font-size="12" text-anchor="middle">D</text>
+<rect x="368" y="126" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="387.0" y="142" font-size="12" text-anchor="middle">D</text>
+<rect x="410" y="126" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="429.0" y="142" font-size="12" text-anchor="middle">D</text>
+<rect x="452" y="126" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="471.0" y="142" font-size="12" text-anchor="middle">D</text>
+<rect x="494" y="126" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="513.0" y="142" font-size="12" text-anchor="middle">D</text>
+<rect x="536" y="126" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="555.0" y="142" font-size="12" text-anchor="middle">D</text>
+<rect x="578" y="126" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="597.0" y="142" font-size="12" text-anchor="middle">D</text>
+<rect x="620" y="126" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="639.0" y="142" font-size="12" text-anchor="middle">D</text>
+<rect x="662" y="126" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="681.0" y="142" font-size="12" text-anchor="middle">D</text>
+<rect x="704" y="126" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="723.0" y="142" font-size="12" text-anchor="middle">D</text>
+<rect x="746" y="126" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="765.0" y="142" font-size="12" text-anchor="middle">D</text>
+<text x="32" y="170" font-size="13">R3, przychodzi w kroku 3</text>
+<rect x="788" y="154" width="38" height="22" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="807.0" y="170" font-size="12" text-anchor="middle">P</text>
+<rect x="830" y="154" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="849.0" y="170" font-size="12" text-anchor="middle">D</text>
+<rect x="326" y="154" width="458" height="22" rx="4" fill="#fff8c5" stroke="#9a6700"/><text x="555.0" y="170" font-size="12" text-anchor="middle">czeka na koniec całego batcha</text>
+<text x="32" y="214" font-size="15" font-weight="600" fill="#1a7f37">Continuous batching (PR #161, 2025-05): schedule() w każdym kroku</text>
+<text x="32" y="244" font-size="13">R1, krótka odpowiedź</text>
+<rect x="200" y="228" width="38" height="22" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="219.0" y="244" font-size="12" text-anchor="middle">P</text>
+<rect x="242" y="228" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="261.0" y="244" font-size="12" text-anchor="middle">D</text>
+<rect x="284" y="228" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="303.0" y="244" font-size="12" text-anchor="middle">D</text>
+<rect x="326" y="228" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="345.0" y="244" font-size="12" text-anchor="middle">D</text>
+<rect x="410" y="228" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="429.0" y="244" font-size="12" text-anchor="middle">D</text>
+<rect x="452" y="228" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="471.0" y="244" font-size="12" text-anchor="middle">D</text>
+<rect x="368" y="228" width="38" height="22" rx="4" fill="#ffffff" stroke="#9a6700" stroke-dasharray="4 3"/>
+<text x="32" y="272" font-size="13">R2, długa odpowiedź</text>
+<rect x="200" y="256" width="38" height="22" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="219.0" y="272" font-size="12" text-anchor="middle">P</text>
+<rect x="242" y="256" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="261.0" y="272" font-size="12" text-anchor="middle">D</text>
+<rect x="284" y="256" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="303.0" y="272" font-size="12" text-anchor="middle">D</text>
+<rect x="326" y="256" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="345.0" y="272" font-size="12" text-anchor="middle">D</text>
+<rect x="410" y="256" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="429.0" y="272" font-size="12" text-anchor="middle">D</text>
+<rect x="452" y="256" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="471.0" y="272" font-size="12" text-anchor="middle">D</text>
+<rect x="494" y="256" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="513.0" y="272" font-size="12" text-anchor="middle">D</text>
+<rect x="536" y="256" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="555.0" y="272" font-size="12" text-anchor="middle">D</text>
+<rect x="578" y="256" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="597.0" y="272" font-size="12" text-anchor="middle">D</text>
+<rect x="620" y="256" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="639.0" y="272" font-size="12" text-anchor="middle">D</text>
+<rect x="662" y="256" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="681.0" y="272" font-size="12" text-anchor="middle">D</text>
+<rect x="704" y="256" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="723.0" y="272" font-size="12" text-anchor="middle">D</text>
+<rect x="746" y="256" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="765.0" y="272" font-size="12" text-anchor="middle">D</text>
+<rect x="788" y="256" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="807.0" y="272" font-size="12" text-anchor="middle">D</text>
+<rect x="368" y="256" width="38" height="22" rx="4" fill="#ffffff" stroke="#9a6700" stroke-dasharray="4 3"/>
+<text x="32" y="300" font-size="13">R3, przychodzi w kroku 3</text>
+<rect x="368" y="284" width="38" height="22" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="387.0" y="300" font-size="12" text-anchor="middle">P</text>
+<rect x="410" y="284" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="429.0" y="300" font-size="12" text-anchor="middle">D</text>
+<rect x="452" y="284" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="471.0" y="300" font-size="12" text-anchor="middle">D</text>
+<rect x="494" y="284" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="513.0" y="300" font-size="12" text-anchor="middle">D</text>
+<rect x="536" y="284" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="555.0" y="300" font-size="12" text-anchor="middle">D</text>
+<rect x="578" y="284" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="597.0" y="300" font-size="12" text-anchor="middle">D</text>
+<rect x="620" y="284" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="639.0" y="300" font-size="12" text-anchor="middle">D</text>
+<rect x="662" y="284" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="681.0" y="300" font-size="12" text-anchor="middle">D</text>
+<rect x="704" y="284" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="723.0" y="300" font-size="12" text-anchor="middle">D</text>
+<rect x="746" y="284" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="765.0" y="300" font-size="12" text-anchor="middle">D</text>
+<rect x="788" y="284" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="807.0" y="300" font-size="12" text-anchor="middle">D</text>
+<rect x="830" y="284" width="38" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="849.0" y="300" font-size="12" text-anchor="middle">D</text>
+<g font-size="12" fill="#57606a" text-anchor="middle">
+<text x="219.0" y="328">0</text>
+<text x="261.0" y="328">1</text>
+<text x="303.0" y="328">2</text>
+<text x="345.0" y="328">3</text>
+<text x="387.0" y="328">4</text>
+<text x="429.0" y="328">5</text>
+<text x="471.0" y="328">6</text>
+<text x="513.0" y="328">7</text>
+<text x="555.0" y="328">8</text>
+<text x="597.0" y="328">9</text>
+<text x="639.0" y="328">10</text>
+<text x="681.0" y="328">11</text>
+<text x="723.0" y="328">12</text>
+<text x="765.0" y="328">13</text>
+<text x="807.0" y="328">14</text>
+<text x="849.0" y="328">15</text>
+</g>
+<text x="32" y="328" font-size="12" fill="#57606a">krok (schematycznie)</text>
+<rect x="32" y="350" width="22" height="16" rx="3" fill="#ddf4ff" stroke="#0969da"/><text x="62" y="363" font-size="12">P: krok prefill</text>
+<rect x="182" y="350" width="22" height="16" rx="3" fill="#dafbe1" stroke="#1a7f37"/><text x="212" y="363" font-size="12">D: krok decode</text>
+<rect x="332" y="350" width="22" height="16" rx="3" fill="#ffffff" stroke="#9a6700" stroke-dasharray="4 3"/><text x="362" y="363" font-size="12">pauza: krok prefill nie zawiera decode innych sekwencji</text>
+<rect x="32" y="384" width="896" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="48" y="411" font-size="13">Pętla na HEAD (threaded.rs): sleep 1 ms → nowe requesty do waiting → schedule() → forward bez locka silnika → sampling</text>
+<text x="32" y="462" font-size="15" font-weight="600">PR #69 i README: A100, BF16, LLaMa2 7B (jeszcze static batching)</text>
+<rect x="32" y="476" width="115" height="24" fill="#57606a"/><text x="157" y="493" font-size="13">jeden request: 74 tks/s</text>
+<rect x="32" y="512" width="600" height="24" fill="#1a7f37"/><text x="642" y="529" font-size="13">16 requestów (bs=16): 386 tks/s</text>
+</g></svg>

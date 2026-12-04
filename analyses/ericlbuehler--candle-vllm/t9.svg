@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 530" width="960" height="530" role="img" aria-labelledby="title desc">
+  <title id="title">T9. Indexed MoE GEMM dla modeli GGUF i ISQ</title>
+  <desc id="desc">Każda para token-ekspert wybiera wiersze eksperta z jednego trójwymiarowego tensora GGUF bez sortowania tokenów i bez kopiowania na hosta. Pod schematem pomiary z PR 252 (decode) i PR 263 (prefill).</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <marker id="arrowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0969da"/>
+    </marker>
+  </defs>
+  <rect width="960" height="530" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">GEMM wybiera eksperta po indeksie: bez sortu i bez kopiowania na hosta</text>
+
+    <rect x="32" y="66" width="270" height="40" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="167" y="91" font-size="13" text-anchor="middle">router: softmax → arg_sort → top-k</text>
+    <text x="32" y="132" font-size="13" font-weight="600">indices [M, topk], schematycznie</text>
+    <g font-size="14" text-anchor="middle">
+      <rect x="32" y="142" width="80" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="72" y="162">token 0</text>
+      <rect x="112" y="142" width="40" height="30" fill="#f6f8fa" stroke="#0969da" stroke-width="2"/><text x="132" y="162">2</text>
+      <rect x="152" y="142" width="40" height="30" fill="#f6f8fa" stroke="#0969da" stroke-width="2"/><text x="172" y="162">0</text>
+      <rect x="32" y="178" width="80" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="72" y="198">token 1</text>
+      <rect x="112" y="178" width="40" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="132" y="198">1</text>
+      <rect x="152" y="178" width="40" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="172" y="198">2</text>
+      <rect x="32" y="214" width="80" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="72" y="234">token 2</text>
+      <rect x="112" y="214" width="40" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="132" y="234">0</text>
+      <rect x="152" y="214" width="40" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="172" y="234">3</text>
+    </g>
+
+    <text x="360" y="114" font-size="13" font-weight="600">3D QTensor ekspertów [E, I, H]</text>
+    <text x="360" y="132" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">np. ffn_up_exps.weight</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="360" y="142" width="220" height="28" rx="4" fill="#f6f8fa" stroke="#0969da" stroke-width="2"/><text x="470" y="161">ekspert 0 (bloki GGUF)</text>
+      <rect x="360" y="176" width="220" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/><text x="470" y="195">ekspert 1</text>
+      <rect x="360" y="210" width="220" height="28" rx="4" fill="#f6f8fa" stroke="#0969da" stroke-width="2"/><text x="470" y="229">ekspert 2</text>
+      <rect x="360" y="244" width="220" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/><text x="470" y="263">ekspert 3</text>
+    </g>
+    <line x1="192" y1="149" x2="357" y2="155" stroke="#0969da" stroke-width="2" marker-end="url(#arrowb)"/>
+    <line x1="192" y1="165" x2="357" y2="222" stroke="#0969da" stroke-width="2" marker-end="url(#arrowb)"/>
+    <text x="258" y="142" font-size="12" fill="#0969da">k = 1</text>
+    <text x="222" y="204" font-size="12" fill="#0969da">k = 0</text>
+    <text x="196" y="270" font-size="12" fill="#0969da">para (token 0, k) czyta</text>
+    <text x="196" y="286" font-size="12" fill="#0969da">wiersze eksperta indices[0, k]</text>
+
+    <rect x="620" y="128" width="308" height="44" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="774" y="147" font-size="13" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">gate, up: indexed_moe_forward</text>
+    <text x="774" y="164" font-size="12" text-anchor="middle" fill="#57606a">wejście [M, 1, H] w F32 → [M, topk, I]</text>
+    <rect x="620" y="188" width="308" height="44" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="774" y="207" font-size="13" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">down(up · silu(gate))</text>
+    <text x="774" y="224" font-size="12" text-anchor="middle" fill="#57606a">ten sam kernel → [M, topk, H]</text>
+    <rect x="620" y="248" width="308" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="774" y="267" font-size="13" text-anchor="middle">× scores, suma po topk</text>
+    <text x="774" y="284" font-size="12" text-anchor="middle" fill="#57606a">→ [M, H]</text>
+    <line x1="580" y1="190" x2="618" y2="152" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="774" y1="172" x2="774" y2="186" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="774" y1="232" x2="774" y2="246" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="32" y="318" font-size="12" fill="#57606a">Kernel w forku candle (rev b7624aa, potem cf5b1ad dla prefillu). Ekspert jest czytany osobno dla każdej pary (token, k), co dobrze pasuje do decode.</text>
+
+    <text x="32" y="354" font-size="15" font-weight="600">Pomiary z PR (każda para słupków we własnej skali)</text>
+    <text x="32" y="380" font-size="13">Decode, 1× A100 40G, Qwen3-30B-A3B-Instruct Q4_K_M (PR #252)</text>
+    <rect x="32" y="388" width="107" height="20" fill="#cf222e"/>
+    <text x="149" y="403" font-size="13">przed: &lt;20 tokens/s (PR nie podaje ścieżki odniesienia)</text>
+    <rect x="32" y="414" width="400" height="20" fill="#1a7f37"/>
+    <text x="442" y="429" font-size="13">indexed MoE: &gt;75 tokens/s</text>
+    <text x="32" y="460" font-size="13">Prefill, 2× A100, Qwen3-MoE 32B ISQ Q4K (PR #263, kernel prefill w forku candle)</text>
+    <rect x="32" y="468" width="230" height="20" fill="#cf222e"/>
+    <text x="272" y="483" font-size="13">przed: ok. 600 tokens/s</text>
+    <rect x="32" y="494" width="400" height="20" fill="#1a7f37"/>
+    <text x="442" y="509" font-size="13">po: 1043,05 tokens/s (24 328 tokenów w 23,32 s)</text>
+  </g>
+</svg>

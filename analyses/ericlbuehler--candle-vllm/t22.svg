@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T22. DFlash2: blokowy drafter warunkowany hidden states modelu docelowego</title>
+  <desc id="desc">Model docelowy oddaje hidden states wybranych warstw, które po projekcji tworzą okno kontekstu draftu do 512 wierszy. Drafter w jednym forwardzie liczy cały blok anchor plus N masek, selektor wybiera N tokenów, a weryfikacja i rollback GDN idą ścieżką MTP. Niżej porównanie liczby forwardów draftu z MTP.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jeden forward draftu na cały blok N tokenów zamiast N kroków</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Przepływ jednego kroku decode z --draft-model (batch 1)</text>
+    <rect x="32" y="88" width="200" height="62" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="132" y="116" font-size="13" text-anchor="middle">model docelowy</text>
+    <text x="132" y="133" font-size="12" fill="#57606a" text-anchor="middle">forward: prefill albo weryfikacja</text>
+    <line x1="232" y1="119" x2="256" y2="119" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="258" y="88" width="210" height="62" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="363" y="116" font-size="13" text-anchor="middle">hidden states warstw</text>
+    <text x="363" y="133" font-size="12" fill="#57606a" text-anchor="middle">target_layer_ids, cat po cechach</text>
+    <line x1="468" y1="119" x2="492" y2="119" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="494" y="88" width="170" height="62" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="579" y="116" font-size="13" text-anchor="middle">fc + norm</text>
+    <text x="579" y="133" font-size="12" fill="#57606a" text-anchor="middle">rzut na hidden</text>
+    <line x1="664" y1="119" x2="688" y2="119" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="690" y="88" width="238" height="62" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="809" y="116" font-size="13" text-anchor="middle">kontekst sekwencji</text>
+    <text x="809" y="133" font-size="12" fill="#57606a" text-anchor="middle">ostatnie 512 wierszy</text>
+    <rect x="32" y="178" width="620" height="150" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="48" y="200" font-size="13" font-weight="600">drafter: jeden forward, bez KV cache</text>
+    <rect x="48" y="214" width="76" height="30" rx="8" fill="#ffffff" stroke="#0969da"/>
+    <text x="86" y="234" font-size="12" text-anchor="middle">anchor</text>
+    <rect x="132" y="214" width="76" height="30" rx="8" fill="#ffffff" stroke="#0969da"/>
+    <text x="170" y="234" font-size="12" text-anchor="middle">mask</text>
+    <rect x="216" y="214" width="76" height="30" rx="8" fill="#ffffff" stroke="#0969da"/>
+    <text x="254" y="234" font-size="12" text-anchor="middle">mask</text>
+    <rect x="300" y="214" width="76" height="30" rx="8" fill="#ffffff" stroke="#0969da"/>
+    <text x="338" y="234" font-size="12" text-anchor="middle">mask</text>
+    <text x="388" y="234" font-size="12" fill="#57606a">N + 1 pozycji</text>
+    <text x="48" y="272" font-size="12">uwaga nieprzyczynowa: Q z bloku, K/V z cat(kontekst, blok)</text>
+    <text x="48" y="292" font-size="12">+ dynamiczny splot po pozycjach bloku (DFlashGroupedConv)</text>
+    <text x="48" y="312" font-size="12">ostatnie N wierszy → lm_head modelu docelowego</text>
+    <path d="M809,150 L809,165 L600,165 L600,176" fill="none" stroke="#9a6700" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="814" y="170" font-size="12" fill="#9a6700">K/V z kontekstu</text>
+    <rect x="684" y="178" width="244" height="90" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="806" y="200" font-size="13" text-anchor="middle">selektor kandydatów</text>
+    <text x="806" y="220" font-size="12" fill="#57606a" text-anchor="middle">topk_select: kandydaci na pozycję</text>
+    <text x="806" y="238" font-size="12" fill="#57606a" text-anchor="middle">dflash_select_candidates wybiera ciąg</text>
+    <text x="806" y="256" font-size="12" fill="#57606a" text-anchor="middle">z codebookami [vocab, rank]</text>
+    <line x1="652" y1="212" x2="682" y2="212" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="684" y="290" width="244" height="38" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="806" y="314" font-size="13" text-anchor="middle">N tokenów draftu</text>
+    <line x1="806" y1="268" x2="806" y2="288" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="32" y="354" width="620" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="342" y="379" font-size="13" text-anchor="middle">weryfikacja jak w MTP: forward na [anchor, d1..dN], argmax, rollback stanu GDN</text>
+    <text x="342" y="396" font-size="12" fill="#57606a" text-anchor="middle">zbierane są też hidden states warstw do kontekstu</text>
+    <path d="M684,309 L668,309 L668,340 L600,340 L600,352" fill="none" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="684" y="354" width="244" height="56" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="806" y="379" font-size="13" text-anchor="middle">kontekst += accepted + 1 wierszy</text>
+    <text x="806" y="396" font-size="12" fill="#57606a" text-anchor="middle">przy 0 przyjętych: nic</text>
+    <line x1="652" y1="394" x2="682" y2="394" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="32" y="446" font-size="13" font-weight="600">Forwardy draftu na jeden krok przy N = 4 (schematycznie)</text>
+    <text x="32" y="476" font-size="13">MTP (T21)</text>
+    <rect x="180" y="460" width="56" height="24" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="208" y="477" font-size="12" text-anchor="middle">krok 1</text>
+    <rect x="244" y="460" width="56" height="24" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="272" y="477" font-size="12" text-anchor="middle">krok 2</text>
+    <rect x="308" y="460" width="56" height="24" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="336" y="477" font-size="12" text-anchor="middle">krok 3</text>
+    <rect x="372" y="460" width="56" height="24" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="400" y="477" font-size="12" text-anchor="middle">krok 4</text>
+    <text x="446" y="477" font-size="12" fill="#cf222e">N małych forwardów po kolei</text>
+    <text x="32" y="512" font-size="13">DFlash2</text>
+    <rect x="180" y="496" width="248" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="304" y="513" font-size="12" text-anchor="middle">jeden forward na blok</text>
+    <text x="446" y="513" font-size="12" fill="#1a7f37">koszt: osobny checkpoint, wyłączony prefix cache</text>
+  </g>
+</svg>

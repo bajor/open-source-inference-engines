@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T21. MTP z rollbackiem stanu GDN</title>
+  <desc id="desc">Jeden krok MTP przy N = 3: zwykły decode daje token a, głowica MTP proponuje d1 do d3, weryfikacja liczy cztery tokeny naraz i zapisuje stan GDN po każdym z nich. Przyjęte są d1 i d2, więc do slotu sekwencji wraca snapshot po trzecim tokenie.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Weryfikacja zapisuje stan GDN po każdym tokenie; rollback go przywraca</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Jeden krok decode z --mtp 3, batch 1; przykład: przyjęte 2 z 3 propozycji (schematycznie)</text>
+    <rect x="32" y="90" width="170" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="117" y="115" font-size="13" text-anchor="middle">1. decode</text>
+    <text x="117" y="132" font-size="12" fill="#57606a" text-anchor="middle">token a, hidden state</text>
+    <line x1="202" y1="118" x2="226" y2="118" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="228" y="90" width="330" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="244" y="110" font-size="13">2. draft głowicą MTP, 3 kroki po kolei</text>
+    <rect x="244" y="118" width="80" height="22" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="284" y="134" font-size="12" text-anchor="middle">d1</text>
+    <line x1="324" y1="129" x2="342" y2="129" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="344" y="118" width="80" height="22" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="384" y="134" font-size="12" text-anchor="middle">d2</text>
+    <line x1="424" y1="129" x2="442" y2="129" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="444" y="118" width="80" height="22" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="484" y="134" font-size="12" text-anchor="middle">d3</text>
+    <line x1="558" y1="118" x2="582" y2="118" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="584" y="90" width="344" height="56" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="756" y="115" font-size="13" text-anchor="middle">3. weryfikacja: jeden forward na [a, d1, d2, d3]</text>
+    <text x="756" y="132" font-size="12" fill="#57606a" text-anchor="middle">jak krótki prefill, CUDA Graph dla długości 4</text>
+    <text x="32" y="200" font-size="13">wejście</text>
+    <rect x="180" y="180" width="150" height="30" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="255" y="200" font-size="13" text-anchor="middle">a</text>
+    <rect x="340" y="180" width="150" height="30" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="415" y="200" font-size="13" text-anchor="middle">d1</text>
+    <rect x="500" y="180" width="150" height="30" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="575" y="200" font-size="13" text-anchor="middle">d2</text>
+    <rect x="660" y="180" width="150" height="30" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="735" y="200" font-size="13" text-anchor="middle">d3</text>
+    <text x="32" y="246" font-size="13">argmax modelu</text>
+    <rect x="180" y="226" width="150" height="30" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="255" y="246" font-size="13" text-anchor="middle">t0 = d1</text>
+    <rect x="340" y="226" width="150" height="30" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="415" y="246" font-size="13" text-anchor="middle">t1 = d2</text>
+    <rect x="500" y="226" width="150" height="30" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="575" y="246" font-size="13" text-anchor="middle">t2 ≠ d3</text>
+    <rect x="660" y="226" width="150" height="30" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="735" y="246" font-size="13" text-anchor="middle">t3</text>
+    <text x="32" y="292" font-size="13">snapshot GDN</text>
+    <text x="32" y="308" font-size="12" fill="#57606a">po tokenie</text>
+    <rect x="180" y="276" width="150" height="40" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="255" y="293" font-size="12" text-anchor="middle">indeks 0</text>
+    <text x="255" y="310" font-size="12" fill="#57606a" text-anchor="middle">stan po a</text>
+    <rect x="340" y="276" width="150" height="40" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="415" y="293" font-size="12" text-anchor="middle">indeks 1</text>
+    <text x="415" y="310" font-size="12" fill="#57606a" text-anchor="middle">stan po d1</text>
+    <rect x="500" y="276" width="150" height="40" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="2.5"/>
+    <text x="575" y="293" font-size="12" text-anchor="middle">indeks 2</text>
+    <text x="575" y="310" font-size="12" fill="#57606a" text-anchor="middle">stan po d2</text>
+    <rect x="660" y="276" width="150" height="40" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="735" y="293" font-size="12" text-anchor="middle">indeks 3</text>
+    <text x="735" y="310" font-size="12" fill="#57606a" text-anchor="middle">stan po d3</text>
+    <rect x="32" y="380" width="420" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="242" y="405" font-size="13" text-anchor="middle">4. verify_draft_greedy: przyjęte d1, d2; kontynuacja t2</text>
+    <text x="242" y="422" font-size="12" fill="#57606a" text-anchor="middle">wynik kroku: a, d1, d2, t2</text>
+    <rect x="508" y="380" width="420" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="718" y="405" font-size="13" text-anchor="middle">5. rollback_mtp_verify(keep_tokens = 1 + 2)</text>
+    <text x="718" y="422" font-size="12" fill="#57606a" text-anchor="middle">kopia snapshotu o indeksie 2 do slotu sekwencji</text>
+    <line x1="452" y1="408" x2="506" y2="408" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M575.0,316 L575.0,366 L718,366 L718,378" fill="none" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="32" y="466" font-size="12" fill="#57606a">bufory warstwy GDN, F32: conv_mtp_state [max_verify_tokens, d_conv, kernel − 1], recurrent_mtp_state [max_verify_tokens, heads, d_k, d_v]</text>
+    <text x="32" y="488" font-size="12" fill="#57606a">KV cache nie jest czyszczony: długość sekwencji rośnie tylko o przyjęte tokeny, pozycję d3 nadpisze kolejny krok (interpretacja).</text>
+  </g>
+</svg>

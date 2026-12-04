@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T20. Ranki jako procesy i multi-node przez własny TCP coordinator</title>
+  <desc id="desc">Dwa węzły po cztery GPU: w każdym węźle proces główny steruje daemonami przez local socket, masterzy węzłów łączą się przez TCP, a tensory płyną wyłącznie przez NCCL. Niżej kolejne kroki od rayon w jednym wątku do TCP coordinatora.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Sterowanie przez socket i TCP, tensory tylko przez NCCL</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Stan na HEAD, przykład: 2 węzły po 4 GPU (schematycznie)</text>
+    <rect x="32" y="84" width="430" height="216" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="48" y="106" font-size="13" font-weight="600">węzeł 0 (--node-rank 0)</text>
+    <rect x="48" y="118" width="398" height="52" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="247" y="141" font-size="13" text-anchor="middle">proces główny, rank 0</text>
+    <text x="247" y="158" font-size="12" fill="#57606a" text-anchor="middle">HTTP, scheduler, sampling, RunForward(ForwardPayload)</text>
+    <rect x="48" y="216" width="126" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="111" y="236" font-size="13" text-anchor="middle">rank 1</text>
+    <text x="111" y="253" font-size="12" fill="#57606a" text-anchor="middle">osobny proces</text>
+    <line x1="111" y1="172" x2="111" y2="214" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+    <rect x="184" y="216" width="126" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="247" y="236" font-size="13" text-anchor="middle">rank 2</text>
+    <text x="247" y="253" font-size="12" fill="#57606a" text-anchor="middle">osobny proces</text>
+    <line x1="247" y1="172" x2="247" y2="214" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+    <rect x="320" y="216" width="126" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="383" y="236" font-size="13" text-anchor="middle">rank 3</text>
+    <text x="383" y="253" font-size="12" fill="#57606a" text-anchor="middle">osobny proces</text>
+    <line x1="383" y1="172" x2="383" y2="214" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+    <text x="48" y="288" font-size="12" fill="#57606a">local socket: u32 LE + bincode, ACK; heartbeat co 1000 ms</text>
+    <rect x="498" y="84" width="430" height="216" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="514" y="106" font-size="13" font-weight="600">węzeł 1 (--node-rank 1)</text>
+    <rect x="514" y="118" width="398" height="52" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="713" y="141" font-size="13" text-anchor="middle">master węzła 1, rank 4</text>
+    <text x="713" y="158" font-size="12" fill="#57606a" text-anchor="middle">przekazuje komunikaty lokalnym daemonom</text>
+    <rect x="514" y="216" width="126" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="577" y="236" font-size="13" text-anchor="middle">rank 5</text>
+    <text x="577" y="253" font-size="12" fill="#57606a" text-anchor="middle">osobny proces</text>
+    <line x1="577" y1="172" x2="577" y2="214" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+    <rect x="650" y="216" width="126" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="713" y="236" font-size="13" text-anchor="middle">rank 6</text>
+    <text x="713" y="253" font-size="12" fill="#57606a" text-anchor="middle">osobny proces</text>
+    <line x1="713" y1="172" x2="713" y2="214" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+    <rect x="786" y="216" width="126" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="849" y="236" font-size="13" text-anchor="middle">rank 7</text>
+    <text x="849" y="253" font-size="12" fill="#57606a" text-anchor="middle">osobny proces</text>
+    <line x1="849" y1="172" x2="849" y2="214" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+    <text x="514" y="288" font-size="12" fill="#57606a">local socket: u32 LE + bincode, ACK; heartbeat co 1000 ms</text>
+    <line x1="446" y1="144" x2="512" y2="144" stroke="#9a6700" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="479" y="134" font-size="12" fill="#9a6700" text-anchor="middle" font-weight="600">TCP</text>
+    <rect x="32" y="310" width="896" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="480" y="327" font-size="12" fill="#1a7f37" text-anchor="middle">NCCL: all-reduce i all-gather tensorów między wszystkimi 8 GPU (jeden communicator)</text>
+    <text x="32" y="356" font-size="12" fill="#9a6700">TCP przy starcie: NCCL Id (128 B) do każdego węzła, ACK, set_nodelay(true); port domyślnie 29500; ramka do 1 GiB.</text>
+    <text x="32" y="390" font-size="15" font-weight="600">Jak do tego doszło</text>
+    <text x="32" y="414" font-size="12" fill="#57606a">2025-01, 8fc4c00</text>
+    <rect x="32" y="422" width="168" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="116" y="445" font-size="13" text-anchor="middle">rayon par_iter</text>
+    <text x="116" y="462" font-size="12" fill="#57606a" text-anchor="middle">1 wątek, wszystkie ranki</text>
+    <line x1="200" y1="448" x2="212" y2="448" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="214" y="414" font-size="12" fill="#57606a">2025-03, 4368c26</text>
+    <rect x="214" y="422" width="168" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="298" y="445" font-size="13" text-anchor="middle">wątek na rank</text>
+    <text x="298" y="462" font-size="12" fill="#57606a" text-anchor="middle">polling kolejki co 1 ms</text>
+    <line x1="382" y1="448" x2="394" y2="448" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="396" y="414" font-size="12" fill="#57606a">2025-04, e505d2b</text>
+    <rect x="396" y="422" width="168" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="480" y="445" font-size="13" text-anchor="middle">proces na rank</text>
+    <text x="480" y="462" font-size="12" fill="#57606a" text-anchor="middle">socket, heartbeat</text>
+    <line x1="564" y1="448" x2="576" y2="448" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="578" y="414" font-size="12" fill="#57606a">2025-05, 2d1e5d1</text>
+    <rect x="578" y="422" width="168" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="662" y="445" font-size="13" text-anchor="middle">multi-node: MPI</text>
+    <text x="662" y="462" font-size="12" fill="#57606a" text-anchor="middle">mpirun, broadcast Id</text>
+    <line x1="746" y1="448" x2="758" y2="448" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="760" y="414" font-size="12" fill="#57606a">2026-06, da48b2f</text>
+    <rect x="760" y="422" width="168" height="52" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="844" y="445" font-size="13" text-anchor="middle">TCP coordinator</text>
+    <text x="844" y="462" font-size="12" fill="#57606a" text-anchor="middle">bez MPI, start ręczny</text>
+    <text x="32" y="504" font-size="12" fill="#57606a">Replikowany scheduler w daemonach (Data, Sample; waiting_tasks z d23df0d) zastąpiło w 6f4b87f rozsyłanie gotowego wejścia kroku.</text>
+    <text x="32" y="528" font-size="12" fill="#57606a">PR #132 (DeepSeek-R1, AWQ → Marlin, 1 request), prędkości „expected”: 2 węzły 8 × A100 48 GB: 15–20 tokens/s;</text>
+    <text x="32" y="546" font-size="12" fill="#57606a">1 węzeł 8 × A100 80 GB: 20–30 tokens/s; 1 węzeł 48 GB z offloadem 11 ekspertów na rank: 10–15 tokens/s.</text>
+  </g>
+</svg>

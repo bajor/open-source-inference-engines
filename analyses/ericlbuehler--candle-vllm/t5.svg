@@ -1,0 +1,306 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+<title id="title">T5. CUDA Graph dla decode z osobnym grafem na każdy rozmiar batcha</title>
+<desc id="desc">Schematyczna oś czasu: w trybie eager host zleca każdy kernel decode osobno i GPU czeka między kernelami, przy replay grafu host kopiuje wejścia do statycznych buforów i woła jeden cuGraphLaunch. Niżej zestaw nagrywanych rozmiarów batcha w PR #317, #382 i #450 oraz trzy fazy capture.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<rect width="960" height="620" rx="12" fill="#ffffff"/>
+<g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+<text x="32" y="44" font-size="20" font-weight="600">CUDA Graph: krok decode to jeden cuGraphLaunch zamiast setek launchy</text>
+<rect x="32" y="62" width="896" height="200" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="48" y="86" font-size="15" font-weight="600" fill="#cf222e">Eager decode: każdy kernel zlecany z hosta osobno</text>
+<text x="48" y="112" font-size="13">host</text><text x="48" y="140" font-size="13">GPU</text>
+<rect x="130" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="140" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="164" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="174" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="198" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="208" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="232" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="242" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="266" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="276" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="300" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="310" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="334" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="344" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="368" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="378" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="402" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="412" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="436" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="446" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="470" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="480" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="504" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="514" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="538" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="548" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="572" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="582" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="606" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="616" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="640" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="650" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="674" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="684" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="708" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="718" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="742" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="752" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="776" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="786" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="810" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="820" y="126" width="20" height="20" fill="#cf222e"/>
+<rect x="844" y="98" width="10" height="20" fill="#57606a"/>
+<rect x="854" y="126" width="20" height="20" fill="#cf222e"/>
+<text x="130" y="166" font-size="12" fill="#57606a">szare: launch na hoście, czerwone: kernel na GPU, przerwy: GPU czeka na hosta (schematycznie)</text>
+<text x="48" y="196" font-size="15" font-weight="600" fill="#1a7f37">Replay grafu</text>
+<text x="48" y="222" font-size="13">host</text><text x="48" y="250" font-size="13">GPU</text>
+<rect x="130" y="208" width="170" height="20" rx="3" fill="#fff8c5" stroke="#9a6700"/><text x="215" y="223" font-size="12" text-anchor="middle">zero_ + copy_ wejść</text>
+<rect x="304" y="208" width="110" height="20" rx="3" fill="#ddf4ff" stroke="#0969da"/><text x="359" y="223" font-size="12" text-anchor="middle">cuGraphLaunch</text>
+<rect x="418" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="438" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="458" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="478" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="498" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="518" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="538" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="558" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="578" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="598" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="618" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="638" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="658" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="678" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="698" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="718" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="738" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="758" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="778" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="798" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="818" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<rect x="838" y="236" width="20" height="20" fill="#1a7f37" stroke="#ffffff"/>
+<text x="862" y="223" font-size="12" text-anchor="end" fill="#57606a">te same kernele, bez przerw</text>
+<rect x="32" y="276" width="896" height="170" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="48" y="300" font-size="15" font-weight="600">Nagrywane rozmiary batcha (wypełnione: jest graf)</text>
+<text x="48" y="331" font-size="13">PR #317, 2025-10</text>
+<rect x="200.0" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="208.5" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="217.0" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="225.5" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="234.0" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="242.5" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="251.0" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="259.5" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="268.0" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="276.5" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="285.0" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="293.5" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="302.0" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="310.5" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="319.0" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="327.5" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="336.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="344.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="353.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="361.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="370.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="378.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="387.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="395.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="404.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="412.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="421.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="429.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="438.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="446.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="455.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="463.5" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="472.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="480.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="489.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="497.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="506.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="514.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="523.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="531.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="540.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="548.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="557.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="565.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="574.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="582.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="591.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="599.5" y="316" width="6.5" height="20" fill="#0969da"/>
+<rect x="608.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="616.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="625.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="633.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="642.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="650.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="659.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="667.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="676.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="684.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="693.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="701.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="710.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="718.5" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="727.0" y="316" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="735.5" y="316" width="6.5" height="20" fill="#0969da"/>
+<text x="752" y="331" font-size="12" fill="#57606a">batch 20 → graf 32</text>
+<text x="48" y="361" font-size="13">PR #382, 2026-03</text>
+<rect x="200.0" y="346" width="6.5" height="20" fill="#0969da"/>
+<rect x="208.5" y="346" width="6.5" height="20" fill="#0969da"/>
+<rect x="217.0" y="346" width="6.5" height="20" fill="#0969da"/>
+<rect x="225.5" y="346" width="6.5" height="20" fill="#0969da"/>
+<rect x="234.0" y="346" width="6.5" height="20" fill="#0969da"/>
+<rect x="242.5" y="346" width="6.5" height="20" fill="#0969da"/>
+<rect x="251.0" y="346" width="6.5" height="20" fill="#0969da"/>
+<rect x="259.5" y="346" width="6.5" height="20" fill="#0969da"/>
+<rect x="268.0" y="346" width="6.5" height="20" fill="#0969da"/>
+<rect x="276.5" y="346" width="6.5" height="20" fill="#0969da"/>
+<rect x="285.0" y="346" width="6.5" height="20" fill="#0969da"/>
+<rect x="293.5" y="346" width="6.5" height="20" fill="#0969da"/>
+<rect x="302.0" y="346" width="6.5" height="20" fill="#0969da"/>
+<rect x="310.5" y="346" width="6.5" height="20" fill="#0969da"/>
+<rect x="319.0" y="346" width="6.5" height="20" fill="#0969da"/>
+<rect x="327.5" y="346" width="6.5" height="20" fill="#0969da"/>
+<rect x="336.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="344.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="353.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="361.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="370.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="378.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="387.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="395.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="404.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="412.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="421.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="429.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="438.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="446.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="455.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="463.5" y="346" width="6.5" height="20" fill="#0969da"/>
+<rect x="472.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="480.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="489.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="497.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="506.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="514.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="523.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="531.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="540.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="548.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="557.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="565.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="574.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="582.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="591.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="599.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="608.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="616.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="625.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="633.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="642.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="650.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="659.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="667.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="676.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="684.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="693.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="701.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="710.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="718.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="727.0" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="735.5" y="346" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<text x="752" y="361" font-size="12" fill="#57606a">batch 20 → graf 32</text>
+<text x="48" y="391" font-size="13">PR #450, 2026-07</text>
+<rect x="200.0" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="208.5" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="217.0" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="225.5" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="234.0" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="242.5" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="251.0" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="259.5" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="268.0" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="276.5" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="285.0" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="293.5" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="302.0" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="310.5" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="319.0" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="327.5" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="336.0" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="344.5" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="353.0" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="361.5" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="370.0" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="378.5" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="387.0" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="395.5" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="404.0" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="412.5" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="421.0" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="429.5" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="438.0" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="446.5" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="455.0" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="463.5" y="376" width="6.5" height="20" fill="#0969da"/>
+<rect x="472.0" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="480.5" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="489.0" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="497.5" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="506.0" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="514.5" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="523.0" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="531.5" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="540.0" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="548.5" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="557.0" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="565.5" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="574.0" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="582.5" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="591.0" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="599.5" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="608.0" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="616.5" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="625.0" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="633.5" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="642.0" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="650.5" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="659.0" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="667.5" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="676.0" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="684.5" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="693.0" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="701.5" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="710.0" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="718.5" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="727.0" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="735.5" y="376" width="6.5" height="20" fill="#ffffff" stroke="#d0d7de"/>
+<text x="752" y="391" font-size="12" fill="#57606a">każdy batch dokładnie</text>
+<g font-size="12" fill="#57606a" text-anchor="middle">
+<text x="203.2" y="420">1</text>
+<text x="330.7" y="420">16</text>
+<text x="466.7" y="420">32</text>
+<text x="602.7" y="420">48</text>
+<text x="738.7" y="420">64</text>
+</g>
+<text x="48" y="420" font-size="12" fill="#57606a">rozmiar batcha</text>
+<text x="48" y="438" font-size="12" fill="#57606a">Modele ze stanem Mamba/GDN wymagają dokładnego batcha (PR #374); przy grafie scheduler dopuszcza najwyżej 32 requesty.</text>
+<text x="32" y="478" font-size="15" font-weight="600">Capture przy starcie (PR #426): trzy fazy dla każdego batcha, od największego</text>
+<rect x="32" y="492" width="280" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="172" y="515" font-size="13" text-anchor="middle">1. CachePrewarm</text>
+<text x="172" y="535" font-size="12" text-anchor="middle" fill="#57606a">forward eager, leniwe alokacje</text>
+<line x1="312" y1="520" x2="334" y2="520" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="336" y="492" width="280" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="476" y="515" font-size="13" text-anchor="middle">2. Warmup</text>
+<text x="476" y="535" font-size="12" text-anchor="middle" fill="#57606a">pod capture, graf odrzucany (FlashInfer)</text>
+<line x1="616" y1="520" x2="638" y2="520" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="640" y="492" width="280" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+<text x="780" y="515" font-size="13" text-anchor="middle">3. Capture</text>
+<text x="780" y="535" font-size="12" text-anchor="middle" fill="#57606a">graf zapisany, statyczne wyjście</text>
+<text x="32" y="576" font-size="12" fill="#57606a">Całość w cuda_param_cache_scope(true); wspólny memory pool z RELEASE_THRESHOLD = u64::MAX, więc pamięć nie wraca do systemu.</text>
+<text x="32" y="596" font-size="12" fill="#57606a">Prefill zawsze eager. Batch bez grafu też idzie eager.</text>
+</g></svg>

@@ -9,7 +9,7 @@ silniki z katalogu dopisują się na końcu swojej kategorii.
 ## Lokalne inference na CPU i GPU
 
 - [x] [Betelgeuse](betelgeuse-ai--betelgeuse.md) — `Betelgeuse-AI/Betelgeuse` — 2026-12-04, HEAD `163208c`
-- [ ] Candle-vLLM — `EricLBuehler/candle-vllm`
+- [x] [Candle-vLLM](ericlbuehler--candle-vllm.md) — `EricLBuehler/candle-vllm` — 2026-12-04, HEAD `b1055ec`
 - [ ] ChatLLM.cpp — `foldl/chatllm.cpp`
 - [ ] crabml — `crabml/crabml`
 - [ ] Crane — `lucasjinreal/Crane`

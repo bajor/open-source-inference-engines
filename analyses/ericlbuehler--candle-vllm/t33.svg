@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T33. Backend Metal z własnymi shaderami paged attention</title>
+  <desc id="desc">Na Metal operacje modelu i prefill attention liczy candle, a stronicowany KV cache obsługują trzy własne shadery: paged attention v1 i v2, zapis K/V do bloków i kopiowanie bloków. Shadery są kompilowane w runtime. Na dole historia: w 2026 shadery przeniesiono do attention.rs.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Stronicowany KV cache na Metal przez trzy własne shadery</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Stan z 359c9a1 (2024-12-31), modele GGUF na Apple Silicon</text>
+    <rect x="32" y="88" width="440" height="50" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="44" y="110" font-size="13">QMatMul GGUF, normy, RoPE, MLP</text>
+    <text x="44" y="127" font-size="12" fill="#57606a">operacje candle na Metal</text>
+    <rect x="32" y="150" width="440" height="50" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="44" y="172" font-size="13">prefill attention</text>
+    <text x="44" y="189" font-size="12" fill="#57606a">matmul, maska, softmax w F32 (candle)</text>
+    <rect x="32" y="212" width="440" height="50" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="44" y="234" font-size="13">reshape_and_cache.metal</text>
+    <text x="44" y="251" font-size="12" fill="#57606a">zapis K/V do bloków według slot_mapping</text>
+    <rect x="32" y="274" width="440" height="50" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="44" y="296" font-size="13">pagedattention.metal: v1 i v2</text>
+    <text x="44" y="313" font-size="12" fill="#57606a">decode attention po block tables</text>
+    <rect x="32" y="336" width="440" height="50" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="44" y="358" font-size="13">copy_blocks.metal</text>
+    <text x="44" y="375" font-size="12" fill="#57606a">kopiowanie bloków KV</text>
+    <rect x="32" y="402" width="18" height="14" rx="2" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="58" y="414" font-size="12">własny shader z metal-kernels/</text>
+    <rect x="268" y="402" width="18" height="14" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="294" y="414" font-size="12">operacja candle</text>
+    <rect x="500" y="88" width="428" height="112" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="516" y="110" font-size="13" font-weight="600">Kompilacja przy pierwszym użyciu</text>
+    <text x="516" y="132" font-size="12">new_library_with_source z kodu źródłowego,</text>
+    <text x="516" y="150" font-size="12">pipeline'y z function constants w globalnym OnceCell;</text>
+    <text x="516" y="168" font-size="12">instancje: float, bfloat16, half; head 64–256;</text>
+    <text x="516" y="186" font-size="12">block size 8, 16, 32 (port z MLX)</text>
+    <rect x="500" y="214" width="428" height="212" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="516" y="236" font-size="13" font-weight="600">v1 albo v2 (jak w vLLM)</text>
+    <text x="516" y="256" font-size="12">v1: cały kontekst w jednej grupie 256 wątków</text>
+    <rect x="516" y="266" width="396" height="22" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="714" y="282" font-size="12" text-anchor="middle">kontekst sekwencji</text>
+    <text x="516" y="312" font-size="12">v2: partycje po 512 tokenów + paged_attention_v2_reduce</text>
+    <rect x="516" y="322" width="128" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="580" y="338" font-size="12" text-anchor="middle">partycja 1</text>
+    <rect x="648" y="322" width="128" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="712" y="338" font-size="12" text-anchor="middle">partycja 2</text>
+    <rect x="780" y="322" width="128" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="844" y="338" font-size="12" text-anchor="middle">partycja 3</text>
+    <line x1="714" y1="346" x2="714" y2="364" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="650" y="366" width="128" height="24" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="714" y="383" font-size="12" text-anchor="middle">reduce</text>
+    <text x="516" y="414" font-size="12">use_v1 = (partycji == 1 || num_seqs × num_heads &gt; 512)</text>
+    <text x="32" y="452" font-size="13" font-weight="600">Historia</text>
+    <text x="32" y="474" font-size="12" fill="#57606a">2024-12-31, 359c9a1</text>
+    <rect x="32" y="482" width="212" height="36" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="138" y="505" font-size="12" text-anchor="middle">metal-kernels/ w repo</text>
+    <line x1="244" y1="500" x2="258" y2="500" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="260" y="474" font-size="12" fill="#57606a">2026-03-16, c2438a7</text>
+    <rect x="260" y="482" width="212" height="36" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="366" y="505" font-size="12" text-anchor="middle">shadery do attention.rs</text>
+    <line x1="472" y1="500" x2="486" y2="500" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="488" y="474" font-size="12" fill="#57606a">2026-07-13, 0e384a2</text>
+    <rect x="488" y="482" width="212" height="36" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="594" y="505" font-size="12" text-anchor="middle">bump zależności, kv_fraction 0,4</text>
+    <line x1="700" y1="500" x2="714" y2="500" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="716" y="474" font-size="12" fill="#57606a">HEAD</text>
+    <rect x="716" y="482" width="212" height="36" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="822" y="505" font-size="12" text-anchor="middle">attention-rs/metal + metal-flash</text>
+  </g>
+</svg>

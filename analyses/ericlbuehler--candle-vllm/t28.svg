@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T28. Rozmiar puli KV cache z wolnej pamięci urządzenia</title>
+  <desc id="desc">Po załadowaniu wag silnik mierzy wolną pamięć urządzenia, bierze z niej ułamek kv_fraction, odejmuje rezerwę na bufory robocze i dzieli resztę między stan GDN a bloki KV. Pod spodem historia domyślnego ułamka od stałych 4096 MB do 0,6 na CUDA i 0,4 poza nią.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Budżet KV = kv_fraction × wolna pamięć po wagach − rezerwa workspace</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Pamięć urządzenia po załadowaniu wag (CUDA: mem_get_info, Metal: recommended_max_working_set_size); proporcje schematycznie</text>
+
+    <rect x="32" y="84" width="260" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="162" y="109" font-size="13" text-anchor="middle">wagi i bufory po ładowaniu</text>
+    <rect x="292" y="84" width="636" height="40" rx="6" fill="#ffffff" stroke="#57606a" stroke-dasharray="5 3"/>
+    <text x="610" y="109" font-size="13" text-anchor="middle">wolna pamięć po załadowaniu (free_bytes, minimum po rangach)</text>
+
+    <rect x="292" y="140" width="382" height="40" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="483" y="165" font-size="13" text-anchor="middle">kv_fraction × free (0,6 CUDA, 0,4 inne)</text>
+    <rect x="674" y="140" width="254" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="801" y="165" font-size="13" text-anchor="middle" fill="#57606a">zapas 1 − kv_fraction</text>
+
+    <rect x="292" y="196" width="150" height="40" rx="6" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="367" y="221" font-size="13" text-anchor="middle">rezerwa workspace</text>
+    <rect x="442" y="196" width="232" height="40" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="558" y="221" font-size="13" text-anchor="middle">cache_budget</text>
+
+    <line x1="520" y1="236" x2="440" y2="270" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="600" y1="236" x2="690" y2="270" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="292" y="272" width="250" height="44" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="417" y="291" font-size="13" text-anchor="middle">stan GDN (T17)</text>
+    <text x="417" y="308" font-size="12" text-anchor="middle" fill="#57606a">--mamba-fraction 0,15</text>
+    <rect x="560" y="272" width="368" height="44" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="744" y="291" font-size="13" text-anchor="middle">bloki KV: MB / bajty na blok</text>
+    <text x="744" y="308" font-size="12" text-anchor="middle" fill="#57606a">bf16, FP8 albo TurboQuant (T14, T15)</text>
+
+    <text x="32" y="342" font-size="12">Z liczby bloków: prefix cache (domyślnie połowa bloków, T6) i max_num_parallel_reqs (najwyżej 32 przy CUDA graph).</text>
+    <text x="32" y="360" font-size="12">Rezerwa workspace = FlashInfer 640 MB + CUTLASS 512 MB + pula MoE + split-K + 2 × chunk × hidden × dtype (min. 256 MB).</text>
+    <text x="32" y="378" font-size="12" fill="#57606a">Na CPU pomiar zwraca błąd („kv_fraction requires a CUDA or Metal device”) i silnik bierze stałe --mem.</text>
+
+    <text x="32" y="414" font-size="14" font-weight="600">Domyślny ułamek w historii</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="426" width="120" height="52" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="92" y="447" font-weight="600">2024-06, #41</text><text x="92" y="465">stałe 4096 MB</text>
+      <rect x="160" y="426" width="120" height="52" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="220" y="447" font-weight="600">2026-03, #378</text><text x="220" y="465">0,85 (≥ 4096 MB)</text>
+      <rect x="288" y="426" width="120" height="52" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="348" y="447" font-weight="600">#380</text><text x="348" y="465">0,8 lub 0,7</text>
+      <rect x="416" y="426" width="120" height="52" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="476" y="447" font-weight="600">#386 i #390</text><text x="476" y="465">wzór × free; 0,7</text>
+      <rect x="544" y="426" width="120" height="52" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="604" y="447" font-weight="600">#410</text><text x="604" y="465">0,5</text>
+      <rect x="672" y="426" width="120" height="52" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="732" y="447" font-weight="600">2026-06, #430</text><text x="732" y="465">0,6 − rezerwa</text>
+      <rect x="800" y="426" width="128" height="52" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="864" y="447" font-weight="600">2026-07, #447</text><text x="864" y="465">0,6 CUDA, 0,4 inne</text>
+    </g>
+    <text x="32" y="504" font-size="12" fill="#57606a">Commity i PR nie podają pomiarów ani uzasadnienia liczbowego kolejnych wartości.</text>
+  </g>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T23. Sampling na GPU: batched argmax, sortowanie logitów i fused sampler</title>
+  <desc id="desc">Pięć wersji ścieżki samplingu: od argmaxu każdego wiersza osobno i sortowania słownika na CPU, przez batched argmax i sort na GPU, do kernela samplera, po którym na host wraca tylko B tokenów. Na dole pomiary z PR 109 i z README.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Na host wraca coraz mniej: od B × V logitów do B tokenów</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Jeden krok decode z batchem B (schematycznie)</text>
+    <text x="260" y="92" font-size="13" fill="#0969da" font-weight="600">GPU</text>
+    <text x="552" y="92" font-size="13" fill="#cf222e" font-weight="600">transfer GPU → host</text>
+    <text x="712" y="92" font-size="13" font-weight="600">CPU</text>
+    <text x="32" y="134" font-size="13">argmax, do 2024-11</text>
+    <rect x="260" y="104" width="280" height="48" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="400" y="133" font-size="12" text-anchor="middle">po wierszu: B kerneli</text>
+    <line x1="544" y1="136" x2="702" y2="136" stroke="#cf222e" stroke-width="3"/>
+    <path d="M702,130 L712,136 L702,142 z" fill="#cf222e"/>
+    <text x="623" y="124" font-size="12" fill="#cf222e" text-anchor="middle">B synchronizacji po 4 B</text>
+    <rect x="714" y="104" width="214" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="821" y="133" font-size="12" text-anchor="middle">to_scalar na wiersz</text>
+    <text x="32" y="196" font-size="13" font-weight="600">argmax, 4cfe1ff</text>
+    <rect x="260" y="166" width="280" height="48" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="400" y="195" font-size="12" text-anchor="middle">argmax na całym [B, V]</text>
+    <line x1="544" y1="198" x2="702" y2="198" stroke="#1a7f37" stroke-width="1.5"/>
+    <path d="M702,192 L712,198 L702,204 z" fill="#1a7f37"/>
+    <text x="623" y="186" font-size="12" fill="#1a7f37" text-anchor="middle">raz B × 4 B</text>
+    <rect x="714" y="166" width="214" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="821" y="195" font-size="12" text-anchor="middle">detokenizacja</text>
+    <text x="32" y="258" font-size="13">top-p, do 2025-02</text>
+    <rect x="260" y="228" width="280" height="48" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="400" y="257" font-size="12" text-anchor="middle">softmax z temperaturą</text>
+    <line x1="544" y1="260" x2="702" y2="260" stroke="#cf222e" stroke-width="3"/>
+    <path d="M702,254 L712,260 L702,266 z" fill="#cf222e"/>
+    <text x="623" y="248" font-size="12" fill="#cf222e" text-anchor="middle">[B, V] po softmaksie</text>
+    <rect x="714" y="228" width="214" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="821" y="257" font-size="12" text-anchor="middle">sort słownika na CPU</text>
+    <text x="32" y="320" font-size="13">top-p, cc4b101 + b236dfa</text>
+    <rect x="260" y="290" width="280" height="48" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="400" y="319" font-size="12" text-anchor="middle">sort [B, V] własnym kernelem</text>
+    <line x1="544" y1="322" x2="702" y2="322" stroke="#cf222e" stroke-width="3"/>
+    <path d="M702,316 L712,322 L702,328 z" fill="#cf222e"/>
+    <text x="623" y="310" font-size="12" fill="#cf222e" text-anchor="middle">[B, V] wartości i indeksów</text>
+    <rect x="714" y="290" width="214" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="821" y="319" font-size="12" text-anchor="middle">cumsum i losowanie, rayon</text>
+    <text x="32" y="382" font-size="13" font-weight="600">top-k/p, 2b07ea3 (CUDA)</text>
+    <rect x="260" y="352" width="280" height="48" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="400" y="373" font-size="12" text-anchor="middle">temperatura, top-k, top-p,</text>
+    <text x="400" y="390" font-size="12" text-anchor="middle">losowanie w jednym kernelu</text>
+    <line x1="544" y1="384" x2="702" y2="384" stroke="#1a7f37" stroke-width="1.5"/>
+    <path d="M702,378 L712,384 L702,390 z" fill="#1a7f37"/>
+    <text x="623" y="372" font-size="12" fill="#1a7f37" text-anchor="middle">raz B tokenów</text>
+    <rect x="714" y="352" width="214" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="821" y="381" font-size="12" text-anchor="middle">detokenizacja</text>
+    <text x="32" y="420" font-size="12" fill="#57606a">Top-p bez top-k idzie w kernelu z k = 128 („kernel max”); argmax, sama temperatura i buildy bez CUDA zostają na starszej ścieżce.</text>
+    <text x="32" y="462" font-size="13" font-weight="600">Pomiary (osobne skale)</text>
+    <text x="32" y="488" font-size="12" fill="#57606a">PR #109, A100, Llama-3.1-8B GPTQ-Marlin, top-p 0,8</text>
+    <rect x="32" y="498" width="210" height="20" rx="3" fill="#cf222e" stroke="#cf222e"/>
+    <text x="250" y="513" font-size="12">przed: 42 tokens/s</text>
+    <rect x="32" y="524" width="300" height="20" rx="3" fill="#1a7f37" stroke="#1a7f37"/>
+    <text x="340" y="539" font-size="12">po: 60 tokens/s</text>
+    <text x="500" y="488" font-size="12" fill="#57606a">README 8059379, LLaMa 3.1 8B, bs=16, Marlin, argmax</text>
+    <rect x="500" y="498" width="226.5" height="20" rx="3" fill="#cf222e" stroke="#cf222e"/>
+    <text x="734.5" y="513" font-size="12">755 tks/s</text>
+    <rect x="500" y="524" width="290.4" height="20" rx="3" fill="#1a7f37" stroke="#1a7f37"/>
+    <text x="798.4" y="539" font-size="12">968 tks/s</text>
+    <text x="500" y="564" font-size="12" fill="#57606a">przypisanie do 4cfe1ff tylko z kolejności commitów</text>
+  </g>
+</svg>

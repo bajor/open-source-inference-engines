@@ -4,3 +4,38 @@ technique = "T13. Kwantyzowany KV cache i8r i K8V4 z rotacją Hadamarda"
 fit = "partial"
 reason = "KV cache unpolar to 12,6 MB w 6 warstwach uwagi; K q8_0 i V q4_0 dałyby kilka MB marginesu pod limitem 130 MB na iOS, ale dryf odczytów musi zmieścić się w budżecie 0,01, który różnica między platformami już prawie zużywa."
 commits = ["970dae908bb2f2e63f0ae010cb44ed132c7749db", "e1538e9954a191d352cae0697b5908b0e477c913", "e16a2a7f27851bcd0e6b27af3f490fd73b1e60e5"]
+
+[[optimization]]
+engine = "EricLBuehler/candle-vllm"
+technique = "T14. TurboQuant: 3- i 4-bitowy KV cache z rotacją Walsha-Hadamarda"
+fit = "partial"
+reason = "KV cache unpolar to 12,6 MB w 6 warstwach pełnej uwagi; 4-bitowe K i V dałyby kilka MB marginesu pod limitem 130 MB na iOS, ale kernele TurboQuant są tylko dla CUDA i Metal, a dryf odczytów musi zmieścić się w budżecie 0,01."
+commits = ["8cb03bf8e744283b7bd33bc87fa43a9a0d278f98"]
+
+[[optimization]]
+engine = "EricLBuehler/candle-vllm"
+technique = "T15. FP8 KV cache"
+fit = "partial"
+reason = "8-bitowy KV cache zmniejsza 12,6 MB KV unpolar mniej więcej o połowę, czyli daje ok. 6 MB marginesu na iOS; FP8 nie ma ścieżki CPU w ggml, więc do zmierzenia jest odpowiednik q8_0 w llama.cpp z odczytami w granicy 0,01."
+commits = ["e4081dcda702b6752caec9bdff48d7495d5a56ca", "ae0e148379e034bcadf6b51f5df2213adb08ac8f"]
+
+[[optimization]]
+engine = "EricLBuehler/candle-vllm"
+technique = "T16. Warstwa Gated DeltaNet na kernelach attention.rs"
+fit = "partial"
+reason = "Dotyczy dokładnie 18 warstw Gated DeltaNet modelu qwen35, ale to kernele CUDA i Metal z rekurencją F32; na CPU iPhone'a przenośne są tylko fuzje bramkowania i gated RMSNorm z SiLU, których udział w prefillu trzeba najpierw zmierzyć."
+commits = ["94e2b986770594763cb5d4f20bf34031ba5fbbc1", "76c2abe1e19f340141ba014b245a4ee23ab2e1c2", "e82bc0133fab8d3eab89b0edb7e7ffa98a148506"]
+
+[[optimization]]
+engine = "EricLBuehler/candle-vllm"
+technique = "T18. Snapshoty stanu GDN na granicach bloków dla prefix cache"
+fit = "partial"
+reason = "Wspólny prefiks elementów, 37 tokenów szablonu, systemu i nagłówka State:, można liczyć raz i kopiować, ale snapshot to kolejna sekwencja stanu rekurencyjnego, ok. 20 MB, więcej niż 11,1 MB marginesu na iOS; mieści się tylko na Macu."
+commits = ["94e2b986770594763cb5d4f20bf34031ba5fbbc1", "d7b095d0e5bae112129a957f0079f2e66f96745f", "7ccaed3f4c0304f45a04cb14ae7538e77e0488e2"]
+
+[[optimization]]
+engine = "EricLBuehler/candle-vllm"
+technique = "T29. Packed QKV i gate-up: jeden GEMM zamiast dwóch lub trzech"
+fit = "partial"
+reason = "Sklejenie q, k, v w 6 warstwach pełnej uwagi oraz gate i up w FFN daje mniej wywołań matmul na ubatch w prefillu; wymaga sklejenia wierszy Q8_0 przy konwersji GGUF i zmiany grafu qwen35 w llama.cpp, a zysk na CPU nie jest zmierzony i może być mały."
+commits = ["3764e231ae5fc9c524bad1cecba32fe301162ad0"]

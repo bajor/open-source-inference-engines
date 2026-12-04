@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="title desc">
+<title id="title">T30. Attention bez zbędnych kopii: układ token-major, fused RoPE in place i GQA bez repeat_kv</title>
+<desc id="desc">Przed zmianami Q, K i V przechodziły przez transpozycję z kopią contiguous, osobne RoPE dla Q i K oraz powielanie K/V dla GQA. Na HEAD są widokami w układzie seq, heads, dim, RoPE liczy jeden kernel w miejscu, a GQA obsługuje kernel attention.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<rect width="960" height="460" rx="12" fill="#ffffff"/>
+<g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+<text x="32" y="44" font-size="20" font-weight="600">Q, K, V jako widoki: bez transpozycji z kopią i bez powielania K/V</text>
+<text x="32" y="82" font-size="15" font-weight="600" fill="#cf222e">Przed: układ [b, heads, seq, dim] z candle-transformers</text>
+<rect x="32" y="94" width="131" height="58" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="98" y="119" font-size="13" text-anchor="middle">projekcje Q, K, V</text>
+<text x="98" y="138" font-size="12" text-anchor="middle" fill="#57606a">Linear</text>
+<line x1="163" y1="123" x2="183" y2="123" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="185" y="94" width="131" height="58" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="250" y="119" font-size="13" text-anchor="middle">reshape +</text>
+<text x="250" y="138" font-size="12" text-anchor="middle" fill="#57606a">transpose(1, 2)</text>
+<line x1="316" y1="123" x2="336" y2="123" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="338" y="94" width="131" height="58" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+<text x="404" y="119" font-size="13" text-anchor="middle">contiguous()</text>
+<text x="404" y="138" font-size="12" text-anchor="middle" fill="#57606a">3 kopie na warstwę</text>
+<line x1="469" y1="123" x2="489" y2="123" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="491" y="94" width="131" height="58" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="556" y="119" font-size="13" text-anchor="middle">RoPE</text>
+<text x="556" y="138" font-size="12" text-anchor="middle" fill="#57606a">Q i K osobno</text>
+<line x1="622" y1="123" x2="642" y2="123" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="644" y="94" width="131" height="58" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+<text x="710" y="119" font-size="13" text-anchor="middle">repeat_kv</text>
+<text x="710" y="138" font-size="12" text-anchor="middle" fill="#57606a">kopie K i V dla GQA</text>
+<line x1="775" y1="123" x2="795" y2="123" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="797" y="94" width="131" height="58" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="862" y="119" font-size="13" text-anchor="middle">attention</text>
+<text x="862" y="138" font-size="12" text-anchor="middle" fill="#57606a">kernel</text>
+<text x="32" y="186" font-size="15" font-weight="600" fill="#1a7f37">Na HEAD (PR #380): układ (seq_len, heads, head_dim)</text>
+<rect x="32" y="198" width="208" height="58" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="136" y="223" font-size="13" text-anchor="middle">projekcje Q, K, V</text>
+<text x="136" y="242" font-size="12" text-anchor="middle" fill="#57606a">Linear</text>
+<line x1="240" y1="227" x2="260" y2="227" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="262" y="198" width="208" height="58" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+<text x="365" y="223" font-size="13" text-anchor="middle">reshape</text>
+<text x="365" y="242" font-size="12" text-anchor="middle" fill="#57606a">widok bez kopii</text>
+<line x1="469" y1="227" x2="489" y2="227" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="491" y="198" width="208" height="58" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+<text x="595" y="223" font-size="13" text-anchor="middle">FusedRope::apply_inplace</text>
+<text x="595" y="242" font-size="12" text-anchor="middle" fill="#57606a">Q i K jednym kernelem</text>
+<line x1="698" y1="227" x2="718" y2="227" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="720" y="198" width="208" height="58" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+<text x="824" y="223" font-size="13" text-anchor="middle">attention.rs</text>
+<text x="824" y="242" font-size="12" text-anchor="middle" fill="#57606a">GQA w kernelu, bez kopii</text>
+<text x="32" y="286" font-size="12" fill="#57606a">Czerwone: kernel kopiujący. Zielone: brak kopii. Na CPU RoPE zostaje przy index_select i rope z candle.</text>
+<text x="32" y="324" font-size="15" font-weight="600">Kolejne kroki</text>
+<line x1="48" y1="348" x2="912" y2="348" stroke="#d0d7de" stroke-width="3"/>
+<g font-size="12" text-anchor="middle">
+<circle cx="130" cy="348" r="7" fill="#1a7f37"/>
+<text x="130" y="376" font-weight="600">2024-06/07, #42 i #46</text><text x="130" y="394" fill="#57606a">decode: reshape bez kopii</text><text x="130" y="410" fill="#57606a">dla seq_len == 1</text>
+<circle cx="350" cy="348" r="7" fill="#1a7f37"/>
+<text x="350" y="376" font-weight="600">2024-07, #49</text><text x="350" y="394" fill="#57606a">bez repeat_kv w decode</text><text x="350" y="410" fill="#57606a">(poprawka f7b57d3 dzień później)</text>
+<circle cx="590" cy="348" r="7" fill="#cf222e"/>
+<text x="590" y="376" font-weight="600">2025-09, #300</text><text x="590" y="394" fill="#57606a">warstwa varlen: znów transpose</text><text x="590" y="410" fill="#57606a">i contiguous w każdym kroku</text>
+<circle cx="820" cy="348" r="7" fill="#1a7f37"/>
+<text x="820" y="376" font-weight="600">2026-03, #380</text><text x="820" y="394" fill="#57606a">token-major + FusedRope</text><text x="820" y="410" fill="#57606a">w miejscu</text>
+</g>
+<text x="32" y="442" font-size="12" fill="#57606a">A100: PR #42 podaje 71 tokens/s dla LLaMa2 7B, PR #46 ok. 150 tokens/s dla Qwen2 1.8B; liczby dotyczą całych PR-ów.</text>
+</g></svg>

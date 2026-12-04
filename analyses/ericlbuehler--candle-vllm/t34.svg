@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450" role="img" aria-labelledby="title desc">
+  <title id="title">T34. MLA na skompresowanym stronicowanym cache bez FlashInfer</title>
+  <desc id="desc">MLA trzyma w cache na token tylko latentny wektor ckv i część RoPE k_pe zamiast K i V wszystkich głów. Zapytanie jest rzutowane do przestrzeni latentnej przez w_uk, kernele paged MLA czytają cache przez tablicę bloków, a wynik wraca przez w_uv_t.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="450" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">MLA: w cache tylko latentny ckv i k_pe, K nie jest dekompresowane</text>
+
+    <text x="32" y="80" font-size="15" font-weight="600" fill="#0969da">Cache na token (schematycznie)</text>
+    <text x="32" y="110" font-size="13">zwykłe KV: K i V wszystkich głów</text>
+    <rect x="32" y="118" width="330" height="22" fill="#cf222e"/>
+    <text x="32" y="158" font-size="12" fill="#57606a">2 · heads · head_dim wartości</text>
+    <text x="32" y="192" font-size="13">MLA (6c14770): ckv + k_pe</text>
+    <rect x="32" y="200" width="90" height="22" fill="#1a7f37"/>
+    <rect x="122" y="200" width="26" height="22" fill="#0969da"/>
+    <text x="32" y="240" font-size="12" fill="#1a7f37">ckv: kv_lora_rank</text>
+    <text x="32" y="256" font-size="12" fill="#0969da">k_pe: qk_rope_head_dim</text>
+    <text x="32" y="290" font-size="12" fill="#57606a">Koszt: mnożenia przez w_uk i w_uv_t</text>
+    <text x="32" y="306" font-size="12" fill="#57606a">w każdym kroku prefill i decode.</text>
+
+    <text x="410" y="80" font-size="15" font-weight="600" fill="#0969da">Forward na CUDA (layers/mla_attention.rs)</text>
+    <rect x="410" y="94" width="250" height="38" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="535" y="118" font-size="13" text-anchor="middle">q_nope, q_pe</text>
+    <rect x="410" y="152" width="250" height="52" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="535" y="173" font-size="13" text-anchor="middle">absorpcja: q_nope × w_uk</text>
+    <text x="535" y="192" font-size="12" text-anchor="middle" fill="#57606a">q_absorbed w przestrzeni latentnej</text>
+    <rect x="678" y="94" width="250" height="38" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="803" y="118" font-size="13" text-anchor="middle">ckv, k_pe nowych tokenów</text>
+    <rect x="678" y="152" width="250" height="52" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="803" y="173" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">concat_and_cache_mla</text>
+    <text x="803" y="192" font-size="12" text-anchor="middle" fill="#57606a">zapis do stronicowanego ckv i kpe</text>
+    <line x1="535" y1="132" x2="535" y2="150" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="803" y1="132" x2="803" y2="150" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="410" y="228" width="518" height="52" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="669" y="249" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mla_paged_prefill / mla_paged_decode</text>
+    <text x="669" y="268" font-size="12" text-anchor="middle" fill="#57606a">czytają ckv i kpe z cache przez block_tables i context_lens</text>
+    <line x1="535" y1="204" x2="535" y2="226" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="803" y1="204" x2="803" y2="226" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="410" y="302" width="518" height="40" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="669" y="327" font-size="13" text-anchor="middle">wynik latentny × w_uv_t (project_mla_output) → o_proj</text>
+    <line x1="669" y1="280" x2="669" y2="300" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="32" y="362" width="896" height="68" rx="8" fill="#f6f8fa" stroke="#9a6700" stroke-width="2"/>
+    <text x="48" y="384" font-size="13">Tylko CUDA: poza nią „MLA attention requires CUDA platform!”. Bez FlashInfer brak CUDA Graph dla GLM4MoeLite i DeepSeek.</text>
+    <text x="48" y="404" font-size="13">Przed 6c14770 ścieżka bez FlashInfer liczyła attention tylko na bieżących tokenach, bez historii z cache.</text>
+    <text x="48" y="422" font-size="13">Commity i PR nie podają pomiarów.</text>
+  </g>
+</svg>

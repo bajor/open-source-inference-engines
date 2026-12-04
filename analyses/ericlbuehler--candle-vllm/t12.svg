@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450" role="img" aria-labelledby="title desc">
+  <title id="title">T12. Block-wise FP8 wag z CUTLASS na SM90 i nowszych</title>
+  <desc id="desc">Wagi FP8 E4M3 są trzymane jako bajty z jedną skalą F32 na blok 128 na 128. LnFp8 wybiera kernel CUTLASS tylko przy feature cutlass i SM90 lub nowszym, w innym przypadku wolniejszy fp8_matmul. Na dole warianty skal dodane później i prędkości z README.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="450" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">FP8 E4M3 ze skalą na blok 128×128; CUTLASS tylko od SM90</text>
+
+    <text x="32" y="80" font-size="15" font-weight="600" fill="#0969da">Układ wag w LnFp8 (schematycznie)</text>
+    <g stroke="#d0d7de" fill="#f6f8fa">
+      <rect x="48" y="96" width="56" height="40"/><rect x="104" y="96" width="56" height="40"/><rect x="160" y="96" width="56" height="40"/><rect x="216" y="96" width="56" height="40"/><rect x="272" y="96" width="56" height="40"/><rect x="328" y="96" width="56" height="40"/>
+      <rect x="48" y="136" width="56" height="40"/><rect x="104" y="136" width="56" height="40"/><rect x="160" y="136" width="56" height="40"/><rect x="216" y="136" width="56" height="40"/><rect x="272" y="136" width="56" height="40"/><rect x="328" y="136" width="56" height="40"/>
+      <rect x="48" y="176" width="56" height="40"/><rect x="104" y="176" width="56" height="40"/><rect x="160" y="176" width="56" height="40"/><rect x="216" y="176" width="56" height="40"/><rect x="272" y="176" width="56" height="40"/><rect x="328" y="176" width="56" height="40"/>
+      <rect x="48" y="216" width="56" height="40"/><rect x="104" y="216" width="56" height="40"/><rect x="160" y="216" width="56" height="40"/><rect x="216" y="216" width="56" height="40"/><rect x="272" y="216" width="56" height="40"/><rect x="328" y="216" width="56" height="40"/>
+    </g>
+    <rect x="104" y="136" width="56" height="40" fill="#f6f8fa" stroke="#0969da" stroke-width="3"/>
+    <text x="172" y="290" font-size="12" text-anchor="middle" fill="#0969da">niebieski blok 128×128: jedna skala F32</text>
+    <text x="48" y="314" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">weight [out, in] U8 (bajty FP8 E4M3)</text>
+    <text x="48" y="332" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">weight_scale [⌈out/128⌉, ⌈in/128⌉] F32</text>
+    <text x="398" y="114" font-size="12" fill="#57606a">in →</text>
+    <text x="398" y="250" font-size="12" fill="#57606a">↓ out</text>
+
+    <text x="480" y="80" font-size="15" font-weight="600" fill="#0969da">Wybór kernela (od 7567561)</text>
+    <rect x="480" y="94" width="448" height="40" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="704" y="119" font-size="13" text-anchor="middle">wejście x spłaszczone do [m, k] w BF16, wagi U8, skale F32</text>
+    <rect x="480" y="158" width="200" height="52" rx="8" fill="#f6f8fa" stroke="#9a6700" stroke-width="2"/>
+    <text x="580" y="180" font-size="13" text-anchor="middle">feature cutlass</text>
+    <text x="580" y="198" font-size="13" text-anchor="middle">i SM ≥ 90?</text>
+    <rect x="728" y="150" width="200" height="68" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="828" y="172" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">fp8_matmul_cutlass</text>
+    <text x="828" y="190" font-size="12" text-anchor="middle" fill="#57606a">SM90: skala .t().contiguous()</text>
+    <text x="828" y="207" font-size="12" text-anchor="middle" fill="#57606a">SM100: skala .t()</text>
+    <rect x="480" y="244" width="200" height="52" rx="8" fill="#f6f8fa" stroke="#cf222e" stroke-width="2"/>
+    <text x="580" y="266" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">fp8_matmul</text>
+    <text x="580" y="284" font-size="12" text-anchor="middle" fill="#cf222e">komentarz: „slower path”</text>
+    <line x1="580" y1="134" x2="580" y2="156" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="680" y1="184" x2="726" y2="184" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="703" y="176" font-size="12" text-anchor="middle" fill="#1a7f37">tak</text>
+    <line x1="580" y1="210" x2="580" y2="242" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="590" y="231" font-size="12" fill="#cf222e">nie</text>
+    <text x="700" y="262" font-size="12" fill="#57606a">Kernele w attention.rs;</text>
+    <text x="700" y="279" font-size="12" fill="#57606a">przed 7567561 binarka z cutlass</text>
+    <text x="700" y="296" font-size="12" fill="#57606a">zawsze wołała CUTLASS.</text>
+
+    <rect x="32" y="352" width="212" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="138" y="371" font-size="12" text-anchor="middle">skala per-tensor →</text>
+    <text x="138" y="388" font-size="12" text-anchor="middle">macierz bloków (34f4e84)</text>
+    <rect x="260" y="352" width="212" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="366" y="371" font-size="12" text-anchor="middle">channel-wise [out, 1] →</text>
+    <text x="366" y="388" font-size="12" text-anchor="middle">blok [1, in] (da73d3a)</text>
+    <rect x="488" y="352" width="212" height="46" rx="8" fill="#f6f8fa" stroke="#9a6700" stroke-width="2"/>
+    <text x="594" y="371" font-size="12" text-anchor="middle">statyczny input_scale (34f4e84)</text>
+    <text x="594" y="388" font-size="12" text-anchor="middle">ModelOpt: „usually amax / 448”</text>
+    <rect x="716" y="352" width="212" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="822" y="371" font-size="12" text-anchor="middle">lm_head kwantyzowany tylko</text>
+    <text x="822" y="388" font-size="12" text-anchor="middle">z natywnymi skalami (da73d3a)</text>
+    <text x="32" y="428" font-size="12" fill="#57606a">README na HEAD (Hopper 80G, decode): Qwen3.5/3.6/3.8 27B BF16 36 → FP8 58 tks/s; Qwen3.5/3.6 MoE 35B BF16 90 → FP8 118 tks/s.</text>
+  </g>
+</svg>

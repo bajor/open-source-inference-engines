@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+<title id="title">T25. FlashInfer z planem attention liczonym na hoście</title>
+<desc id="desc">Host zamienia block tables sekwencji na metadane CSR (indptr, indices, last_len), liczy na CPU plan FlashInfer, a GPU wykonuje kernel według planu. Przy CUDA Graph replay kopiuje metadane do statycznych buforów i liczy plan przed cuGraphLaunch.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<rect width="960" height="440" rx="12" fill="#ffffff"/>
+<g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+<text x="32" y="44" font-size="20" font-weight="600">FlashInfer: plan liczony na CPU, kernel na GPU wykonuje gotowy plan</text>
+<text x="32" y="80" font-size="13" fill="#57606a">CPU (host)</text>
+<text x="760" y="80" font-size="13" fill="#57606a">GPU</text>
+<rect x="32" y="90" width="200" height="110" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="44" y="114" font-size="14" fill="#1f2328">block tables</text>
+<text x="44" y="134" font-size="12" fill="#57606a">A: [7, 2, 9], 10 tokenów</text>
+<text x="44" y="154" font-size="12" fill="#57606a">B: [4], 3 tokeny</text>
+<text x="44" y="174" font-size="12" fill="#57606a">C: [1, 5], 6 tokenów</text>
+<rect x="262" y="90" width="230" height="110" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+<text x="274" y="114" font-size="14" fill="#1f2328">metadane CSR stron</text>
+<text x="274" y="134" font-size="12" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">indptr = [0, 3, 4, 6]</text>
+<text x="274" y="154" font-size="12" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">indices = [7,2,9,4,1,5]</text>
+<text x="274" y="174" font-size="12" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">last_len = [2, 3, 2]</text>
+<rect x="522" y="90" width="210" height="110" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+<text x="534" y="114" font-size="14" fill="#1f2328">decode_plan /</text>
+<text x="534" y="134" font-size="14" fill="#1f2328">prefill_plan</text>
+<text x="534" y="154" font-size="12" fill="#57606a">podział pracy i workspace</text>
+<text x="534" y="174" font-size="12" fill="#57606a">z długości sekwencji</text>
+<rect x="760" y="90" width="168" height="110" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+<text x="772" y="114" font-size="14" fill="#1f2328">FlashInfer run</text>
+<text x="772" y="134" font-size="12" fill="#57606a">czyta paged KV</text>
+<text x="772" y="154" font-size="12" fill="#57606a">według planu</text>
+<line x1="232" y1="145" x2="260" y2="145" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="492" y1="145" x2="520" y2="145" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="732" y1="145" x2="758" y2="145" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="32" y="222" font-size="12" fill="#57606a">Schematycznie: block_size 4; last_len = (len − 1) % block_size + 1. Plan decode liczy się w każdym kroku (ensure_flashinfer_decode_plan).</text>
+<rect x="32" y="240" width="896" height="110" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="48" y="264" font-size="15" font-weight="600">Krok decode przez CUDA Graph (T5): GraphCapturer::replay</text>
+<rect x="48" y="280" width="200" height="36" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="148.0" y="303" font-size="12" text-anchor="middle">copy_ indptr, indices, last_len</text>
+<rect x="270" y="280" width="168" height="36" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="354.0" y="303" font-size="12" text-anchor="middle">dopełnij indptr pustymi</text>
+<rect x="460" y="280" width="168" height="36" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="544.0" y="303" font-size="12" text-anchor="middle">decode_plan na CPU</text>
+<rect x="650" y="280" width="140" height="36" rx="6" fill="#ddf4ff" stroke="#0969da"/><text x="720.0" y="303" font-size="12" text-anchor="middle">cuGraphLaunch</text>
+<line x1="248" y1="298" x2="268" y2="298" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="438" y1="298" x2="458" y2="298" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="628" y1="298" x2="648" y2="298" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="48" y="338" font-size="12" fill="#57606a">do statycznych buforów grafu; dopełnienie dla batcha mniejszego niż graf; plan z use_cuda_graph = true</text>
+<rect x="32" y="364" width="896" height="60" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+<text x="48" y="388" font-size="13">Ograniczenia: tylko CUDA; build_docker.sh włącza FlashInfer od SM80; na HEAD wyłączony przy TurboQuant</text>
+<text x="48" y="408" font-size="13">(w PR #382 przy FP8 KV cache). Commity i PR nie podają pomiarów FlashInfer.</text>
+</g></svg>

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T8. Fused MoE: sortowanie tokenów po ekspertach i grouped GEMM osobno dla prefill i decode</title>
+  <desc id="desc">Stara ścieżka kopiowała identyfikatory ekspertów na hosta i liczyła pętlę GEMM-ów po każdym aktywnym ekspercie. FusedMoe sortuje pary token-ekspert na GPU i liczy całą warstwę dwoma grouped GEMM-ami z fused aktywacją.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Pętla po ekspertach zastąpiona sortem tokenów i dwoma grouped GEMM-ami</text>
+
+    <text x="32" y="84" font-size="15" font-weight="600" fill="#cf222e">Przed: pętla po aktywnych ekspertach (4a335f0, fd1e763)</text>
+    <rect x="32" y="98" width="200" height="66" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="132" y="126" font-size="14" text-anchor="middle">router i top-k</text>
+    <text x="132" y="146" font-size="12" text-anchor="middle" fill="#57606a">na urządzeniu</text>
+    <rect x="248" y="98" width="200" height="66" rx="8" fill="#f6f8fa" stroke="#cf222e" stroke-width="2"/>
+    <text x="348" y="120" font-size="14" text-anchor="middle">id ekspertów na hosta</text>
+    <text x="348" y="138" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">to_vec2, HashSet</text>
+    <text x="348" y="155" font-size="12" text-anchor="middle" fill="#cf222e">synchronizacja z hostem</text>
+    <rect x="464" y="98" width="300" height="66" rx="8" fill="#f6f8fa" stroke="#cf222e" stroke-width="2"/>
+    <text x="614" y="120" font-size="14" text-anchor="middle">dla każdego aktywnego eksperta:</text>
+    <text x="614" y="138" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">index_select → 3 GEMM → index_add</text>
+    <text x="614" y="155" font-size="12" text-anchor="middle" fill="#cf222e">launchy rosną z liczbą ekspertów</text>
+    <rect x="780" y="98" width="148" height="66" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="854" y="136" font-size="14" text-anchor="middle">wynik [M, H]</text>
+    <line x1="232" y1="131" x2="246" y2="131" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="448" y1="131" x2="462" y2="131" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="764" y1="131" x2="778" y2="131" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <text x="32" y="204" font-size="15" font-weight="600" fill="#1a7f37">Od a2e49fa: FusedMoe w layers/moe.rs, bez kopiowania na hosta</text>
+    <rect x="32" y="218" width="160" height="76" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="112" y="242" font-size="13" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">topk_softmax</text>
+    <text x="112" y="261" font-size="12" text-anchor="middle" fill="#57606a">1 kernel, F32</text>
+    <text x="112" y="279" font-size="12" text-anchor="middle" fill="#57606a">ids i wagi [M, topk]</text>
+    <rect x="216" y="218" width="160" height="76" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="296" y="242" font-size="13" text-anchor="middle">sort par (token, k)</text>
+    <text x="296" y="261" font-size="12" text-anchor="middle" fill="#57606a">prefill: ArgSortOp</text>
+    <text x="296" y="279" font-size="12" text-anchor="middle" fill="#57606a">decode: sort_last_dim</text>
+    <rect x="400" y="218" width="160" height="76" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="480" y="242" font-size="13" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">moe_gemm gate_up</text>
+    <text x="480" y="261" font-size="12" text-anchor="middle" fill="#57606a">W [E, 2·I, H]</text>
+    <text x="480" y="279" font-size="12" text-anchor="middle" fill="#57606a">→ [M·topk, 2·I]</text>
+    <rect x="584" y="218" width="160" height="76" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="664" y="242" font-size="13" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">silu_and_mul</text>
+    <text x="664" y="261" font-size="12" text-anchor="middle" fill="#57606a">1 kernel (f847497)</text>
+    <text x="664" y="279" font-size="12" text-anchor="middle" fill="#57606a">→ [M·topk, I]</text>
+    <rect x="768" y="218" width="160" height="76" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="848" y="242" font-size="13" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">moe_gemm down</text>
+    <text x="848" y="261" font-size="12" text-anchor="middle" fill="#57606a">× topk_weights</text>
+    <text x="848" y="279" font-size="12" text-anchor="middle" fill="#57606a">Σ po topk, all_reduce</text>
+    <line x1="192" y1="256" x2="214" y2="256" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="376" y1="256" x2="398" y2="256" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="560" y1="256" x2="582" y2="256" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="744" y1="256" x2="766" y2="256" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="32" y="316" font-size="12" fill="#57606a">Wariant kernela (WMMA w prefillu, inny w decode) wybiera attention.rs po fladze is_prefill (od 8dbff70).</text>
+    <text x="32" y="333" font-size="12" fill="#57606a">Liczba GEMM-ów na warstwę nie zależy od liczby aktywnych ekspertów.</text>
+
+    <text x="32" y="356" font-size="15" font-weight="600" fill="#0969da">Grupowanie par (token, k), schematycznie: M = 3 tokeny, topk = 2</text>
+    <text x="32" y="390" font-size="13">topk_ids spłaszczone (t0, t0, t1, t1, t2, t2)</text>
+    <text x="32" y="430" font-size="13">expert_ids po sorcie rosnącym</text>
+    <text x="32" y="470" font-size="13">token = sorted_token_ids / topk</text>
+    <g font-size="14" text-anchor="middle">
+      <rect x="340" y="372" width="40" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="360" y="391">2</text>
+      <rect x="380" y="372" width="40" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="400" y="391">0</text>
+      <rect x="420" y="372" width="40" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="440" y="391">1</text>
+      <rect x="460" y="372" width="40" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="480" y="391">2</text>
+      <rect x="500" y="372" width="40" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="520" y="391">0</text>
+      <rect x="540" y="372" width="40" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="560" y="391">3</text>
+
+      <rect x="340" y="412" width="80" height="28" fill="#f6f8fa" stroke="#0969da" stroke-width="2"/><text x="360" y="431">0</text><text x="400" y="431">0</text>
+      <rect x="420" y="412" width="40" height="28" fill="#f6f8fa" stroke="#0969da" stroke-width="2"/><text x="440" y="431">1</text>
+      <rect x="460" y="412" width="80" height="28" fill="#f6f8fa" stroke="#0969da" stroke-width="2"/><text x="480" y="431">2</text><text x="520" y="431">2</text>
+      <rect x="540" y="412" width="40" height="28" fill="#f6f8fa" stroke="#0969da" stroke-width="2"/><text x="560" y="431">3</text>
+
+      <rect x="340" y="452" width="40" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="360" y="471">0</text>
+      <rect x="380" y="452" width="40" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="400" y="471">2</text>
+      <rect x="420" y="452" width="40" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="440" y="471">1</text>
+      <rect x="460" y="452" width="40" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="480" y="471">0</text>
+      <rect x="500" y="452" width="40" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="520" y="471">1</text>
+      <rect x="540" y="452" width="40" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="560" y="471">2</text>
+    </g>
+    <text x="612" y="410" font-size="13">Niebieskie ramki: pary jednego eksperta</text>
+    <text x="612" y="428" font-size="13">sąsiadują po sorcie, więc grouped GEMM</text>
+    <text x="612" y="446" font-size="13">dostaje ciągłe grupy tokenów na eksperta.</text>
+
+    <rect x="32" y="496" width="896" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="517" font-size="13">Pomiary: commity fused MoE ich nie podają.</text>
+    <text x="48" y="537" font-size="13">PR #124 dotyczy starej pętli: HashSet zamiast bincount, decode 22 → 34 tokens/s (DeepSeek-V2-Chat).</text>
+  </g>
+</svg>

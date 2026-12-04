@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T6. Automatic prefix caching z łańcuchem hashy bloków i eviction LRU</title>
+  <desc id="desc">Zakończony request wstawia pełne bloki KV do cache pod hashami łańcuchowymi. Kolejny request dopasowuje hashe od początku do pierwszego braku, współdzieli trafione bloki z licznikiem referencji i liczy prefill tylko dla reszty.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wspólny prefiks liczony raz: hash łańcuchowy pełnych bloków KV</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Jednostka: pełny blok KV cache (block_size 64 na CUDA, 32 na Metal i CPU); klucz: u64 z DefaultHasher(parent_hash, tokeny bloku)</text>
+
+    <text x="32" y="104" font-size="15" font-weight="600">1. Request A kończy się: pełne bloki trafiają do cache (cache_sequence)</text>
+    <rect x="32" y="116" width="170" height="36" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="117" y="139" font-size="13" text-anchor="middle">blok 0</text>
+    <rect x="218" y="116" width="170" height="36" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="303" y="139" font-size="13" text-anchor="middle">blok 1</text>
+    <rect x="404" y="116" width="170" height="36" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="489" y="139" font-size="13" text-anchor="middle">blok 2</text>
+    <rect x="590" y="116" width="120" height="36" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="5 4"/>
+    <text x="650" y="139" font-size="13" text-anchor="middle" fill="#57606a">reszta</text>
+    <text x="726" y="132" font-size="12" fill="#57606a">niepełny blok</text>
+    <text x="726" y="148" font-size="12" fill="#57606a">nie trafia do cache</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">
+      <text x="117" y="178" text-anchor="middle">h0 = H(0, b0)</text>
+      <text x="303" y="178" text-anchor="middle">h1 = H(h0, b1)</text>
+      <text x="489" y="178" text-anchor="middle">h2 = H(h1, b2)</text>
+    </g>
+    <line x1="174" y1="174" x2="244" y2="174" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="362" y1="174" x2="430" y2="174" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="32" y="204" font-size="12" fill="#57606a">b0, b1, b2: tokeny bloku. Hash bloku i zależy od całego prefiksu 0..i, jak w automatic prefix caching vLLM; przy trafieniu tokeny nie są porównywane.</text>
+
+    <text x="32" y="240" font-size="15" font-weight="600">2. PrefixCache: drzewo prefiksów adresowane hashami</text>
+    <rect x="32" y="262" width="150" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="107" y="282" font-size="13" text-anchor="middle">h0 → blok fiz. 7</text>
+    <text x="107" y="300" font-size="12" text-anchor="middle" fill="#57606a">children 1</text>
+    <rect x="222" y="262" width="150" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="297" y="282" font-size="13" text-anchor="middle">h1 → blok fiz. 3</text>
+    <text x="297" y="300" font-size="12" text-anchor="middle" fill="#57606a">children 2</text>
+    <rect x="412" y="252" width="176" height="44" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="500" y="270" font-size="13" text-anchor="middle">h2 → blok fiz. 12</text>
+    <text x="500" y="287" font-size="12" text-anchor="middle" fill="#57606a">liść, z requestu A</text>
+    <rect x="412" y="310" width="176" height="44" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="500" y="328" font-size="13" text-anchor="middle">h2′ → blok fiz. 5</text>
+    <text x="500" y="345" font-size="12" text-anchor="middle" fill="#57606a">liść, z innego requestu</text>
+    <line x1="182" y1="286" x2="220" y2="286" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="372" y1="280" x2="410" y2="274" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="372" y1="294" x2="410" y2="328" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="32" y="336" font-size="12" fill="#9a6700">żółte: kandydaci do eviction</text>
+    <text x="32" y="352" font-size="12" fill="#9a6700">(tylko liście, kolejność LRU)</text>
+
+    <rect x="612" y="248" width="316" height="118" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <text x="626" y="270">entries: HashMap&lt;u64, PrefixEntry&gt;</text>
+      <text x="626" y="288">PrefixEntry { parent, block,</text>
+      <text x="626" y="304">  children, access_id }</text>
+    </g>
+    <text x="626" y="324" font-size="12">insert: refcount += 1 (referencja cache)</text>
+    <text x="626" y="341" font-size="12">eviction: liść z początku kolejki leaf_lru</text>
+    <text x="626" y="358" font-size="12">blok wraca do puli dopiero przy refcount == 0</text>
+
+    <text x="32" y="400" font-size="15" font-weight="600">3. Request B: dopasowanie od początku do pierwszego braku (match_prefix)</text>
+    <rect x="32" y="412" width="170" height="36" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="117" y="435" font-size="13" text-anchor="middle">blok 0: trafienie h0</text>
+    <rect x="218" y="412" width="170" height="36" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="303" y="435" font-size="13" text-anchor="middle">blok 1: trafienie h1</text>
+    <rect x="404" y="412" width="170" height="36" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="489" y="435" font-size="13" text-anchor="middle">blok 2: brak, stop</text>
+    <rect x="590" y="412" width="120" height="36" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="5 4"/>
+    <text x="650" y="435" font-size="13" text-anchor="middle" fill="#57606a">reszta</text>
+
+    <text x="32" y="497" font-size="13">block table B:</text>
+    <rect x="134" y="476" width="70" height="32" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="169" y="497" font-size="13" text-anchor="middle">7</text>
+    <rect x="210" y="476" width="70" height="32" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="245" y="497" font-size="13" text-anchor="middle">3</text>
+    <rect x="286" y="476" width="70" height="32" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="321" y="497" font-size="13" text-anchor="middle">nowy</text>
+    <rect x="362" y="476" width="70" height="32" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="397" y="497" font-size="13" text-anchor="middle">nowy</text>
+    <text x="134" y="528" font-size="12" fill="#1a7f37">zielone: współdzielone, refcount += 1</text>
+    <text x="134" y="545" font-size="12" fill="#0969da">niebieskie: z gpu_allocator</text>
+    <text x="460" y="490" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">num_cached_tokens = 2 × block_size</text>
+    <text x="460" y="510" font-size="13">prefill liczy tylko blok 2 i resztę; attention czyta</text>
+    <text x="460" y="528" font-size="13">bloki 7 i 3 przez block tables</text>
+
+    <text x="32" y="580" font-size="12" fill="#57606a">Cały prompt w cache i długość podzielna przez block_size: używany jest o jeden blok mniej, żeby prefill dał logity.</text>
+  </g>
+</svg>

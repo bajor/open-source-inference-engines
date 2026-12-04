@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+<title id="title">T31. Causal mask liczona kernelem na urządzeniu</title>
+<desc id="desc">Do PR #322 maska L na L powstawała w pętli na CPU i była kopiowana na GPU. Od PR #323 tensor zer na urządzeniu wypełnia kernel causal_mask z attention.rs. Z fused attention, czyli w każdym buildzie CUDA na HEAD, maski nie ma, bo maskuje kernel.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<rect width="960" height="420" rx="12" fill="#ffffff"/>
+<g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+<text x="32" y="44" font-size="20" font-weight="600">Maska causal powstaje na urządzeniu albo wcale</text>
+<text x="32" y="80" font-size="15" font-weight="600" fill="#cf222e">Do PR #323 (2025-10-16): maska z CPU, w PR #322 równolegle przez rayon</text>
+<rect x="32" y="92" width="210" height="54" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="137.0" y="115" font-size="13" text-anchor="middle">pętla na CPU</text>
+<text x="137.0" y="134" font-size="12" text-anchor="middle" fill="#57606a">Vec&lt;f32&gt; L × L</text>
+<line x1="242" y1="119" x2="266" y2="119" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="268" y="92" width="200" height="54" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+<text x="368.0" y="115" font-size="13" text-anchor="middle">kopia host → GPU</text>
+<text x="368.0" y="134" font-size="12" text-anchor="middle" fill="#57606a">co prefill, każda sekwencja</text>
+<line x1="468" y1="119" x2="492" y2="119" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="494" y="92" width="180" height="54" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="584.0" y="115" font-size="13" text-anchor="middle">attention z maską</text>
+<text x="584.0" y="134" font-size="12" text-anchor="middle" fill="#57606a">matmul + mask + softmax</text>
+<text x="32" y="176" font-size="15" font-weight="600" fill="#1a7f37">PR #323 i #325: kernel z attention.rs</text>
+<rect x="32" y="188" width="210" height="54" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="137.0" y="211" font-size="13" text-anchor="middle">Tensor::zeros((L, L))</text>
+<text x="137.0" y="230" font-size="12" text-anchor="middle" fill="#57606a">na urządzeniu</text>
+<line x1="242" y1="215" x2="266" y2="215" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="268" y="188" width="200" height="54" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+<text x="368.0" y="211" font-size="13" text-anchor="middle">causal_mask(&amp;mask, okno)</text>
+<text x="368.0" y="230" font-size="12" text-anchor="middle" fill="#57606a">wypełnia w miejscu</text>
+<line x1="468" y1="215" x2="492" y2="215" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="494" y="188" width="180" height="54" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="584.0" y="211" font-size="13" text-anchor="middle">attention z maską</text>
+<text x="584.0" y="230" font-size="12" text-anchor="middle" fill="#57606a">Metal i CPU na HEAD</text>
+<text x="32" y="272" font-size="15" font-weight="600" fill="#1a7f37">Feature flash, flashattn lub flashinfer (na HEAD każdy build CUDA)</text>
+<rect x="32" y="284" width="210" height="54" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="137.0" y="307" font-size="13" text-anchor="middle">get_attention_causal_mask</text>
+<text x="137.0" y="326" font-size="12" text-anchor="middle" fill="#57606a">zwraca None</text>
+<line x1="242" y1="311" x2="266" y2="311" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="268" y="284" width="406" height="54" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+<text x="471.0" y="307" font-size="13" text-anchor="middle">fused kernel attention maskuje sam</text>
+<text x="471.0" y="326" font-size="12" text-anchor="middle" fill="#57606a">bez tensora L × L w pamięci</text>
+<text x="724" y="80" font-size="13" font-weight="600">Maska dla L = 6</text>
+<rect x="724" y="96" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="737.0" y="113" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="750" y="96" width="26" height="26" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="763.0" y="113" font-size="12" text-anchor="middle" fill="#cf222e">−∞</text>
+<rect x="776" y="96" width="26" height="26" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="789.0" y="113" font-size="12" text-anchor="middle" fill="#cf222e">−∞</text>
+<rect x="802" y="96" width="26" height="26" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="815.0" y="113" font-size="12" text-anchor="middle" fill="#cf222e">−∞</text>
+<rect x="828" y="96" width="26" height="26" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="841.0" y="113" font-size="12" text-anchor="middle" fill="#cf222e">−∞</text>
+<rect x="854" y="96" width="26" height="26" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="867.0" y="113" font-size="12" text-anchor="middle" fill="#cf222e">−∞</text>
+<rect x="724" y="122" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="737.0" y="139" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="750" y="122" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="763.0" y="139" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="776" y="122" width="26" height="26" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="789.0" y="139" font-size="12" text-anchor="middle" fill="#cf222e">−∞</text>
+<rect x="802" y="122" width="26" height="26" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="815.0" y="139" font-size="12" text-anchor="middle" fill="#cf222e">−∞</text>
+<rect x="828" y="122" width="26" height="26" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="841.0" y="139" font-size="12" text-anchor="middle" fill="#cf222e">−∞</text>
+<rect x="854" y="122" width="26" height="26" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="867.0" y="139" font-size="12" text-anchor="middle" fill="#cf222e">−∞</text>
+<rect x="724" y="148" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="737.0" y="165" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="750" y="148" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="763.0" y="165" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="776" y="148" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="789.0" y="165" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="802" y="148" width="26" height="26" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="815.0" y="165" font-size="12" text-anchor="middle" fill="#cf222e">−∞</text>
+<rect x="828" y="148" width="26" height="26" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="841.0" y="165" font-size="12" text-anchor="middle" fill="#cf222e">−∞</text>
+<rect x="854" y="148" width="26" height="26" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="867.0" y="165" font-size="12" text-anchor="middle" fill="#cf222e">−∞</text>
+<rect x="724" y="174" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="737.0" y="191" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="750" y="174" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="763.0" y="191" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="776" y="174" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="789.0" y="191" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="802" y="174" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="815.0" y="191" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="828" y="174" width="26" height="26" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="841.0" y="191" font-size="12" text-anchor="middle" fill="#cf222e">−∞</text>
+<rect x="854" y="174" width="26" height="26" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="867.0" y="191" font-size="12" text-anchor="middle" fill="#cf222e">−∞</text>
+<rect x="724" y="200" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="737.0" y="217" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="750" y="200" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="763.0" y="217" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="776" y="200" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="789.0" y="217" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="802" y="200" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="815.0" y="217" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="828" y="200" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="841.0" y="217" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="854" y="200" width="26" height="26" fill="#ffebe9" stroke="#d0d7de"/>
+<text x="867.0" y="217" font-size="12" text-anchor="middle" fill="#cf222e">−∞</text>
+<rect x="724" y="226" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="737.0" y="243" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="750" y="226" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="763.0" y="243" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="776" y="226" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="789.0" y="243" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="802" y="226" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="815.0" y="243" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="828" y="226" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="841.0" y="243" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<rect x="854" y="226" width="26" height="26" fill="#ffffff" stroke="#d0d7de"/>
+<text x="867.0" y="243" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+<text x="724" y="274" font-size="12" fill="#57606a">−∞ dla j &gt; i; z oknem także</text>
+<text x="724" y="292" font-size="12" fill="#57606a">dla j + window &lt; i</text>
+<rect x="32" y="354" width="896" height="46" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+<text x="48" y="382" font-size="13">Przy chunku prefillu 8 192 tokeny maska ma 67 108 864 elementów na sekwencję. Commity i PR nie podają pomiarów.</text>
+</g></svg>

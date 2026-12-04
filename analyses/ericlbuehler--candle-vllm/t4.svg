@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+<title id="title">T4. Flash attention w prefill i decode na stronicowanym KV cache</title>
+<desc id="desc">Przed PR #184 prefill liczył attention czterema operacjami z macierzą L na L w pamięci GPU, a decode kernelem vLLM na osobnym układzie KV. Na HEAD prefill i decode idą przez kernele flash z attention.rs, które czytają ten sam stronicowany KV cache przez block tables. Na dole oś czasu zmian od 2025-06 do 2026-07.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<rect width="960" height="580" rx="12" fill="#ffffff"/>
+<g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+<text x="32" y="44" font-size="20" font-weight="600">Flash attention: bez macierzy L × L, prefill i decode na jednym paged cache</text>
+<rect x="32" y="62" width="896" height="182" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="48" y="86" font-size="15" font-weight="600" fill="#cf222e">Przed PR #184 (do 2025-06): prefill bez flash, decode kernelem vLLM</text>
+<text x="48" y="124" font-size="13" font-weight="600">prefill</text>
+<rect x="130" y="100" width="170" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="215.0" y="119.0" font-size="13" text-anchor="middle">Q · Kᵀ</text>
+<text x="215.0" y="136.0" font-size="12" text-anchor="middle" fill="#57606a">matmul</text>
+<rect x="330" y="100" width="170" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="415.0" y="119.0" font-size="13" text-anchor="middle">× scale + maska</text>
+<text x="415.0" y="136.0" font-size="12" text-anchor="middle" fill="#57606a">maska L × L z CPU</text>
+<rect x="530" y="100" width="170" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="615.0" y="119.0" font-size="13" text-anchor="middle">softmax</text>
+<text x="615.0" y="136.0" font-size="12" text-anchor="middle" fill="#57606a">w F32</text>
+<rect x="730" y="100" width="170" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="815.0" y="119.0" font-size="13" text-anchor="middle">· V</text>
+<text x="815.0" y="136.0" font-size="12" text-anchor="middle" fill="#57606a">matmul</text>
+<line x1="300" y1="122" x2="328" y2="122" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="500" y1="122" x2="528" y2="122" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="700" y1="122" x2="728" y2="122" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="130" y="166" font-size="12" fill="#cf222e">pośrednia macierz heads × L × L w pamięci GPU, osobny kernel na każdy krok</text>
+<text x="48" y="204" font-size="13" font-weight="600">decode</text>
+<rect x="130" y="182" width="370" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="315.0" y="201.0" font-size="13" text-anchor="middle">paged attention z vLLM (v1 lub v2)</text>
+<text x="315.0" y="218.0" font-size="12" text-anchor="middle" fill="#57606a">cache czytany tylko w decode</text>
+<rect x="530" y="182" width="370" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="715.0" y="201.0" font-size="13" text-anchor="middle">układ K jak w vLLM</text>
+<text x="715.0" y="218.0" font-size="12" text-anchor="middle" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[blocks, kv_heads, head/x, block, x]</text>
+<rect x="32" y="258" width="896" height="170" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="48" y="282" font-size="15" font-weight="600" fill="#1a7f37">Na HEAD (b1055eca63de): kernele flash z attention.rs</text>
+<text x="48" y="322" font-size="13" font-weight="600">prefill</text>
+<rect x="130" y="298" width="370" height="44" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+<text x="315.0" y="317.0" font-size="13" text-anchor="middle">flash varlen</text>
+<text x="315.0" y="334.0" font-size="12" text-anchor="middle" fill="#57606a">softmax kafelkami on-chip, maska w kernelu</text>
+<text x="48" y="386" font-size="13" font-weight="600">decode</text>
+<rect x="130" y="362" width="370" height="44" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+<text x="315.0" y="381.0" font-size="13" text-anchor="middle">flash decoding</text>
+<text x="315.0" y="398.0" font-size="12" text-anchor="middle" fill="#57606a">jeden token na sekwencję</text>
+<rect x="590" y="298" width="310" height="108" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+<text x="745" y="324" font-size="13" text-anchor="middle">paged KV cache, ten sam układ K i V</text>
+<text x="745" y="346" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[num_blocks, block_size,</text>
+<text x="745" y="362" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">kv_heads, head_dim]</text>
+<text x="745" y="388" font-size="12" text-anchor="middle" fill="#57606a">wcześniejsze chunki i prefiks też stąd</text>
+<line x1="588" y1="320" x2="503" y2="320" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="588" y1="384" x2="503" y2="384" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="545" y="312" font-size="12" text-anchor="middle" fill="#57606a">block_tables</text>
+<text x="545" y="376" font-size="12" text-anchor="middle" fill="#57606a">block_tables</text>
+<text x="32" y="462" font-size="15" font-weight="600">Kolejne kroki</text>
+<line x1="48" y1="488" x2="912" y2="488" stroke="#d0d7de" stroke-width="3"/>
+<g font-size="12" text-anchor="middle">
+<circle cx="100" cy="488" r="7" fill="#0969da"/>
+<text x="100" y="516" font-weight="600">2025-06, #184</text><text x="100" y="534" fill="#57606a">flash w prefillu</text><text x="100" y="550" fill="#57606a">z repeat_kv</text>
+<circle cx="250" cy="488" r="7" fill="#0969da"/>
+<text x="250" y="516" font-weight="600">2025-09, #300</text><text x="250" y="534" fill="#57606a">varlen</text><text x="250" y="550" fill="#57606a">w attention.rs</text>
+<circle cx="400" cy="488" r="7" fill="#0969da"/>
+<text x="400" y="516" font-weight="600">2025-11, #336</text><text x="400" y="534" fill="#57606a">flash decoding,</text><text x="400" y="550" fill="#57606a">prefill czyta cache</text>
+<circle cx="550" cy="488" r="7" fill="#0969da"/>
+<text x="550" y="516" font-weight="600">2026-03, #380</text><text x="550" y="534" fill="#57606a">jeden feature</text><text x="550" y="550" fill="#57606a">flashattn</text>
+<circle cx="700" cy="488" r="7" fill="#0969da"/>
+<text x="700" y="516" font-weight="600">2026-05, #425</text><text x="700" y="534" fill="#57606a">natywny flash</text><text x="700" y="550" fill="#57606a">w każdym buildzie CUDA</text>
+<circle cx="850" cy="488" r="7" fill="#0969da"/>
+<text x="850" y="516" font-weight="600">2026-07, #442</text><text x="850" y="534" fill="#57606a">metal-flash</text><text x="850" y="550" fill="#57606a">w buildzie Metal</text>
+</g>
+</g></svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 490" width="960" height="490" role="img" aria-labelledby="title desc">
+  <title id="title">T13. MXFP4 i NVFP4 ze złączonym GEMM gate i up</title>
+  <desc id="desc">Formaty MXFP4 i NVFP4 trzymają dwie wartości FP4 w bajcie ze skalą na blok 32 lub 16. Złączenie gate i up przeszło od jednej skali globalnej, przez dwa osobne GEMM-y, do jednego GEMM-u ze skalą globalną na każdą połowę wierszy, bez rekwantyzacji wag.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="490" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Gate i up NVFP4 w jednym GEMM bez rekwantyzacji wag</text>
+
+    <rect x="32" y="64" width="440" height="72" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="86" font-size="14" font-weight="600">MXFP4 (LnMxfp4)</text>
+    <text x="48" y="106" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">blocks [out, in/2] U8: 2 wartości FP4 na bajt</text>
+    <text x="48" y="124" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">scales [out, in/32] U8: blok 32</text>
+    <rect x="488" y="64" width="440" height="72" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="504" y="86" font-size="14" font-weight="600">NVFP4 (LnNvfp4)</text>
+    <text x="504" y="106" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">blocks [out, in/2] U8, scales [out, in/16] E4M3</text>
+    <text x="504" y="124" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">+ global_scale f32 na cały tensor</text>
+
+    <text x="32" y="168" font-size="15" font-weight="600" fill="#0969da">Gate i up w historii commitów</text>
+    <rect x="32" y="180" width="280" height="68" rx="8" fill="#f6f8fa" stroke="#cf222e" stroke-width="2"/>
+    <text x="172" y="201" font-size="13" text-anchor="middle">783f735: gate i up sklejone (MoE)</text>
+    <text x="172" y="220" font-size="12" text-anchor="middle" fill="#57606a">jedna skala globalna dla obu:</text>
+    <text x="172" y="237" font-size="12" text-anchor="middle" fill="#cf222e">„using gate scale”</text>
+    <rect x="340" y="180" width="280" height="68" rx="8" fill="#f6f8fa" stroke="#9a6700" stroke-width="2"/>
+    <text x="480" y="201" font-size="13" text-anchor="middle">4bbb809: Separate { gate, up }</text>
+    <text x="480" y="220" font-size="12" text-anchor="middle" fill="#57606a">dwa GEMM-y, każdy ze swoją skalą</text>
+    <text x="480" y="237" font-size="12" text-anchor="middle" fill="#9a6700">poprawna precyzja, 2 launche</text>
+    <rect x="648" y="180" width="280" height="68" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="788" y="201" font-size="13" text-anchor="middle">b21eddf: jeden GEMM</text>
+    <text x="788" y="220" font-size="12" text-anchor="middle" fill="#57606a">row_scales [2n], half_scales [E, 2]</text>
+    <text x="788" y="237" font-size="12" text-anchor="middle" fill="#1a7f37">„No re-quantization”</text>
+    <line x1="312" y1="214" x2="338" y2="214" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="620" y1="214" x2="646" y2="214" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <text x="32" y="284" font-size="15" font-weight="600" fill="#1a7f37">Złączona projekcja w gęstym MLP (merge_nvfp4_gate_up)</text>
+    <rect x="48" y="298" width="300" height="56" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="198" y="321" font-size="13" text-anchor="middle">gate: n wierszy FP4</text>
+    <text x="198" y="340" font-size="12" text-anchor="middle" fill="#57606a">bloki i skale E4M3 bez zmian</text>
+    <rect x="48" y="354" width="300" height="56" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="198" y="377" font-size="13" text-anchor="middle">up: n wierszy FP4</text>
+    <text x="198" y="396" font-size="12" text-anchor="middle" fill="#57606a">bloki i skale E4M3 bez zmian</text>
+    <rect x="356" y="298" width="96" height="56" fill="#f6f8fa" stroke="#0969da" stroke-width="2"/>
+    <text x="404" y="331" font-size="12" text-anchor="middle">gate_gscale</text>
+    <rect x="356" y="354" width="96" height="56" fill="#f6f8fa" stroke="#0969da" stroke-width="2"/>
+    <text x="404" y="387" font-size="12" text-anchor="middle">up_gscale</text>
+    <text x="404" y="428" font-size="12" text-anchor="middle" fill="#0969da">row_scales</text>
+    <rect x="496" y="326" width="236" height="56" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <text x="614" y="349" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">nvfp4_matmul(...,</text>
+    <text x="614" y="366" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Some(&amp;row_scales))</text>
+    <rect x="760" y="326" width="168" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="844" y="349" font-size="13" text-anchor="middle">[m, 2n] → narrow</text>
+    <text x="844" y="366" font-size="12" text-anchor="middle" fill="#57606a">gate i up</text>
+    <line x1="452" y1="354" x2="494" y2="354" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="732" y1="354" x2="758" y2="354" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="32" y="462" font-size="12" fill="#57606a">Commity i PR nie podają pomiarów. XINFER_DISABLE_NVFP4_GATEUP_MERGE wymusza dwa GEMM-y jako punkt odniesienia precyzji.</text>
+  </g>
+</svg>

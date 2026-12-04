@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T7. Chunked prefill</title>
+  <desc id="desc">Bez chunked prefill prompt 40 636 tokenów idzie przez model w jednym kroku i aktywacje obejmują cały prompt. Z chunked prefill pięć kroków po najwyżej 8192 tokeny zapisuje K/V do stronicowanego cache, a każdy kolejny krok czyta K/V wcześniejszych.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Chunked prefill: pamięć aktywacji zależy od chunka, nie od promptu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Długości tokenów w skali (log z PR #261); wysokości pasków aktywacji schematycznie</text>
+
+    <text x="40" y="100" font-size="15" font-weight="600" fill="#cf222e">Bez chunked prefill: jeden forward na cały prompt</text>
+    <rect x="40" y="112" width="880" height="32" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="480" y="133" font-size="13" text-anchor="middle">40 636 tokenów promptu w jednym kroku</text>
+    <rect x="40" y="150" width="880" height="26" rx="6" fill="#cf222e" fill-opacity="0.18" stroke="#cf222e"/>
+    <text x="480" y="168" font-size="12" text-anchor="middle">aktywacje kroku (hidden, MLP i MoE, przy naiwnej attention także score) obejmują 40 636 tokenów</text>
+
+    <text x="40" y="214" font-size="15" font-weight="600" fill="#1a7f37">Z chunked prefill: pięć forwardów po najwyżej 8192 tokeny</text>
+    <rect x="40" y="226" width="177" height="32" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="128" y="247" font-size="13" text-anchor="middle">krok 1: 8192</text>
+    <rect x="217" y="226" width="177" height="32" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="305" y="247" font-size="13" text-anchor="middle">krok 2: 8192</text>
+    <rect x="394" y="226" width="177" height="32" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="482" y="247" font-size="13" text-anchor="middle">krok 3: 8192</text>
+    <rect x="571" y="226" width="177" height="32" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="659" y="247" font-size="13" text-anchor="middle">krok 4: 8192</text>
+    <rect x="748" y="226" width="172" height="32" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="834" y="247" font-size="13" text-anchor="middle">krok 5: 7868</text>
+
+    <rect x="46" y="264" width="165" height="22" rx="5" fill="#1a7f37" fill-opacity="0.15" stroke="#1a7f37"/>
+    <text x="128" y="279" font-size="12" text-anchor="middle">aktywacje ≤ 8192</text>
+    <rect x="223" y="264" width="165" height="22" rx="5" fill="#1a7f37" fill-opacity="0.15" stroke="#1a7f37"/>
+    <text x="305" y="279" font-size="12" text-anchor="middle">aktywacje ≤ 8192</text>
+    <rect x="400" y="264" width="165" height="22" rx="5" fill="#1a7f37" fill-opacity="0.15" stroke="#1a7f37"/>
+    <text x="482" y="279" font-size="12" text-anchor="middle">aktywacje ≤ 8192</text>
+    <rect x="577" y="264" width="165" height="22" rx="5" fill="#1a7f37" fill-opacity="0.15" stroke="#1a7f37"/>
+    <text x="659" y="279" font-size="12" text-anchor="middle">aktywacje ≤ 8192</text>
+    <rect x="754" y="264" width="160" height="22" rx="5" fill="#1a7f37" fill-opacity="0.15" stroke="#1a7f37"/>
+    <text x="834" y="279" font-size="12" text-anchor="middle">aktywacje ≤ 8192</text>
+
+    <line x1="128" y1="288" x2="128" y2="324" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="305" y1="288" x2="305" y2="324" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="482" y1="288" x2="482" y2="324" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="659" y1="288" x2="659" y2="324" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="834" y1="288" x2="834" y2="324" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="136" y="312" font-size="12" fill="#57606a">zapis K/V chunka</text>
+
+    <rect x="40" y="326" width="880" height="36" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="480" y="349" font-size="13" text-anchor="middle">stronicowany KV cache: po kroku k leży w nim K/V tokenów 0 .. num_cached_tokens</text>
+
+    <text x="40" y="392" font-size="13">Krok k czyta K/V kroków 1 .. k−1 przez block tables: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">seqlen_k = num_cached_tokens + num_tokens</tspan></text>
+    <text x="40" y="412" font-size="13">(na CUDA od #336, na Metal od #443). Między krokami sekwencja ma status Pending; logity tylko po kroku 5.</text>
+
+    <rect x="40" y="430" width="880" height="70" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="56" y="452" font-size="12">PR #261, 2 × NVIDIA A100-PCIE-40GB, Qwen3-30B-A3B-Instruct-2507, ISQ q4k: prefill 40 636 tokenów, 628,57 tokens/s;</text>
+    <text x="56" y="470" font-size="12">nvidia-smi w trakcie prefill: 18 793 MiB i 13 843 MiB z 40 960 MiB (z wagami i pulą KV). Brak przebiegu bez chunkingu.</text>
+    <text x="56" y="488" font-size="12" fill="#57606a">PR: „from over 12 GB to less than 2 GB for 32K-token inputs” (bez podanego modelu i sprzętu).</text>
+  </g>
+</svg>
