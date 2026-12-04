@@ -7,3 +7,185 @@ name = "Nano-vLLM"
 repo = "GeeeekExplorer/nano-vllm"
 license = "MIT"
 description = "vLLM-style engine written from scratch in about 1,200 lines of Python, with prefix caching, tensor parallelism and CUDA graphs."
+
+[[engine]]
+name = "calm"
+repo = "zeux/calm"
+license = "MIT"
+description = "Archived minimal, dependency-free implementation of CUDA/Metal language model inference aimed at single-GPU, single-batch utilization for experimentation and prototyping."
+
+[[engine]]
+name = "deepseek.cpp"
+repo = "andrewkchan/deepseek.cpp"
+license = "MIT"
+description = "CPU-only C++ inference implementation for the DeepSeek model family, kept small and hackable for learning."
+
+[[engine]]
+name = "DistServe"
+repo = "LLMServe/DistServe"
+license = "Apache-2.0"
+description = "Research LLM serving system that disaggregates prefill and decoding onto separate GPUs and handles KV-cache transfer, using the SwiftTransformer C++ library as backend."
+
+[[engine]]
+name = "flex-nano-vllm"
+repo = "changjonathanc/flex-nano-vllm"
+license = "MIT"
+description = "Minimal vLLM-style inference engine for Gemma 2 built only on FlexAttention, with no flash-attn dependency or custom Triton kernel."
+
+[[engine]]
+name = "FlexFlow Serve"
+repo = "flexflow/flexflow-serve"
+license = "Apache-2.0"
+description = "Open-source compiler and distributed system for LLM serving, covering single-node multi-GPU and multi-node multi-GPU inference."
+notable_because = "Requested by the catalog owner."
+
+[[engine]]
+name = "gpt-fast"
+repo = "meta-pytorch/gpt-fast"
+license = "BSD-3-Clause"
+description = "PyTorch-native text generation for LLaMA-family and Mixtral models in under 1000 lines of Python, with int8/int4 quantization, speculative decoding and tensor parallelism."
+
+[[engine]]
+name = "Jev Visual"
+repo = "hr98w/jev-visual"
+license = "MIT"
+description = "Small runnable project for learning vision-language model inference on Apple Silicon, scoring candidate answers about an image with Qwen3.5-0.8B on MLX."
+
+[[engine]]
+name = "KuiperInfer"
+repo = "zjhellofss/KuiperInfer"
+license = "MIT"
+description = "Open course project that builds a C++ inference framework from scratch, with CPU and CUDA backends for Llama and Qwen2.5 and CNN models such as ResNet, UNet and YOLOv5."
+
+[[engine]]
+name = "layer"
+repo = "cloudkj/layer"
+license = "MIT"
+description = "Command-line program that runs neural network inference Unix-style, with each layer type a subcommand and numeric text streams chained through pipes."
+
+[[engine]]
+name = "llama2.c"
+repo = "karpathy/llama2.c"
+license = "MIT"
+description = "Educational single-file C program of about 700 lines that runs Llama 2 architecture models, from small TinyStories checkpoints to fp32 Meta Llama 2 models."
+
+[[engine]]
+name = "llama2.mojo"
+repo = "tairov/llama2.mojo"
+license = "MIT"
+description = "Pure Mojo port of llama2.c that runs small Llama 2 models such as the stories checkpoints and TinyLlama 1.1B on CPU."
+
+[[engine]]
+name = "Llama3.java"
+repo = "mukel/llama3.java"
+license = "MIT"
+description = "Single-file Java implementation of Llama 3, 3.1 and 3.2 inference with a GGUF parser and no dependencies, intended for education and JVM compiler tuning."
+
+[[engine]]
+name = "llm.asm"
+repo = "alesha-pro/llm.asm"
+license = "MIT"
+description = "Qwen3 inference engines written in x86-64 assembly, from a small static ELF to a bare-metal GPU engine and UEFI OS, with zero libc dependencies."
+
+[[engine]]
+name = "lm.rs"
+repo = "samuel-vitorino/lm.rs"
+license = "MIT"
+description = "Minimal Rust implementation for running language models on the CPU, including Llama 3.2 and the Phi-3.5 mini and vision models."
+
+[[engine]]
+name = "LoongServe"
+repo = "LoongServe/LoongServe"
+license = "Apache-2.0"
+description = "Research implementation of LoongServe, which serves long-context LLMs using elastic sequence parallelism."
+notable_because = "Requested by the catalog owner."
+
+[[engine]]
+name = "Mini-SGLang"
+repo = "sgl-project/mini-sglang"
+license = "MIT"
+description = "Compact Python implementation of SGLang, about 5,000 lines, built to explain LLM serving with radix cache and chunked prefill."
+
+[[engine]]
+name = "Mirage Persistent Kernel"
+repo = "mirage-project/mirage"
+license = "Apache-2.0"
+description = "Compiler and runtime that transforms multi-GPU LLM inference into a single fused megakernel."
+
+[[engine]]
+name = "PainlessInferenceAcceleration"
+repo = "alipay/PainlessInferenceAcceleration"
+license = "MIT"
+description = "Toolkit with the FLOOD pipeline-parallel inference framework and the LOOKAHEAD trie-cache speculative decoding framework for LLMs."
+
+[[engine]]
+name = "Punica"
+repo = "punica-ai/punica"
+license = "Apache-2.0"
+description = "Research system for serving many LoRA-finetuned LLMs on one shared pretrained model using a segmented gather matrix-vector CUDA kernel; the repository is archived."
+
+[[engine]]
+name = "qwen600.cu"
+repo = "yassa9/qwen600"
+license = "MIT"
+description = "Educational static single-batch CUDA inference engine for the Qwen3-0.6B instruct model in bf16."
+
+[[engine]]
+name = "RedKnot"
+repo = "rednote-machine-learning/RedKnot"
+license = "Apache-2.0"
+description = "Research project on long-context LLM serving with head-aware KV reuse, with development branches built on DeepInfer, SGLang and vLLM."
+
+[[engine]]
+name = "Resin"
+repo = "ekzhang/resin"
+license = "Apache-2.0"
+description = "Experimental library of building blocks for LLM inference engines: a Rust scheduler, KV cache and metrics server paired with Python runners holding model-specific kernels."
+
+[[engine]]
+name = "Sarathi-Serve"
+repo = "microsoft/sarathi-serve"
+license = "Apache-2.0"
+description = "LLM serving framework from an OSDI 2024 paper, tested on H100 and A100 GPUs."
+
+[[engine]]
+name = "ShadowKV"
+repo = "ByteDance-Seed/ShadowKV"
+license = "Apache-2.0"
+description = "Research code for training-free long-context LLM inference that keeps compressed KV cache on GPU and offloads the rest."
+
+[[engine]]
+name = "SSD"
+repo = "tanishqkumar/ssd"
+license = "MIT"
+description = "Lightweight inference engine with a reference implementation of speculative speculative decoding, which runs drafting and verification in parallel on separate hardware."
+
+[[engine]]
+name = "SwiftInfer"
+repo = "hpcaitech/SwiftInfer"
+license = "Apache-2.0"
+description = "Implementation of Streaming-LLM with attention sinks for long-input inference, built on the TensorRT-LLM API with a Llama example."
+
+[[engine]]
+name = "SwiftLLM"
+repo = "interestingLSY/swiftLLM"
+license = "Apache-2.0"
+description = "Compact LLM inference system in about 2k lines of Python, built for systems research."
+
+[[engine]]
+name = "tiny-llm"
+repo = "skyzh/tiny-llm"
+license = "Apache-2.0"
+description = "Hands-on course and implementation of LLM inference on Apple Silicon that loads a Qwen3 model and generates text, adding kernels and serving components step by step."
+
+[[engine]]
+name = "tiny-vllm"
+repo = "jmaczan/tiny-vllm"
+license = "Apache-2.0"
+description = "Educational LLM inference server in C++ and CUDA, a smaller sibling of vLLM, together with a course that walks through implementing it."
+
+[[engine]]
+name = "vAttention"
+repo = "microsoft/vattention"
+license = "MIT"
+description = "Research KV-cache memory manager for LLM serving that uses CUDA virtual memory APIs, shipped with a modified Sarathi-Serve for comparison with PagedAttention."
