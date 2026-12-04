@@ -1,6 +1,6 @@
 title = "Urządzenia mobilne i embedded"
 description = "Uruchamianie modeli na telefonach, komputerach jednopłytkowych, robotach, wearables i mikrokontrolerach."
-order = 6
+order = 3
 
 [[engine]]
 name = "ExecuTorch"

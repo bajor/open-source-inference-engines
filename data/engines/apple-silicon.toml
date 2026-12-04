@@ -1,6 +1,6 @@
 title = "Apple silicon"
 description = "Silniki stworzone dla Maców i innych urządzeń Apple, korzystające z Metal, MLX lub Neural Engine."
-order = 5
+order = 2
 
 [[engine]]
 name = "MLX LM"

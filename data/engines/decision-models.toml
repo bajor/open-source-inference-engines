@@ -1,6 +1,6 @@
 title = "Modele decyzyjne"
 description = "Silniki dla typowanych modeli decyzyjnych, które zamiast generować tekst zwracają skalibrowane prawdopodobieństwa dla ustalonego zbioru odpowiedzi."
-order = 20
+order = 5
 
 [[engine]]
 name = "basal"
