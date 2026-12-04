@@ -9,8 +9,8 @@ from catalog import Catalog, Category, Engine, ExcludedProject, heading_anchor
 START_MARKER = "<!-- catalog:start -->"
 END_MARKER = "<!-- catalog:end -->"
 GITHUB_URL = "https://github.com"
-NOT_INCLUDED_TITLE = "Not included"
-CRITERIA_TITLE = "Inclusion criteria"  # hand-written section of README.md
+NOT_INCLUDED_TITLE = "Projekty spoza katalogu"
+CRITERIA_TITLE = "Kryteria włączenia"  # hand-written section of README.md
 # ATX heading ("## Title", optional closing hashes) and code fence (``` or ~~~).
 HEADING_PATTERN = re.compile(r" {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*")
 # A backtick fence opens only when no backtick follows in its info string.
@@ -74,7 +74,7 @@ def _contents(categories: tuple[Category, ...]) -> str:
         f"- [{category.title}](#{heading_anchor(text=category.title)})" for category in categories
     ]
     excluded_link = f"- [{NOT_INCLUDED_TITLE}](#{heading_anchor(text=NOT_INCLUDED_TITLE)})"
-    return "\n".join(["## Contents", "", *links, excluded_link])
+    return "\n".join(["## Spis treści", "", *links, excluded_link])
 
 
 def _category_section(category: Category, catalog: Catalog) -> str:
@@ -85,7 +85,7 @@ def _category_section(category: Category, catalog: Catalog) -> str:
             "",
             _escape(text=category.description),
             "",
-            "| Engine | Description | License |",
+            "| Silnik | Opis | Licencja |",
             "| --- | --- | --- |",
             *(_engine_row(engine=engine, catalog=catalog) for engine in engines),
         ]
@@ -96,9 +96,9 @@ def _engine_row(engine: Engine, catalog: Catalog) -> str:
     notes = [_escape(text=engine.description)]
     successor = catalog.find(repo=engine.superseded_by) if engine.superseded_by else None
     if successor:
-        notes.append(f"Superseded by {_link(text=successor.name, repo=successor.repo)}.")
+        notes.append(f"Następca: {_link(text=successor.name, repo=successor.repo)}.")
     if engine.unavailable:
-        notes.append(f"**Repository unavailable:** {_escape(text=engine.unavailable)}")
+        notes.append(f"**Repozytorium niedostępne:** {_escape(text=engine.unavailable)}")
     name = _link(text=engine.name, repo=engine.repo)
     return f"| {name} | {' '.join(notes)} | {engine.license} |"
 
@@ -108,11 +108,12 @@ def _excluded_section(projects: tuple[ExcludedProject, ...]) -> str:
         f"| {_project_name(project=project)} | {_escape(text=project.reason)} |"
         for project in sorted(projects, key=lambda project: project.name.casefold())
     ]
+    # Polish declines the link text ("kryteriów"), so it is not the title itself.
     intro = (
-        "Projects often described as inference engines that do not meet the "
-        f"[{CRITERIA_TITLE.lower()}](#{heading_anchor(text=CRITERIA_TITLE)})."
+        "Projekty często nazywane silnikami inference, które nie spełniają "
+        f"[kryteriów włączenia](#{heading_anchor(text=CRITERIA_TITLE)})."
     )
-    header = ["| Project | Reason |", "| --- | --- |"]
+    header = ["| Projekt | Powód |", "| --- | --- |"]
     return "\n".join([f"## {NOT_INCLUDED_TITLE}", "", intro, "", *header, *rows])
 
 

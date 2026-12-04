@@ -206,6 +206,7 @@ class ParseCatalogTest(unittest.TestCase):
         cases = {
             "title ending with '#'": {"title": "Servers #"},
             "title with a leading space": {"title": " Servers"},
+            "title in a non-Latin script": {"title": "Серверы"},
             "description starting with a heading marker": {"description": "# Heading."},
             "description opening an HTML block": {"description": "Hidden <details> block."},
             "description starting like a list": {"description": "12. Engines."},
@@ -223,7 +224,7 @@ class ParseCatalogTest(unittest.TestCase):
             parse_catalog(category_files={"servers": f"{header}\n{engine}"}, excluded_file="")
 
         problems = "\n".join(raised.exception.problems)
-        self.assertIn("title must be plain", problems)
+        self.assertIn("title must be Latin letters", problems)
         self.assertIn("BUSL-1.1", problems)
 
     def test_given_categories_that_clash_or_misorder_when_built_then_it_is_rejected(self):

@@ -62,9 +62,13 @@ ORDINARY_SPACE = " "
 # Brackets would start Markdown links, and names are themselves link text.
 SENTENCE_FORBIDDEN_CHARS = frozenset("|<>`\\[]")
 NAME_FORBIDDEN_CHARS = SENTENCE_FORBIDDEN_CHARS
-# Category titles become Markdown headings and anchors, so they stay plain
-# ASCII text without emphasis or heading markers.
-CATEGORY_TITLE_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9 /&,'().+-]*")
+# Category titles become Markdown headings and anchors, so they stay plain text
+# without emphasis or heading markers: Latin letters, accented ones included
+# (Polish titles need ą or ł, which GitHub keeps in anchors), digits and a few
+# punctuation marks. Other scripts stay out, so no title can imitate another
+# with look-alike letters.
+LATIN_LETTERS = "A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u017f"  # without × and ÷
+CATEGORY_TITLE_PATTERN = re.compile(rf"[{LATIN_LETTERS}0-9][{LATIN_LETTERS}0-9 /&,'().+-]*")
 # Unicode categories GitHub keeps in heading anchors besides letters and
 # marks (\p{Word}): decimal and letter numbers, connector punctuation.
 ANCHOR_CATEGORIES = frozenset({"Nd", "Nl", "Pc"})
@@ -435,7 +439,7 @@ def _category_field_problems(category_id: str, title: str, description: str) -> 
         *_sentence_problems(field="description", value=description),
     ]
     if not CATEGORY_TITLE_PATTERN.fullmatch(title):
-        problems.append("title must be plain ASCII words, digits and /&,'().+- only")
+        problems.append("title must be Latin letters, digits and /&,'().+- only")
     if not DESCRIPTION_START_PATTERN.match(description):
         problems.append("description must start with a letter or digit, not Markdown syntax")
     if not CATEGORY_ID_PATTERN.fullmatch(category_id):

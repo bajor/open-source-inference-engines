@@ -1,19 +1,19 @@
-# Open-source inference engines
+# Silniki inference open source
 
-A curated catalog of open-source software that runs machine-learning models:
-LLM serving engines, local and on-device runtimes, inference libraries,
-compilers, model servers, and engines for speech, image, embedding and
-decision models.
+Wybrany ręcznie katalog oprogramowania open source, które uruchamia modele
+machine learning: silniki do servingu LLM, lokalne runtime'y i inference na
+urządzeniu, biblioteki inference, kompilatory, serwery modeli oraz silniki dla
+modeli mowy, obrazu, embeddingów i modeli decyzyjnych.
 
-**Browse and search it at <https://bajor.github.io/open-source-inference-engines/>**,
-with stars, last commits and statuses from GitHub, refreshed weekly.
+**Przeglądaj i przeszukuj go na <https://bajor.github.io/open-source-inference-engines/>**,
+z gwiazdkami, ostatnimi commitami i statusami z GitHuba, odświeżanymi co tydzień.
 
-Every entry meets the [inclusion criteria](#inclusion-criteria). The data
-lives in [`data/`](data/), one TOML file per category, and the list below is
-generated from it.
+Każdy wpis spełnia [kryteria włączenia](#kryteria-włączenia). Dane są
+w [`data/`](data/), po jednym pliku TOML na kategorię, a poniższa lista jest
+z nich generowana.
 
 <!-- catalog:start -->
-## Contents
+## Spis treści
 
 - [Local CPU and GPU inference](#local-cpu-and-gpu-inference)
 - [GPU servers](#gpu-servers)
@@ -35,13 +35,13 @@ generated from it.
 - [Image and video generation](#image-and-video-generation)
 - [Embeddings and reranking](#embeddings-and-reranking)
 - [Decision models](#decision-models)
-- [Not included](#not-included)
+- [Projekty spoza katalogu](#projekty-spoza-katalogu)
 
 ## Local CPU and GPU inference
 
 Engines that run models on a single machine, on CPUs and consumer or workstation GPUs.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [Betelgeuse](https://github.com/Betelgeuse-AI/Betelgeuse) | C++ inference engine based on llama.cpp with a native engine for Inkling 2 Mini checkpoints and GGUF support, aimed at consumer NVIDIA GPUs. | MIT |
 | [Candle-vLLM](https://github.com/EricLBuehler/candle-vllm) | Rust platform for inference and serving of local LLMs with an OpenAI-compatible API server, built-in web UI and MCP tool calling, with CUDA and Metal builds. | MIT |
@@ -51,7 +51,7 @@ Engines that run models on a single machine, on CPUs and consumer or workstation
 | [CTranslate2](https://github.com/OpenNMT/CTranslate2) | C++ and Python library for inference of Transformer models with a custom runtime using weight quantization and layer fusion, plus converters from several frameworks. | MIT |
 | [dotLLM](https://github.com/kkokosa/dotLLM) | LLM inference engine written in pure C#/.NET with SIMD CPU compute and CUDA kernels, an OpenAI-compatible server, speculative decoding, paged KV-cache and constrained decoding. | GPL-3.0 |
 | [eLLM](https://github.com/lucienhuangfu/eLLM) | LLM inference framework for CPU servers that uses large DDR memory to run long-prompt prefill and decode on CPUs. | AGPL-3.0 |
-| [ExLlamaV2](https://github.com/turboderp-org/exllamav2) | Inference library for running quantized LLMs on consumer GPUs with the EXL2 quantization format. Superseded by [ExLlamaV3](https://github.com/turboderp-org/exllamav3). | MIT |
+| [ExLlamaV2](https://github.com/turboderp-org/exllamav2) | Inference library for running quantized LLMs on consumer GPUs with the EXL2 quantization format. Następca: [ExLlamaV3](https://github.com/turboderp-org/exllamav3). | MIT |
 | [ExLlamaV3](https://github.com/turboderp-org/exllamav3) | Inference library for running local LLMs on consumer GPUs, with EXL3 quantization based on QTIP and tensor- and expert-parallel inference. | MIT |
 | [FastLLM](https://github.com/ztxz16/fastllm) | C++ inference engine without PyTorch for running and serving LLMs, image and video generation models, with GPU/CPU/NUMA/disk hybrid inference and OpenAI-compatible APIs. | Apache-2.0 |
 | [ik\_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp) | Fork of llama.cpp that adds extra quantization types and faster CPU and CUDA paths, including graph-parallel multi-GPU inference and hybrid CPU/GPU inference for MoE models. | MIT |
@@ -83,14 +83,14 @@ Engines that run models on a single machine, on CPUs and consumer or workstation
 
 High-throughput engines for serving LLMs on datacenter GPUs and other accelerators.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [Atlas](https://github.com/Avarok-Cybersecurity/atlas) | LLM inference engine in pure Rust and CUDA serving OpenAI, Anthropic and Responses APIs from a single binary without Python or PyTorch; also sold under a commercial license. | AGPL-3.0 |
 | [Chitu](https://github.com/thu-pacman/chitu) | LLM inference framework with multi-node, multi-instance and prefill/decode disaggregated deployment on Ascend, NVIDIA, MetaX, Hygon and Moore Threads GPUs. | Apache-2.0 |
 | [DashInfer](https://github.com/modelscope/dash-infer) | C++ LLM inference engine with C++ and Python interfaces for CUDA, x86 and ARMv9, offering prefix caching, guided decoding and optimized GQA attention. | Apache-2.0 |
 | [DeepSpeed-MII](https://github.com/deepspeedai/DeepSpeed-MII) | Python library for LLM inference on DeepSpeed with blocked KV caching, continuous batching, Dynamic SplitFuse and tensor parallelism. | Apache-2.0 |
 | [FastDeploy](https://github.com/PaddlePaddle/FastDeploy) | PaddlePaddle-based toolkit for deploying LLMs and VLMs with prefill/decode disaggregation and a vLLM-compatible OpenAI API, on NVIDIA GPUs and several Chinese accelerators. | Apache-2.0 |
-| [FasterTransformer](https://github.com/NVIDIA/FasterTransformer) | NVIDIA library of optimized transformer encoder and decoder components such as BERT and GPT. Superseded by [TensorRT LLM](https://github.com/NVIDIA/TensorRT-LLM). | Apache-2.0 |
+| [FasterTransformer](https://github.com/NVIDIA/FasterTransformer) | NVIDIA library of optimized transformer encoder and decoder components such as BERT and GPT. Następca: [TensorRT LLM](https://github.com/NVIDIA/TensorRT-LLM). | Apache-2.0 |
 | [KsanaLLM](https://github.com/Tencent/KsanaLLM) | Engine for LLM inference and serving using optimized CUDA kernels and PagedAttention for key-value memory. | Apache-2.0 |
 | [LightLLM](https://github.com/ModelTC/LightLLM) | Python framework for LLM inference and serving with a lightweight design, with support for prefix KV cache transfer between data-parallel ranks. | Apache-2.0 |
 | [LMDeploy](https://github.com/InternLM/lmdeploy) | Toolkit for compressing, deploying and serving LLMs with TurboMind and PyTorch engines, using persistent batching, blocked KV cache and tensor parallelism. | Apache-2.0 |
@@ -117,7 +117,7 @@ High-throughput engines for serving LLMs on datacenter GPUs and other accelerato
 
 Engines that run models larger than GPU memory by offloading weights, activations or KV cache to CPU memory or disk.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [AirLLM](https://github.com/lyogavin/airllm) | Python library that cuts inference memory so large language models run on a single low-memory GPU without quantization, distillation or pruning. | Apache-2.0 |
 | [Basalt](https://github.com/jesdga95/basalt) | Local LLM inference engine for NVIDIA Blackwell GPUs that keeps mixture-of-experts weights that do not fit in VRAM in system RAM, with OpenAI and Anthropic APIs. | MIT |
@@ -141,7 +141,7 @@ Engines that run models larger than GPU memory by offloading weights, activation
 
 Split one model across several machines or consumer devices connected over a network.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [Distributed Llama](https://github.com/b4rtaz/distributed-llama) | Connects home devices into a cluster for LLM inference using tensor parallelism over Ethernet, on ARM and x86\_64 CPUs under Linux, macOS and Windows, with optional Vulkan GPU support. | MIT |
 | [exo](https://github.com/exo-explore/exo) | Connects your devices into one AI cluster with automatic discovery, so models too large for one device run across several. | Apache-2.0 |
@@ -154,7 +154,7 @@ Split one model across several machines or consumer devices connected over a net
 
 Engines built for Macs and other Apple devices, using Metal, MLX or the Neural Engine.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [AFM](https://github.com/scouzi1966/maclocal-api) | macOS server and CLI that runs Apple Foundation Models and MLX models locally on Apple Silicon through an OpenAI-compatible API. | MIT |
 | [ANEMLL](https://github.com/Anemll/Anemll) | Project for porting LLMs to tensor processors and running them there, starting with the Apple Neural Engine; MIT-licensed according to its README. | MIT |
@@ -185,7 +185,7 @@ Engines built for Macs and other Apple devices, using Metal, MLX or the Neural E
 
 Run models on phones, single-board computers, robots, wearables and microcontrollers.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [AubAI](https://github.com/BrutalCoding/aub.ai) | Flutter and Dart package for running generative AI models on-device and offline inside apps across platforms. | AGPL-3.0 |
 | [BitNetMCU](https://github.com/cpldcpu/BitNetMCU) | Training pipeline and ANSI-C inference engine for low-bit quantized neural networks on low-end microcontrollers such as the CH32V003. | GPL-3.0 |
@@ -221,7 +221,7 @@ Run models on phones, single-board computers, robots, wearables and microcontrol
 
 Run models inside a web browser with WebGPU or WebAssembly, without a server.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [BrowserAI](https://github.com/sauravpanda/BrowserAI) | TypeScript SDK that runs LLMs in the browser with WebGPU, switching between MLC, Transformers and Flare (GGUF via WASM) engines. | MIT |
 | [Paddle.js](https://github.com/PaddlePaddle/Paddle.js) | Browser deep learning framework for PaddlePaddle that loads pre-trained models or converted Paddle Hub models, with WebGL and WebAssembly backends. | Apache-2.0 |
@@ -236,7 +236,7 @@ Run models inside a web browser with WebGPU or WebAssembly, without a server.
 
 Libraries for loading and running pretrained models from your own code.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [candle](https://github.com/huggingface/candle) | Minimalist ML framework for Rust with CPU and GPU support, with examples that run Whisper, LLaMA2, T5, YOLO and Segment Anything. | Apache-2.0 OR MIT |
 | [cppflow](https://github.com/serizba/cppflow) | C++ library that runs TensorFlow saved models without Bazel or a TensorFlow installation, with eager execution and tensor manipulation. | MIT |
@@ -250,7 +250,7 @@ Libraries for loading and running pretrained models from your own code.
 | [LLamaSharp](https://github.com/SciSharp/LLamaSharp) | Cross-platform C#/.NET library for running LLaMA-family models locally on CPU and GPU, based on llama.cpp. | MIT |
 | [LLM for Unity](https://github.com/undreamai/LLMUnity) | Unity package that runs LLMs locally inside the game engine through LlamaLib, a C++ and C# library built on llama.cpp, with a RAG system. | Apache-2.0 |
 | [node-llama-cpp](https://github.com/withcatai/node-llama-cpp) | Node.js bindings for llama.cpp that run models locally with Metal, CUDA and Vulkan, with JSON-schema constrained output, function calling and embeddings. | MIT |
-| [ONNX Runtime GenAI](https://github.com/microsoft/onnxruntime-genai) | Generative AI extension for ONNX Runtime that runs the generation loop for LLMs, including sampling and KV-cache management. **Repository unavailable:** Microsoft made its ONNX Runtime repositories private around 2026-11-18 while investigating malicious content. | MIT |
+| [ONNX Runtime GenAI](https://github.com/microsoft/onnxruntime-genai) | Generative AI extension for ONNX Runtime that runs the generation loop for LLMs, including sampling and KV-cache management. **Repozytorium niedostępne:** Microsoft made its ONNX Runtime repositories private around 2026-11-18 while investigating malicious content. | MIT |
 | [onnxruntime-rs](https://github.com/nbigaouette/onnxruntime-rs) | Rust wrapper for the ONNX Runtime 1.8 C API, split into a low-level sys crate and a safe wrapper crate. | Apache-2.0 |
 | [onnxruntime\_go](https://github.com/yalue/onnxruntime_go) | Go library wrapping Microsoft ONNX Runtime for loading and executing neural networks from Go code. | MIT |
 | [ort](https://github.com/pykeio/ort) | Rust interface for hardware-accelerated inference and training of ONNX models, primarily a wrapper around Microsoft's ONNX Runtime. | Apache-2.0 |
@@ -265,7 +265,7 @@ Libraries for loading and running pretrained models from your own code.
 
 Runtimes built for one vendor's accelerators.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [1Cat-LLM](https://github.com/1CatAI/1Cat-vLLM) | LLM inference engine for NVIDIA Tesla V100 (SM70) GPUs with GGUF checkpoint support; the project is being renamed from 1Cat-vLLM to 1Cat-LLM. | Apache-2.0 |
 | [AMD MIGraphX](https://github.com/ROCm/AMDMIGraphX) | AMD graph inference engine that accelerates machine learning model inference on ROCm. | MIT |
@@ -277,7 +277,7 @@ Runtimes built for one vendor's accelerators.
 | [hipfire](https://github.com/warpfront/hipfire) | Rust inference engine for AMD GPUs with its own runtime, HIP kernels and quantization formats, plus a CLI to pull, run, chat and serve models. | Apache-2.0 AND MIT |
 | [IPEX-LLM](https://github.com/intel/ipex-llm) | Archived LLM acceleration library for Intel GPUs and NPUs, with integrations for llama.cpp, Ollama and vLLM. | Apache-2.0 |
 | [jetson-inference](https://github.com/dusty-nv/jetson-inference) | Vision DNN inference library and tutorial for NVIDIA Jetson devices using TensorRT, covering classification, detection and segmentation. | MIT |
-| [JetStream](https://github.com/AI-Hypercomputer/JetStream) | Throughput and memory optimized LLM inference engine for XLA devices, starting with TPUs, with reference engines for Jax and PyTorch models; archived in favor of tpu-inference. Superseded by [tpu-inference](https://github.com/vllm-project/tpu-inference). | Apache-2.0 |
+| [JetStream](https://github.com/AI-Hypercomputer/JetStream) | Throughput and memory optimized LLM inference engine for XLA devices, starting with TPUs, with reference engines for Jax and PyTorch models; archived in favor of tpu-inference. Następca: [tpu-inference](https://github.com/vllm-project/tpu-inference). | Apache-2.0 |
 | [LLM-TPU](https://github.com/sophgo/LLM-TPU) | Deploys LLMs and vision-language models on SOPHGO BM1684X, BM1688 and CV186X TPUs with a model compilation flow and single-command run. | BSD-2-Clause |
 | [Lucebox](https://github.com/Luce-Org/lucebox) | Inference engine for AMD R9700 and Ryzen AI MAX+ that runs Qwen, DeepSeek and other models with speculative decoding, paged attention and OpenAI-compatible APIs, plus a CUDA build. | Apache-2.0 |
 | [NanoLLM](https://github.com/dusty-nv/NanoLLM) | Local LLM inference library with HuggingFace-like APIs for NVIDIA Jetson, covering quantization, vision-language models, speech, vector databases and RAG. | MIT |
@@ -301,7 +301,7 @@ Runtimes built for one vendor's accelerators.
 
 Engines written for one model or model family.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [AI00 RWKV Server](https://github.com/Ai00-X/ai00_server) | Inference API server for RWKV language models built on the web-rwkv engine, running on any Vulkan GPU with an OpenAI-compatible interface. | MIT |
 | [Backburner](https://github.com/StayLameBro/backburner) | Splits Qwen3.8-27B layers between a Mac and an iPhone connected by USB-C to speed up prefill and extend context, using a llama.cpp fork as engine. | MIT |
@@ -332,7 +332,7 @@ Engines written for one model or model family.
 
 Applications and servers that bundle an engine, download models and run them locally with little setup.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [AI Runner](https://github.com/Capsize-Games/airunner) | Headless Python service with model workers and HTTP and WebSocket APIs for local LLM, speech-to-text, text-to-speech and image generation. | Apache-2.0 |
 | [Atomic Chat](https://github.com/AtomicBot-ai/Atomic-Chat) | Desktop app and inference engine that runs open-weight LLMs locally and serves an OpenAI-compatible API on localhost:1337. | Apache-2.0 |
@@ -360,7 +360,7 @@ Applications and servers that bundle an engine, download models and run them loc
 
 Research prototypes from papers and compact implementations written for learning.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [calm](https://github.com/zeux/calm) | Archived minimal, dependency-free implementation of CUDA/Metal language model inference aimed at single-GPU, single-batch utilization for experimentation and prototyping. | MIT |
 | [deepseek.cpp](https://github.com/andrewkchan/deepseek.cpp) | CPU-only C++ inference implementation for the DeepSeek model family, kept small and hackable for learning. | MIT |
@@ -397,7 +397,7 @@ Research prototypes from papers and compact implementations written for learning
 
 Orchestration, request routing, disaggregated prefill and decode, and KV-cache layers that run engines across many GPUs and nodes.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [AI Horde](https://github.com/Haidra-Org/AI-Horde) | Community-run service that distributes image and text generation requests to volunteer GPU workers, with a REST API and an OpenAI-compatible endpoint. | AGPL-3.0 |
 | [AIBrix](https://github.com/vllm-project/aibrix) | Kubernetes control plane for LLM inference that routes requests from live engine state to vLLM, SGLang or TensorRT-LLM and handles autoscaling and LoRA adapters. | Apache-2.0 |
@@ -425,7 +425,7 @@ Orchestration, request routing, disaggregated prefill and decode, and KV-cache l
 
 General-purpose servers and frameworks that put models from many frameworks behind an API.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [BentoML](https://github.com/bentoml/BentoML) | Python library for building online serving systems and inference APIs for any AI model, with dynamic batching, multi-model pipelines and Docker or Kubernetes deployment. | Apache-2.0 |
 | [BlindAI](https://github.com/mithril-security/blindai) | Server and Python client for querying and deploying AI models inside hardware Trusted Execution Environments to keep inputs confidential; the project is no longer actively maintained. | Apache-2.0 |
@@ -454,7 +454,7 @@ General-purpose servers and frameworks that put models from many frameworks behi
 
 Run trained neural networks from formats such as ONNX and TFLite on servers, PCs and edge devices.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [Adlik](https://github.com/Adlik/Adlik) | End-to-end framework that compiles deep learning models and deploys them with an inference engine in cloud containers and on embedded devices. | Apache-2.0 |
 | [Anakin](https://github.com/PaddlePaddle/Anakin) | Cross-platform inference engine from Baidu for neural networks on GPU, x86 and ARM, with graph fusion, memory reuse and NVIDIA TensorRT integration; the repository is archived. | Apache-2.0 |
@@ -467,7 +467,7 @@ Run trained neural networks from formats such as ONNX and TFLite on servers, PCs
 | [ncnn](https://github.com/Tencent/ncnn) | Neural network inference framework for mobile, embedded and desktop with CPU and Vulkan GPU backends and pnnx for converting PyTorch and ONNX models. | BSD-3-Clause |
 | [Neuropod](https://github.com/uber/neuropod) | Library with a uniform interface for running deep learning models from TensorFlow, PyTorch, TorchScript, Keras and Ludwig in C++ and Python. | Apache-2.0 |
 | [nndeploy](https://github.com/nndeploy/nndeploy) | AI deployment framework with visual workflows that integrates 13 inference frameworks for desktop, mobile and edge devices. | Apache-2.0 |
-| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | Cross-platform inference and training accelerator for ONNX models, with execution providers for CPUs, GPUs and NPUs and bindings for many languages. **Repository unavailable:** Microsoft made its ONNX Runtime repositories private around 2026-11-18 while investigating malicious content. | MIT |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | Cross-platform inference and training accelerator for ONNX models, with execution providers for CPUs, GPUs and NPUs and bindings for many languages. **Repozytorium niedostępne:** Microsoft made its ONNX Runtime repositories private around 2026-11-18 while investigating malicious content. | MIT |
 | [onnx-go](https://github.com/oramasearch/onnx-go) | Go library that decodes ONNX models into a computation backend such as Gorgonia so they can be run from Go code. | MIT |
 | [OpenVINO](https://github.com/openvinotoolkit/openvino) | Toolkit for optimizing and deploying deep learning inference for models from PyTorch, TensorFlow, ONNX and other frameworks on x86 and ARM CPUs, Intel GPUs and AI accelerators. | Apache-2.0 |
 | [PPLNN](https://github.com/OpenPPL/ppl.nn) | Deep-learning inference engine from OpenPPL that runs ONNX models and includes LLM features. | Apache-2.0 |
@@ -482,7 +482,7 @@ Run trained neural networks from formats such as ONNX and TFLite on servers, PCs
 
 Compile models into optimized code or kernels for a target device.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [AITemplate](https://github.com/facebookincubator/AITemplate) | Python framework that renders neural networks into CUDA or HIP C++ code for inference on NVIDIA and AMD GPUs, compiling each model into a self-contained binary. | Apache-2.0 |
 | [Apache TVM](https://github.com/apache/tvm) | Open machine learning compilation framework that optimizes models and generates code for CPUs, GPUs and other accelerators. | Apache-2.0 |
@@ -494,7 +494,7 @@ Compile models into optimized code or kernels for a target device.
 | [IREE](https://github.com/iree-org/iree) | MLIR-based end-to-end compiler and runtime that lowers ML models to a unified IR for datacenter, mobile and edge deployment. | Apache-2.0 WITH LLVM-exception |
 | [Luminal](https://github.com/luminal-ai/luminal) | General-purpose inference compiler written in Rust, with a reference runtime. | Apache-2.0 |
 | [MagiCompiler](https://github.com/SandAI-org/MagiCompiler) | Compiler and runtime framework on top of torch.compile that does whole-graph compilation for multi-modality inference and FSDP-aware training. | Apache-2.0 |
-| [nGraph](https://github.com/NervanaSystems/ngraph) | Archived graph library for running models from popular frameworks with Python wheels; development moved to OpenVINO. Superseded by [OpenVINO](https://github.com/openvinotoolkit/openvino). | Apache-2.0 |
+| [nGraph](https://github.com/NervanaSystems/ngraph) | Archived graph library for running models from popular frameworks with Python wheels; development moved to OpenVINO. Następca: [OpenVINO](https://github.com/openvinotoolkit/openvino). | Apache-2.0 |
 | [ONNX-MLIR](https://github.com/onnx/onnx-mlir) | Compiler that lowers ONNX graphs through MLIR to LLVM bytecode and C or Java libraries, with Python, C, C++ and Java runtimes and support for IBM Telum accelerators. | Apache-2.0 |
 | [Timber](https://github.com/kossisoroyce/timber) | Ahead-of-time compiler that turns XGBoost, LightGBM, scikit-learn, CatBoost and ONNX tree and linear models into native C99 inference code. | Apache-2.0 |
 | [Torch-TensorRT](https://github.com/pytorch/TensorRT) | Compiler that brings NVIDIA TensorRT to PyTorch, usable through torch.compile or as a model export path for NVIDIA GPUs. | BSD-3-Clause |
@@ -504,7 +504,7 @@ Compile models into optimized code or kernels for a target device.
 
 Engines for speech recognition, text-to-speech and other audio models.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [Argmax Open-Source SDK](https://github.com/argmaxinc/argmax-oss-swift) | Swift SDK of on-device inference frameworks: WhisperKit for speech-to-text, SpeakerKit for speaker diarization and TTSKit for text-to-speech. | MIT |
 | [audio.cpp](https://github.com/0xShug0/audio.cpp) | C++ audio inference framework built on ggml that runs TTS, ASR, music generation, voice cloning and other audio models locally through a CLI, server API and WebUI. | Apache-2.0 |
@@ -528,10 +528,10 @@ Engines for speech recognition, text-to-speech and other audio models.
 | [parakeet.cpp](https://github.com/Frikallo/parakeet.cpp) | C++ speech recognition engine for NVIDIA Parakeet models, built on the axiom tensor library with Metal GPU acceleration. | MIT |
 | [Phonon](https://github.com/fermionresearch/phonon) | Speech recognition engine that runs Phonon models on Apple silicon via MLX, on CPUs and on NVIDIA GPUs, with a CLI, live microphone mode and OpenAI-compatible server. | Apache-2.0 |
 | [Piper](https://github.com/OHF-Voice/piper1-gpl) | Fast, local neural text-to-speech engine that embeds espeak-ng for phonemization, installable as the piper-tts Python package. | GPL-3.0 |
-| [Piper (rhasspy)](https://github.com/rhasspy/piper) | Original fast, local neural text-to-speech system. Superseded by [Piper](https://github.com/OHF-Voice/piper1-gpl). | MIT |
+| [Piper (rhasspy)](https://github.com/rhasspy/piper) | Original fast, local neural text-to-speech system. Następca: [Piper](https://github.com/OHF-Voice/piper1-gpl). | MIT |
 | [PocketSphinx](https://github.com/cmusphinx/pocketsphinx) | Small speaker-independent continuous speech recognition engine from Carnegie Mellon University, built with CMake for Linux and Windows. | BSD-2-Clause |
 | [pocketsphinx-go](https://github.com/xlab/pocketsphinx-go) | Go bindings for the CMU PocketSphinx speech recognition engine. | MIT |
-| [Rapid ASR](https://github.com/RapidAI/RapidASR) | Cross-platform Paraformer speech recognition converted for ONNX Runtime. Superseded by [FunASR](https://github.com/modelscope/FunASR). | MIT |
+| [Rapid ASR](https://github.com/RapidAI/RapidASR) | Cross-platform Paraformer speech recognition converted for ONNX Runtime. Następca: [FunASR](https://github.com/modelscope/FunASR). | MIT |
 | [sherpa](https://github.com/k2-fsa/sherpa) | Speech-to-text inference framework on PyTorch for transducer and CTC models, with C++ and Python APIs. | Apache-2.0 |
 | [sherpa-ncnn](https://github.com/k2-fsa/sherpa-ncnn) | Real-time speech recognition and voice activity detection with next-gen Kaldi on ncnn, offline, on all platforms ncnn supports. | Apache-2.0 |
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | Speech toolkit for recognition, synthesis, speaker diarization, VAD, enhancement and source separation that runs on Android, iOS, Windows, macOS, Linux and HarmonyOS. | Apache-2.0 |
@@ -559,7 +559,7 @@ Engines for speech recognition, text-to-speech and other audio models.
 
 Engines for diffusion and other image and video generation models.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [ADI](https://github.com/Windsander/ADI-Stable-Diffusion) | C++17 library and CLI that runs Stable Diffusion, SD3.5, FLUX and SVD ONNX models through ONNXRuntime without Python at inference time. | GPL-3.0 |
 | [Cache-DiT](https://github.com/vipshop/cache-dit) | PyTorch-native inference engine for diffusion transformers with caching, parallelism, quantization and CPU offload. | Apache-2.0 |
@@ -590,7 +590,7 @@ Engines for diffusion and other image and video generation models.
 
 Servers and libraries optimized for embedding, reranking and classification models.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [CLIP-as-service](https://github.com/jina-ai/clip-as-service) | Embedding server and client for images and sentences using CLIP models, as the separate clip-server and clip-client Python packages. | Apache-2.0 |
 | [EmbedAnything](https://github.com/StarlightSearch/EmbedAnything) | Rust embedding pipeline for text, images, audio and PDFs that runs models through Candle or ONNX backends without PyTorch, with GPU support. | Apache-2.0 |
@@ -604,7 +604,7 @@ Servers and libraries optimized for embedding, reranking and classification mode
 
 Engines for typed-decision models that return calibrated probabilities over a fixed set of answers instead of generating text.
 
-| Engine | Description | License |
+| Silnik | Opis | Licencja |
 | --- | --- | --- |
 | [@receptron/laya](https://github.com/receptron/laya) | Node.js and TypeScript runner for the Laya decision model on ONNX Runtime that returns calibrated probabilities for typed questions in one forward pass. | MIT |
 | [AnyJev](https://github.com/nokia-applied-research/AnyJev) | Turns an LLM into a decision model that returns a typed answer with option probabilities in one forward pass, running on transformers or vLLM. | Apache-2.0 |
@@ -617,11 +617,11 @@ Engines for typed-decision models that return calibrated probabilities over a fi
 | [StartLux-Decision](https://github.com/StartLuxLabs/StartLux-Decision) | Inference engine and HTTP server for open decision models that return a probability for every option of typed choice, yes/no and score questions. | Apache-2.0 |
 | [vegaml](https://github.com/NandhaKishorM/vegaml) | Python decision engine that returns calibrated probabilities, conformal answer sets and abstain flags over fixed answers, using a frozen language model as reader. | Apache-2.0 |
 
-## Not included
+## Projekty spoza katalogu
 
-Projects often described as inference engines that do not meet the [inclusion criteria](#inclusion-criteria).
+Projekty często nazywane silnikami inference, które nie spełniają [kryteriów włączenia](#kryteria-włączenia).
 
-| Project | Reason |
+| Projekt | Powód |
 | --- | --- |
 | [Burn](https://github.com/tracel-ai/burn) | General deep learning framework for training and inference, not a dedicated inference engine. |
 | [Cactus engine](https://github.com/cactus-compute/engine) | Released under a custom Cactus Compute license that is not OSI-approved; the Cactus runtime is listed. |
@@ -653,52 +653,53 @@ Projects often described as inference engines that do not meet the [inclusion cr
 | [Unsloth](https://github.com/unslothai/unsloth) | Fine-tuning library and studio that runs models through llama.cpp, which is listed. |
 <!-- catalog:end -->
 
-## Inclusion criteria
+## Kryteria włączenia
 
-An entry must meet all of these:
+Wpis musi spełniać wszystkie te warunki:
 
-1. **It runs inference.** Its main job is running trained machine-learning
-   models: an engine, runtime, inference library, compiler, model server,
-   packaged local runner, or a system that distributes inference across
-   devices or servers.
-2. **It is open source.** The code is public under an
-   [OSI-approved license](https://opensource.org/licenses) (accepted ids:
-   `OSI_LICENSES` in `scripts/catalog.py`, extended on demand), checked against
-   the project's LICENSE file. When a project is also offered under other
-   terms, such as a commercial license, the entry lists only its OSI-approved
-   licenses.
-3. **It is reusable.** It ships as software you can install and point at
-   models through a CLI, an API or a library. Out of scope: courses and lists,
-   chat front ends that call another engine, agents, API gateways, model
-   converters, quantization toolkits, kernel and tensor libraries, and general
-   tensor frameworks.
-4. **It is notable.** The repository has at least 300 GitHub stars
-   (`MIN_STARS` in `scripts/policy.py`). An entry listed below that floor
-   says why in `notable_because`.
+1. **Uruchamia inference.** Jego głównym zadaniem jest uruchamianie
+   wytrenowanych modeli machine learning: to silnik, runtime, biblioteka
+   inference, kompilator, serwer modeli, gotowy lokalny runner albo system,
+   który rozkłada inference na wiele urządzeń lub serwerów.
+2. **Jest open source.** Kod jest publiczny na
+   [licencji zatwierdzonej przez OSI](https://opensource.org/licenses)
+   (akceptowane identyfikatory: `OSI_LICENSES` w `scripts/catalog.py`,
+   rozszerzane w razie potrzeby), sprawdzonej w pliku LICENSE projektu. Gdy
+   projekt jest dostępny także na innych warunkach, np. na licencji
+   komercyjnej, wpis podaje tylko licencje zatwierdzone przez OSI.
+3. **Da się go użyć jako narzędzia.** To oprogramowanie, które można
+   zainstalować i wskazać mu modele przez CLI, API albo bibliotekę. Poza
+   zakresem: kursy i listy, czatowe front-endy, które wywołują inny silnik,
+   agenci AI, API gateway'e, konwertery modeli, narzędzia do kwantyzacji,
+   biblioteki kerneli i tensorów oraz ogólne frameworki tensorowe.
+4. **Jest rozpoznawalny.** Repozytorium ma co najmniej 300 gwiazdek na GitHubie
+   (`MIN_STARS` w `scripts/policy.py`). Wpis poniżej tego progu podaje powód
+   w `notable_because`.
 
-Archived and inactive projects stay listed while they meet the criteria. A
-project whose repository becomes temporarily unavailable stays listed with the
-reason shown, as ONNX Runtime has been since its repositories went private
-around 2026-11-18. Notable projects that fail a criterion are listed with the
-reason under [Not included](#not-included). Rule-based inference
-engines (expert systems) and probabilistic programming are outside the scope
-of this list.
+Zarchiwizowane i nieaktywne projekty zostają na liście, dopóki spełniają
+kryteria. Projekt, którego repozytorium jest chwilowo niedostępne, zostaje na
+liście z podanym powodem, jak ONNX Runtime od czasu, gdy jego repozytoria stały
+się prywatne około 2026-11-18. Rozpoznawalne projekty, które nie spełniają
+któregoś kryterium, są wymienione z powodem w sekcji
+[Projekty spoza katalogu](#projekty-spoza-katalogu). Silniki inference oparte
+na regułach (systemy ekspertowe) i programowanie probabilistyczne są poza
+zakresem tej listy.
 
-## Contributing
+## Jak dodać lub zmienić wpis
 
-1. Create a virtual environment with the pinned tools, using the Python version
-   in `.python-version`:
+1. Utwórz środowisko wirtualne z przypiętymi wersjami narzędzi, używając wersji
+   Pythona z `.python-version`:
    `python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt`.
-   `make` uses `.venv` when it exists.
-2. Add or edit an `[[engine]]` entry in `data/engines/<category>.toml`, or a
-   `[[project]]` entry in `data/excluded.toml`. The fields and their rules are
-   defined once, in `scripts/catalog.py` (`ENGINE_SCHEMA` and the record
-   classes); `make check` reports the entries that break them.
-3. Run `make readme` to regenerate the list above, then `make check` and
-   `GITHUB_TOKEN=$(gh auth token) make online`, which checks that every
-   repository exists under that name, that its license matches and that it is
-   notable, and open a pull request.
+   `make` używa `.venv`, jeśli istnieje.
+2. Dodaj albo popraw wpis `[[engine]]` w `data/engines/<category>.toml` albo
+   wpis `[[project]]` w `data/excluded.toml`. Pola i ich reguły są zdefiniowane
+   w jednym miejscu, w `scripts/catalog.py` (`ENGINE_SCHEMA` i klasy
+   rekordów); `make check` zgłasza wpisy, które je łamią.
+3. Uruchom `make readme`, żeby wygenerować listę powyżej od nowa, potem
+   `make check` i `GITHUB_TOKEN=$(gh auth token) make online`, które sprawdza,
+   czy każde repozytorium istnieje pod tą nazwą, czy licencja się zgadza i czy
+   projekt jest rozpoznawalny, i otwórz pull request.
 
-## License
+## Licencja
 
 [MIT](LICENSE)

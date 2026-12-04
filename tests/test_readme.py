@@ -11,8 +11,8 @@ from catalog import Catalog, Category, Engine
 from readme import END_MARKER, START_MARKER, update_readme
 from samples import LLAMA_CPP, VLLM, toml_table
 
-# The generated "Not included" section links to this hand-written heading.
-CRITERIA_HEADING = "## Inclusion criteria\n"
+# The generated "Projekty spoza katalogu" section links to this hand-written heading.
+CRITERIA_HEADING = "## Kryteria włączenia\n"
 EMPTY_README = f"{START_MARKER}\n{END_MARKER}\n\n{CRITERIA_HEADING}"
 
 
@@ -51,11 +51,18 @@ class UpdateReadmeTest(unittest.TestCase):
 
         self.assertIn("| [vLLM](https://github.com/vllm-project/vllm) |", readme)
 
+    def test_given_a_polish_category_title_when_rendered_then_contents_link_to_its_anchor(self):
+        catalog = servers_catalog(title="Przeglądarki", engines=(Engine(**VLLM),))
+
+        readme = update_readme(text=EMPTY_README, catalog=catalog)
+
+        self.assertIn("- [Przeglądarki](#przeglądarki)", readme)
+
     def test_given_engine_notes_when_rendered_then_the_row_shows_them(self):
         readme = update_readme(text=EMPTY_README, catalog=self.catalog)
 
-        self.assertIn("Superseded by [vLLM](https://github.com/vllm-project/vllm).", readme)
-        self.assertIn("**Repository unavailable:** Gone private.", readme)
+        self.assertIn("Następca: [vLLM](https://github.com/vllm-project/vllm).", readme)
+        self.assertIn("**Repozytorium niedostępne:** Gone private.", readme)
 
     def test_given_a_heading_with_inline_markdown_when_updated_then_it_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "plain text: _Beta_"):
