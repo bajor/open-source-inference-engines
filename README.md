@@ -158,7 +158,6 @@ Engines built for Macs and other Apple devices, using Metal, MLX or the Neural E
 | --- | --- | --- |
 | [AFM](https://github.com/scouzi1966/maclocal-api) | macOS server and CLI that runs Apple Foundation Models and MLX models locally on Apple Silicon through an OpenAI-compatible API. | MIT |
 | [ANEMLL](https://github.com/Anemll/Anemll) | Project for porting LLMs to tensor processors and running them there, starting with the Apple Neural Engine; MIT-licensed according to its README. | MIT |
-| [Espetero](https://github.com/JarJarFran/espetero) | Native Metal engine in C++20 for Apple silicon that serves MLX-format models behind OpenAI, Anthropic and Ollama APIs and batches chats, images and classifications in one GPU pass. | MIT |
 | [Kapitsa](https://github.com/nace-ai/kapitsa) | Inference engine for Apple silicon that runs Qwen, Nemotron and Flint models locally and launches coding agents such as Claude Code and Codex on them. | Apache-2.0 |
 | [lithos-metal](https://github.com/lithos-ai/lithos-metal) | Inference engine that generates Metal megakernels for LLMs on Apple silicon, with local serving and DSpark speculative decoding. | Apache-2.0 |
 | [LLM.swift](https://github.com/eastriverlee/LLM.swift) | Swift library for running large language models locally on macOS, iOS, watchOS, tvOS and visionOS. | MIT |
@@ -283,7 +282,6 @@ Runtimes built for one vendor's accelerators.
 | [Lucebox](https://github.com/Luce-Org/lucebox) | Inference engine for AMD R9700 and Ryzen AI MAX+ that runs Qwen, DeepSeek and other models with speculative decoding, paged attention and OpenAI-compatible APIs, plus a CUDA build. | Apache-2.0 |
 | [NanoLLM](https://github.com/dusty-nv/NanoLLM) | Local LLM inference library with HuggingFace-like APIs for NVIDIA Jetson, covering quantization, vision-language models, speech, vector databases and RAG. | MIT |
 | [Neural Speed](https://github.com/intel/neural-speed) | Library for LLM inference on Intel platforms using low-bit quantization and optimized CPU kernels; no longer maintained by Intel. | Apache-2.0 |
-| [NeuronX Distributed Inference](https://github.com/aws-neuron/neuronx-distributed-inference) | Model hub for running LLM inference on AWS Neuron through NeuronX Distributed (NxD) Inference, with examples such as a Llama generation demo. | Apache-2.0 |
 | [nncase](https://github.com/kendryte/nncase) | Neural network compiler for Kendryte AI accelerators such as the K230. | Apache-2.0 |
 | [OpenArc](https://github.com/SearchSavior/OpenArc) | Inference engine for Intel devices that serves LLMs, VLMs, Whisper, Kokoro-TTS, embedding and reranker models over OpenAI-compatible endpoints using OpenVINO. | Apache-2.0 |
 | [OpenVINO GenAI](https://github.com/openvinotoolkit/openvino.genai) | Library of generative AI pipelines for LLMs, vision-language, speech and image models on OpenVINO Runtime, for Intel CPUs, GPUs and NPUs. | Apache-2.0 |
@@ -296,7 +294,6 @@ Runtimes built for one vendor's accelerators.
 | [tpu-inference](https://github.com/vllm-project/tpu-inference) | TPU backend for vLLM with unified JAX and PyTorch support, being renamed vLLM JAX and moving to vllm-project/vllm-jax. | Apache-2.0 |
 | [TPU-MLIR](https://github.com/sophgo/tpu-mlir) | MLIR-based compiler that converts PyTorch, ONNX, TFLite and Caffe models and Hugging Face LLMs into bmodel files that run on Sophgo TPUs. | BSD-2-Clause |
 | [TrnRT](https://github.com/RunanywhereAI/trnrt) | Inference engine for large language models on AWS Trainium that serves an OpenAI-compatible API from one trn2.48xlarge instance using NKI kernels. | Apache-2.0 |
-| [TT Transformers](https://github.com/tenstorrent/tt-transformers) | Developer-preview package of TTNN transformer modules, LLM runtime components, sampling utilities and model implementations for Tenstorrent hardware. | Apache-2.0 |
 | [vLLM Ascend](https://github.com/vllm-project/vllm-ascend) | Community-maintained hardware plugin that runs vLLM on Huawei Ascend NPUs. | Apache-2.0 |
 | [xFasterTransformer](https://github.com/intel/xFasterTransformer) | LLM inference solution for x86 CPUs that can run in distributed mode across multiple sockets and nodes; the project is archived by Intel. | Apache-2.0 |
 
@@ -369,7 +366,6 @@ Research prototypes from papers and compact implementations written for learning
 | [deepseek.cpp](https://github.com/andrewkchan/deepseek.cpp) | CPU-only C++ inference implementation for the DeepSeek model family, kept small and hackable for learning. | MIT |
 | [DistServe](https://github.com/LLMServe/DistServe) | Research LLM serving system that disaggregates prefill and decoding onto separate GPUs and handles KV-cache transfer, using the SwiftTransformer C++ library as backend. | Apache-2.0 |
 | [flex-nano-vllm](https://github.com/changjonathanc/flex-nano-vllm) | Minimal vLLM-style inference engine for Gemma 2 built only on FlexAttention, with no flash-attn dependency or custom Triton kernel. | MIT |
-| [FlexFlow Serve](https://github.com/flexflow/flexflow-serve) | Open-source compiler and distributed system for LLM serving, covering single-node multi-GPU and multi-node multi-GPU inference. | Apache-2.0 |
 | [gpt-fast](https://github.com/meta-pytorch/gpt-fast) | PyTorch-native text generation for LLaMA-family and Mixtral models in under 1000 lines of Python, with int8/int4 quantization, speculative decoding and tensor parallelism. | BSD-3-Clause |
 | [Jev Visual](https://github.com/hr98w/jev-visual) | Small runnable project for learning vision-language model inference on Apple Silicon, scoring candidate answers about an image with Qwen3.5-0.8B on MLX. | MIT |
 | [KuiperInfer](https://github.com/zjhellofss/KuiperInfer) | Open course project that builds a C++ inference framework from scratch, with CPU and CUDA backends for Llama and Qwen2.5 and CNN models such as ResNet, UNet and YOLOv5. | MIT |

@@ -21,13 +21,6 @@ license = "MIT"
 description = "Project for porting LLMs to tensor processors and running them there, starting with the Apple Neural Engine; MIT-licensed according to its README."
 
 [[engine]]
-name = "Espetero"
-repo = "JarJarFran/espetero"
-license = "MIT"
-description = "Native Metal engine in C++20 for Apple silicon that serves MLX-format models behind OpenAI, Anthropic and Ollama APIs and batches chats, images and classifications in one GPU pass."
-notable_because = "Requested by the catalog owner."
-
-[[engine]]
 name = "Kapitsa"
 repo = "nace-ai/kapitsa"
 license = "Apache-2.0"
