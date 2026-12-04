@@ -167,16 +167,16 @@ class Engine:
             *_name_problems(field="name", value=self.name),
             *_repo_problems(field="repo", value=self.repo),
             *_license_problems(expression=self.license),
-            *_sentence_problems(field="description", value=self.description),
+            *sentence_problems(field="description", value=self.description),
         ]
         if self.superseded_by is not None:
             problems += _repo_problems(field="superseded_by", value=self.superseded_by)
         if self.superseded_by is not None and _same(left=self.superseded_by, right=self.repo):
             problems.append("superseded_by points to the engine itself")
         if self.unavailable is not None:
-            problems += _sentence_problems(field="unavailable", value=self.unavailable)
+            problems += sentence_problems(field="unavailable", value=self.unavailable)
         if self.notable_because is not None:
-            problems += _sentence_problems(field="notable_because", value=self.notable_because)
+            problems += sentence_problems(field="notable_because", value=self.notable_because)
         _raise_if(problems=problems)
 
 
@@ -211,7 +211,7 @@ class ExcludedProject:
     def __post_init__(self) -> None:
         problems = [
             *_name_problems(field="name", value=self.name),
-            *_sentence_problems(field="reason", value=self.reason),
+            *sentence_problems(field="reason", value=self.reason),
         ]
         if self.repo is not None:
             problems += _repo_problems(field="repo", value=self.repo)
@@ -443,7 +443,7 @@ def _raise_if(problems: list[str]) -> None:
 def _category_field_problems(category_id: str, title: str, description: str) -> list[str]:
     problems = [
         *_name_problems(field="title", value=title),
-        *_sentence_problems(field="description", value=description),
+        *sentence_problems(field="description", value=description),
     ]
     if not CATEGORY_TITLE_PATTERN.fullmatch(title):
         problems.append("title must be Latin letters, digits and /&,'().+- only")
@@ -455,21 +455,22 @@ def _category_field_problems(category_id: str, title: str, description: str) -> 
 
 
 def _name_problems(field: str, value: str) -> list[str]:
-    return _text_problems(
+    return text_problems(
         field=field, value=value, max_chars=MAX_NAME_CHARS, forbidden=NAME_FORBIDDEN_CHARS
     )
 
 
-def _sentence_problems(field: str, value: str) -> list[str]:
-    problems = _text_problems(
-        field=field, value=value, max_chars=MAX_SENTENCE_CHARS, forbidden=SENTENCE_FORBIDDEN_CHARS
+def sentence_problems(field: str, value: str, max_chars: int = MAX_SENTENCE_CHARS) -> list[str]:
+    """Rules for prose rendered into Markdown and HTML: also used outside the catalog."""
+    problems = text_problems(
+        field=field, value=value, max_chars=max_chars, forbidden=SENTENCE_FORBIDDEN_CHARS
     )
     if not value.endswith("."):
         problems.append(f"{field} must end with a period")
     return problems
 
 
-def _text_problems(field: str, value: str, max_chars: int, forbidden: frozenset[str]) -> list[str]:
+def text_problems(field: str, value: str, max_chars: int, forbidden: frozenset[str]) -> list[str]:
     problems: list[str] = []
     if not value.strip():
         problems.append(f"{field} is empty")
@@ -518,14 +519,14 @@ ParseResult = tuple[list[LicenseTerm], int]  # terms found, position after them
 
 
 def _license_problems(expression: str) -> list[str]:
-    text_problems = _text_problems(
+    basic_problems = text_problems(
         field="license",
         value=expression,
         max_chars=MAX_LICENSE_CHARS,
         forbidden=SENTENCE_FORBIDDEN_CHARS,
     )
-    if text_problems:
-        return text_problems
+    if basic_problems:
+        return basic_problems
     try:
         terms = _spdx_terms(expression=expression)
     except ValueError as error:

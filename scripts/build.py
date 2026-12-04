@@ -13,12 +13,14 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+from analyses import ANALYSES_DIR
 from catalog import DATA_DIR, ROOT, Catalog, CatalogError, load_catalog
 from github import GitHubError, fetch_repos, graphql_post
 from online import online_problems
 from policy import is_notable
 from readme import ReadmeError, update_readme
 from site_page import write_site
+from unpolar import Optimization, load_optimizations
 
 README_PATH = ROOT / "README.md"
 STALE_README = "README.md is out of date: run `make readme` and commit the result."
@@ -35,14 +37,20 @@ class BuildFailure(Exception):
 
 
 def main(
-    argv: list[str] | None = None, data_dir: Path = DATA_DIR, readme_path: Path = README_PATH
+    argv: list[str] | None = None,
+    data_dir: Path = DATA_DIR,
+    readme_path: Path = README_PATH,
+    analyses_dir: Path = ANALYSES_DIR,
 ) -> int:
     args = _parse_args(argv=argv)
     try:
         catalog = load_catalog(data_dir=data_dir)
+        optimizations = load_optimizations(analyses_dir=analyses_dir, catalog=catalog)
         _update_readme(catalog=catalog, readme_path=readme_path, check=args.check)
         if args.online or args.site:
-            _github_step(catalog=catalog, check=args.online, site=args.site)
+            _github_step(
+                catalog=catalog, check=args.online, site=args.site, optimizations=optimizations
+            )
     except CatalogError as error:
         return _fail(f"{len(error.problems)} catalog problem(s):", *error.problems)
     except UnicodeDecodeError as error:
@@ -80,7 +88,9 @@ def _update_readme(catalog: Catalog, readme_path: Path, check: bool) -> None:
     print(f"{readme_path.name} updated.")
 
 
-def _github_step(catalog: Catalog, check: bool, site: Path | None) -> None:
+def _github_step(
+    catalog: Catalog, check: bool, site: Path | None, optimizations: tuple[Optimization, ...]
+) -> None:
     token = os.environ.get(TOKEN_VARIABLE)
     if not token:
         raise BuildFailure(summary=f"set {TOKEN_VARIABLE}, e.g. {TOKEN_VARIABLE}=$(gh auth token)")
@@ -90,7 +100,8 @@ def _github_step(catalog: Catalog, check: bool, site: Path | None) -> None:
     if check and problems:
         raise BuildFailure(summary=f"{len(problems)} online problem(s):", details=problems)
     if site:
-        write_site(catalog=catalog, facts=facts, now=datetime.now(tz=UTC), out_dir=site)
+        now = datetime.now(tz=UTC)
+        write_site(catalog=catalog, facts=facts, now=now, out_dir=site, optimizations=optimizations)
         print(f"Site written to {site}.")
 
 
