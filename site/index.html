@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open-source inference engines</title>
+<meta name="description" content="A curated, searchable catalog of open-source inference engines: LLM serving engines, local and on-device runtimes, compilers, model servers and engines for speech, image and decision models.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="page-header">
+  <h1>Open-source inference engines</h1>
+  <p class="lede">A curated catalog of <strong>{{ENGINE_COUNT}}</strong> open-source engines that run machine-learning models, in <strong>{{CATEGORY_COUNT}}</strong> categories: LLM serving, local and on-device runtimes, libraries, compilers, model servers, and engines for speech, image, embedding and decision models.</p>
+  <p class="meta">Inclusion criteria, data and how to add an engine: <a href="https://github.com/bajor/open-source-inference-engines">bajor/open-source-inference-engines</a>.</p>
+</header>
+<main>
+  <div class="table-wrap">
+    <table id="engines">
+      <caption class="visually-hidden">Open-source inference engines with their category, license and GitHub activity</caption>
+      <thead>
+        <tr>
+          <th scope="col">Engine</th>
+          <th scope="col">Category</th>
+          <th scope="col">Description</th>
+          <th scope="col">License</th>
+          <th scope="col">Language</th>
+          <th scope="col" class="num">Stars</th>
+          <th scope="col">Last commit</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+{{ENGINE_ROWS}}
+      </tbody>
+    </table>
+  </div>
+</main>
+<footer class="page-footer">
+  <p>Stars, languages, last commits and statuses come from GitHub, as of {{DATA_AS_OF}}; the page is rebuilt weekly. Inactive means no commit on the default branch for a year.</p>
+</footer>
+</body>
+</html>

@@ -5,6 +5,9 @@ LLM serving engines, local and on-device runtimes, inference libraries,
 compilers, model servers, and engines for speech, image, embedding and
 decision models.
 
+**Browse and search it at <https://bajor.github.io/open-source-inference-engines/>**,
+with stars, last commits and statuses from GitHub, refreshed weekly.
+
 Every entry meets the [inclusion criteria](#inclusion-criteria). The data
 lives in [`data/`](data/), one TOML file per category, and the list below is
 generated from it.
