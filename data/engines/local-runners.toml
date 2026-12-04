@@ -1,129 +1,129 @@
-title = "Packaged local runners"
-description = "Applications and servers that bundle an engine, download models and run them locally with little setup."
+title = "Gotowe lokalne runnery"
+description = "Aplikacje i serwery z wbudowanym silnikiem, które pobierają modele i uruchamiają je lokalnie bez większej konfiguracji."
 order = 11
 
 [[engine]]
 name = "KoboldCpp"
 repo = "LostRuins/koboldcpp"
 license = "AGPL-3.0"
-description = "Single-file app for running GGUF models locally, built on llama.cpp, with a web UI and KoboldAI-, OpenAI- and Ollama-compatible APIs."
+description = "Jednoplikowa aplikacja do lokalnego uruchamiania modeli GGUF, zbudowana na llama.cpp, z web UI oraz API zgodnymi z KoboldAI, OpenAI i Ollama."
 
 [[engine]]
 name = "Ollama"
 repo = "ollama/ollama"
 license = "MIT"
-description = "Runs open models from a model library with one command, behind a CLI and a REST API, on macOS, Windows and Linux."
+description = "Uruchamia jedną komendą otwarte modele z biblioteki modeli i udostępnia je przez CLI i REST API w systemach macOS, Windows i Linux."
 
 [[engine]]
 name = "AI Runner"
 repo = "Capsize-Games/airunner"
 license = "Apache-2.0"
-description = "Headless Python service with model workers and HTTP and WebSocket APIs for local LLM, speech-to-text, text-to-speech and image generation."
+description = "Usługa headless w Pythonie z workerami modeli i API HTTP oraz WebSocket do lokalnych LLM, speech-to-text, text-to-speech i generowania obrazów."
 
 [[engine]]
 name = "Atomic Chat"
 repo = "AtomicBot-ai/Atomic-Chat"
 license = "Apache-2.0"
-description = "Desktop app and inference engine that runs open-weight LLMs locally and serves an OpenAI-compatible API on localhost:1337."
+description = "Aplikacja desktopowa i silnik inference: lokalnie uruchamia modele LLM z otwartymi wagami i udostępnia API zgodne z OpenAI na localhost:1337."
 
 [[engine]]
 name = "biniou"
 repo = "Woolverine94/biniou"
 license = "GPL-3.0"
-description = "Self-hosted web UI that installs its own engines to run chatbot, image and other generative models on your own computer, even without a dedicated GPU."
+description = "Self-hostowane web UI, które instaluje własne silniki do uruchamiania chatbotów, modeli obrazowych i innych modeli generatywnych na własnym komputerze, nawet bez dedykowanego GPU."
 
 [[engine]]
 name = "CatAI"
 repo = "withcatai/catai"
 license = "MIT"
-description = "Runs GGUF models on your computer with a chat UI and a local API for Node.js, built on node-llama-cpp."
+description = "Uruchamia modele GGUF na własnym komputerze, z UI do czatu i lokalnym API dla Node.js; bazuje na node-llama-cpp."
 
 [[engine]]
 name = "Cortex"
 repo = "janhq/cortex.cpp"
 license = "Apache-2.0"
-description = "Local AI server with a CLI to pull models from Hugging Face, run them and serve an HTTP API; the repository is archived."
+description = "Lokalny serwer AI z CLI do pobierania modeli z Hugging Face, uruchamiania ich i udostępniania API HTTP; repozytorium jest zarchiwizowane."
 
 [[engine]]
 name = "Docker Model Runner"
 repo = "docker/model-runner"
 license = "Apache-2.0"
-description = "Docker tool for pulling, running and serving AI models through Docker Desktop, Docker Engine or a standalone dmr binary, with llama.cpp integration."
+description = "Narzędzie Dockera do pobierania, uruchamiania i servingu modeli AI przez Docker Desktop, Docker Engine lub samodzielną binarkę dmr, z integracją llama.cpp."
 
 [[engine]]
 name = "Edgen"
 repo = "edgenai/edgen"
 license = "Apache-2.0"
-description = "Local GenAI server with an OpenAI-compatible API for chat completions and Whisper speech-to-text, running without a GPU requirement."
+description = "Lokalny serwer GenAI niewymagający GPU, z API zgodnym z OpenAI do chat completions i speech-to-text opartego na Whisper."
 
 [[engine]]
 name = "GPT4All"
 repo = "nomic-ai/gpt4all"
 license = "MIT"
-description = "Desktop application that runs large language models privately on laptops and desktops without API calls or a GPU."
+description = "Aplikacja desktopowa, która prywatnie uruchamia duże modele językowe na laptopach i komputerach stacjonarnych, bez wywołań API i bez GPU."
 
 [[engine]]
 name = "Jan"
 repo = "janhq/jan"
 license = "Apache-2.0"
-description = "Desktop app that downloads and runs open LLMs such as Llama, Gemma and Qwen from Hugging Face locally, and can also connect to cloud model providers."
+description = "Aplikacja desktopowa, która pobiera z Hugging Face i lokalnie uruchamia otwarte modele LLM, takie jak Llama, Gemma i Qwen, a także może łączyć się z chmurowymi dostawcami modeli."
 
 [[engine]]
 name = "Kolosal"
 repo = "KolosalAI/Kolosal"
 license = "Apache-2.0"
-description = "Open-source desktop application for running LLMs on your own device on AVX2 CPUs and AMD or NVIDIA GPUs, positioned as a lightweight alternative to LM Studio."
+description = "Aplikacja desktopowa open source do uruchamiania modeli LLM na własnym urządzeniu, na CPU z AVX2 i GPU AMD lub NVIDIA, pozycjonowana jako lekka alternatywa dla LM Studio."
 
 [[engine]]
 name = "Lemonade"
 repo = "lemonade-sdk/lemonade"
 license = "Apache-2.0"
-description = "Local AI server for chat, coding, speech and image models on GPUs and NPUs, exposing OpenAI, Anthropic and Ollama APIs, with AMD Ryzen AI optimizations."
+description = "Lokalny serwer AI dla modeli do czatu, kodowania, mowy i obrazów na GPU i NPU, udostępniający API OpenAI, Anthropic i Ollama, z optymalizacjami pod AMD Ryzen AI."
 
 [[engine]]
 name = "Llama"
 repo = "ggml-org/Llama-macOS"
 license = "MIT"
-description = "macOS menu bar app that runs a local llama.cpp server with an OpenAI-compatible API and built-in web UI, installing GGUF models from Hugging Face."
+description = "Aplikacja w pasku menu macOS, która uruchamia lokalny serwer llama.cpp z API zgodnym z OpenAI i wbudowanym web UI oraz instaluje modele GGUF z Hugging Face."
 
 [[engine]]
 name = "Llama for Windows"
 repo = "ggml-org/Llama-Windows"
 license = "MIT"
-description = "Windows 11 tray app that runs llama.cpp models locally, using an existing llama.exe or downloading one."
+description = "Aplikacja w zasobniku systemowym Windows 11, która lokalnie uruchamia modele llama.cpp, korzystając z istniejącego llama.exe lub pobierając go."
 
 [[engine]]
 name = "LlamaEdge"
 repo = "LlamaEdge/LlamaEdge"
 license = "Apache-2.0"
-description = "Project for running LLM inference apps and OpenAI-compatible API services for open-source LLMs locally or on the edge, covering text, embedding, speech-to-text and text-to-speech models."
+description = "Projekt do uruchamiania aplikacji inference LLM i usług API zgodnych z OpenAI dla otwartych modeli LLM lokalnie lub na edge, obejmujący modele tekstowe, embeddingowe, speech-to-text i text-to-speech."
 
 [[engine]]
 name = "llamafile"
 repo = "mozilla-ai/llamafile"
 license = "Apache-2.0"
-description = "Combines llama.cpp with Cosmopolitan Libc into single-file executables that run LLMs locally on most operating systems and CPU architectures, and includes whisperfile for speech-to-text."
+description = "Łączy llama.cpp z Cosmopolitan Libc w pojedyncze pliki wykonywalne uruchamiające LLM-y lokalnie na większości systemów operacyjnych i architektur CPU; zawiera też whisperfile do speech-to-text."
 
 [[engine]]
 name = "LocalAI"
 repo = "mudler/LocalAI"
 license = "MIT"
-description = "Self-hosted server that runs open models for chat, images, speech and video behind OpenAI- and Anthropic-compatible APIs on NVIDIA, AMD, Intel, Apple Silicon, Vulkan or CPU."
+description = "Self-hostowany serwer, który uruchamia otwarte modele do czatu, obrazów, mowy i wideo, udostępniając je przez API zgodne z OpenAI i Anthropic, na NVIDIA, AMD, Intel, Apple Silicon, Vulkan lub CPU."
 
 [[engine]]
 name = "Portable Local Studio"
 repo = "techjarves/Portable-Local-Studio"
 license = "MIT"
-description = "Portable GUI that bundles llama.cpp, stable-diffusion.cpp and whisper.cpp engines for local LLM chat, image generation and speech-to-text, plus Kokoro text-to-speech."
+description = "Przenośne GUI z wbudowanymi silnikami llama.cpp, stable-diffusion.cpp i whisper.cpp do lokalnego czatu z LLM, generowania obrazów i speech-to-text oraz Kokoro do text-to-speech."
 
 [[engine]]
 name = "QVAC"
 repo = "tetherto/qvac"
 license = "Apache-2.0"
-description = "Local-first AI SDK for JavaScript, TypeScript and Python with an OpenAI-compatible HTTP server, running open models offline on Linux, macOS, Windows, Android and iOS."
+description = "SDK AI typu local-first dla JavaScriptu, TypeScriptu i Pythona, z serwerem HTTP zgodnym z OpenAI, które uruchamia otwarte modele offline w systemach Linux, macOS, Windows, Android i iOS."
 
 [[engine]]
 name = "RamaLama"
 repo = "containers/ramalama"
 license = "MIT"
-description = "Tool that serves and chats with AI models locally in OCI containers, pulling a container image matched to the host GPU."
+description = "Narzędzie do lokalnego servingu modeli AI i czatu z nimi w kontenerach OCI, pobierające obraz kontenera dopasowany do GPU hosta."

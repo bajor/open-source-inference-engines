@@ -1,215 +1,215 @@
-title = "Local CPU and GPU inference"
-description = "Engines that run models on a single machine, on CPUs and consumer or workstation GPUs."
+title = "Lokalne inference na CPU i GPU"
+description = "Silniki uruchamiające modele na jednej maszynie, na CPU oraz na konsumenckich GPU lub GPU do stacji roboczych."
 order = 1
 
 [[engine]]
 name = "ExLlamaV2"
 repo = "turboderp-org/exllamav2"
 license = "MIT"
-description = "Inference library for running quantized LLMs on consumer GPUs with the EXL2 quantization format."
+description = "Biblioteka inference do uruchamiania skwantyzowanych modeli LLM na konsumenckich GPU w formacie kwantyzacji EXL2."
 superseded_by = "turboderp-org/exllamav3"
 
 [[engine]]
 name = "ExLlamaV3"
 repo = "turboderp-org/exllamav3"
 license = "MIT"
-description = "Inference library for running local LLMs on consumer GPUs, with EXL3 quantization based on QTIP and tensor- and expert-parallel inference."
+description = "Biblioteka inference do uruchamiania lokalnych modeli LLM na konsumenckich GPU, z kwantyzacją EXL3 opartą na QTIP oraz inference z tensor parallelism i expert parallelism."
 
 [[engine]]
 name = "llama.cpp"
 repo = "ggml-org/llama.cpp"
 license = "MIT"
-description = "LLM and multimodal inference in C/C++ with minimal setup on a wide range of hardware, GGUF quantization and an OpenAI-compatible server."
+description = "Inference modeli LLM i multimodalnych w C/C++ przy minimalnej konfiguracji na szerokiej gamie sprzętu, z kwantyzacją GGUF i serwerem zgodnym z OpenAI."
 
 [[engine]]
 name = "Betelgeuse"
 repo = "Betelgeuse-AI/Betelgeuse"
 license = "MIT"
-description = "C++ inference engine based on llama.cpp with a native engine for Inkling 2 Mini checkpoints and GGUF support, aimed at consumer NVIDIA GPUs."
+description = "Silnik inference w C++ oparty na llama.cpp, z natywnym silnikiem dla checkpointów Inkling 2 Mini i obsługą GGUF, przeznaczony dla konsumenckich GPU NVIDIA."
 
 [[engine]]
 name = "Candle-vLLM"
 repo = "EricLBuehler/candle-vllm"
 license = "MIT"
-description = "Rust platform for inference and serving of local LLMs with an OpenAI-compatible API server, built-in web UI and MCP tool calling, with CUDA and Metal builds."
+description = "Platforma w Rust do inference i servingu lokalnych modeli LLM z serwerem API zgodnym z OpenAI, wbudowanym web UI i tool calling przez MCP, z buildami dla CUDA i Metal."
 
 [[engine]]
 name = "ChatLLM.cpp"
 repo = "foldl/chatllm.cpp"
 license = "MIT"
-description = "Pure C++ inference of models from under 1B to over 300B parameters for real-time multimodal chat with RAG on CPU and GPU, built on ggml."
+description = "Inference w czystym C++, oparte na ggml, dla modeli od poniżej 1B do ponad 300B parametrów, do multimodalnego czatu z RAG w czasie rzeczywistym na CPU i GPU."
 
 [[engine]]
 name = "crabml"
 repo = "crabml/crabml"
 license = "Apache-2.0"
-description = "llama.cpp-compatible inference engine written in Rust that focuses solely on inference, with SIMD acceleration, mmap loading, quantization and WebGPU support."
+description = "Zgodny z llama.cpp silnik inference napisany w Rust, skupiony wyłącznie na inference, z akceleracją SIMD, ładowaniem przez mmap, kwantyzacją i obsługą WebGPU."
 
 [[engine]]
 name = "Crane"
 repo = "lucasjinreal/Crane"
 license = "MIT"
-description = "Rust inference framework on Candle for LLMs, VLMs, TTS and OCR models on CPU or NVIDIA CUDA, with an OpenAI-compatible crane-serve server."
+description = "Framework inference w Rust oparty na Candle, dla modeli LLM, VLM, TTS i OCR na CPU lub NVIDIA CUDA, z serwerem crane-serve zgodnym z OpenAI."
 
 [[engine]]
 name = "CTranslate2"
 repo = "OpenNMT/CTranslate2"
 license = "MIT"
-description = "C++ and Python library for inference of Transformer models with a custom runtime using weight quantization and layer fusion, plus converters from several frameworks."
+description = "Biblioteka dla C++ i Pythona do inference modeli Transformer z własnym runtime'em stosującym kwantyzację wag i fuzję warstw, a także konwerterami z kilku frameworków."
 
 [[engine]]
 name = "dotLLM"
 repo = "kkokosa/dotLLM"
 license = "GPL-3.0"
-description = "LLM inference engine written in pure C#/.NET with SIMD CPU compute and CUDA kernels, an OpenAI-compatible server, speculative decoding, paged KV-cache and constrained decoding."
+description = "Silnik inference LLM napisany w czystym C#/.NET, z obliczeniami SIMD na CPU i kernelami CUDA, serwerem zgodnym z OpenAI, speculative decoding, paged KV cache i constrained decoding."
 
 [[engine]]
 name = "eLLM"
 repo = "lucienhuangfu/eLLM"
 license = "AGPL-3.0"
-description = "LLM inference framework for CPU servers that uses large DDR memory to run long-prompt prefill and decode on CPUs."
+description = "Framework inference LLM dla serwerów CPU, który wykorzystuje dużą pamięć DDR do wykonywania prefill i decode długich promptów na CPU."
 
 [[engine]]
 name = "FastLLM"
 repo = "ztxz16/fastllm"
 license = "Apache-2.0"
-description = "C++ inference engine without PyTorch for running and serving LLMs, image and video generation models, with GPU/CPU/NUMA/disk hybrid inference and OpenAI-compatible APIs."
+description = "Silnik inference w C++ bez PyTorcha do uruchamiania i servingu modeli LLM oraz modeli generowania obrazów i wideo, z hybrydowym inference GPU/CPU/NUMA/dysk i API zgodnymi z OpenAI."
 
 [[engine]]
 name = "ik_llama.cpp"
 repo = "ikawrakow/ik_llama.cpp"
 license = "MIT"
-description = "Fork of llama.cpp that adds extra quantization types and faster CPU and CUDA paths, including graph-parallel multi-GPU inference and hybrid CPU/GPU inference for MoE models."
+description = "Fork llama.cpp, który wprowadza dodatkowe typy kwantyzacji i szybsze ścieżki CPU i CUDA, w tym inference multi-GPU z równoległością grafu oraz hybrydowe inference CPU/GPU dla modeli MoE."
 
 [[engine]]
 name = "Inferflow"
 repo = "inferflow/inferflow"
 license = "MIT"
-description = "Configuration-driven inference engine for transformer LLMs with mixture-of-experts support, able to serve 34B and 40B models on a single 24GB GPU."
-notable_because = "Requested by the catalog owner."
+description = "Sterowany konfiguracją silnik inference dla transformerowych modeli LLM z obsługą mixture-of-experts, zdolny do servingu modeli 34B i 40B na jednym GPU 24GB."
+notable_because = "Na prośbę właściciela katalogu."
 
 [[engine]]
 name = "InferLLM"
 repo = "MegEngine/InferLLM"
 license = "Apache-2.0"
-description = "Lightweight LLM inference framework that borrows from llama.cpp, separating the framework from the kernels and defining a dedicated KV storage type."
+description = "Lekki framework inference LLM czerpiący z llama.cpp, który oddziela framework od kerneli i definiuje dedykowany typ do przechowywania KV."
 
 [[engine]]
 name = "Janas"
 repo = "prabanta-dev/janas"
 license = "GPL-3.0"
-description = "C engine and tools that run large language models, especially mixture-of-experts, on CPU or Vulkan GPU, with a terminal chat, a server and a desktop app."
+description = "Silnik w C i narzędzia do uruchamiania dużych modeli językowych, zwłaszcza mixture-of-experts, na CPU lub GPU przez Vulkan, z czatem w terminalu, serwerem i aplikacją desktopową."
 
 [[engine]]
 name = "Jlama"
 repo = "tjake/Jlama"
 license = "Apache-2.0"
-description = "LLM inference engine for Java supporting Llama, Gemma, Mistral, Qwen2, Granite, GPT-2 and BERT models, with paged attention, MoE, embeddings and distributed inference."
+description = "Silnik inference LLM dla Javy obsługujący modele Llama, Gemma, Mistral, Qwen2, Granite, GPT-2 i BERT, z paged attention, MoE, embeddingami i rozproszonym inference."
 
 [[engine]]
 name = "Kronk"
 repo = "ardanlabs/kronk"
 license = "Apache-2.0"
-description = "Go SDK and model server for hardware-accelerated local inference of text, vision, embedding, reranking, decision and text-to-speech models through llama.cpp and yzma."
+description = "SDK w Go i serwer modeli do lokalnego inference z akceleracją sprzętową dla modeli tekstowych, wizyjnych, embeddingowych, rerankingowych, decyzyjnych i text-to-speech przez llama.cpp i yzma."
 
 [[engine]]
 name = "LARQL"
 repo = "chrishayuk/larql"
 license = "Apache-2.0"
-description = "Rust model runtime that chats with, serves over an OpenAI-compatible API and inspects Hugging Face models using its VINDEX3 executable model format."
+description = "Runtime modeli w Rust, który czatuje z modelami Hugging Face, serwuje je przez API zgodne z OpenAI i je analizuje, używając własnego wykonywalnego formatu modeli VINDEX3."
 
 [[engine]]
 name = "llama-modchip"
 repo = "synchopate/llama-modchip"
 license = "Apache-2.0"
-description = "CPU inference engine rebased onto llama.cpp for large mixture-of-experts models on machines with 16, 32 or 64 GB of RAM, with Linux, macOS and Windows setup."
+description = "Silnik inference na CPU przeniesiony na bazę llama.cpp, dla dużych modeli mixture-of-experts na maszynach z 16, 32 lub 64 GB RAM, z setupem dla Linuksa, macOS i Windowsa."
 
 [[engine]]
 name = "llama.go"
 repo = "gotzmann/llama.go"
 license = "MIT"
-description = "LLaMA inference in pure Go with tensor math written in Go, based on ggml; the author points to the FastTensors and Booster projects for newer work."
+description = "Inference LLaMA w czystym Go, oparte na ggml, z obliczeniami tensorowymi napisanymi w Go; jako nowsze prace autor wskazuje projekty FastTensors i Booster."
 
 [[engine]]
 name = "mistral.rs"
 repo = "EricLBuehler/mistral.rs"
 license = "MIT"
-description = "Rust inference engine for text, vision, video and audio models with GGUF loading, paged attention, a CLI, SDKs and OpenAI-compatible endpoints."
+description = "Silnik inference w Rust dla modeli tekstowych, wizyjnych, wideo i audio, z ładowaniem GGUF, paged attention, CLI, SDK-ami i endpointami zgodnymi z OpenAI."
 
 [[engine]]
 name = "NightRun"
 repo = "hardrave/NIGHTRUN"
 license = "MIT"
-description = "Local LLM runtime written in Rust that boots from USB via UEFI and runs quantized models with no operating system underneath."
+description = "Lokalny runtime LLM napisany w Rust, który bootuje się z USB przez UEFI i uruchamia skwantyzowane modele bez systemu operacyjnego pod spodem."
 
 [[engine]]
 name = "NobodyWho"
 repo = "nobodywho-ooo/nobodywho"
 license = "EUPL-1.2"
-description = "Inference engine for running chat LLMs locally and offline, with tool calling, multimodal input, speech-to-text, text-to-speech and bindings for Flutter, Python and Godot."
+description = "Silnik inference do uruchamiania czatowych modeli LLM lokalnie i offline, z tool calling, wejściem multimodalnym, speech-to-text, text-to-speech i bindingami dla Fluttera, Pythona i Godota."
 
 [[engine]]
 name = "openset-llm"
 repo = "opensetlabs/openset-llm"
 license = "MIT"
-description = "LLM inference engine for plain CPUs that serves an OpenAI-compatible API and runs a 27B model in 8 GB of RAM with no GPU."
+description = "Silnik inference LLM dla zwykłych CPU, który wystawia API zgodne z OpenAI i uruchamia model 27B w 8 GB RAM bez GPU."
 
 [[engine]]
 name = "quant.cpp"
 repo = "quantumaikr/quant.cpp"
 license = "Apache-2.0"
-description = "Pure C LLM inference engine and embeddable library for GGUF models with KV cache compression, an Ollama-style CLI and a Python package."
+description = "Silnik inference LLM w czystym C i osadzalna biblioteka dla modeli GGUF, z kompresją KV cache, CLI w stylu Ollamy i pakietem dla Pythona."
 
 [[engine]]
 name = "Shimmy"
 repo = "Michael-A-Kuykendall/shimmy"
 license = "Apache-2.0"
-description = "Local GGUF inference server and CLI written in Rust and WGSL, with an OpenAI-compatible API."
+description = "Lokalny serwer inference GGUF i CLI napisane w Rust i WGSL, z API zgodnym z OpenAI."
 
 [[engine]]
 name = "TabbyAPI"
 repo = "theroyallab/tabbyAPI"
 license = "AGPL-3.0"
-description = "FastAPI server that generates text with LLMs through the ExLlamaV3 backend and serves as its official API backend."
+description = "Serwer FastAPI, który generuje tekst za pomocą modeli LLM przez backend ExLlamaV3 i pełni rolę jego oficjalnego backendu API."
 
 [[engine]]
 name = "TensorFold"
 repo = "ashhart/TensorFold"
 license = "Apache-2.0"
-description = "Zig inference engine that serves language models on Apple Silicon (Metal) and NVIDIA GPUs (CUDA) without a Python or MLX installation."
+description = "Silnik inference w Zig, który serwuje modele językowe na Apple Silicon (Metal) i GPU NVIDIA (CUDA) bez instalacji Pythona ani MLX."
 
 [[engine]]
 name = "TensorSharp"
 repo = "zhongkaifu/TensorSharp"
 license = "BSD-3-Clause"
-description = ".NET inference engine for local GGUF models with CLI, browser chat and Ollama/OpenAI-compatible APIs, using managed CPU kernels or CUDA, Metal and Vulkan backends."
+description = "Silnik inference w .NET dla lokalnych modeli GGUF z CLI, czatem w przeglądarce i API zgodnymi z Ollama/OpenAI, korzystający z zarządzanych kerneli CPU lub backendów CUDA, Metal i Vulkan."
 
 [[engine]]
 name = "TinyChatEngine"
 repo = "mit-han-lab/TinyChatEngine"
 license = "MIT"
-description = "From-scratch C/C++ on-device LLM and VLM inference library for x86, ARM (Apple M1/M2, Raspberry Pi) and CUDA GPUs, using SmoothQuant and AWQ models."
+description = "Napisana od zera w C/C++ biblioteka do inference LLM i VLM na urządzeniu dla x86, ARM (Apple M1/M2, Raspberry Pi) i GPU CUDA, korzystająca z modeli SmoothQuant i AWQ."
 
 [[engine]]
 name = "torchchat"
 repo = "pytorch/torchchat"
 license = "BSD-3-Clause"
-description = "Small codebase for running LLMs from Python, in C/C++ desktop or server apps, and on iOS and Android; no longer actively developed."
+description = "Niewielka baza kodu do uruchamiania modeli LLM z Pythona, w aplikacjach desktopowych lub serwerowych w C/C++ oraz na iOS i Androidzie; nie jest już aktywnie rozwijana."
 
 [[engine]]
 name = "uzu"
 repo = "trymirai/uzu"
 license = "MIT"
-description = "Rust inference engine for AI models with a CLI and OpenAI-compatible server, running on Apple Silicon (Metal), Linux and Windows (Vulkan) and Android."
+description = "Silnik inference w Rust dla modeli AI z CLI i serwerem zgodnym z OpenAI, działający na Apple Silicon (Metal), Linuksie i Windowsie (Vulkan) oraz Androidzie."
 
 [[engine]]
 name = "xInfer"
 repo = "guoqingbao/xinfer"
 license = "MIT"
-description = "Pure Rust LLM inference engine with no PyTorch or Python runtime, for CUDA and Metal, with OpenAI and Anthropic APIs, web UI, speculative decoding and MoE expert offloading."
+description = "Silnik inference LLM w czystym Rust bez runtime'u PyTorcha ani Pythona, dla CUDA i Metal, z API OpenAI i Anthropic, web UI, speculative decoding i offloadingiem ekspertów MoE."
 
 [[engine]]
 name = "ZINC"
 repo = "zolotukhin/zinc"
 license = "MIT"
-description = "Zig inference engine that runs GGUF language models on AMD GPUs and Apple Silicon through a CLI and OpenAI-compatible API in one native binary."
+description = "Silnik inference w Zig, który uruchamia modele językowe GGUF na GPU AMD i Apple Silicon przez CLI i API zgodne z OpenAI w jednym natywnym pliku binarnym."
