@@ -365,7 +365,37 @@ Research prototypes from papers and compact implementations written for learning
 
 | Engine | Description | License |
 | --- | --- | --- |
+| [calm](https://github.com/zeux/calm) | Archived minimal, dependency-free implementation of CUDA/Metal language model inference aimed at single-GPU, single-batch utilization for experimentation and prototyping. | MIT |
+| [deepseek.cpp](https://github.com/andrewkchan/deepseek.cpp) | CPU-only C++ inference implementation for the DeepSeek model family, kept small and hackable for learning. | MIT |
+| [DistServe](https://github.com/LLMServe/DistServe) | Research LLM serving system that disaggregates prefill and decoding onto separate GPUs and handles KV-cache transfer, using the SwiftTransformer C++ library as backend. | Apache-2.0 |
+| [flex-nano-vllm](https://github.com/changjonathanc/flex-nano-vllm) | Minimal vLLM-style inference engine for Gemma 2 built only on FlexAttention, with no flash-attn dependency or custom Triton kernel. | MIT |
+| [FlexFlow Serve](https://github.com/flexflow/flexflow-serve) | Open-source compiler and distributed system for LLM serving, covering single-node multi-GPU and multi-node multi-GPU inference. | Apache-2.0 |
+| [gpt-fast](https://github.com/meta-pytorch/gpt-fast) | PyTorch-native text generation for LLaMA-family and Mixtral models in under 1000 lines of Python, with int8/int4 quantization, speculative decoding and tensor parallelism. | BSD-3-Clause |
+| [Jev Visual](https://github.com/hr98w/jev-visual) | Small runnable project for learning vision-language model inference on Apple Silicon, scoring candidate answers about an image with Qwen3.5-0.8B on MLX. | MIT |
+| [KuiperInfer](https://github.com/zjhellofss/KuiperInfer) | Open course project that builds a C++ inference framework from scratch, with CPU and CUDA backends for Llama and Qwen2.5 and CNN models such as ResNet, UNet and YOLOv5. | MIT |
+| [layer](https://github.com/cloudkj/layer) | Command-line program that runs neural network inference Unix-style, with each layer type a subcommand and numeric text streams chained through pipes. | MIT |
+| [llama2.c](https://github.com/karpathy/llama2.c) | Educational single-file C program of about 700 lines that runs Llama 2 architecture models, from small TinyStories checkpoints to fp32 Meta Llama 2 models. | MIT |
+| [llama2.mojo](https://github.com/tairov/llama2.mojo) | Pure Mojo port of llama2.c that runs small Llama 2 models such as the stories checkpoints and TinyLlama 1.1B on CPU. | MIT |
+| [Llama3.java](https://github.com/mukel/llama3.java) | Single-file Java implementation of Llama 3, 3.1 and 3.2 inference with a GGUF parser and no dependencies, intended for education and JVM compiler tuning. | MIT |
+| [llm.asm](https://github.com/alesha-pro/llm.asm) | Qwen3 inference engines written in x86-64 assembly, from a small static ELF to a bare-metal GPU engine and UEFI OS, with zero libc dependencies. | MIT |
+| [lm.rs](https://github.com/samuel-vitorino/lm.rs) | Minimal Rust implementation for running language models on the CPU, including Llama 3.2 and the Phi-3.5 mini and vision models. | MIT |
+| [LoongServe](https://github.com/LoongServe/LoongServe) | Research implementation of LoongServe, which serves long-context LLMs using elastic sequence parallelism. | Apache-2.0 |
+| [Mini-SGLang](https://github.com/sgl-project/mini-sglang) | Compact Python implementation of SGLang, about 5,000 lines, built to explain LLM serving with radix cache and chunked prefill. | MIT |
+| [Mirage Persistent Kernel](https://github.com/mirage-project/mirage) | Compiler and runtime that transforms multi-GPU LLM inference into a single fused megakernel. | Apache-2.0 |
 | [Nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm) | vLLM-style engine written from scratch in about 1,200 lines of Python, with prefix caching, tensor parallelism and CUDA graphs. | MIT |
+| [PainlessInferenceAcceleration](https://github.com/alipay/PainlessInferenceAcceleration) | Toolkit with the FLOOD pipeline-parallel inference framework and the LOOKAHEAD trie-cache speculative decoding framework for LLMs. | MIT |
+| [Punica](https://github.com/punica-ai/punica) | Research system for serving many LoRA-finetuned LLMs on one shared pretrained model using a segmented gather matrix-vector CUDA kernel; the repository is archived. | Apache-2.0 |
+| [qwen600.cu](https://github.com/yassa9/qwen600) | Educational static single-batch CUDA inference engine for the Qwen3-0.6B instruct model in bf16. | MIT |
+| [RedKnot](https://github.com/rednote-machine-learning/RedKnot) | Research project on long-context LLM serving with head-aware KV reuse, with development branches built on DeepInfer, SGLang and vLLM. | Apache-2.0 |
+| [Resin](https://github.com/ekzhang/resin) | Experimental library of building blocks for LLM inference engines: a Rust scheduler, KV cache and metrics server paired with Python runners holding model-specific kernels. | Apache-2.0 |
+| [Sarathi-Serve](https://github.com/microsoft/sarathi-serve) | LLM serving framework from an OSDI 2024 paper, tested on H100 and A100 GPUs. | Apache-2.0 |
+| [ShadowKV](https://github.com/ByteDance-Seed/ShadowKV) | Research code for training-free long-context LLM inference that keeps compressed KV cache on GPU and offloads the rest. | Apache-2.0 |
+| [SSD](https://github.com/tanishqkumar/ssd) | Lightweight inference engine with a reference implementation of speculative speculative decoding, which runs drafting and verification in parallel on separate hardware. | MIT |
+| [SwiftInfer](https://github.com/hpcaitech/SwiftInfer) | Implementation of Streaming-LLM with attention sinks for long-input inference, built on the TensorRT-LLM API with a Llama example. | Apache-2.0 |
+| [SwiftLLM](https://github.com/interestingLSY/swiftLLM) | Compact LLM inference system in about 2k lines of Python, built for systems research. | Apache-2.0 |
+| [tiny-llm](https://github.com/skyzh/tiny-llm) | Hands-on course and implementation of LLM inference on Apple Silicon that loads a Qwen3 model and generates text, adding kernels and serving components step by step. | Apache-2.0 |
+| [tiny-vllm](https://github.com/jmaczan/tiny-vllm) | Educational LLM inference server in C++ and CUDA, a smaller sibling of vLLM, together with a course that walks through implementing it. | Apache-2.0 |
+| [vAttention](https://github.com/microsoft/vattention) | Research KV-cache memory manager for LLM serving that uses CUDA virtual memory APIs, shipped with a modified Sarathi-Serve for comparison with PagedAttention. | MIT |
 
 ## Distributed serving infrastructure
 
@@ -373,7 +403,27 @@ Orchestration, request routing, disaggregated prefill and decode, and KV-cache l
 
 | Engine | Description | License |
 | --- | --- | --- |
+| [AI Horde](https://github.com/Haidra-Org/AI-Horde) | Community-run service that distributes image and text generation requests to volunteer GPU workers, with a REST API and an OpenAI-compatible endpoint. | AGPL-3.0 |
+| [AIBrix](https://github.com/vllm-project/aibrix) | Kubernetes control plane for LLM inference that routes requests from live engine state to vLLM, SGLang or TensorRT-LLM and handles autoscaling and LoRA adapters. | Apache-2.0 |
+| [CacheRoute](https://github.com/AstraNetLab/CacheRoute) | LLM scheduling framework built on vLLM and LMCache for flexible KV cache reuse across LLM systems. | Apache-2.0 |
+| [GPUStack](https://github.com/gpustack/gpustack) | GPU cluster manager that configures inference engines such as vLLM, SGLang and TensorRT-LLM across clusters, with prefill/decode disaggregation and APIs for LLM, voice, image and video models. | Apache-2.0 |
+| [InfiniStore](https://github.com/bytedance/InfiniStore) | KV store for LLM inference clusters that transfers and reuses KV cache between prefill and decode nodes or acts as an extra cache pool, integrated with vLLM through LMCache. | Apache-2.0 |
+| [KubeAI](https://github.com/kubeai-project/kubeai) | Kubernetes operator that deploys and scales LLM, embedding, reranking and speech-to-text model servers, operating vLLM, Ollama and FasterWhisper. | Apache-2.0 |
+| [kvcached](https://github.com/ovg-project/kvcached) | KV cache library for LLM serving on shared GPUs that gives elastic, demand-driven KV allocation via virtual memory; integrates with vLLM and SGLang. | Apache-2.0 |
+| [LeaderWorkerSet](https://github.com/kubernetes-sigs/lws) | Kubernetes APIs LeaderWorkerSet and DisaggregatedSet for deploying multi-host and disaggregated LLM inference workloads, co-designed with llm-d. | Apache-2.0 |
+| [llm-d](https://github.com/llm-d/llm-d) | Kubernetes serving stack above vLLM and SGLang with prefix-cache-aware routing, tiered KV-cache management and prefill/decode disaggregation. | Apache-2.0 |
+| [llmaz](https://github.com/InftyAI/llmaz) | Alpha inference platform for LLMs on Kubernetes that integrates with inference backends such as vLLM, SGLang and llama.cpp. | Apache-2.0 |
+| [Llumnix (Ray-based v0)](https://github.com/llumnix-project/llumnix-ray) | Multi-instance LLM serving system with a Ray-based architecture for scheduling requests across instances, suited to local deployments and scheduling experiments. | Apache-2.0 |
+| [LMCache](https://github.com/LMCache/LMCache) | KV cache management layer for scalable LLM inference that plugs into LLM serving engines. | Apache-2.0 |
+| [ModelSphere](https://github.com/modelsphere/modelsphere) | LLM inference platform that deploys SGLang and vLLM on Kubernetes across heterogeneous accelerators, with auto scaling, prefill/decode disaggregation and a shared KV cache pool. | Apache-2.0 |
+| [Mooncake](https://github.com/kvcache-ai/Mooncake) | KVCache-centric disaggregated architecture for LLM serving from Moonshot AI, with a transfer engine published on PyPI for CUDA, non-CUDA and NPU builds. | Apache-2.0 |
 | [NVIDIA Dynamo](https://github.com/ai-dynamo/dynamo) | Datacenter-scale orchestration layer that turns SGLang, TensorRT-LLM or vLLM into a multi-node service with KV-aware routing and disaggregated prefill and decode. | Apache-2.0 |
+| [NVIDIA Personal AI Router](https://github.com/NVIDIA/Personal-AI-Router) | Local router that discovers computers on a network, manages their inference engines and sends each request to a suitable node via Ollama, OpenAI and Anthropic APIs. | Apache-2.0 |
+| [OME](https://github.com/ome-projects/ome) | Kubernetes operator for LLM serving that manages models, selects runtimes and deploys engines such as SGLang with prefill-decode disaggregation and multi-node inference. | Apache-2.0 |
+| [Paddler](https://github.com/intentee/paddler) | LLM load balancer and serving platform with a built-in llama.cpp engine, dynamically added agents for autoscaling, request buffering and model swapping. | Apache-2.0 |
+| [ServerlessLLM](https://github.com/ServerlessLLM/ServerlessLLM) | System for deploying multiple LLMs on shared GPUs with fast model loading, run as a cluster with a deploy CLI and a store for torch checkpoints. | Apache-2.0 |
+| [Unified Cache Manager](https://github.com/ModelEngine-Group/unified-cache-management) | KV cache layer between inference engines and storage that manages reuse, placement and movement of cache, including prefill/decode transfer. | MIT |
+| [vLLM Production Stack](https://github.com/vllm-project/production-stack) | Reference implementation of a Kubernetes inference stack on top of vLLM, with request routing, KV cache offloading and a metrics dashboard. | Apache-2.0 |
 
 ## Model servers and serving frameworks
 
@@ -381,7 +431,28 @@ General-purpose servers and frameworks that put models from many frameworks behi
 
 | Engine | Description | License |
 | --- | --- | --- |
+| [BentoML](https://github.com/bentoml/BentoML) | Python library for building online serving systems and inference APIs for any AI model, with dynamic batching, multi-model pipelines and Docker or Kubernetes deployment. | Apache-2.0 |
+| [BlindAI](https://github.com/mithril-security/blindai) | Server and Python client for querying and deploying AI models inside hardware Trusted Execution Environments to keep inputs confidential; the project is no longer actively maintained. | Apache-2.0 |
+| [DeepDetect](https://github.com/jolibrain/deepdetect) | Deep learning runtime, CLI and REST server for Torch and TensorRT that serves models for images, text, tabular data, time series and segmentation. | LGPL-3.0 |
+| [dl\_inference](https://github.com/wuba/dl_inference) | Inference service from 58.com that serves TensorFlow, PyTorch and Caffe models, including TensorRT-optimized ones, from a model directory with multi-node load balancing and a unified RPC interface. | Apache-2.0 |
+| [Flama](https://github.com/vortico/flama) | Python framework that serves predictive and generative models as production APIs on a Rust-powered core. | Apache-2.0 |
+| [Inference](https://github.com/roboflow/inference) | Self-hosted computer vision inference server with Workflows for cameras and edge devices; enterprise directories and bundled models use separate licenses. | Apache-2.0 |
+| [KServe](https://github.com/kserve/kserve) | Kubernetes platform for serving generative and predictive models from multiple frameworks, with vLLM and llm-d backends and an OpenAI-compatible inference protocol. | Apache-2.0 |
+| [LitServe](https://github.com/Lightning-AI/LitServe) | Minimal Python framework for building custom AI inference servers with control over batching, routing, streaming and multi-GPU autoscaling, usable with any PyTorch model or vLLM. | Apache-2.0 |
+| [MLServer](https://github.com/SeldonIO/MLServer) | Inference server for machine learning models over REST and gRPC, compatible with the KFServing V2 Dataplane, with multi-model serving and parallel inference workers. | Apache-2.0 |
+| [Mosec](https://github.com/mosecorg/mosec) | Model serving framework with a Rust web layer and Python interface, offering dynamic batching and pipelined CPU/GPU stages for any ML framework. | Apache-2.0 |
+| [Multi Model Server](https://github.com/awslabs/multi-model-server) | Archived tool for serving deep learning models trained in any framework over HTTP endpoints, with a server CLI and prebuilt Docker images. | Apache-2.0 |
+| [OpenLLM](https://github.com/bentoml/OpenLLM) | CLI that runs open-source or custom LLMs as OpenAI-compatible API endpoints with a single command, with a built-in chat UI. | Apache-2.0 |
+| [Pinferencia](https://github.com/underneathall/pinferencia) | Python model inference server that serves any model, even a single function, with a few extra lines of code. | Apache-2.0 |
+| [PyTriton](https://github.com/triton-inference-server/pytriton) | Flask/FastAPI-like Python framework for serving models and Python functions through NVIDIA Triton Inference Server. | Apache-2.0 |
 | [Ray Serve](https://github.com/ray-project/ray) | Model serving library built on Ray with model composition, autoscaling and LLM serving APIs; the repository covers all of Ray. | Apache-2.0 |
+| [SIE](https://github.com/superlinked/sie) | Inference server that exposes embedding, retrieval, document conversion, structured output and chat models through one OpenAI-compatible API, with Kubernetes and Helm configs. | Apache-2.0 |
+| [TensorFlow Serving](https://github.com/tensorflow/serving) | Serving system that manages versions of trained models and exposes gRPC and HTTP inference endpoints, with TensorFlow integration and support for other model types. | Apache-2.0 |
+| [TorchServe](https://github.com/pytorch/serve) | Tool for serving and scaling PyTorch models in production; the README states it is no longer actively maintained. | Apache-2.0 |
+| [transformer-deploy](https://github.com/ELS-RD/transformer-deploy) | Command-line tool that optimizes Hugging Face Transformer models and deploys them for production using ONNX Runtime, TensorRT and Triton Inference Server. | Apache-2.0 |
+| [Triton Inference Server](https://github.com/triton-inference-server/server) | Inference server that deploys models from TensorRT, PyTorch, ONNX, OpenVINO, Python and other frameworks on NVIDIA GPUs, x86 and ARM CPUs, or AWS Inferentia. | BSD-3-Clause |
+| [Truss](https://github.com/basetenlabs/truss) | CLI and Python model-serving framework that packages model code and dependencies and serves models built with transformers, diffusers, vLLM, SGLang or TensorRT-LLM. | MIT |
+| [Xinference](https://github.com/xorbitsai/inference) | Distributed inference platform that runs built-in language, vision, embedding, reranking, image, audio and video models on hardware from a laptop to a cluster. | Apache-2.0 |
 
 ## General-purpose inference runtimes
 
