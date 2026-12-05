@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T9. KV cache warstw attention z zapasem 256 pozycji i kwantyzacją int8 lub int4</title>
+  <desc id="desc">Po lewej bufor KV prealokowany z zapasem 256 pozycji i zapisem w miejscu. Po prawej rozmiar KV dla 4 tysięcy tokenów w FP16, int8 i int4 oraz koszt: dekwantyzacja całego cache w każdym kroku.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">KV cache: zapis w miejscu z zapasem 256 i kody 8 lub 4 bity na wartość</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start">Crane: models/modules/kv_cache.rs (1863cbe61f9c), models/qwen3_5/kv_cache.rs (3670c2a5578b). Rozmiary z PR #37 (wyliczone).</text>
+  <rect x="32" y="88" width="420" height="310" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="114" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Bufor na warstwę</text>
+  <text x="48" y="134" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">[batch, głowy KV, seq + ROOM, head_dim]</text>
+  <rect x="52" y="150" width="300" height="40" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+  <text x="202" y="175" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">zapisane pozycje (slice_set)</text>
+  <rect x="352" y="150" width="80" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="392" y="175" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">ROOM 256</text>
+  <text x="52" y="220" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1a7f37" text-anchor="start">attention dostaje widok narrow, bez kopii</text>
+  <text x="52" y="244" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">przepełnienie: nowy bufor total + 256 (wcześniej podwajanie)</text>
+  <text x="52" y="268" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#cf222e" text-anchor="start">przed: Tensor::cat w każdym kroku, kopia O(długość)</text>
+  <text x="52" y="300" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">GQA w dekodowaniu: Q jako [B, KV, n_rep, D],</text>
+  <text x="52" y="320" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">bez kopiowania K i V (0f99c153d8fe)</text>
+  <rect x="468" y="88" width="460" height="310" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="484" y="114" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">KV dla 4K tokenów (MiB)</text>
+  <text x="484" y="134" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">Qwen3.5-0.8B, wszystkie warstwy attention</text>
+  <text x="580" y="168.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end">fp16 / bf16</text>
+  <rect x="590" y="150" width="268.8" height="28" rx="3" fill="#cf222e"/>
+  <text x="866.8" y="168.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">~112</text>
+  <text x="580" y="208.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end">int8</text>
+  <rect x="590" y="190" width="151.2" height="28" rx="3" fill="#9a6700"/>
+  <text x="749.2" y="208.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">~63 (0,56×)</text>
+  <text x="580" y="248.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end">int4</text>
+  <rect x="590" y="230" width="84.0" height="28" rx="3" fill="#1a7f37"/>
+  <text x="682.0" y="248.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">~35 (0,31×)</text>
+  <text x="484" y="296" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#cf222e" text-anchor="start">koszt: co krok dekwantyzacja całego zapisanego KV</text>
+  <text x="484" y="320" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#0969da" text-anchor="start">unpolar: 12,6 MB KV; q8_0 w llama.cpp zdjąłby ok. 5,5 MB,</text>
+  <text x="484" y="340" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#0969da" text-anchor="start">bez dekwantyzacji całości (attention czyta kody)</text>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">T23. Batchowanie niezależnych sekwencji w potokach audio i OCR</title>
+  <desc id="desc">U góry wycinki tekstu PaddleOCR: zamiast jednego wywołania na wycinek, wycinki posortowane po szerokości i dopełnione do jednej paczki. Na dole G2P: N słów po M kroków dekodowania to M wywołań zamiast N razy M.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="400" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Krótkie niezależne sekwencje: sortowanie po długości i jedna paczka</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start">Crane: paddleocr_v6/pipeline.rs (ea0e81ac95), G2P 1bb7b43651e1, Qwen3-ASR a54d0586d855 i 118ea1d6c920. Schematycznie.</text>
+  <rect x="32" y="88" width="896" height="140" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="114" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">PaddleOCR v6: wycinki posortowane po szerokości, dopełnienie -1.0</text>
+  <rect x="48" y="140" width="60" height="20" rx="2" fill="#dafbe1" stroke="#1a7f37"/>
+  <rect x="108" y="140" width="180" height="20" rx="2" fill="#ffffff" stroke="#d0d7de"/>
+  <rect x="48" y="166" width="90" height="20" rx="2" fill="#dafbe1" stroke="#1a7f37"/>
+  <rect x="138" y="166" width="150" height="20" rx="2" fill="#ffffff" stroke="#d0d7de"/>
+  <rect x="48" y="192" width="120" height="20" rx="2" fill="#dafbe1" stroke="#1a7f37"/>
+  <rect x="168" y="192" width="120" height="20" rx="2" fill="#ffffff" stroke="#d0d7de"/>
+  <rect x="348" y="140" width="150" height="20" rx="2" fill="#dafbe1" stroke="#1a7f37"/>
+  <rect x="498" y="140" width="90" height="20" rx="2" fill="#ffffff" stroke="#d0d7de"/>
+  <rect x="348" y="166" width="200" height="20" rx="2" fill="#dafbe1" stroke="#1a7f37"/>
+  <rect x="548" y="166" width="40" height="20" rx="2" fill="#ffffff" stroke="#d0d7de"/>
+  <rect x="348" y="192" width="240" height="20" rx="2" fill="#dafbe1" stroke="#1a7f37"/>
+  <rect x="588" y="192" width="0" height="20" rx="2" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="610" y="160" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1a7f37" text-anchor="start">1 wywołanie na paczkę</text>
+  <text x="610" y="182" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#cf222e" text-anchor="start">zamiast 1 na wycinek</text>
+  <rect x="32" y="242" width="896" height="140" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="268" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">G2P (słowa spoza słownika) i Qwen3-ASR</text>
+  <text x="48" y="296" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1a7f37" text-anchor="start">G2P: „M total simple_eval() calls instead of up to N × M”; cache LRU: trafienie ~76 ns</text>
+  <text x="48" y="320" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1a7f37" text-anchor="start">ASR: gęsta maska „~3.4GB per layer for a 10-minute clip” → pętla po oknach, O(n)</text>
+  <text x="48" y="344" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1a7f37" text-anchor="start">ASR na GPU: ~75 okien w jednym matmul; na CPU jedno flash_attn_varlen_cpu</text>
+  <text x="48" y="368" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#0969da" text-anchor="start">unpolar: jeden element na wywołanie, więcej sekwencji na llama_decode wykluczone (PERF-08)</text>
+</svg>

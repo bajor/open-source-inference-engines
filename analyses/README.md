@@ -12,7 +12,7 @@ silniki z katalogu dopisują się na końcu swojej kategorii.
 - [x] [Candle-vLLM](ericlbuehler--candle-vllm.md) — `EricLBuehler/candle-vllm` — 2026-12-04, HEAD `b1055ec`
 - [x] [ChatLLM.cpp](foldl--chatllm.cpp.md) — `foldl/chatllm.cpp` — 2026-12-04, HEAD `1898550`
 - [x] [crabml](crabml--crabml.md) — `crabml/crabml` — 2026-12-05, HEAD `db55e53`
-- [ ] Crane — `lucasjinreal/Crane`
+- [x] [Crane](lucasjinreal--crane.md) — `lucasjinreal/Crane` — 2026-12-05, HEAD `5583518`
 - [ ] CTranslate2 — `OpenNMT/CTranslate2`
 - [ ] dotLLM — `kkokosa/dotLLM`
 - [ ] eLLM — `lucienhuangfu/eLLM`

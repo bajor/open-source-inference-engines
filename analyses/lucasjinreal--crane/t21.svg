@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T21. Kwantyzacja wag przy ładowaniu z pominięciem wrażliwych tensorów</title>
+  <desc id="desc">U góry przepływ: każda warstwa liniowa jest wczytywana, kwantyzowana i jej gęsta kopia zwalniana; wrażliwe tensory zostają w pełnej precyzji. Na dole pomiar MuScriptor: pamięć i czas dla F32, F16 i F16 z q4k.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Kwantyzacja przy ładowaniu: mniej pamięci, czasem wolniej</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start">Crane: ops/linear.rs (9d05b3dbcc5a), MuScriptor 6fa60801f1fd. RTX 3090, model large, 48 s audio (README).</text>
+  <rect x="48" y="96" width="150" height="32" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="123.0" y="116.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">warstwa z safetensors</text>
+  <line x1="198" y1="112" x2="230" y2="112" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="230" y="96" width="150" height="32" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="305.0" y="116.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">QTensor::quantize</text>
+  <line x1="380" y1="112" x2="412" y2="112" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="412" y="96" width="150" height="32" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="487.0" y="116.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">zwolnij gęstą kopię</text>
+  <text x="590" y="108" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#9a6700" text-anchor="start">pełna precyzja: in_proj_b, in_proj_a, konwolucja,</text>
+  <text x="590" y="126" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#9a6700" text-anchor="start">A_log, dt_bias, normy, embeddingi, tied lm_head</text>
+  <rect x="32" y="146" width="896" height="258" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="172" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">MuScriptor large: szczyt VRAM (GB) i czas (s)</text>
+  <text x="140" y="213.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end">f32</text>
+  <rect x="150" y="196" width="241.39999999999998" height="26" rx="3" fill="#cf222e"/>
+  <text x="399.4" y="213.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">≈7,1 GB</text>
+  <text x="610" y="213.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end"></text>
+  <rect x="620" y="196" width="121.5" height="26" rx="3" fill="#cf222e"/>
+  <text x="749.5" y="213.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">≈27 s</text>
+  <text x="140" y="253.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end">f16</text>
+  <rect x="150" y="236" width="132.6" height="26" rx="3" fill="#1a7f37"/>
+  <text x="290.6" y="253.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">≈3,9 GB</text>
+  <text x="610" y="253.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end"></text>
+  <rect x="620" y="236" width="108.0" height="26" rx="3" fill="#1a7f37"/>
+  <text x="736.0" y="253.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">≈24 s</text>
+  <text x="140" y="293.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end">f16 + q4k</text>
+  <rect x="150" y="276" width="74.80000000000001" height="26" rx="3" fill="#9a6700"/>
+  <text x="232.8" y="293.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">≈2,2 GB</text>
+  <text x="610" y="293.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end"></text>
+  <rect x="620" y="276" width="229.5" height="26" rx="3" fill="#9a6700"/>
+  <text x="857.5" y="293.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">≈51 s</text>
+  <text x="620" y="192" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">czas</text>
+  <text x="48" y="340" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">„at this model&#x27;s single-token decode steps the per-step dequant/cast overhead dominates</text>
+  <text x="48" y="360" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">and generation gets slower, not faster”; Qwen3.5-0.8B: ~1,2 GB (Q4_0) wobec ~3,7 GB</text>
+  <text x="48" y="388" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#0969da" text-anchor="start">unpolar: gotowy GGUF Q8_0 przez mmap; gęste wagi w pamięci nie zmieszczą się w 130 MB</text>
+</svg>

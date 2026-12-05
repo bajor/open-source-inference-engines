@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T14. Grupowany dispatch ekspertów MoE na GPU</title>
+  <desc id="desc">Wybór ścieżki MoE na CUDA zależnie od liczby par token-ekspert: grupowany matvec dla małych batchy, dekwantyzacja ekspertów i batched GEMM dla dużego prefillu. Obok czasy na warstwę i przyrosty z commitów.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">MoE na GPU: grupowany matvec dla małych batchy, GEMM dla dużego prefillu</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start">Crane: kernels/cuda/moe_grouped.cu (9761c747372d), GEMM 71e1d9f2fa53, SYCL 3384f8759333. RTX 3090 i Arc Pro B70.</text>
+  <rect x="32" y="88" width="520" height="310" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="114" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Ścieżka według liczby par na eksperta</text>
+  <line x1="48" y1="250" x2="536" y2="250" stroke="#57606a" stroke-width="1.5"/>
+  <text x="48" y="272" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">1</text>
+  <text x="300" y="272" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">~80 par na eksperta</text>
+  <text x="536" y="272" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="end">dużo</text>
+  <line x1="300" y1="160" x2="300" y2="256" stroke="#9a6700" stroke-width="1.5"/>
+  <rect x="56" y="160" width="230" height="70" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="171.0" y="199.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle"></text>
+  <text x="171" y="186" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">grupowany matvec</text>
+  <text x="171" y="206" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">warp na (wiersz, ekspert),</text>
+  <text x="171" y="222" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">int8 i dp4a, 6 launchy</text>
+  <rect x="314" y="160" width="222" height="70" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="425.0" y="199.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle"></text>
+  <text x="425" y="186" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">dekwantyzacja + GEMM</text>
+  <text x="425" y="206" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">do 32 ekspertów na batch,</text>
+  <text x="425" y="222" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">F16, cuBLAS / oneMKL</text>
+  <text x="48" y="310" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">Routing top-K: jeden warp na token (zamiast 6 operacji Candle)</text>
+  <text x="48" y="334" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">Łączenie wyników: jeden kernel moe_combine (SYCL)</text>
+  <text x="48" y="358" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#9a6700" text-anchor="start">Progi przełączania z pojedynczych pomiarów</text>
+  <rect x="568" y="88" width="360" height="310" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="584" y="114" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Pomiary</text>
+  <text x="584" y="140" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">1 token / warstwa</text>
+  <text x="912" y="140" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="end">0,117 → 0,048 ms</text>
+  <text x="584" y="176" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">16 tokenów / warstwa</text>
+  <text x="912" y="176" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="end">0,77 → 0,49 ms</text>
+  <text x="584" y="212" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">256 tokenów / warstwa</text>
+  <text x="912" y="212" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="end">21 → 3,3 ms</text>
+  <text x="584" y="248" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">prefill (CUDA, Ornith)</text>
+  <text x="912" y="248" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="end">390 → 935 tok/s</text>
+  <text x="584" y="284" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">dekodowanie (CUDA)</text>
+  <text x="912" y="284" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="end">54 → 64 tok/s</text>
+  <text x="584" y="320" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">dekodowanie (B70, SYCL)</text>
+  <text x="912" y="320" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="end">~29,7 → 43 tok/s</text>
+</svg>

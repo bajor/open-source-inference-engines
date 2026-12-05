@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">T16. Łączenie projekcji o wspólnym wejściu w jedną macierz</title>
+  <desc id="desc">Po lewej dwie projekcje gate i up liczone osobno na tym samym wejściu. Po prawej wagi sklejone przy ładowaniu w jedną macierz, jeden matmul i dwa widoki narrow. Na dole stan llama.cpp i powód oceny dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="400" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Projekcje o wspólnym wejściu jako jeden matmul</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start">Crane: modules/moe.rs (7b571f1e187d), Gguf::linear_fused (71e1d9f2fa53). Bloki Q8_0 sklejane bajt po bajcie.</text>
+  <rect x="32" y="88" width="432" height="200" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="114" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Osobno</text>
+  <rect x="48" y="160" width="60" height="30" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="78.0" y="179.68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">x</text>
+  <line x1="108" y1="168" x2="180" y2="140" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="108" y1="182" x2="180" y2="210" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="180" y="124" width="120" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="240.0" y="143.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">W_gate · x</text>
+  <rect x="180" y="196" width="120" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="240.0" y="215.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">W_up · x</text>
+  <text x="316" y="144" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#57606a" text-anchor="start">kwantyzacja x</text>
+  <text x="316" y="216" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#57606a" text-anchor="start">kwantyzacja x</text>
+  <text x="48" y="268" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#cf222e" text-anchor="start">2 matvec, 2 kwantyzacje aktywacji</text>
+  <rect x="496" y="88" width="432" height="200" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="512" y="114" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Razem</text>
+  <rect x="512" y="160" width="60" height="30" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="542.0" y="179.68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">x</text>
+  <line x1="572" y1="175" x2="610" y2="175" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="610" y="150" width="150" height="50" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="685.0" y="179.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">[W_gate; W_up] · x</text>
+  <line x1="760" y1="165" x2="800" y2="140" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="760" y1="185" x2="800" y2="210" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="800" y="124" width="110" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="855.0" y="143.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">narrow: g</text>
+  <rect x="800" y="196" width="110" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="855.0" y="215.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">narrow: u</text>
+  <text x="512" y="268" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1a7f37" text-anchor="start">1 matvec i 1 kwantyzacja; bloki sklejone bez dekwantyzacji</text>
+  <rect x="32" y="302" width="896" height="82" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="326" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">llama.cpp b12110 (qwen35.cpp::build_qkvz): wqkv i wqkv_gate to osobne mul_mat na tym samym wejściu</text>
+  <text x="48" y="348" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#0969da" text-anchor="start">unpolar: sklejenie przy ładowaniu = kopia wag poza mmap (zakazana); wariant offline wymaga nowego układu GGUF</text>
+  <text x="48" y="370" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">zysk na CPU przy prefillu: jedna kwantyzacja wektora 1 024 liczb na token i jedna bariera na warstwę</text>
+</svg>

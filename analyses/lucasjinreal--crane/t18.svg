@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">T18. Depthwise conv1d jako K przesuniętych mnożeń</title>
+  <desc id="desc">U góry grupowa conv1d w Candle: osobna konwolucja na każdy kanał i sklejenie wyników. Na dole ta sama operacja jako K przesuniętych mnożeń całego tensora.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="380" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Depthwise conv1d: K przesuniętych mnożeń zamiast C osobnych konwolucji</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start">Crane: kugelaudio/conv_layers.rs (cdadff7597f5), voxcpm2/audio_vae.rs (5845d689e9a3), ops/gdn/conv.rs (4b2e32491512).</text>
+  <rect x="32" y="88" width="896" height="124" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="114" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Candle 0.11: conv1d z groups = C</text>
+  <text x="48" y="134" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">chunk na grupy → C konwolucji → Tensor::cat</text>
+  <rect x="48" y="154" width="78" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="87.0" y="171.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">kanał 1</text>
+  <rect x="134" y="154" width="78" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="173.0" y="171.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">kanał 2</text>
+  <rect x="220" y="154" width="78" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="259.0" y="171.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">kanał 3</text>
+  <rect x="306" y="154" width="78" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="345.0" y="171.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">kanał 4</text>
+  <rect x="392" y="154" width="78" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="431.0" y="171.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">kanał 5</text>
+  <rect x="478" y="154" width="78" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="517.0" y="171.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">kanał 6</text>
+  <rect x="564" y="154" width="78" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="603.0" y="171.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">kanał 7</text>
+  <rect x="650" y="154" width="78" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="689.0" y="171.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">kanał 8</text>
+  <rect x="736" y="154" width="78" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="775.0" y="171.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">kanał 9</text>
+  <rect x="822" y="154" width="78" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="861.0" y="171.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">… C</text>
+  <text x="48" y="202" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#cf222e" text-anchor="start">VoxCPM2: „runs one GPU conv per channel for depthwise groups”; C = 2048 → 2048 konwolucji</text>
+  <rect x="32" y="226" width="896" height="140" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="252" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Crane: y = Σₖ x[:, :, k·dil : k·dil + L] ⊙ w[:, k]</text>
+  <text x="48" y="272" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">K = 4 operacje narrow, broadcast_mul i add na całym [B, C, T]</text>
+  <rect x="48" y="292" width="190" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="143.0" y="311.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">przesunięcie 0 · w[:, 0]</text>
+  <text x="250" y="312" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" fill="#57606a" text-anchor="middle">+</text>
+  <rect x="262" y="292" width="190" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="357.0" y="311.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">przesunięcie 1 · w[:, 1]</text>
+  <text x="464" y="312" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" fill="#57606a" text-anchor="middle">+</text>
+  <rect x="476" y="292" width="190" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="571.0" y="311.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">przesunięcie 2 · w[:, 2]</text>
+  <text x="678" y="312" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" fill="#57606a" text-anchor="middle">+</text>
+  <rect x="690" y="292" width="190" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="785.0" y="311.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">przesunięcie 3 · w[:, 3]</text>
+  <text x="48" y="350" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1a7f37" text-anchor="start">KugelAudio: „aproximately 10 tiumes speedup on cuda”; GDN: wcześniej ~73 000 launchy na prefill 1024 tokenów</text>
+</svg>

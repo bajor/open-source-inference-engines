@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">T22. Optymalizator grafu ONNX przy ładowaniu</title>
+  <desc id="desc">Kroki wykonywane raz przy ładowaniu modelu ONNX w Crane: dekodowanie wag, usuwanie aliasów, zwijanie stałych do punktu stałego, fuzja rozłożonych wzorców i usuwanie martwych węzłów; potem każde wywołanie używa gotowego grafu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="380" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Interpreter ONNX: praca przeniesiona z każdego wywołania na ładowanie</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start">Crane: onnx/session.rs (ea0e81ac95), onnx/optimizer/* (654046e25b), fuse_snake.rs (5fe7d889bac3). CRANE_ONNX_OPT_REPORT=1.</text>
+  <rect x="40" y="110" width="160" height="56" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="120.0" y="142.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle"></text>
+  <text x="120" y="134" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">wagi dekodowane raz</text>
+  <text x="120" y="154" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">Session::new</text>
+  <line x1="200" y1="138" x2="220" y2="138" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="220" y="110" width="160" height="56" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="300.0" y="142.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle"></text>
+  <text x="300" y="134" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">aliasy</text>
+  <text x="300" y="154" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">Identity, Concat(1)</text>
+  <line x1="380" y1="138" x2="400" y2="138" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="400" y="110" width="160" height="56" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="480.0" y="142.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle"></text>
+  <text x="480" y="134" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">zwijanie stałych</text>
+  <text x="480" y="154" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">≤ 8 przebiegów</text>
+  <line x1="560" y1="138" x2="580" y2="138" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="580" y="110" width="160" height="56" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="660.0" y="142.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle"></text>
+  <text x="660" y="134" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">fuzja wzorców</text>
+  <text x="660" y="154" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">Snake, Atan2</text>
+  <line x1="740" y1="138" x2="760" y2="138" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="760" y="110" width="160" height="56" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="840.0" y="142.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle"></text>
+  <text x="840" y="134" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">martwe węzły</text>
+  <text x="840" y="154" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">od wyjść grafu</text>
+  <line x1="480" y1="166" x2="480" y2="206" stroke="#1a7f37" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="330" y="206" width="300" height="34" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="480.0" y="227.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Session::run: wejścia + gotowe wagi (Arc)</text>
+  <rect x="32" y="262" width="896" height="102" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="288" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#cf222e" text-anchor="start">Przed: simple_eval dekodował wszystkie wagi z protobuf przy każdym wywołaniu</text>
+  <text x="48" y="310" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1a7f37" text-anchor="start">„a decode loop with N steps now pays that cost once instead of N times” (db1e73a38823)</text>
+  <text x="48" y="332" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1a7f37" text-anchor="start">Kokoro-82M: „1.6-4.3x faster synthesis” wobec C++ Moonshine (README, bez sprzętu)</text>
+  <text x="48" y="354" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#9a6700" text-anchor="start">Moonshine, Silero VAD i SNAC w HEAD nadal wołają simple_eval</text>
+</svg>

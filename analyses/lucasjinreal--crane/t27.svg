@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">T27. Backendy CUDA, ROCm i SYCL z jednym źródłem kerneli</title>
+  <desc id="desc">Jedno źródło kerneli kernels/cuda/*.cu: dla CUDA kompilowane do PTX przy budowaniu, dla ROCm przez hipcc przy pierwszym użyciu. SYCL ma osobne źródła kompilowane icpx. Fasada candle_backend.rs wybiera wariant Candle według cechy.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="380" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Jedno źródło kerneli dla NVIDIA i AMD, fasada nad forkami Candle</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start">Crane: build.rs, ops/rocm.rs (4b2e32491512), candle_backend.rs (0114299fb332), kernels/sycl (89ce412a1967).</text>
+  <rect x="48" y="130" width="180" height="40" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="138.0" y="154.68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">kernels/cuda/*.cu</text>
+  <line x1="228" y1="140" x2="300" y2="110" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="228" y1="160" x2="300" y2="190" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="300" y="92" width="300" height="36" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="450.0" y="114.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">CUDA: build.rs → PTX (bindgen_cuda)</text>
+  <rect x="300" y="172" width="300" height="36" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="450.0" y="194.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">ROCm: hipcc przy 1. użyciu, cache na dysku</text>
+  <rect x="300" y="236" width="300" height="36" rx="4" fill="#ffffff" stroke="#9a6700"/>
+  <text x="450.0" y="258.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">SYCL: kernels/sycl/*.cpp → icpx → .so</text>
+  <rect x="640" y="92" width="288" height="180" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="656" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">candle_backend.rs</text>
+  <text x="656" y="142" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">cecha sycl → candle-core-sycl</text>
+  <text x="656" y="164" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">cecha rocm → candle-core-rocm</text>
+  <text x="656" y="186" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">inaczej → candle-core 0.11.1</text>
+  <text x="656" y="212" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1a7f37" text-anchor="start">use candle_core::… bez zmian</text>
+  <text x="656" y="236" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">ROCm i SYCL: --no-default-features</text>
+  <rect x="32" y="290" width="896" height="74" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="314" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1a7f37" text-anchor="start">RX 7800 XT, Qwen3.5-2B-Q8_0: prefill 183 → ~1600 t/s, dekodowanie @2048 15,4 → 30,6 t/s (łącznie z T18)</text>
+  <text x="48" y="338" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">Intel Arc (SYCL): fuzowany GDN ~15% szybszy w dekodowaniu; unpolar: urządzenia Apple bez CUDA, ROCm, SYCL</text>
+</svg>

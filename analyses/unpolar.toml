@@ -67,3 +67,17 @@ technique = "T5. KV cache prealokowany bez zerowania pamięci"
 fit = "partial"
 reason = "llama.cpp b12110 zeruje memsetem cały bufor KV zaraz po vm_allocate, więc 12,6 MB KV liczy się do footprintu od startu. Bez zerowania strony dochodziłyby z użyciem przy identycznych odczytach; zysk zależy od najdłuższego promptu w procesie i układu V, większy przy n_ctx 2048."
 commits = ["3473270561762a6669d25e769ce7cd724cbf651d", "bed263a1c09b495bca17334aaa2f3540f610233a", "f2ed4286148041c9f9bac233758770fdf9cf061b"]
+
+[[optimization]]
+engine = "lucasjinreal/Crane"
+technique = "T2. Chunked prefill Gated DeltaNet w formie UT i port kernela FLA"
+fit = "partial"
+reason = "Dotyczy prefillu 18 z 24 warstw qwen35, a llama.cpp b12110 ma ścieżkę blokową, ale jej nie wybiera (fused_gdn_ch). Crane zmierzył, że na Metal ścieżka sekwencyjna wygrywa 2,5-2,8x na warstwę, a CPU nie testował, więc zysk na iPhonie trzeba zmierzyć."
+commits = ["b70db38f084696e15148aa336d4bff6ad6fb3e86", "c9640623cda94709606188f48176c31b8355260f", "ea65226ce41ceb8e78892d006f3cd1640ae17d7e"]
+
+[[optimization]]
+engine = "lucasjinreal/Crane"
+technique = "T9. KV cache warstw attention z zapasem 256 pozycji i kwantyzacją int8 lub int4"
+fit = "partial"
+reason = "KV w 6 warstwach attention to 12,6 MB budżetu iOS; 8 bitów na wartość dałoby ok. 5,5 MB marginesu przy 11,1 MB. Wariant Crane dekwantyzuje cały cache co krok, więc port to natywny typ q8_0 dla K i V w llama.cpp z pomiarem dryfu wobec 0,01."
+commits = ["3670c2a5578b6ca74348689c4337169a802aa6f4", "1863cbe61f9c342d75a7b5a094dc6eed5184bfb1"]

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">T4. Fuzja etapów dekodowania GDN i CUDA Graphs</title>
+  <desc id="desc">Słupki liczby launchy kerneli na token dekodowania Qwen3.5-0.8B: przed fuzją, po fuzji etapów i po odtwarzaniu ciągów warstw GDN jako CUDA Graphs, osobno dla GGUF Q8_0 i BF16. Obok przyrosty prędkości podane w PR.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="440" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Launche na token: fuzja etapów, potem jeden graf na ciąg warstw GDN</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start">RTX 2000 Ada Laptop, Qwen3.5-0.8B, Nsight. PR #194, #199, #201. Przyrosty z różnych serii pomiarów.</text>
+  <rect x="32" y="88" width="560" height="330" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="114" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Launche kerneli na token</text>
+  <text x="48" y="140" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">GGUF Q8_0</text>
+  <text x="190" y="165.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end">łańcuch operacji</text>
+  <rect x="200" y="150" width="229.06" height="22" rx="3" fill="#cf222e"/>
+  <text x="437.06" y="165.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">881</text>
+  <text x="190" y="195.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end">fuzja etapów (#199)</text>
+  <rect x="200" y="180" width="168.22" height="22" rx="3" fill="#9a6700"/>
+  <text x="376.22" y="195.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">647</text>
+  <text x="190" y="225.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end">CUDA Graphs (#201)</text>
+  <rect x="200" y="210" width="76.18" height="22" rx="3" fill="#1a7f37"/>
+  <text x="284.18" y="225.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">293</text>
+  <text x="48" y="268" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">BF16</text>
+  <text x="190" y="293.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end">łańcuch operacji</text>
+  <rect x="200" y="278" width="321.1" height="22" rx="3" fill="#cf222e"/>
+  <text x="529.1" y="293.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">1235</text>
+  <text x="190" y="323.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end">fuzja etapów (#194)</text>
+  <rect x="200" y="308" width="171.34" height="22" rx="3" fill="#9a6700"/>
+  <text x="379.34000000000003" y="323.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">659</text>
+  <text x="190" y="353.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end">CUDA Graphs (#201)</text>
+  <rect x="200" y="338" width="93.34" height="22" rx="3" fill="#1a7f37"/>
+  <text x="301.34000000000003" y="353.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">359</text>
+  <text x="48" y="396" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">Graf: ciąg 3 warstw GDN (6 grafów na token); attention poza grafem</text>
+  <rect x="608" y="88" width="320" height="330" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="624" y="114" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Prędkość (tok/s)</text>
+  <text x="624" y="140" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">#194 BF16</text>
+  <text x="912" y="140" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1a7f37" text-anchor="end">62,4 → 89,4</text>
+  <text x="624" y="174" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">#199 Q8_0</text>
+  <text x="912" y="174" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1a7f37" text-anchor="end">76,6 → 99,1 (+29,7%)</text>
+  <text x="624" y="208" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">#199 Q4_K_M</text>
+  <text x="912" y="208" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1a7f37" text-anchor="end">81,2 → 107,5 (+30,2%)</text>
+  <text x="624" y="242" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">#201 Q8_0</text>
+  <text x="912" y="242" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1a7f37" text-anchor="end">128,4 → 137,5 (+8,2%)</text>
+  <text x="624" y="276" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">#201 Q4_K_M</text>
+  <text x="912" y="276" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1a7f37" text-anchor="end">132,2 → 157,8 (+18,8%)</text>
+  <text x="624" y="310" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">#201 BF16</text>
+  <text x="912" y="310" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#9a6700" text-anchor="end">89,1 → 90,7 (+2,2%)</text>
+  <text x="624" y="360" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">BF16 czyta najwięcej bajtów wag,</text>
+  <text x="624" y="380" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">więc GPU było już zajęte i zysk mały</text>
+</svg>

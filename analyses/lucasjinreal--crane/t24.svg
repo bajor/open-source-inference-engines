@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 370" width="960" height="370" role="img" aria-labelledby="title desc">
+  <title id="title">T24. Batched CFG i stałe poza pętlą w samplerach flow matching</title>
+  <desc id="desc">Krok solvera flow matching w Voxtral-TTS: przed zmianą dwa przebiegi transformera akustycznego, z warunkiem i bez, po zmianie jeden przebieg na batchu dwóch wierszy. Na dole stałe wyciągnięte przed pętlę w VoxCPM2.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="370" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">CFG w jednym batchu: 7 przebiegów na ramkę zamiast 14</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start">Crane: voxtral_tts (ed1108adfb1d), voxcpm2 cfm.rs (96ffe59223b7). Schematycznie.</text>
+  <rect x="32" y="88" width="432" height="160" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="114" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Przed: na krok Eulera</text>
+  <text x="48" y="134" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">7 kroków na ramkę</text>
+  <rect x="48" y="150" width="190" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="143.0" y="169.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">transformer(x, warunek)</text>
+  <rect x="48" y="190" width="190" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="143.0" y="209.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">transformer(x, bez warunku)</text>
+  <text x="260" y="190" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#cf222e" text-anchor="start">2 × 7 = 14 przebiegów</text>
+  <rect x="496" y="88" width="432" height="160" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="512" y="114" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Po: na krok Eulera</text>
+  <rect x="512" y="150" width="250" height="50" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="637.0" y="179.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">transformer([x; x], [warunek; ∅])</text>
+  <text x="780" y="180" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1a7f37" text-anchor="start">7 przebiegów</text>
+  <text x="512" y="228" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">szum i token czasu liczone raz</text>
+  <rect x="32" y="262" width="896" height="92" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="286" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">VoxCPM2: baza batcha CFG przed pętlą; embedding kroku przy dt = 0 liczony raz;</text>
+  <text x="48" y="308" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">flaga stopu czytana co 4 łatki (jedna synchronizacja na okno); 1/α Snake przy ładowaniu</text>
+  <text x="48" y="334" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1a7f37" text-anchor="start">„This halves acoustic transformer passes per frame from 14 to 7” (ed1108adfb1d)</text>
+</svg>

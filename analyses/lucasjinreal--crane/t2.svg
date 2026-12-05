@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T2. Chunked prefill Gated DeltaNet w formie UT i port kernela FLA</title>
+  <desc id="desc">U góry: ścieżka sekwencyjna wykonuje S zależnych kroków, forma blokowa liczy bloki po 64 tokeny macierzami i przenosi stan S/64 razy. Na dole: który wariant wygrał na którym backendzie w Crane i co wybiera llama.cpp b12110 używany przez unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Forma blokowa: S/64 kroków i matmule zamiast S kroków</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start">Schematycznie. Crane: ops/gdn/chunked.rs (b70db38f0846), kernels/cuda/gdn_chunk_fla.cu (c9640623cd). Blok CS = 64.</text>
+  <rect x="32" y="88" width="432" height="200" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="114" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Sekwencyjnie (T1)</text>
+  <text x="48" y="134" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">każdy token czeka na stan po poprzednim</text>
+  <rect x="48" y="150" width="30" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="63.0" y="166.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">S</text>
+  <line x1="78" y1="163" x2="88" y2="163" stroke="#cf222e" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="88" y="150" width="30" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="103.0" y="166.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">S</text>
+  <line x1="118" y1="163" x2="128" y2="163" stroke="#cf222e" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="128" y="150" width="30" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="143.0" y="166.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">S</text>
+  <line x1="158" y1="163" x2="168" y2="163" stroke="#cf222e" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="168" y="150" width="30" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="183.0" y="166.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">S</text>
+  <line x1="198" y1="163" x2="208" y2="163" stroke="#cf222e" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="208" y="150" width="30" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="223.0" y="166.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">S</text>
+  <line x1="238" y1="163" x2="248" y2="163" stroke="#cf222e" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="248" y="150" width="30" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="263.0" y="166.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">S</text>
+  <line x1="278" y1="163" x2="288" y2="163" stroke="#cf222e" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="288" y="150" width="30" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="303.0" y="166.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">S</text>
+  <line x1="318" y1="163" x2="328" y2="163" stroke="#cf222e" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="328" y="150" width="30" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="343.0" y="166.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">S</text>
+  <line x1="358" y1="163" x2="368" y2="163" stroke="#cf222e" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="368" y="150" width="30" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="383.0" y="166.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">S</text>
+  <line x1="398" y1="163" x2="408" y2="163" stroke="#cf222e" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="408" y="150" width="30" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="423.0" y="166.96" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#1f2328" text-anchor="middle">S</text>
+  <text x="48" y="206" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="start">S = 2048 tokenów → 2048 zależnych kroków</text>
+  <text x="48" y="230" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">b70db38f0846: „2048 fully serial steps with the GPU mostly idle”</text>
+  <text x="48" y="254" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">„the recurrence alone costing 132ms out of a 1091ms layer pass”</text>
+  <rect x="496" y="88" width="432" height="200" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="512" y="114" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Blokowo (UT, jak w FLA i llama.cpp)</text>
+  <text x="512" y="134" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">w bloku: Kᵀ·K, (I + kb)⁻¹, U, W jako matmul</text>
+  <rect x="512" y="140" width="124" height="70" rx="6" fill="#ffffff" stroke="#0969da"/>
+  <text x="574" y="162" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">blok 1: 64 tokeny</text>
+  <text x="574" y="182" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#57606a" text-anchor="middle">matmule i</text>
+  <text x="574" y="200" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#57606a" text-anchor="middle">odwrotność (I + kb)</text>
+  <line x1="636" y1="175" x2="652" y2="175" stroke="#1a7f37" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="652" y="140" width="124" height="70" rx="6" fill="#ffffff" stroke="#0969da"/>
+  <text x="714" y="162" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">blok 2: 64 tokeny</text>
+  <text x="714" y="182" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#57606a" text-anchor="middle">matmule i</text>
+  <text x="714" y="200" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#57606a" text-anchor="middle">odwrotność (I + kb)</text>
+  <line x1="776" y1="175" x2="792" y2="175" stroke="#1a7f37" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="792" y="140" width="124" height="70" rx="6" fill="#ffffff" stroke="#0969da"/>
+  <text x="854" y="162" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">blok 3: 64 tokeny</text>
+  <text x="854" y="182" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#57606a" text-anchor="middle">matmule i</text>
+  <text x="854" y="200" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#57606a" text-anchor="middle">odwrotność (I + kb)</text>
+  <text x="512" y="236" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1a7f37" text-anchor="start">stan przechodzi tylko między blokami: S/64 razy</text>
+  <text x="512" y="260" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">koszt: macierze 64×64 na blok i głowę, dopełnienie do 64</text>
+  <rect x="32" y="304" width="896" height="178" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="330" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Który wariant wygrał</text>
+  <text x="48" y="358" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">CUDA, ROCm</text>
+  <text x="200" y="358" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1a7f37" text-anchor="start">blokowy domyślnie dla prefillu; pierwsza wersja z pętlą 63 operacji była 2,4× wolniejsza</text>
+  <text x="48" y="388" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">Metal (M3 Pro)</text>
+  <text x="200" y="388" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#cf222e" text-anchor="start">sekwencyjny: „beats the chunked formulation … 2.5–2.8x per layer from 64 to 4096 tokens”</text>
+  <text x="48" y="418" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">CPU</text>
+  <text x="200" y="418" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#9a6700" text-anchor="start">Crane nigdy nie włączył: „no idle-GPU problem for chunking to fix there”; brak pomiaru</text>
+  <text x="48" y="448" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">llama.cpp b12110</text>
+  <text x="200" y="448" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#0969da" text-anchor="start">obie ścieżki są; cparams.fused_gdn_ch = true, więc iPhone liczy prefill sekwencyjnie</text>
+</svg>

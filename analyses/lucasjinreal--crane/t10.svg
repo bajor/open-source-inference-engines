@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" width="960" height="410" role="img" aria-labelledby="title desc">
+  <title id="title">T10. mmap pliku GGUF jako źródło odczytu wag</title>
+  <desc id="desc">U góry Crane: plik jest mapowany, ale każdy tensor jest kopiowany do bufora Vec, a potem do pamięci Candle, i mapowanie znika po załadowaniu. Na dole llama.cpp: tensory wskazują wprost na mapowanie.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="410" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">mmap w Crane skraca odczyt, ale nie oszczędza pamięci</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start">Crane: quantized/gguf_file.rs (371c472f7de5), Candle 0.11.1 TensorInfo::read. Schematycznie.</text>
+  <rect x="32" y="88" width="896" height="150" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="114" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Crane z Candle 0.11.1</text>
+  <text x="48" y="134" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">dwie kopie na tensor, mapowanie zwalniane po załadowaniu</text>
+  <rect x="48" y="156" width="112" height="32" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="104.0" y="176.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">plik GGUF</text>
+  <line x1="160" y1="172" x2="186" y2="172" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="186" y="156" width="144" height="32" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="258.0" y="176.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">mmap (Cursor)</text>
+  <line x1="330" y1="172" x2="356" y2="172" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="356" y="156" width="168" height="32" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="440.0" y="176.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Vec&lt;u8&gt;: kopia 1</text>
+  <line x1="524" y1="172" x2="550" y2="172" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="550" y="156" width="240" height="32" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="670.0" y="176.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Vec&lt;Block&gt; / GPU: kopia 2</text>
+  <line x1="790" y1="172" x2="816" y2="172" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="816" y="156" width="88" height="32" rx="4" fill="#ffffff" stroke="#57606a"/>
+  <text x="860.0" y="176.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">munmap</text>
+  <text x="48" y="220" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#9a6700" text-anchor="start">PR #123: ładowanie Qwen3.5-0.8B Q4_K_M ~26% szybsze, Qwen3.5-9B ~0%; szczyt pamięci bez zmian</text>
+  <rect x="32" y="254" width="896" height="140" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="280" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">llama.cpp (unpolar: load_mode = MMAP, bez przepakowania)</text>
+  <rect x="48" y="306" width="112" height="32" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="104.0" y="326.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">plik GGUF</text>
+  <line x1="160" y1="322" x2="186" y2="322" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="186" y="306" width="72" height="32" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="222.0" y="326.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">mmap</text>
+  <line x1="258" y1="322" x2="284" y2="322" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="284" y="306" width="320" height="32" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="444.0" y="326.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">tensor wskazuje na stronę mapowania</text>
+  <text x="48" y="372" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1a7f37" text-anchor="start">zmapowane wagi to 1,0 MB budżetu iOS: strony czyste, wliczane tylko te dotknięte</text>
+</svg>

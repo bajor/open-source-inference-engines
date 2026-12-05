@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T20. Formaty wag nieobsługiwane przez Candle: i-quants i ternary</title>
+  <desc id="desc">Crane parsuje nagłówek GGUF sam, podmienia pole typu nieznanych tensorów, żeby parser Candle przeszedł, a bajty tych tensorów czyta osobno i liczy własnymi kernelami. Na dole pomiary z PR #160 dla IQ4_XS.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Nieznane typy GGUF: łatka nagłówka i własne kernele</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start">Crane: quantized/extended_gguf.rs (8f87169d42), quant_iq4.cu (ab5cd0ea7a92), quant_ternary.cu. Typy 20, 23, 142, 143.</text>
+  <rect x="48" y="100" width="170" height="34" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="133.0" y="121.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">nagłówek GGUF</text>
+  <line x1="218" y1="117" x2="260" y2="117" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="260" y="100" width="300" height="34" rx="4" fill="#ffffff" stroke="#9a6700"/>
+  <text x="410.0" y="121.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">typ 142/143/20/23 → 30 (BF16) dla Candle</text>
+  <line x1="560" y1="117" x2="600" y2="117" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="600" y="100" width="300" height="34" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="750.0" y="121.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Candle parsuje nagłówek bez zmian</text>
+  <line x1="410" y1="134" x2="410" y2="170" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="260" y="170" width="300" height="34" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="410.0" y="191.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Crane czyta bajty: seek + read_exact</text>
+  <rect x="32" y="222" width="440" height="182" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="248" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Kernele według formatu</text>
+  <text x="48" y="274" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">ternary (128 wag, f16 skala): CPU skalarnie, CUDA, ROCm</text>
+  <text x="48" y="296" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">  obrót Hadamarda aktywacji przed matvec</text>
+  <text x="48" y="318" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">IQ4_XS: CUDA i ROCm z int8 i dp4a; SYCL, Metal w float</text>
+  <text x="48" y="340" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">  CPU: tylko rekwantyzacja przy ładowaniu (Q5_K)</text>
+  <text x="48" y="368" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#0969da" text-anchor="start">unpolar: tylko Q8_0 (D20 MODEL-04)</text>
+  <rect x="488" y="222" width="440" height="182" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="504" y="248" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">PR #160 (27B na RTX 3090): Q5_K / natywnie</text>
+  <text x="504" y="280" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">VRAM</text>
+  <text x="912" y="280" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="end">19,8 → 16,7 GB</text>
+  <text x="504" y="308" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">ładowanie</text>
+  <text x="912" y="308" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="end">~87 s → 13 s</text>
+  <text x="504" y="336" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">dekodowanie</text>
+  <text x="912" y="336" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#57606a" text-anchor="end">24,5 → 24,6 tok/s</text>
+  <text x="504" y="364" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">TTFT 3 676 tokenów</text>
+  <text x="912" y="364" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#57606a" text-anchor="end">4,8 → 5,0 s</text>
+</svg>

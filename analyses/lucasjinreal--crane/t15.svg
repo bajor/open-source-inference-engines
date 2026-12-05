@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">T15. Rozmieszczenie ekspertów MoE między CPU i GPU w budżecie VRAM</title>
+  <desc id="desc">48 warstw ekspertów Qwen3-Coder-30B-A3B na karcie 16 GB: przed poprawką kosztu na GPU trafiało 5 warstw, po niej 19 przy tym samym budżecie 6,1 GB. Na dole kroki rozmieszczania.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="380" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Koszt warstwy z rozmiaru w pliku: 19 zamiast 5 warstw ekspertów na GPU</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start">Qwen3-Coder-30B-A3B Q4_K, karta ROCm 16 GB, budżet 6,1 GB, commit 716d7abdc59c. Kwadrat = warstwa ekspertów.</text>
+  <text x="48" y="128" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">przed</text>
+  <rect x="110" y="110" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="126" y="110" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="142" y="110" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="158" y="110" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="174" y="110" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="190" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="206" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="222" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="238" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="254" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="270" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="286" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="302" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="318" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="334" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="350" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="366" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="382" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="398" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="414" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="430" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="446" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="462" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="478" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="494" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="510" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="526" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="542" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="558" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="574" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="590" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="606" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="622" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="638" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="654" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="670" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="686" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="702" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="718" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="734" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="750" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="766" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="782" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="798" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="814" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="830" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="846" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="862" y="110" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <text x="110" y="158" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#cf222e" text-anchor="start">5 z 48 warstw na GPU, reszta na CPU; szacunek 1,1 GB na warstwę (typ obliczeń)</text>
+  <text x="48" y="208" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">po</text>
+  <rect x="110" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="126" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="142" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="158" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="174" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="190" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="206" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="222" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="238" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="254" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="270" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="286" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="302" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="318" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="334" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="350" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="366" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="382" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="398" y="190" width="12" height="26" rx="2" fill="#1a7f37"/>
+  <rect x="414" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="430" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="446" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="462" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="478" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="494" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="510" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="526" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="542" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="558" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="574" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="590" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="606" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="622" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="638" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="654" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="670" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="686" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="702" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="718" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="734" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="750" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="766" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="782" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="798" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="814" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="830" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="846" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <rect x="862" y="190" width="12" height="26" rx="2" fill="#d0d7de"/>
+  <text x="110" y="238" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1a7f37" text-anchor="start">19 z 48 warstw na GPU, reszta na CPU; 324 MB na warstwę (bajty skwantyzowane)</text>
+  <rect x="32" y="270" width="896" height="96" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="294" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">1. przebieg próbny na 3 tokenach (inicjalizacja bibliotek GPU), odczyt wolnej VRAM</text>
+  <text x="48" y="316" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">2. budżet = limit − zajęte − rezerwa KV (jedna sekwencja) − rezerwa na chwilowe przesyłki</text>
+  <text x="48" y="338" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">3. warstwy na GPU po kolei, póki się mieszczą; prefill ≥ 32 tokenów przesyła warstwę z CPU na chwilę</text>
+  <text x="48" y="358" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">zielony: GPU, szary: CPU</text>
+</svg>

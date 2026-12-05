@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T26. Backend i typ danych na Apple Silicon</title>
+  <desc id="desc">U góry wybór cech Candle przez target.cfg według architektury Maca. Na dole prędkość dekodowania Qwen2.5-0.5B na M1 z README: CPU przez Accelerate w F32, CPU przez crate gemm w F32 i F16 oraz PyTorch.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">M1, Qwen2.5-0.5B: kolumna „metal” w README to CPU przez crate gemm</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start">README z 7c3c759735 i 53443752d5 (2025-03). Oba commity liczą na Device::Cpu. Dekodowanie, t/s.</text>
+  <rect x="32" y="88" width="896" height="92" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="112" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Cargo target.cfg (7c3c759735)</text>
+  <text x="48" y="136" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">aarch64 macOS → candle-core z metal (CPU matmul: crate gemm, F16 dozwolone)</text>
+  <text x="48" y="158" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start">x86_64 macOS → candle-core z accelerate (F32 sgemm_; F16 matmul: bail)</text>
+  <rect x="32" y="194" width="896" height="210" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="220" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Dekodowanie (t/s)</text>
+  <text x="250" y="252.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end">CPU Accelerate, F32</text>
+  <rect x="260" y="236" width="168" height="24" rx="3" fill="#57606a"/>
+  <text x="436" y="252.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">14</text>
+  <text x="250" y="284.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end">CPU gemm, F32 („metal”)</text>
+  <rect x="260" y="268" width="210.0" height="24" rx="3" fill="#0969da"/>
+  <text x="478.0" y="284.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">17,5</text>
+  <text x="250" y="316.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end">CPU gemm, F16 („metal 16”)</text>
+  <rect x="260" y="300" width="420" height="24" rx="3" fill="#1a7f37"/>
+  <text x="688" y="316.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">35</text>
+  <text x="250" y="348.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="end">PyTorch</text>
+  <rect x="260" y="332" width="82.80000000000001" height="24" rx="3" fill="#cf222e"/>
+  <text x="350.8" y="348.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">6,9</text>
+  <text x="48" y="384" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#9a6700" text-anchor="start">Od 5f78df0c0c install.sh buduje metal,accelerate, a Candle z accelerate odrzuca matmul F16 na CPU</text>
+</svg>

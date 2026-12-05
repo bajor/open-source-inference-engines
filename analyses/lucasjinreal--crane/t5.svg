@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">T5. Zgodność numeryczna z PyTorch i FLA wewnątrz fuzowanych kerneli</title>
+  <desc id="desc">Trzy sposoby liczenia RMSNorm w BF16: domyślny w Candle z innymi punktami zaokrągleń, pierwsza wersja zgodności z rzutowaniami jako osobnymi operacjami i kernel ordered z F32 w środku, który ma te same punkty zaokrągleń co PyTorch w jednym launchu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="400" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Te same punkty zaokrągleń co PyTorch, ale w jednym kernelu</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start">Schematycznie, na przykładzie RMSNorm w BF16. Crane: 4c01785ac9 (v1), c9640623cd (rms_norm_bf16_ordered).</text>
+  <rect x="32" y="100" width="896" height="76" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="130" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Candle BF16</text>
+  <rect x="190" y="114" width="66" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="223.0" y="131.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">x BF16</text>
+  <line x1="256" y1="127" x2="278" y2="127" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="278" y="114" width="122" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="339.0" y="131.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">rms_norm BF16</text>
+  <line x1="400" y1="127" x2="422" y2="127" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="422" y="114" width="66" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+  <text x="455.0" y="131.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">y BF16</text>
+  <text x="190" y="162" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#cf222e" text-anchor="start">inne zaokrąglenia niż PyTorch</text>
+  <rect x="32" y="192" width="896" height="76" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="222" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Zgodność v1</text>
+  <rect x="190" y="206" width="66" height="26" rx="4" fill="#ffffff" stroke="#9a6700"/>
+  <text x="223.0" y="223.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">x BF16</text>
+  <line x1="256" y1="219" x2="278" y2="219" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="278" y="206" width="58" height="26" rx="4" fill="#ffffff" stroke="#9a6700"/>
+  <text x="307.0" y="223.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">→ F32</text>
+  <line x1="336" y1="219" x2="358" y2="219" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="358" y="206" width="178" height="26" rx="4" fill="#ffffff" stroke="#9a6700"/>
+  <text x="447.0" y="223.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">rms_norm_f32_ordered</text>
+  <line x1="536" y1="219" x2="558" y2="219" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="558" y="206" width="66" height="26" rx="4" fill="#ffffff" stroke="#9a6700"/>
+  <text x="591.0" y="223.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">→ BF16</text>
+  <line x1="624" y1="219" x2="646" y2="219" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="646" y="206" width="26" height="26" rx="4" fill="#ffffff" stroke="#9a6700"/>
+  <text x="659.0" y="223.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">y</text>
+  <text x="190" y="254" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#9a6700" text-anchor="start">3 launche i 2 tensory pośrednie</text>
+  <rect x="32" y="284" width="896" height="76" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="314" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Kernel ordered</text>
+  <rect x="190" y="298" width="66" height="26" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="223.0" y="315.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">x BF16</text>
+  <line x1="256" y1="311" x2="278" y2="311" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="278" y="298" width="298" height="26" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="427.0" y="315.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">rms_norm_bf16_ordered: F32 w środku</text>
+  <line x1="576" y1="311" x2="598" y2="311" stroke="#57606a" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="598" y="298" width="66" height="26" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="631.0" y="315.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">y BF16</text>
+  <text x="190" y="346" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1a7f37" text-anchor="start">1 launch, zaokrąglenia jak PyTorch</text>
+  <text x="32" y="384" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">Cel FLA (c9640623cd): FMA w konwolucji, bramki w exp2, TF32 przy łączeniu bloków; tolerancja wobec ścieżki przenośnej &lt; 0,05 (wyjście)</text>
+</svg>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T7. Ponowne użycie stanu modelu hybrydowego przy przedłużonym prompcie</title>
+  <desc id="desc">Pierwsze żądanie liczy prompt bez ostatniego tokenu, robi migawkę stanu GDN i poziomu KV, potem liczy ostatni token. Drugie żądanie, które zaczyna się dokładnie od pierwszego promptu, przywraca migawkę i liczy tylko nowe tokeny.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Migawka stanu na granicy poprzedniego promptu, o jeden token wcześniej</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start">Schematycznie. Crane: crane-serve/src/engine (f28dc1113a3f), tylko Qwen 3.5; CRANE_PREFIX_CACHE=0 wyłącza.</text>
+  <text x="32" y="112" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Żądanie 1</text>
+  <rect x="130" y="96" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="152.0" y="113.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">p1</text>
+  <rect x="182" y="96" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="204.0" y="113.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">p2</text>
+  <rect x="234" y="96" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="256.0" y="113.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">p3</text>
+  <rect x="286" y="96" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="308.0" y="113.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">p4</text>
+  <rect x="338" y="96" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="360.0" y="113.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">p5</text>
+  <rect x="390" y="96" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="412.0" y="113.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">p6</text>
+  <rect x="442" y="96" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="464.0" y="113.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">p7</text>
+  <rect x="494" y="96" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="516.0" y="113.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">pn</text>
+  <rect x="566" y="96" width="60" height="26" rx="4" fill="#ffffff" stroke="#9a6700"/>
+  <text x="596.0" y="113.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">ostatni</text>
+  <line x1="542" y1="140" x2="542" y2="172" stroke="#1a7f37" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="470" y="176" width="300" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+  <text x="620.0" y="195.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">migawka: stany GDN (referencje) + poziom KV</text>
+  <text x="130" y="160" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start">prefill prompt_len − 1 tokenów</text>
+  <text x="610" y="136" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#9a6700" text-anchor="start">osobny przebieg</text>
+  <text x="32" y="262" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Żądanie 2</text>
+  <rect x="130" y="246" width="44" height="26" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="152.0" y="263.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">p1</text>
+  <rect x="182" y="246" width="44" height="26" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="204.0" y="263.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">p2</text>
+  <rect x="234" y="246" width="44" height="26" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="256.0" y="263.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">p3</text>
+  <rect x="286" y="246" width="44" height="26" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="308.0" y="263.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">p4</text>
+  <rect x="338" y="246" width="44" height="26" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="360.0" y="263.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">p5</text>
+  <rect x="390" y="246" width="44" height="26" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="412.0" y="263.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">p6</text>
+  <rect x="442" y="246" width="44" height="26" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="464.0" y="263.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">p7</text>
+  <rect x="494" y="246" width="44" height="26" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="516.0" y="263.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">pn</text>
+  <rect x="566" y="246" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="588.0" y="263.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">n1</text>
+  <rect x="618" y="246" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="640.0" y="263.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">n2</text>
+  <rect x="670" y="246" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="692.0" y="263.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">n3</text>
+  <rect x="722" y="246" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+  <text x="744.0" y="263.32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">n4</text>
+  <line x1="620" y1="206" x2="560" y2="242" stroke="#1a7f37" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="130" y="300" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1a7f37" text-anchor="start">przywrócenie migawki, KV przycięty do zapisanego poziomu; liczone tylko nowe tokeny</text>
+  <rect x="32" y="320" width="896" height="84" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="346" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="start">Warunki: dokładny prefiks (stanu recurrent nie da się przyciąć), jedna migawka na silnik,</text>
+  <text x="48" y="368" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="start">o jeden token wcześniej, bo „BPE re-tokenizes across the generation-prompt join”.</text>
+  <text x="48" y="392" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#0969da" text-anchor="start">unpolar: migawka między elementami to trzecia sekwencja, ok. 20 MB stanu F32 przy marginesie 11,1 MB</text>
+</svg>
