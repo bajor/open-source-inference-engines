@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">T12. KV cache FP8 E5M2 przez obcięcie młodszego bajtu FP16</title>
+  <desc id="desc">Słowo FP16 ma znak, 5 bitów wykładnika i 10 bitów mantysy; jego górny bajt to dokładnie E5M2. Kompresja odrzuca młodszy bajt, czyli 8 bitów mantysy, a dekompresja dopisuje bajt zerowy. Pod spodem koszt: brak skal i perplexity gorsza niż FP16 i Q4.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="470" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">E5M2 to górny bajt FP16: kompresja obcina młodszy bajt</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">PR #112 zaczął od E4M3 (__nv_cvt_halfraw_to_fp8); e9c0cd8145ac przeszedł na E5M2, czyli zwykłe obcięcie</text>
+
+    <!-- byte braces -->
+    <text x="320" y="98" font-size="12" fill="#57606a" text-anchor="middle">górny bajt (bity 15–8)</text>
+    <path d="M201,110 L201,104 L439,104 L439,110" fill="none" stroke="#57606a" stroke-width="1.2"/>
+    <text x="560" y="98" font-size="12" fill="#57606a" text-anchor="middle">młodszy bajt (bity 7–0)</text>
+    <path d="M441,110 L441,104 L679,104 L679,110" fill="none" stroke="#57606a" stroke-width="1.2"/>
+
+    <!-- Row 1: FP16 -->
+    <text x="32" y="128" font-size="14" font-weight="600" fill="#1f2328">FP16</text>
+    <text x="32" y="144" font-size="12" fill="#57606a">2 bajty</text>
+    <g font-size="13" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <rect x="200" y="112" width="30" height="34" fill="#f6f8fa" stroke="#57606a"/><text x="215" y="134" fill="#1f2328">z</text>
+      <rect x="230" y="112" width="30" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="245" y="134" fill="#1f2328">w</text>
+      <rect x="260" y="112" width="30" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="275" y="134" fill="#1f2328">w</text>
+      <rect x="290" y="112" width="30" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="305" y="134" fill="#1f2328">w</text>
+      <rect x="320" y="112" width="30" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="335" y="134" fill="#1f2328">w</text>
+      <rect x="350" y="112" width="30" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="365" y="134" fill="#1f2328">w</text>
+      <rect x="380" y="112" width="30" height="34" fill="#dafbe1" stroke="#1a7f37"/><text x="395" y="134" fill="#1f2328">m</text>
+      <rect x="410" y="112" width="30" height="34" fill="#dafbe1" stroke="#1a7f37"/><text x="425" y="134" fill="#1f2328">m</text>
+      <rect x="440" y="112" width="30" height="34" fill="#ffebe9" stroke="#cf222e"/><text x="455" y="134" fill="#1f2328">m</text>
+      <rect x="470" y="112" width="30" height="34" fill="#ffebe9" stroke="#cf222e"/><text x="485" y="134" fill="#1f2328">m</text>
+      <rect x="500" y="112" width="30" height="34" fill="#ffebe9" stroke="#cf222e"/><text x="515" y="134" fill="#1f2328">m</text>
+      <rect x="530" y="112" width="30" height="34" fill="#ffebe9" stroke="#cf222e"/><text x="545" y="134" fill="#1f2328">m</text>
+      <rect x="560" y="112" width="30" height="34" fill="#ffebe9" stroke="#cf222e"/><text x="575" y="134" fill="#1f2328">m</text>
+      <rect x="590" y="112" width="30" height="34" fill="#ffebe9" stroke="#cf222e"/><text x="605" y="134" fill="#1f2328">m</text>
+      <rect x="620" y="112" width="30" height="34" fill="#ffebe9" stroke="#cf222e"/><text x="635" y="134" fill="#1f2328">m</text>
+      <rect x="650" y="112" width="30" height="34" fill="#ffebe9" stroke="#cf222e"/><text x="665" y="134" fill="#1f2328">m</text>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="215" y="164">znak</text>
+      <text x="305" y="164">wykładnik 5</text>
+      <text x="530" y="164">mantysa 10</text>
+    </g>
+
+    <!-- arrow 1 -->
+    <path d="M684,129 L700,129 L700,195 L686,195" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="714" y="148" font-size="13" font-weight="600" fill="#1f2328">kompresja:</text>
+    <text x="714" y="166" font-size="12" fill="#1f2328">obcięcie młodszego bajtu,</text>
+    <text x="714" y="182" font-size="12" fill="#1f2328">zaokrąglenie w stronę zera</text>
+
+    <!-- Row 2: E5M2 -->
+    <text x="32" y="200" font-size="14" font-weight="600" fill="#1f2328">E5M2 w cache</text>
+    <text x="32" y="216" font-size="12" fill="#57606a">1 bajt (uint8)</text>
+    <g font-size="13" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <rect x="200" y="184" width="30" height="34" fill="#f6f8fa" stroke="#57606a"/><text x="215" y="206" fill="#1f2328">z</text>
+      <rect x="230" y="184" width="30" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="245" y="206" fill="#1f2328">w</text>
+      <rect x="260" y="184" width="30" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="275" y="206" fill="#1f2328">w</text>
+      <rect x="290" y="184" width="30" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="305" y="206" fill="#1f2328">w</text>
+      <rect x="320" y="184" width="30" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="335" y="206" fill="#1f2328">w</text>
+      <rect x="350" y="184" width="30" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="365" y="206" fill="#1f2328">w</text>
+      <rect x="380" y="184" width="30" height="34" fill="#dafbe1" stroke="#1a7f37"/><text x="395" y="206" fill="#1f2328">m</text>
+      <rect x="410" y="184" width="30" height="34" fill="#dafbe1" stroke="#1a7f37"/><text x="425" y="206" fill="#1f2328">m</text>
+    </g>
+    <rect x="442" y="185" width="237" height="32" fill="none" stroke="#cf222e" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <text x="560" y="206" font-size="12" fill="#cf222e" text-anchor="middle">8 bitów mantysy odrzucone</text>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="215" y="236">znak</text>
+      <text x="305" y="236">wykładnik 5</text>
+      <text x="410" y="236">mantysa 2</text>
+    </g>
+
+    <!-- arrow 2 -->
+    <path d="M684,207 L700,207 L700,273 L686,273" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="714" y="234" font-size="13" font-weight="600" fill="#1f2328">dekompresja:</text>
+    <text x="714" y="252" font-size="12" fill="#1f2328">dopisanie bajtu zerowego</text>
+
+    <!-- Row 3: FP16 again -->
+    <text x="32" y="274" font-size="14" font-weight="600" fill="#1f2328">FP16 do attention</text>
+    <text x="32" y="290" font-size="12" fill="#57606a">po dekompresji</text>
+    <g font-size="13" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <rect x="200" y="256" width="30" height="34" fill="#f6f8fa" stroke="#57606a"/><text x="215" y="278" fill="#1f2328">z</text>
+      <rect x="230" y="256" width="30" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="245" y="278" fill="#1f2328">w</text>
+      <rect x="260" y="256" width="30" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="275" y="278" fill="#1f2328">w</text>
+      <rect x="290" y="256" width="30" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="305" y="278" fill="#1f2328">w</text>
+      <rect x="320" y="256" width="30" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="335" y="278" fill="#1f2328">w</text>
+      <rect x="350" y="256" width="30" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="365" y="278" fill="#1f2328">w</text>
+      <rect x="380" y="256" width="30" height="34" fill="#dafbe1" stroke="#1a7f37"/><text x="395" y="278" fill="#1f2328">m</text>
+      <rect x="410" y="256" width="30" height="34" fill="#dafbe1" stroke="#1a7f37"/><text x="425" y="278" fill="#1f2328">m</text>
+      <rect x="440" y="256" width="30" height="34" fill="#f6f8fa" stroke="#d0d7de"/><text x="455" y="278" fill="#57606a">0</text>
+      <rect x="470" y="256" width="30" height="34" fill="#f6f8fa" stroke="#d0d7de"/><text x="485" y="278" fill="#57606a">0</text>
+      <rect x="500" y="256" width="30" height="34" fill="#f6f8fa" stroke="#d0d7de"/><text x="515" y="278" fill="#57606a">0</text>
+      <rect x="530" y="256" width="30" height="34" fill="#f6f8fa" stroke="#d0d7de"/><text x="545" y="278" fill="#57606a">0</text>
+      <rect x="560" y="256" width="30" height="34" fill="#f6f8fa" stroke="#d0d7de"/><text x="575" y="278" fill="#57606a">0</text>
+      <rect x="590" y="256" width="30" height="34" fill="#f6f8fa" stroke="#d0d7de"/><text x="605" y="278" fill="#57606a">0</text>
+      <rect x="620" y="256" width="30" height="34" fill="#f6f8fa" stroke="#d0d7de"/><text x="635" y="278" fill="#57606a">0</text>
+      <rect x="650" y="256" width="30" height="34" fill="#f6f8fa" stroke="#d0d7de"/><text x="665" y="278" fill="#57606a">0</text>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="320" y="308">górny bajt z cache</text>
+      <text x="560" y="308">bajt zerowy</text>
+    </g>
+
+    <!-- Notes -->
+    <text x="32" y="346" font-size="12" fill="#1f2328">Kernel (e9c0cd8145ac): 8 elementów na wątek, odczyt int4, zapis int2; znika wymóg CUDA 11.8.</text>
+    <text x="32" y="366" font-size="12" fill="#1f2328">bf8aa1d612bf: do FP16 tylko pozycje [0, past_len), z powrotem tylko nowe pozycje; jeden bufor FP16 na urządzenie.</text>
+    <text x="32" y="392" font-size="12" fill="#57606a">cache.cu: „over 80% of values in the cache tensors fall within the range of -1..1, where E5M2 produces about a 25% lower MSE”</text>
+    <text x="32" y="422" font-size="13" fill="#cf222e">Koszt: bez skal, 2 bity mantysy. Llama2 7B 4,0 bpw: perplexity FP16 11.43, FP8 11.92, Q4 z rotacją 11.60 (T11).</text>
+    <text x="32" y="444" font-size="13" fill="#9a6700">Dynamic generator odrzuca FP8: „performs worse in every respect than Q4” (doc/dynamic.md).</text>
+  </g>
+</svg>

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 586" width="960" height="586" role="img" aria-labelledby="title desc">
+  <title id="title">T14. Speculative decoding z draft model i z n-gramów</title>
+  <desc id="desc">Mały model zachłannie proponuje do 5 tokenów, a duży model sprawdza je w jednym forward; tokeny są przyjmowane, dopóki próbka dużego modelu równa się propozycji, a oba cache cofają się o odrzucone pozycje. Zamiast draft modelu propozycje może dawać tabela n-gramów. Autor ocenia, że przy większym batchu technika głównie szkodzi.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="586" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Mały model zgaduje do 5 tokenów, duży sprawdza je w jednym forward</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Decode przy batch 1 jest ograniczony pamięcią, więc weryfikacja kilku tokenów kosztuje prawie tyle co jednego</text>
+
+    <!-- 1: timeline -->
+    <text x="32" y="98" font-size="14" font-weight="600" fill="#1f2328">1. Propozycja i weryfikacja (10899838ea81; schematycznie)</text>
+    <text x="32" y="133" font-size="13" font-weight="600" fill="#1f2328">draft model</text>
+    <g font-size="13" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <rect x="150" y="110" width="58" height="36" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/><text x="179" y="133" fill="#1f2328">d1</text>
+      <rect x="214" y="110" width="58" height="36" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/><text x="243" y="133" fill="#1f2328">d2</text>
+      <rect x="278" y="110" width="58" height="36" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/><text x="307" y="133" fill="#1f2328">d3</text>
+      <rect x="342" y="110" width="58" height="36" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/><text x="371" y="133" fill="#1f2328">d4</text>
+      <rect x="406" y="110" width="58" height="36" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/><text x="435" y="133" fill="#1f2328">d5</text>
+    </g>
+    <text x="482" y="125" font-size="12" fill="#1f2328">po jednym forward na token, zachłannie, do 5 tokenów;</text>
+    <text x="482" y="141" font-size="12" fill="#1f2328">stop, gdy p &lt; 0,15 (w streaming generatorze 0,25)</text>
+
+    <text x="32" y="185" font-size="13" font-weight="600" fill="#1f2328">model docelowy</text>
+    <path d="M435,147 L435,180 L474,180" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="476" y="162" width="324" height="36" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="638" y="185" font-size="13" fill="#1f2328" text-anchor="middle">jeden forward: kontekst + d1…d5</text>
+    <line x1="150" y1="210" x2="928" y2="210" stroke="#d0d7de" stroke-width="1"/>
+    <text x="928" y="224" font-size="12" fill="#57606a" text-anchor="end">czas →</text>
+
+    <!-- 2: acceptance -->
+    <text x="32" y="248" font-size="14" font-weight="600" fill="#1f2328">2. Akceptacja: próbka z rozkładu dużego modelu kontra propozycja</text>
+    <text x="32" y="280" font-size="13" fill="#1f2328">propozycja draftu</text>
+    <text x="32" y="314" font-size="13" fill="#1f2328">próbka dużego modelu</text>
+    <text x="32" y="348" font-size="13" fill="#1f2328">wynik</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="210" y="262" width="84" height="28" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="252" y="281" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">d1</text>
+      <rect x="300" y="262" width="84" height="28" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="342" y="281" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">d2</text>
+      <rect x="390" y="262" width="84" height="28" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="432" y="281" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">d3</text>
+      <rect x="480" y="262" width="84" height="28" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="522" y="281" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">d4</text>
+      <rect x="570" y="262" width="84" height="28" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="612" y="281" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">d5</text>
+
+      <rect x="210" y="296" width="84" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/><text x="252" y="315" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">d1</text>
+      <rect x="300" y="296" width="84" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/><text x="342" y="315" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">d2</text>
+      <rect x="390" y="296" width="84" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/><text x="432" y="315" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">t3</tspan> ≠ <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">d3</tspan></text>
+      <rect x="480" y="296" width="84" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/><text x="522" y="315" fill="#57606a">–</text>
+      <rect x="570" y="296" width="84" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/><text x="612" y="315" fill="#57606a">–</text>
+
+      <rect x="210" y="330" width="84" height="28" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="252" y="349" fill="#1f2328">przyjęty</text>
+      <rect x="300" y="330" width="84" height="28" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="342" y="349" fill="#1f2328">przyjęty</text>
+      <rect x="390" y="330" width="84" height="28" rx="4" fill="#fff8c5" stroke="#9a6700"/><text x="432" y="349" fill="#1f2328" font-size="12"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">t3</tspan> z próbki</text>
+      <rect x="480" y="330" width="84" height="28" rx="4" fill="#ffebe9" stroke="#cf222e"/><text x="522" y="349" fill="#1f2328">odrzucony</text>
+      <rect x="570" y="330" width="84" height="28" rx="4" fill="#ffebe9" stroke="#cf222e"/><text x="612" y="349" fill="#1f2328">odrzucony</text>
+    </g>
+    <rect x="676" y="262" width="252" height="96" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="690" y="282" font-size="12" fill="#1f2328">Oba cache (draft i główny) cofnięte</text>
+    <text x="690" y="298" font-size="12" fill="#1f2328">o odrzucone pozycje.</text>
+    <text x="690" y="318" font-size="12" fill="#57606a">Interpretacja: przy zachłannym</text>
+    <text x="690" y="334" font-size="12" fill="#57606a">drafcie to reguła speculative</text>
+    <text x="690" y="350" font-size="12" fill="#57606a">sampling, rozkład bez zmian.</text>
+
+    <!-- 3: n-grams -->
+    <text x="32" y="392" font-size="14" font-weight="600" fill="#1f2328">3. N-gramy zamiast draft model (0716deafba0b)</text>
+    <rect x="32" y="404" width="200" height="66" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="132" y="426" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">kontekst</text>
+    <text x="132" y="448" font-size="13" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">… x a b c</text>
+    <rect x="252" y="404" width="260" height="66" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="382" y="426" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">NgramCache</text>
+    <text x="382" y="444" font-size="12" fill="#1f2328" text-anchor="middle">sufiks długości 1–5 → liczniki</text>
+    <text x="382" y="461" font-size="12" fill="#1f2328" text-anchor="middle">następnego tokenu</text>
+    <rect x="532" y="404" width="236" height="66" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="650" y="426" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">propozycja</text>
+    <text x="650" y="444" font-size="12" fill="#1f2328" text-anchor="middle">najdłuższy pasujący sufiks</text>
+    <text x="650" y="461" font-size="12" fill="#1f2328" text-anchor="middle">z licznikiem ≥ progu</text>
+    <rect x="788" y="404" width="140" height="66" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="858" y="426" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">weryfikacja</text>
+    <text x="858" y="444" font-size="12" fill="#1f2328" text-anchor="middle">jak w punkcie 2</text>
+    <line x1="233" y1="437" x2="250" y2="437" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="513" y1="437" x2="530" y2="437" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="769" y1="437" x2="786" y2="437" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="32" y="490" font-size="12" fill="#57606a">ngram_preload wypełnia tabelę zewnętrznym tekstem; pomaga tylko przy powtarzalnym tekście (kod, cytowanie promptu).</text>
+
+    <!-- 4: batching -->
+    <text x="32" y="516" font-size="12" fill="#0969da">Dynamic generator (cd5865ec0787): draft dla wszystkich jobów naraz, num_draft_tokens = 4 (domyślnie), draft cache dzieli tablicę stron.</text>
+    <rect x="32" y="526" width="896" height="46" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="48" y="545" font-size="13" fill="#1f2328"><tspan font-weight="600">examples/dynamic_gen.py:</tspan> „Largely detrimental to performance at higher batch sizes.”</text>
+    <text x="48" y="563" font-size="12" fill="#1f2328">Przy większym batchu weryfikacja mnoży liczbę tokenów decode i przestaje być darmowa.</text>
+  </g>
+</svg>

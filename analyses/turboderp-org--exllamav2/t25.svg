@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 570" width="960" height="570" role="img" aria-labelledby="title desc">
+  <title id="title">T25. Wielowątkowy loader safetensors w C++ zamiast O_DIRECT</title>
+  <desc id="desc">Oś czasu loadera ext_stloader.cpp: 8 wątków czyta co ósmy blok 1 MiB przez pread, osobny wątek łączy sąsiednie zakresy i wysyła cudaMemcpyAsync, więc odczyt kolejnych bloków nakłada się na kopię PCIe poprzednich. Pod spodem porównanie z usuniętym loaderem fasttensors (O_DIRECT, AIO, tylko Linux).</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="570" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Odczyt z dysku w 8 wątkach nakłada się na kopie PCIe</text>
+    <text x="32" y="74" font-size="13" fill="#57606a">ext_stloader.cpp (b25210778caa): każdy z 8 wątków czyta co ósmy blok 1 MiB przez pread; GIL zwolniony; czasy schematycznie</text>
+    <rect x="360" y="86" width="180" height="264" rx="6" fill="#ddf4ff" fill-opacity="0.35" stroke="#0969da" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="32" y="105" font-size="12" fill="#1f2328">wątek 1</text>
+    <rect x="182" y="92" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="268" y="105" font-size="12" fill="#1f2328" text-anchor="middle">blok 0 (1 MiB)</text>
+    <rect x="364" y="92" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="450" y="105" font-size="12" fill="#1f2328" text-anchor="middle">blok 8 (1 MiB)</text>
+    <rect x="546" y="92" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="632" y="105" font-size="12" fill="#1f2328" text-anchor="middle">blok 16 (1 MiB)</text>
+    <text x="32" y="127" font-size="12" fill="#1f2328">wątek 2</text>
+    <rect x="182" y="114" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="268" y="127" font-size="12" fill="#1f2328" text-anchor="middle">blok 1 (1 MiB)</text>
+    <rect x="364" y="114" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="450" y="127" font-size="12" fill="#1f2328" text-anchor="middle">blok 9 (1 MiB)</text>
+    <rect x="546" y="114" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="632" y="127" font-size="12" fill="#1f2328" text-anchor="middle">blok 17 (1 MiB)</text>
+    <text x="32" y="149" font-size="12" fill="#1f2328">wątek 3</text>
+    <rect x="182" y="136" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="268" y="149" font-size="12" fill="#1f2328" text-anchor="middle">blok 2 (1 MiB)</text>
+    <rect x="364" y="136" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="450" y="149" font-size="12" fill="#1f2328" text-anchor="middle">blok 10 (1 MiB)</text>
+    <rect x="546" y="136" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="632" y="149" font-size="12" fill="#1f2328" text-anchor="middle">blok 18 (1 MiB)</text>
+    <text x="32" y="171" font-size="12" fill="#1f2328">wątek 4</text>
+    <rect x="182" y="158" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="268" y="171" font-size="12" fill="#1f2328" text-anchor="middle">blok 3 (1 MiB)</text>
+    <rect x="364" y="158" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="450" y="171" font-size="12" fill="#1f2328" text-anchor="middle">blok 11 (1 MiB)</text>
+    <rect x="546" y="158" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="632" y="171" font-size="12" fill="#1f2328" text-anchor="middle">blok 19 (1 MiB)</text>
+    <text x="32" y="193" font-size="12" fill="#1f2328">wątek 5</text>
+    <rect x="182" y="180" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="268" y="193" font-size="12" fill="#1f2328" text-anchor="middle">blok 4 (1 MiB)</text>
+    <rect x="364" y="180" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="450" y="193" font-size="12" fill="#1f2328" text-anchor="middle">blok 12 (1 MiB)</text>
+    <rect x="546" y="180" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="632" y="193" font-size="12" fill="#1f2328" text-anchor="middle">blok 20 (1 MiB)</text>
+    <text x="32" y="215" font-size="12" fill="#1f2328">wątek 6</text>
+    <rect x="182" y="202" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="268" y="215" font-size="12" fill="#1f2328" text-anchor="middle">blok 5 (1 MiB)</text>
+    <rect x="364" y="202" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="450" y="215" font-size="12" fill="#1f2328" text-anchor="middle">blok 13 (1 MiB)</text>
+    <rect x="546" y="202" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="632" y="215" font-size="12" fill="#1f2328" text-anchor="middle">blok 21 (1 MiB)</text>
+    <text x="32" y="237" font-size="12" fill="#1f2328">wątek 7</text>
+    <rect x="182" y="224" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="268" y="237" font-size="12" fill="#1f2328" text-anchor="middle">blok 6 (1 MiB)</text>
+    <rect x="364" y="224" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="450" y="237" font-size="12" fill="#1f2328" text-anchor="middle">blok 14 (1 MiB)</text>
+    <rect x="546" y="224" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="632" y="237" font-size="12" fill="#1f2328" text-anchor="middle">blok 22 (1 MiB)</text>
+    <text x="32" y="259" font-size="12" fill="#1f2328">wątek 8</text>
+    <rect x="182" y="246" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="268" y="259" font-size="12" fill="#1f2328" text-anchor="middle">blok 7 (1 MiB)</text>
+    <rect x="364" y="246" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="450" y="259" font-size="12" fill="#1f2328" text-anchor="middle">blok 15 (1 MiB)</text>
+    <rect x="546" y="246" width="172" height="18" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="632" y="259" font-size="12" fill="#1f2328" text-anchor="middle">blok 23 (1 MiB)</text>
+    <text x="32" y="288" font-size="13" fill="#1f2328">wątek kopii</text>
+    <text x="32" y="302" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cudaMemcpyAsync</text>
+    <rect x="364" y="276" width="172" height="30" rx="6" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="450" y="295" font-size="12" fill="#1f2328" text-anchor="middle">scal 0–7, wyślij kopię</text>
+    <rect x="546" y="276" width="172" height="30" rx="6" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="632" y="295" font-size="12" fill="#1f2328" text-anchor="middle">scal 8–15, wyślij kopię</text>
+    <rect x="728" y="276" width="172" height="30" rx="6" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="814" y="295" font-size="12" fill="#1f2328" text-anchor="middle">scal 16–23, wyślij kopię</text>
+    <text x="32" y="328" font-size="13" fill="#1f2328">stream GPU</text>
+    <text x="32" y="342" font-size="12" fill="#57606a">(wysoki priorytet)</text>
+    <rect x="364" y="316" width="172" height="30" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="450" y="335" font-size="12" fill="#1f2328" text-anchor="middle">kopia PCIe: bloki 0–7</text>
+    <rect x="546" y="316" width="172" height="30" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="632" y="335" font-size="12" fill="#1f2328" text-anchor="middle">kopia PCIe: bloki 8–15</text>
+    <rect x="728" y="316" width="172" height="30" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="814" y="335" font-size="12" fill="#1f2328" text-anchor="middle">kopia PCIe: bloki 16–23</text>
+    <line x1="180" y1="362" x2="912" y2="362" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="912" y="380" font-size="12" fill="#57606a" text-anchor="end">czas</text>
+    <text x="450" y="384" font-size="12" fill="#0969da" text-anchor="middle">w tym samym czasie: odczyt bloków 8–15 i kopia PCIe bloków 0–7</text>
+
+    <rect x="32" y="404" width="440" height="116" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="48" y="428" font-size="14" font-weight="600" fill="#cf222e">fasttensors, usunięty w v0.2.3</text>
+    <text x="48" y="450" font-size="13" fill="#1f2328">O_DIRECT + aio_read: do 4 stron po 16 MiB</text>
+    <text x="48" y="468" font-size="13" fill="#1f2328">pinned bufor cudaMallocHost → cudaMemcpyAsync</text>
+    <text x="48" y="486" font-size="13" fill="#1f2328">omija page cache, wymaga wyrównania</text>
+    <text x="48" y="504" font-size="13" fill="#1f2328">tylko Linux (później fread dla Windows)</text>
+    <rect x="488" y="404" width="440" height="116" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="504" y="428" font-size="14" font-weight="600" fill="#1a7f37">Loader C++ (b25210778caa)</text>
+    <text x="504" y="450" font-size="13" fill="#1f2328">8 wątków pread na zwykłym, buforowanym I/O</text>
+    <text x="504" y="468" font-size="13" fill="#1f2328">osobny wątek łączy sąsiednie zakresy i wysyła kopie</text>
+    <text x="504" y="486" font-size="13" fill="#1f2328">odczyt z dysku nakłada się na transfer PCIe</text>
+    <text x="504" y="504" font-size="13" fill="#9a6700">koszt: bufor hosta wielkości tensora</text>
+    <text x="32" y="550" font-size="13" fill="#57606a">Commity nie podają czasów ładowania; tests/test_stloader.py drukuje GB/s tylko w czasie działania.</text>
+  </g>
+</svg>

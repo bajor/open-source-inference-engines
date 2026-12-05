@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 570" width="960" height="570" role="img" aria-labelledby="title desc">
+  <title id="title">T13. Backendy attention: flash-attn, SDPA z maską lower-right, xformers, okno przesuwne i softcap</title>
+  <desc id="desc">QAttn jest podzielone na część C++ przed attention (norma, QKV, RoPE) i po niej (o_proj, residual), a rdzeń attention w Pythonie jest wymienny. Drzewo decyzji pokazuje kolejność wyboru: flash-attn przy attention przyczynowej, potem xformers, potem SDPA z maską causal_lower_right, na końcu matmul z softmax.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="570" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Wymienny rdzeń attention: flash-attn, potem xformers, SDPA, matmul</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Projekcje i RoPE zostają w C++; sama attention przeszła do Pythona (6d576b3e562c), więc backend da się podmienić</text>
+
+    <!-- QAttn split -->
+    <rect x="32" y="88" width="280" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="172" y="110" font-size="13" fill="#1f2328" text-anchor="middle"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">q_attn_forward_1</tspan> (C++)</text>
+    <text x="172" y="130" font-size="12" fill="#57606a" text-anchor="middle">norma, projekcja QKV, RoPE</text>
+    <rect x="352" y="88" width="256" height="56" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="480" y="110" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">rdzeń attention (Python)</text>
+    <text x="480" y="130" font-size="12" fill="#0969da" text-anchor="middle">wymienny backend, wybór niżej</text>
+    <rect x="648" y="88" width="280" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="788" y="110" font-size="13" fill="#1f2328" text-anchor="middle"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">q_attn_forward_2</tspan> (C++)</text>
+    <text x="788" y="130" font-size="12" fill="#57606a" text-anchor="middle">o_proj, residual</text>
+    <line x1="313" y1="116" x2="350" y2="116" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="609" y1="116" x2="646" y2="116" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- Decision tree -->
+    <text x="32" y="182" font-size="14" font-weight="600" fill="#1f2328">Wybór backendu w kolejności z HEAD</text>
+
+    <rect x="32" y="196" width="360" height="56" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="212" y="219" font-size="13" fill="#1f2328" text-anchor="middle">flash-attn ≥ 2.2.1 zainstalowany</text>
+    <text x="212" y="238" font-size="13" fill="#1f2328" text-anchor="middle">i attention przyczynowa, bez maski?</text>
+    <line x1="393" y1="224" x2="468" y2="224" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="428" y="217" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="middle">tak</text>
+    <rect x="470" y="196" width="458" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="486" y="219" font-size="13" font-weight="600" fill="#1f2328">flash-attn</text>
+    <text x="486" y="238" font-size="12" fill="#1f2328">bez macierzy wag; window_size i softcap (Gemma2 bez eager)</text>
+
+    <line x1="212" y1="253" x2="212" y2="276" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="222" y="269" font-size="12" font-weight="600" fill="#cf222e">nie</text>
+
+    <rect x="32" y="278" width="360" height="56" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="212" y="301" font-size="13" fill="#1f2328" text-anchor="middle">xformers zainstalowany</text>
+    <text x="212" y="320" font-size="13" fill="#1f2328" text-anchor="middle">i attention przyczynowa?</text>
+    <line x1="393" y1="306" x2="468" y2="306" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="428" y="299" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="middle">tak</text>
+    <rect x="470" y="278" width="458" height="56" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="486" y="301" font-size="13" font-weight="600" fill="#1f2328">xformers (#452)</text>
+    <text x="486" y="320" font-size="12" fill="#1f2328">dla GPU sprzed Ampere (&lt; sm_80); głowy KV przez repeat_kv</text>
+
+    <line x1="212" y1="335" x2="212" y2="358" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="222" y="351" font-size="12" font-weight="600" fill="#cf222e">nie</text>
+
+    <rect x="32" y="360" width="360" height="56" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="212" y="383" font-size="13" fill="#1f2328" text-anchor="middle">torch ≥ 2.3 ma causal_lower_right</text>
+    <text x="212" y="402" font-size="13" fill="#1f2328" text-anchor="middle">i SDPA nie wyłączone (EXLLAMA_NO_SDPA)?</text>
+    <line x1="393" y1="388" x2="468" y2="388" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="428" y="381" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="middle">tak</text>
+    <rect x="470" y="360" width="458" height="56" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="486" y="383" font-size="13" font-weight="600" fill="#1f2328">torch SDPA z maską causal_lower_right</text>
+    <text x="486" y="402" font-size="12" fill="#1f2328">poprawna przy q_len &lt; k_len: kawałek promptu albo decode na cache</text>
+
+    <line x1="212" y1="417" x2="212" y2="440" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="222" y="433" font-size="12" font-weight="600" fill="#cf222e">nie</text>
+
+    <rect x="32" y="442" width="360" height="56" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="212" y="465" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">matmul + softmax</text>
+    <text x="212" y="484" font-size="12" fill="#1f2328" text-anchor="middle">materializuje macierz wag (past + q) × q</text>
+
+    <rect x="470" y="442" width="458" height="56" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="486" y="465" font-size="13" fill="#1f2328"><tspan font-weight="600">Koszty:</tspan> flash-attn 2 wymaga NVIDIA od Ampere;</text>
+    <text x="486" y="484" font-size="12" fill="#1f2328">SDPA i xformers rozwijają głowy KV dla GQA (repeat_kv)</text>
+
+    <!-- Notes -->
+    <text x="32" y="530" font-size="12" fill="#1f2328">Każda maska wejścia (padding) wyłącza flash-attn. Okno przesuwne nie skraca cache: strony trzymają cały kontekst.</text>
+    <text x="32" y="550" font-size="12" fill="#1f2328">Z flash-attn szacowany scratch attention jest mniejszy, a od 6940f1f225b8 kawałki prefillu ogranicza tylko max_input_len.</text>
+  </g>
+</svg>

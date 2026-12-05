@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T21. Wielowątkowy sampling bez GIL i krótsza pętla generatora</title>
+  <desc id="desc">U góry sampling sześciu jobów po kolei w jednym wątku Pythona z trzymanym GIL. Niżej ExLlamaV2 od 3 aktywnych jobów rozdziela sampling na ThreadPoolExecutor, a funkcje C++ samplera zwalniają GIL, więc joby liczą się równolegle i krok decode jest krótszy.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Sampling jobów równolegle, bo funkcje C++ zwalniają GIL</text>
+
+    <text x="32" y="82" font-size="15" font-weight="600" fill="#cf222e">Bez: sampling każdego joba po kolei w Pythonie</text>
+    <text x="32" y="112" font-size="13" fill="#1f2328">główny wątek</text>
+    <rect x="200" y="94" width="88" height="26" rx="5" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="244" y="111.5" font-size="12" fill="#1f2328" text-anchor="middle">job 1</text>
+    <rect x="290" y="94" width="88" height="26" rx="5" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="334" y="111.5" font-size="12" fill="#1f2328" text-anchor="middle">job 2</text>
+    <rect x="380" y="94" width="88" height="26" rx="5" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="424" y="111.5" font-size="12" fill="#1f2328" text-anchor="middle">job 3</text>
+    <rect x="470" y="94" width="88" height="26" rx="5" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="514" y="111.5" font-size="12" fill="#1f2328" text-anchor="middle">job 4</text>
+    <rect x="560" y="94" width="88" height="26" rx="5" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="604" y="111.5" font-size="12" fill="#1f2328" text-anchor="middle">job 5</text>
+    <rect x="650" y="94" width="88" height="26" rx="5" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="694" y="111.5" font-size="12" fill="#1f2328" text-anchor="middle">job 6</text>
+    <text x="200" y="140" font-size="12" fill="#57606a">jeden wątek z GIL: job k + 1 czeka, aż skończy się job k</text>
+
+    <text x="32" y="172" font-size="15" font-weight="600" fill="#1a7f37">Z: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14">ThreadPoolExecutor</tspan> od 3 aktywnych jobów (19ade2f31dbb)</text>
+    <text x="32" y="201" font-size="13" fill="#1f2328">główny wątek</text>
+    <text x="32" y="232" font-size="13" fill="#1f2328">wątek 1 z puli</text>
+    <text x="32" y="258" font-size="13" fill="#1f2328">wątek 2 z puli</text>
+    <text x="32" y="284" font-size="13" fill="#1f2328">wątek 3 z puli</text>
+    <text x="32" y="310" font-size="13" fill="#1f2328">wątek 4 z puli</text>
+    <text x="32" y="336" font-size="13" fill="#1f2328">wątek 5 z puli</text>
+    <text x="32" y="362" font-size="13" fill="#1f2328">wątek 6 z puli</text>
+    <rect x="194" y="184" width="54" height="24" rx="5" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="221" y="200.5" font-size="12" fill="#1f2328" text-anchor="middle">zleca</text>
+    <rect x="248" y="184" width="82" height="24" rx="5" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="289" y="200.5" font-size="12" fill="#57606a" text-anchor="middle">czeka</text>
+    <rect x="206" y="216" width="88" height="22" rx="5" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="250" y="231.5" font-size="12" fill="#1f2328" text-anchor="middle">job 1</text>
+    <rect x="212" y="242" width="88" height="22" rx="5" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="256" y="257.5" font-size="12" fill="#1f2328" text-anchor="middle">job 2</text>
+    <rect x="218" y="268" width="88" height="22" rx="5" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="262" y="283.5" font-size="12" fill="#1f2328" text-anchor="middle">job 3</text>
+    <rect x="224" y="294" width="88" height="22" rx="5" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="268" y="309.5" font-size="12" fill="#1f2328" text-anchor="middle">job 4</text>
+    <rect x="230" y="320" width="88" height="22" rx="5" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="274" y="335.5" font-size="12" fill="#1f2328" text-anchor="middle">job 5</text>
+    <rect x="236" y="346" width="88" height="22" rx="5" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="280" y="361.5" font-size="12" fill="#1f2328" text-anchor="middle">job 6</text>
+
+    <line x1="738" y1="88" x2="738" y2="212" stroke="#57606a" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <line x1="336" y1="202" x2="734" y2="202" stroke="#1a7f37" stroke-width="2" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+    <text x="536" y="194" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="middle">krok decode krótszy</text>
+    <text x="360" y="262" font-size="12" fill="#1f2328">każdy job w osobnym wątku (pula do 16)</text>
+    <text x="360" y="280" font-size="12" fill="#1f2328">C++ zwalnia GIL: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Py_BEGIN_ALLOW_THREADS</tspan></text>
+
+    <line x1="200" y1="386" x2="920" y2="386" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="920" y="404" font-size="12" fill="#57606a" text-anchor="end">czas jednego kroku (schematycznie)</text>
+
+    <text x="32" y="432" font-size="13" fill="#1f2328">Poniżej 3 jobów (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">min_sampling_threads</tspan>) sampling zostaje jednowątkowy, bez narzutu puli.</text>
+    <text x="32" y="454" font-size="13" fill="#1f2328">Krótsza pętla: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">prefill_complete</tspan> pomija joby po prefillu; stop strings porównywane w C++ na UTF-32;</text>
+    <text x="32" y="472" font-size="13" fill="#1f2328">po zakazanym napisie generator bierze zapisane logity zamiast liczyć ten sam forward.</text>
+    <text x="32" y="498" font-size="13" fill="#cf222e">Koszt: bufor kar za powtórzenia o rozmiarze słownika alokowany przy każdym wywołaniu zamiast globalnego.</text>
+    <text x="32" y="522" font-size="13" fill="#57606a">Commity nie podają pomiarów. Liczba jobów i długości odcinków schematycznie.</text>
+  </g>
+</svg>

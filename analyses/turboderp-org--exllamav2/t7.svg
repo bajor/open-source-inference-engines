@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T7. CUDA graphs dla QAttn i QMLP z łataniem parametrów węzłów</title>
+  <desc id="desc">Bez grafu CPU uruchamia osobno każdy kernel warstwy, a GPU czeka między krótkimi kernelami. Z grafem CPU łata zmienione argumenty węzłów i wywołuje jedno cudaGraphLaunch dla pierwszej części QAttn i jedno dla QMLP; flash-attn i o_proj zostają poza grafem.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Jedno cudaGraphLaunch na moduł zamiast uruchomień każdego kernela</text>
+
+    <rect x="24" y="60" width="912" height="140" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#cf222e">Bez grafu: CPU uruchamia każdy kernel osobno</text>
+    <g font-size="13" font-weight="600" fill="#1f2328">
+      <text x="40" y="119">CPU</text>
+      <text x="40" y="155">GPU</text>
+    </g>
+    <g fill="#ffebe9" stroke="#cf222e" stroke-width="1.2">
+      <rect x="96" y="98" width="52" height="32"/><rect x="152" y="98" width="52" height="32"/><rect x="208" y="98" width="52" height="32"/><rect x="264" y="98" width="52" height="32"/>
+      <rect x="320" y="98" width="52" height="32"/><rect x="376" y="98" width="52" height="32"/><rect x="432" y="98" width="52" height="32"/>
+      <rect x="644" y="98" width="52" height="32"/><rect x="700" y="98" width="52" height="32"/><rect x="756" y="98" width="52" height="32"/><rect x="812" y="98" width="52" height="32"/><rect x="868" y="98" width="52" height="32"/>
+    </g>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="488" y="98" width="84" height="32"/><rect x="576" y="98" width="64" height="32"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="122" y="119">norma</text><text x="178" y="119">Q</text><text x="234" y="119">K</text><text x="290" y="119">V</text>
+      <text x="346" y="112">norma</text><text x="346" y="126">Q</text><text x="402" y="112">norma</text><text x="402" y="126">K</text><text x="458" y="119">RoPE</text>
+      <text x="530" y="119">flash-attn</text><text x="608" y="119">o_proj</text>
+      <text x="670" y="119">norma</text><text x="726" y="119">gate</text><text x="782" y="119">up</text><text x="838" y="119">act</text><text x="894" y="119">down</text>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="122" y="136" width="26" height="28"/><rect x="178" y="136" width="26" height="28"/><rect x="234" y="136" width="26" height="28"/><rect x="290" y="136" width="26" height="28"/>
+      <rect x="346" y="136" width="26" height="28"/><rect x="402" y="136" width="26" height="28"/><rect x="458" y="136" width="26" height="28"/>
+      <rect x="670" y="136" width="26" height="28"/><rect x="726" y="136" width="26" height="28"/><rect x="782" y="136" width="26" height="28"/><rect x="838" y="136" width="26" height="28"/><rect x="894" y="136" width="26" height="28"/>
+    </g>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="508" y="136" width="64" height="28"/><rect x="604" y="136" width="36" height="28"/>
+    </g>
+    <text x="96" y="186" font-size="12" fill="#57606a">Czerwone: uruchomienie kernela na CPU; niebieskie: kernel na GPU; luki: GPU czeka na CPU (schematycznie).</text>
+
+    <rect x="24" y="212" width="912" height="172" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="236" font-size="15" font-weight="600" fill="#1a7f37">Z grafem: łatanie argumentów i jedno cudaGraphLaunch na część warstwy</text>
+    <g font-size="13" font-weight="600" fill="#1f2328">
+      <text x="40" y="269">CPU</text>
+      <text x="40" y="305">GPU</text>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="96" y="250" width="100" height="28"/><rect x="480" y="250" width="100" height="28"/>
+    </g>
+    <g fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5">
+      <rect x="200" y="250" width="120" height="28"/><rect x="584" y="250" width="120" height="28"/>
+    </g>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="324" y="250" width="84" height="28"/><rect x="412" y="250" width="64" height="28"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="146" y="269">update_param</text><text x="260" y="269">cudaGraphLaunch</text>
+      <text x="366" y="269">flash-attn</text><text x="444" y="269">o_proj</text>
+      <text x="530" y="269">update_param</text><text x="644" y="269">cudaGraphLaunch</text>
+    </g>
+    <g fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2">
+      <rect x="240" y="286" width="22" height="28"/><rect x="262" y="286" width="22" height="28"/><rect x="284" y="286" width="22" height="28"/><rect x="306" y="286" width="22" height="28"/><rect x="328" y="286" width="22" height="28"/><rect x="350" y="286" width="22" height="28"/><rect x="372" y="286" width="22" height="28"/>
+      <rect x="620" y="286" width="22" height="28"/><rect x="642" y="286" width="22" height="28"/><rect x="664" y="286" width="22" height="28"/><rect x="686" y="286" width="22" height="28"/><rect x="708" y="286" width="22" height="28"/>
+    </g>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="408" y="286" width="64" height="28"/><rect x="476" y="286" width="36" height="28"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="317" y="332">graf QAttn, część 1</text>
+      <text x="675" y="332">graf QMLP</text>
+    </g>
+    <path d="M240,318v4h154v-4M620,318v4h110v-4" fill="none" stroke="#1a7f37" stroke-width="1.2"/>
+    <path d="M730,282V356M920,166V356" fill="none" stroke="#57606a" stroke-width="1" stroke-dasharray="4 3"/>
+    <line x1="733" y1="350" x2="917" y2="350" stroke="#57606a" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="825" y="372" font-size="12" fill="#57606a" text-anchor="middle">krótszy krok (schematycznie)</text>
+    <text x="96" y="372" font-size="12" fill="#57606a">Szare: flash-attn z Pythona i o_proj zostają poza grafem w obu wariantach.</text>
+
+    <g font-size="13" fill="#1f2328">
+      <text x="32" y="410">Łatanie zamiast ponownego capture: update_param podmienia wejście, wyjścia Q/K/V, past_len i past_lens,</text>
+      <text x="32" y="430">a cudaGraphExecKernelNodeSetParams zapisuje je tylko w zmienionych węzłach; scratch ma stałe adresy.</text>
+      <text x="32" y="452">Graf powstaje przy wywołaniu 205 dla klucza {batch_size, q_len} albo {rows, columns}, osobno w każdej warstwie.</text>
+    </g>
+    <text x="32" y="474" font-size="13" fill="#9a6700">Bez grafu: więcej niż 32 wiersze (ścieżka cuBLAS), LoRA, MoE, tryb TP, EXLLAMA_NO_GRAPHS.</text>
+    <g font-size="13" fill="#57606a">
+      <text x="32" y="500">README 61e30923e69e (3090Ti / 4090): TinyLlama 4,0 bpw 560 / 643 → 600 / 698 t/s (+7,1% / +8,6%),</text>
+      <text x="32" y="520">ale wartości „przed” są z marca 2024, więc zysk obejmuje też stream, wątki PyTorch i poprawki autotune.</text>
+    </g>
+  </g>
+</svg>

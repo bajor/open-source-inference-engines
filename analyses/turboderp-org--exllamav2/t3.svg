@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T3. Kernel Q-GEMM dla małych M: kolumny na wątek, split-K i szerokie odczyty</title>
+  <desc id="desc">Siatka kernela dzieli macierz wag wzdłuż N i wzdłuż K; każdy blok ładuje swój wycinek aktywacji przez q_perm do shared memory, liczy sumę częściową i dodaje ją do C przez atomicAdd. Panel po prawej: wątek liczy 4 kolumny i czyta 16 bajtów naraz, warp pokrywa 128 kolumn.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Split-K zapełnia GPU blokami nawet przy M = 1</text>
+
+    <text x="32" y="98" font-size="14" font-weight="600" fill="#1f2328">a (M = 1)</text>
+    <g fill="#f6f8fa" stroke="#d0d7de" stroke-width="1">
+      <path d="M44,110h24v304h-24z"/>
+      <path fill="none" d="M44,129H68M44,148H68M44,167H68M44,186H68M44,205H68M44,224H68M44,243H68M44,262H68M44,281H68M44,300H68M44,319H68M44,338H68M44,357H68M44,376H68M44,395H68"/>
+    </g>
+    <g stroke="#0969da" stroke-width="1.2" fill="none">
+      <path d="M68,120L99,208" marker-end="url(#arrow-blue)"/>
+      <path d="M68,252L99,218" marker-end="url(#arrow-blue)"/>
+      <path d="M68,328L99,230" marker-end="url(#arrow-blue)"/>
+      <path d="M68,404L99,242" marker-end="url(#arrow-blue)"/>
+    </g>
+    <rect x="100" y="196" width="180" height="56" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="190" y="219">__shared__</text>
+      <text x="190" y="238">block_a[m][blok]</text>
+    </g>
+    <line x1="280" y1="224" x2="298" y2="224" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+    <text x="32" y="440" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#0969da">a[q_perm[k]]</text>
+    <text x="32" y="458" font-size="12" fill="#57606a">zbieranie przez permutację</text>
+
+    <text x="300" y="78" font-size="14" font-weight="600" fill="#1f2328">W [K × N], skwantyzowane</text>
+    <text x="300" y="98" font-size="12" fill="#57606a">bloki wzdłuż N (blockIdx.x) →</text>
+    <g fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5">
+      <rect x="300" y="110" width="90" height="76"/><rect x="300" y="186" width="90" height="76"/><rect x="300" y="262" width="90" height="76"/><rect x="300" y="338" width="90" height="76"/>
+      <rect x="390" y="110" width="90" height="76"/><rect x="390" y="186" width="90" height="76"/><rect x="390" y="262" width="90" height="76"/><rect x="390" y="338" width="90" height="76"/>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.5">
+      <rect x="480" y="110" width="90" height="76"/><rect x="480" y="186" width="90" height="76"/><rect x="480" y="262" width="90" height="76"/><rect x="480" y="338" width="90" height="76"/>
+    </g>
+    <g font-size="13" fill="#57606a" text-anchor="middle">
+      <text x="345" y="153">z = 0</text>
+      <text x="345" y="229">z = 1</text>
+      <text x="345" y="305">z = 2</text>
+      <text x="345" y="381">z = 3</text>
+    </g>
+    <g font-size="13" fill="#1f2328" text-anchor="middle">
+      <text x="525" y="144">suma</text><text x="525" y="162">częściowa 0</text>
+      <text x="525" y="220">suma</text><text x="525" y="238">częściowa 1</text>
+      <text x="525" y="296">suma</text><text x="525" y="314">częściowa 2</text>
+      <text x="525" y="372">suma</text><text x="525" y="390">częściowa 3</text>
+    </g>
+    <text x="281" y="340" font-size="12" fill="#57606a" transform="rotate(90 281 340)" text-anchor="middle">bloki wzdłuż K (blockIdx.z) →</text>
+    <path d="M570,148H600M570,224H600M570,300H600M570,376H600M600,148V469H574" fill="none" stroke="#0969da" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+    <text x="612" y="300" font-size="12" fill="#0969da" transform="rotate(90 612 300)" text-anchor="middle">atomicAdd</text>
+
+    <text x="290" y="474" font-size="13" fill="#1f2328" text-anchor="end">C [1 × N]</text>
+    <rect x="300" y="456" width="90" height="26" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="390" y="456" width="90" height="26" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="480" y="456" width="90" height="26" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+
+    <rect x="636" y="110" width="292" height="330" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="652" y="134" font-size="14" font-weight="600" fill="#1f2328">Wątek i warp: szerokie odczyty</text>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="656" y="148" width="22" height="40"/><rect x="678" y="148" width="22" height="40"/><rect x="700" y="148" width="22" height="40"/><rect x="722" y="148" width="22" height="40"/>
+    </g>
+    <text x="756" y="164" font-size="13" fill="#1f2328">1 wątek = 4 kolumny</text>
+    <text x="756" y="182" font-size="13" fill="#1f2328">odczyt int4 = 16 B</text>
+    <rect x="656" y="202" width="256" height="16" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+    <rect x="656" y="202" width="8" height="16" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <path d="M664,202V218M672,202V218M680,202V218M688,202V218M696,202V218M704,202V218M712,202V218M720,202V218M728,202V218M736,202V218M744,202V218M752,202V218M760,202V218M768,202V218M776,202V218M784,202V218M792,202V218M800,202V218M808,202V218M816,202V218M824,202V218M832,202V218M840,202V218M848,202V218M856,202V218M864,202V218M872,202V218M880,202V218M888,202V218M896,202V218M904,202V218" stroke="#d0d7de" stroke-width="1"/>
+    <text x="652" y="238" font-size="13" fill="#1f2328">warp: 32 wątki × 4 = 128 kolumn,</text>
+    <text x="652" y="256" font-size="13" fill="#1f2328">512 ciągłych bajtów na wiersz słów</text>
+    <g font-size="13" fill="#1f2328">
+      <text x="652" y="288">• segment b-bitowy: b odczytów int4</text>
+      <text x="662" y="306">na 32 wiersze K</text>
+      <text x="652" y="330">• blok wzdłuż K: EXL2 64, GPTQ 128</text>
+      <text x="662" y="348">(później 32 albo 64 z autotune, T6)</text>
+      <text x="652" y="372">• if constexpr (kernel_p &amp; maska):</text>
+      <text x="662" y="390">pętle nieużywanych szerokości znikają</text>
+      <text x="652" y="414">• FP32 tylko w iloczynach 8 elementów</text>
+      <text x="662" y="432">ścieżek 8- i 4-bitowej</text>
+    </g>
+
+    <text x="32" y="512" font-size="13" fill="#1f2328">Każdy blok w osi z liczy swój kawałek K i dodaje sumę częściową do C przez atomicAdd.</text>
+    <text x="32" y="536" font-size="13" fill="#1f2328">Siatka <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">(N / blok, M / m_count, K / blok)</tspan>: przy M = 1 oś y ma jeden blok, liczbę bloków mnoży oś z.</text>
+    <text x="32" y="560" font-size="13" fill="#9a6700">Koszt: kolejność atomicAdd w FP16 zależy od harmonogramu, więc wynik nie jest deterministyczny co do bitu.</text>
+  </g>
+</svg>

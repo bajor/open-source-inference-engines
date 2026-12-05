@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T1. Format EXL2: segmenty od 2 do 8 bitów w kolejności act-order i skale na siatce kwadratowej</title>
+  <desc id="desc">Wiersze macierzy wag posortowane malejąco według energii kanału wejściowego dzielą się na ciągłe segmenty 4-, 3- i 2-bitowe (10%, 40% i 50% wierszy) z grupami po 32 wiersze. Na dole: tensory zapisane na dysku i wzór dekwantyzacji ze skalą na siatce kwadratowej.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Ważniejsze kanały wejściowe dostają więcej bitów</text>
+    <text x="32" y="72" font-size="14" fill="#57606a">Jedna macierz W[K, N] po act-order, przykład <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">QParams(32, [4, 3, 2], [0.1, 0.4, 0.5], 4)</tspan></text>
+
+    <text x="32" y="104" font-size="14" font-weight="600" fill="#1f2328">1. Wiersze W posortowane przez argsort(diag(H)) malejąco, H = Σ x xᵀ z danych kalibracyjnych</text>
+    <path fill="#0969da" fill-opacity="0.55" d="M62,184V114h17V184zM83,184V121h17V184zM104,184V127h17V184zM125,184V132h17V184z"/>
+    <path fill="#0969da" fill-opacity="0.30" d="M146,184V137h17V184zM167,184V141h17V184zM188,184V145h17V184zM209,184V149h17V184zM230,184V152h17V184zM251,184V154h17V184zM272,184V157h17V184zM293,184V159h17V184zM314,184V161h17V184zM335,184V163h17V184zM356,184V164h17V184zM377,184V166h17V184zM398,184V167h17V184zM419,184V168h17V184zM440,184V169h17V184zM461,184V170h17V184z"/>
+    <path fill="#0969da" fill-opacity="0.14" d="M482,184V171h17V184zM503,184V172h17V184zM524,184V172h17V184zM545,184V173h17V184zM566,184V174h17V184zM587,184V174h17V184zM608,184V174h17V184zM629,184V175h17V184zM650,184V175h17V184zM671,184V175h17V184zM692,184V176h17V184zM713,184V176h17V184zM734,184V176h17V184zM755,184V176h17V184zM776,184V177h17V184zM797,184V177h17V184zM818,184V177h17V184zM839,184V177h17V184zM860,184V177h17V184zM881,184V177h17V184z"/>
+    <line x1="60" y1="184" x2="900" y2="184" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="900" y="146" font-size="13" fill="#57606a" text-anchor="end">energia kanału diag(H), schematycznie</text>
+
+    <text x="32" y="216" font-size="14" font-weight="600" fill="#1f2328">2. Ciągłe segmenty: wysokość paska = bity na wagę, szerokość = udział wierszy</text>
+    <rect x="60" y="234" width="84" height="96" fill="#0969da" fill-opacity="0.55" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="144" y="258" width="336" height="72" fill="#0969da" fill-opacity="0.30" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="480" y="282" width="420" height="48" fill="#0969da" fill-opacity="0.14" stroke="#0969da" stroke-width="1.5"/>
+    <path stroke="#0969da" stroke-width="1" d="M81,320V330M102,320V330M123,320V330M165,320V330M186,320V330M207,320V330M228,320V330M249,320V330M270,320V330M291,320V330M312,320V330M333,320V330M354,320V330M375,320V330M396,320V330M417,320V330M438,320V330M459,320V330M501,320V330M522,320V330M543,320V330M564,320V330M585,320V330M606,320V330M627,320V330M648,320V330M669,320V330M690,320V330M711,320V330M732,320V330M753,320V330M774,320V330M795,320V330M816,320V330M837,320V330M858,320V330M879,320V330"/>
+    <text x="102" y="276" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">4 bit</text>
+    <text x="102" y="296" font-size="14" fill="#1f2328" text-anchor="middle">10%</text>
+    <text x="312" y="300" font-size="14" fill="#1f2328" text-anchor="middle"><tspan font-weight="600">3 bit</tspan> · 40% wierszy</text>
+    <text x="690" y="312" font-size="14" fill="#1f2328" text-anchor="middle"><tspan font-weight="600">2 bit</tspan> · 50% wierszy</text>
+    <text x="900" y="270" font-size="13" fill="#1f2328" text-anchor="end">średnio 0,1·4 + 0,4·3 + 0,5·2 = 2,6 bit na wagę + skale</text>
+    <line x1="60" y1="348" x2="898" y2="348" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="60" y="368" font-size="13" fill="#57606a">najważniejsze kanały wejściowe</text>
+    <text x="480" y="368" font-size="13" fill="#57606a" text-anchor="middle">kreski = granice grup po 32 wiersze (liczba schematycznie)</text>
+    <text x="900" y="368" font-size="13" fill="#57606a" text-anchor="end">najmniej ważne</text>
+
+    <rect x="32" y="388" width="428" height="172" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="48" y="414" font-size="15" font-weight="600" fill="#1f2328">3. Na dysku</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#0969da">
+      <text x="48" y="442">q_weight</text>
+      <text x="48" y="466">q_groups</text>
+      <text x="48" y="490">q_scale</text>
+      <text x="48" y="514">q_scale_max</text>
+      <text x="48" y="538">q_invperm</text>
+    </g>
+    <g font-size="13" fill="#1f2328">
+      <text x="160" y="442">int32, grupy upakowane wzdłuż K</text>
+      <text x="160" y="466">szerokość i początek każdej grupy</text>
+      <text x="160" y="490">4-bit kod skali na grupę i kolumnę</text>
+      <text x="160" y="514">FP16, maksimum skali w grupie</text>
+      <text x="160" y="538">odwrotna permutacja, 32 bity na wiersz</text>
+    </g>
+
+    <rect x="476" y="388" width="452" height="172" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="492" y="414" font-size="15" font-weight="600" fill="#1f2328">4. Dekwantyzacja: symetryczna, bez zero point</text>
+    <text x="492" y="442" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="#1f2328">w = (q − 2^(b−1)) · s² · q_scale_max / 256</text>
+    <line x1="500" y1="472" x2="884" y2="472" stroke="#d0d7de" stroke-width="1.5"/>
+    <g fill="#0969da">
+      <circle cx="501.5" cy="472" r="3.5"/><circle cx="506" cy="472" r="3.5"/><circle cx="513.5" cy="472" r="3.5"/><circle cx="524" cy="472" r="3.5"/>
+      <circle cx="537.5" cy="472" r="3.5"/><circle cx="554" cy="472" r="3.5"/><circle cx="573.5" cy="472" r="3.5"/><circle cx="596" cy="472" r="3.5"/>
+      <circle cx="621.5" cy="472" r="3.5"/><circle cx="650" cy="472" r="3.5"/><circle cx="681.5" cy="472" r="3.5"/><circle cx="716" cy="472" r="3.5"/>
+      <circle cx="753.5" cy="472" r="3.5"/><circle cx="794" cy="472" r="3.5"/><circle cx="837.5" cy="472" r="3.5"/><circle cx="884" cy="472" r="3.5"/>
+    </g>
+    <text x="498" y="492" font-size="12" fill="#57606a">s = 1</text>
+    <text x="596" y="492" font-size="12" fill="#57606a" text-anchor="middle">s = 8</text>
+    <text x="888" y="492" font-size="12" fill="#57606a" text-anchor="end">s = 16</text>
+    <text x="492" y="518" font-size="13" fill="#1f2328">kropki: s²/256, s ∈ [1, 16]; małe skale mają drobniejsze kroki</text>
+    <text x="492" y="542" font-size="13" fill="#57606a">narzut skal 4/group_size bpw: 0,125 przy grupach po 32</text>
+  </g>
+</svg>

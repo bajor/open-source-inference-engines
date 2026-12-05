@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 624" width="960" height="624" role="img" aria-labelledby="title desc">
+  <title id="title">T9. Prompt cache i deduplikacja stron przez łańcuchowe hashe prefiksu</title>
+  <desc id="desc">Pełne strony promptu po 256 tokenów dostają łańcuchowy hash blake2b(hash poprzedniej strony ‖ tokeny strony), więc dwa joby z tym samym początkiem współdzielą strony z licznikiem referencji. Strony skończonego joba zostają w cache do nadpisania przez LRU, a częściowa strona jest kopiowana od najdłuższego dopasowania tokenów.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="624" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Łańcuchowy hash strony: wspólny prefiks znaleziony słownikiem, bez drzewa</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Strony po 256 tokenów; hash strony = blake2b(prev_hash ‖ tokeny strony), 16 bajtów (cd5865ec0787)</text>
+
+    <!-- 1: hash chain -->
+    <text x="32" y="98" font-size="14" font-weight="600" fill="#1f2328">1. Hash każdej pełnej strony promptu zależy od hasha poprzedniej</text>
+    <rect x="32" y="108" width="210" height="72" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="137" y="128" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">strona 1</text>
+    <text x="137" y="146" font-size="12" fill="#1f2328" text-anchor="middle">tokeny 1–256</text>
+    <text x="137" y="168" font-size="12" fill="#0969da" text-anchor="middle">h1 = blake2b(∅ ‖ tokeny)</text>
+    <rect x="260" y="108" width="210" height="72" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="365" y="128" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">strona 2</text>
+    <text x="365" y="146" font-size="12" fill="#1f2328" text-anchor="middle">tokeny 257–512</text>
+    <text x="365" y="168" font-size="12" fill="#0969da" text-anchor="middle">h2 = blake2b(h1 ‖ tokeny)</text>
+    <rect x="488" y="108" width="210" height="72" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="593" y="128" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">strona 3</text>
+    <text x="593" y="146" font-size="12" fill="#1f2328" text-anchor="middle">tokeny 513–768</text>
+    <text x="593" y="168" font-size="12" fill="#0969da" text-anchor="middle">h3 = blake2b(h2 ‖ tokeny)</text>
+    <rect x="716" y="108" width="210" height="72" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="821" y="128" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">niepełna strona</text>
+    <text x="821" y="146" font-size="12" fill="#1f2328" text-anchor="middle">reszta z ostatnim tokenem</text>
+    <text x="821" y="168" font-size="12" fill="#57606a" text-anchor="middle">bez hasha</text>
+    <line x1="243" y1="164" x2="258" y2="164" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+    <line x1="471" y1="164" x2="486" y2="164" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+    <text x="32" y="200" font-size="12" fill="#57606a">Hash identyfikuje cały prefiks do końca strony, nie samą stronę. context_pages = (len − 1) // 256, bo logity ostatniego tokenu są potrzebne.</text>
+
+    <!-- 2: sharing -->
+    <text x="32" y="238" font-size="14" font-weight="600" fill="#1f2328">2. Drugi job z tym samym początkiem dostaje te same hashe, więc współdzieli strony</text>
+    <text x="90" y="262" font-size="12" fill="#57606a">strony joba (P = strona w puli, h = hash)</text>
+    <text x="32" y="289" font-size="13" font-weight="600" fill="#1f2328">job A</text>
+    <rect x="90" y="270" width="100" height="28" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="140" y="289" font-size="13" fill="#1f2328" text-anchor="middle">P1 · h1</text>
+    <rect x="196" y="270" width="100" height="28" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="246" y="289" font-size="13" fill="#1f2328" text-anchor="middle">P2 · h2</text>
+    <rect x="302" y="270" width="100" height="28" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="352" y="289" font-size="13" fill="#1f2328" text-anchor="middle">P3 · h3</text>
+    <text x="32" y="327" font-size="13" font-weight="600" fill="#1f2328">job B</text>
+    <rect x="90" y="308" width="100" height="28" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="140" y="327" font-size="13" fill="#1f2328" text-anchor="middle">P1 · h1</text>
+    <rect x="196" y="308" width="100" height="28" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="246" y="327" font-size="13" fill="#1f2328" text-anchor="middle">P2 · h2</text>
+    <rect x="302" y="308" width="100" height="28" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="352" y="327" font-size="13" fill="#1f2328" text-anchor="middle">P4 · h3′</text>
+    <text x="32" y="358" font-size="12" fill="#1a7f37">P1 i P2: jedna kopia K/V, licznik referencji = 2</text>
+    <text x="32" y="376" font-size="12" fill="#57606a">P3 i P4: strona 3 ma inne tokeny, więc h3′ ≠ h3</text>
+
+    <rect x="440" y="256" width="486" height="124" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="456" y="278" font-size="13" font-weight="600" fill="#1f2328">allocate_pages, dla każdego hasha promptu:</text>
+    <text x="456" y="300" font-size="12" fill="#1f2328">(a) stronę z tym hashem używa inny job → współdziel (licznik ref.)</text>
+    <text x="456" y="320" font-size="12" fill="#1f2328">(b) nieużywana strona z tym hashem → trafienie w prompt cache</text>
+    <text x="456" y="340" font-size="12" fill="#1f2328">(c) inaczej najstarsza nieużywana strona (LRU, access_serial)</text>
+    <text x="456" y="364" font-size="12" fill="#57606a">W generacji: pełna strona z duplikatem → job przechodzi na istniejącą</text>
+
+    <!-- 3: lifecycle -->
+    <text x="32" y="414" font-size="14" font-weight="600" fill="#1f2328">3. Po zakończeniu joba jego strony zostają w cache</text>
+    <rect x="32" y="424" width="236" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="150" y="445" font-size="13" fill="#1f2328" text-anchor="middle">job A się kończy</text>
+    <text x="150" y="464" font-size="12" fill="#57606a" text-anchor="middle">jego strony są nieużywane</text>
+    <rect x="290" y="424" width="268" height="52" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="424" y="445" font-size="13" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">unreferenced_pages</text>
+    <text x="424" y="464" font-size="12" fill="#1f2328" text-anchor="middle">hash i dane K/V zostają</text>
+    <rect x="580" y="424" width="346" height="52" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="753" y="445" font-size="13" fill="#1f2328" text-anchor="middle">nowy job z tym prefiksem: trafienie</text>
+    <text x="753" y="464" font-size="12" fill="#1f2328" text-anchor="middle">dopóki LRU (access_serial) ich nie nadpisze</text>
+    <line x1="269" y1="450" x2="288" y2="450" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="559" y1="450" x2="578" y2="450" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- 4: partial page -->
+    <text x="32" y="510" font-size="14" font-weight="600" fill="#1f2328">4. Częściowa strona: kopia najdłuższego dopasowania (schematycznie)</text>
+    <text x="32" y="536" font-size="12" fill="#1f2328">strona w cache z tym prev_hash</text>
+    <text x="32" y="568" font-size="12" fill="#1f2328">nowa strona joba</text>
+    <g font-size="13" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <rect x="236" y="520" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="251" y="538" fill="#1f2328">A</text>
+      <rect x="266" y="520" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="281" y="538" fill="#1f2328">B</text>
+      <rect x="296" y="520" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="311" y="538" fill="#1f2328">C</text>
+      <rect x="326" y="520" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="341" y="538" fill="#1f2328">D</text>
+      <rect x="356" y="520" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="371" y="538" fill="#1f2328">E</text>
+      <rect x="386" y="520" width="30" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="401" y="538" fill="#57606a">F</text>
+      <rect x="416" y="520" width="30" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="431" y="538" fill="#57606a">G</text>
+      <rect x="446" y="520" width="30" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="461" y="538" fill="#57606a">H</text>
+      <rect x="236" y="552" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="251" y="570" fill="#1f2328">A</text>
+      <rect x="266" y="552" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="281" y="570" fill="#1f2328">B</text>
+      <rect x="296" y="552" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="311" y="570" fill="#1f2328">C</text>
+      <rect x="326" y="552" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="341" y="570" fill="#1f2328">D</text>
+      <rect x="356" y="552" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="371" y="570" fill="#1f2328">E</text>
+      <rect x="386" y="552" width="30" height="26" fill="#ffebe9" stroke="#cf222e"/><text x="401" y="570" fill="#1f2328">X</text>
+      <rect x="416" y="552" width="30" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="431" y="570" fill="#57606a">·</text>
+      <rect x="446" y="552" width="30" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="461" y="570" fill="#57606a">·</text>
+    </g>
+    <line x1="484" y1="549" x2="510" y2="549" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="518" y="532" font-size="12" fill="#1f2328">count_match (C++): 5 wspólnych tokenów, potem różnica (X)</text>
+    <text x="518" y="552" font-size="12" fill="#1f2328">→ kopia 5 wierszy K/V (i skal Q-cache) do nowej strony</text>
+    <text x="518" y="572" font-size="12" fill="#57606a">dopasowanie 1 tokenu ignorowane (0c8d9783e7c9)</text>
+
+    <text x="32" y="608" font-size="13" fill="#0969da">unpolar: wspólny prefiks to 37 tokenów, mniej niż jedna strona 256 tokenów; przenosi się sam klucz po hashu prefiksu.</text>
+  </g>
+</svg>

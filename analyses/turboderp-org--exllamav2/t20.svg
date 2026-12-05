@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 528" width="960" height="528" role="img" aria-labelledby="title desc">
+  <title id="title">T20. Ograniczone dekodowanie: filtry liczone w tle podczas forward i tańsze maski</title>
+  <desc id="desc">Dwie osie czasu jednego kroku generacji z filtrem gramatyki. Bez nakładania filtr liczy się po nadejściu logitów, a GPU w tym czasie stoi. W ExLlamaV2 filtry startują w puli wątków zaraz po zakolejkowaniu forward i liczą, gdy główny wątek czeka na logity z zwolnionym GIL, więc sampling dostaje gotowy wynik.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="528" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Filtry liczą się na CPU, gdy GPU liczy forward</text>
+
+    <text x="32" y="84" font-size="15" font-weight="600" fill="#cf222e">Bez nakładania: filtr startuje dopiero po logitach</text>
+    <text x="32" y="115" font-size="13" fill="#1f2328">GPU</text>
+    <text x="32" y="151" font-size="13" fill="#1f2328">CPU: główny wątek</text>
+    <rect x="272" y="96" width="298" height="28" rx="5" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="421" y="114.5" font-size="12" fill="#1f2328" text-anchor="middle">forward: kernele na GPU</text>
+    <rect x="570" y="96" width="260" height="28" rx="5" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="700" y="114.5" font-size="12" fill="#57606a" text-anchor="middle">GPU bezczynne</text>
+    <rect x="196" y="132" width="76" height="28" rx="5" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="234" y="150.5" font-size="12" fill="#1f2328" text-anchor="middle">zakolejkuj</text>
+    <rect x="272" y="132" width="298" height="28" rx="5" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="421" y="150.5" font-size="12" fill="#57606a" text-anchor="middle">czeka na logity</text>
+    <rect x="570" y="132" width="180" height="28" rx="5" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="660" y="150.5" font-size="12" fill="#1f2328" text-anchor="middle">filtry: dozwolone tokeny</text>
+    <rect x="750" y="132" width="80" height="28" rx="5" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="790" y="150.5" font-size="12" fill="#1f2328" text-anchor="middle">sampling</text>
+
+    <text x="32" y="214" font-size="15" font-weight="600" fill="#1a7f37">Z filtrami w tle (0d5c0bcc8dd3)</text>
+    <text x="32" y="245" font-size="13" fill="#1f2328">GPU</text>
+    <text x="32" y="281" font-size="13" fill="#1f2328">CPU: główny wątek</text>
+    <text x="32" y="317" font-size="13" fill="#1f2328">wątki filtrów (pula 16)</text>
+    <rect x="272" y="226" width="298" height="28" rx="5" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="421" y="244.5" font-size="12" fill="#1f2328" text-anchor="middle">forward: kernele na GPU</text>
+    <rect x="196" y="262" width="76" height="28" rx="5" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="234" y="280.5" font-size="12" fill="#1f2328" text-anchor="middle">zakolejkuj</text>
+    <rect x="278" y="262" width="292" height="28" rx="5" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="424" y="280.5" font-size="12" fill="#57606a" text-anchor="middle">czeka na kopię logitów, GIL zwolniony</text>
+    <rect x="570" y="262" width="80" height="28" rx="5" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="610" y="280.5" font-size="12" fill="#1f2328" text-anchor="middle">sampling</text>
+    <rect x="278" y="298" width="242" height="28" rx="5" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="399" y="316.5" font-size="12" fill="#1f2328" text-anchor="middle">filtry: dozwolone tokeny albo maska</text>
+    <text x="278" y="344" font-size="12" fill="#1a7f37">start zaraz po zakolejkowaniu: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">f.background_next(pool)</tspan></text>
+
+    <g stroke="#57606a" stroke-width="1.2" stroke-dasharray="3 3">
+      <line x1="830" y1="92" x2="830" y2="334"/>
+      <line x1="650" y1="222" x2="650" y2="334"/>
+    </g>
+    <text x="836" y="179" font-size="12" fill="#cf222e">koniec kroku</text>
+    <text x="656" y="250" font-size="12" fill="#1a7f37">koniec kroku</text>
+    <line x1="654" y1="330" x2="826" y2="330" stroke="#1a7f37" stroke-width="2" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+    <text x="740" y="322" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="middle">czas filtrów schowany</text>
+
+    <line x1="196" y1="362" x2="920" y2="362" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="920" y="380" font-size="12" fill="#57606a" text-anchor="end">czas jednego kroku (schematycznie)</text>
+
+    <text x="32" y="412" font-size="13" fill="#1f2328">Docstring: „filters are evaluated by the CPU which will otherwise be busywaiting after CUDA workload is scheduled”.</text>
+    <text x="32" y="436" font-size="13" fill="#1f2328">Tańsze maski: bez filtrów maski nie ma; z filtrami pochodzi z <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">threading.local</tspan>, a lista tokenów idzie do C++</text>
+    <text x="32" y="454" font-size="13" fill="#1f2328">jako <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">py::list</tspan> bez kopii. Filtr dopuszcza dokładnie jeden token: sampler zwraca go od razu z p = 1.</text>
+    <text x="32" y="480" font-size="13" fill="#cf222e">Koszt: filtr wyprzedza stan o krok i przy zakończeniu trzeba go cofnąć (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">background_drop</tspan>).</text>
+    <text x="32" y="504" font-size="13" fill="#57606a">Efekt (acccc930cc71): „benchmarks slightly faster in some cases”, liczb brak. Długości odcinków schematycznie.</text>
+  </g>
+</svg>

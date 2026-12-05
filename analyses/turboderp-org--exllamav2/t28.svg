@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T28. Port ROCm/HIP jednego drzewa kodu CUDA</title>
+  <desc id="desc">Tabela odwzorowań z kodu CUDA na ROCm/HIP w ExLlamaV2: atomicAdd dla half emulowany pętlą atomicCAS, __shfl_xor_sync jako __shfl_xor, zapisy ze wskazówkami cache jako zwykłe zapisy, redukcja norm dla wavefront 64, cudaGraph jako hipGraph i wyłączony autotune. Każdy wiersz ma rodzaj zmiany i commit albo PR źródłowy.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Jedno drzewo kodu CUDA, różnice w warstwie zgodności</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">hipify PyTorcha tłumaczy kod CUDA; compat.cuh i warunki na rozmiar warpu pokrywają to, czego HIP nie ma 1:1.</text>
+    <rect x="32" y="86" width="896" height="28" fill="#f6f8fa"/>
+    <line x1="32" y1="114" x2="928" y2="114" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="48" y="105" font-size="13" font-weight="600" fill="#1f2328">CUDA</text>
+    <text x="364" y="105" font-size="13" font-weight="600" fill="#1f2328">ROCm / HIP</text>
+    <text x="640" y="105" font-size="13" font-weight="600" fill="#1f2328">rodzaj zmiany</text>
+    <text x="816" y="105" font-size="13" font-weight="600" fill="#1f2328">źródło</text>
+    <text x="48" y="137" font-size="13" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">atomicAdd(half / half2)</tspan></text>
+    <line x1="316" y1="132" x2="352" y2="132" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="364" y="137" font-size="13" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">atomicCAS</tspan><tspan> w pętli (compat.cuh)</tspan></text>
+    <rect x="640" y="121" width="160" height="22" rx="11" fill="#fff8c5" stroke="#9a6700" stroke-width="1"/>
+    <text x="720" y="136" font-size="12" fill="#1f2328" text-anchor="middle">emulacja</text>
+    <text x="816" y="137" font-size="12" fill="#57606a">#5</text>
+    <rect x="32" y="150" width="896" height="36" fill="#f6f8fa"/>
+    <text x="48" y="173" font-size="13" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">__shfl_xor_sync</tspan></text>
+    <line x1="316" y1="168" x2="352" y2="168" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="364" y="173" font-size="13" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">__shfl_xor</tspan></text>
+    <rect x="640" y="157" width="160" height="22" rx="11" fill="#dafbe1" stroke="#1a7f37" stroke-width="1"/>
+    <text x="720" y="172" font-size="12" fill="#1f2328" text-anchor="middle">zamiana nazwy</text>
+    <text x="816" y="173" font-size="12" fill="#57606a">#5</text>
+    <text x="48" y="209" font-size="13" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">h2rcp</tspan></text>
+    <line x1="316" y1="204" x2="352" y2="204" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="364" y="209" font-size="13" fill="#1f2328"><tspan>intrinsic AMD</tspan></text>
+    <rect x="640" y="193" width="160" height="22" rx="11" fill="#dafbe1" stroke="#1a7f37" stroke-width="1"/>
+    <text x="720" y="208" font-size="12" fill="#1f2328" text-anchor="middle">zamiana nazwy</text>
+    <text x="816" y="209" font-size="12" fill="#57606a">#5</text>
+    <rect x="32" y="222" width="896" height="36" fill="#f6f8fa"/>
+    <text x="48" y="245" font-size="13" fill="#1f2328"><tspan>half w wywołaniach cuBLAS</tspan></text>
+    <line x1="316" y1="240" x2="352" y2="240" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="364" y="245" font-size="13" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">HIPBLAS_USE_HIP_HALF</tspan><tspan> (ROCm 5.5)</tspan></text>
+    <rect x="640" y="229" width="160" height="22" rx="11" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="720" y="244" font-size="12" fill="#1f2328" text-anchor="middle">flaga kompilacji</text>
+    <text x="816" y="245" font-size="12" fill="#57606a">#154</text>
+    <text x="48" y="281" font-size="13" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">__stcg / __stwb</tspan></text>
+    <line x1="316" y1="276" x2="352" y2="276" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="364" y="281" font-size="13" fill="#1f2328"><tspan>zwykły zapis</tspan></text>
+    <rect x="640" y="265" width="160" height="22" rx="11" fill="#ffebe9" stroke="#cf222e" stroke-width="1"/>
+    <text x="720" y="280" font-size="12" fill="#1f2328" text-anchor="middle">bez wskazówek cache</text>
+    <text x="816" y="281" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">87085771e52a</text>
+    <rect x="32" y="294" width="896" height="36" fill="#f6f8fa"/>
+    <text x="48" y="317" font-size="13" fill="#1f2328"><tspan>redukcja w normach: warp 32</tspan></text>
+    <line x1="316" y1="312" x2="352" y2="312" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="364" y="317" font-size="13" fill="#1f2328"><tspan>redukcja dla wavefront 64</tspan></text>
+    <rect x="640" y="301" width="160" height="22" rx="11" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+    <text x="720" y="316" font-size="12" fill="#1f2328" text-anchor="middle">warunek na warp</text>
+    <text x="816" y="317" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">6feebfb56e96</text>
+    <text x="48" y="353" font-size="13" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cudaGraph*</tspan></text>
+    <line x1="316" y1="348" x2="352" y2="348" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="364" y="353" font-size="13" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">hipGraph*</tspan></text>
+    <rect x="640" y="337" width="160" height="22" rx="11" fill="#dafbe1" stroke="#1a7f37" stroke-width="1"/>
+    <text x="720" y="352" font-size="12" fill="#1f2328" text-anchor="middle">zamiana nazwy</text>
+    <text x="816" y="353" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">0372b31b20cf</text>
+    <rect x="32" y="366" width="896" height="36" fill="#f6f8fa"/>
+    <text x="48" y="389" font-size="13" fill="#1f2328"><tspan>autotune bloku GEMM (T6)</tspan></text>
+    <line x1="316" y1="384" x2="352" y2="384" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="364" y="389" font-size="13" fill="#1f2328"><tspan>wyłączony</tspan></text>
+    <rect x="640" y="373" width="160" height="22" rx="11" fill="#ffebe9" stroke="#cf222e" stroke-width="1"/>
+    <text x="720" y="388" font-size="12" fill="#1f2328" text-anchor="middle">wyłączone</text>
+    <text x="816" y="389" font-size="12" fill="#57606a">T6</text>
+    <line x1="32" y1="402" x2="928" y2="402" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="32" y="434" font-size="13" fill="#9a6700">Koszty: emulowane atomiki są wolniejsze (interpretacja); na ROCm wyłączone są też wskazówki cache, autotune i SDPA.</text>
+    <text x="32" y="456" font-size="13" fill="#57606a">#5: „I only tested with a GPTQ model, haven't tested EXL2 yet.” Pomiarów brak.</text>
+  </g>
+</svg>

@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 524" width="960" height="524" role="img" aria-labelledby="title desc">
+  <title id="title">T2. Pomiar błędu modułów i optymalizator budżetu bitów</title>
+  <desc id="desc">Każdy moduł attention i MLP jest kwantyzowany w 19 albo 17 wariantach i mierzony na danych kalibracyjnych, a symulowane wyżarzanie wybiera po jednym wariancie na moduł przy budżecie numel × target_bpw. Pasek na dole pokazuje historię: wyszukiwanie binarne, usunięta tabela KL-divergence, solver zachłanny i wyżarzanie w C++.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="524" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Każdy moduł zmierzony w wariantach, budżet bitów rozdziela wyżarzanie</text>
+
+    <g font-size="13" fill="#1f2328" text-anchor="middle">
+      <rect x="32" y="72" width="160" height="76" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="112" y="96" font-weight="600">Dane kalibracyjne</text>
+      <text x="112" y="116">stany ukryte</text>
+      <text x="112" y="134">na wejściu modułu</text>
+      <rect x="216" y="72" width="160" height="76" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="296" y="96" font-weight="600">GPTQ w wariantach</text>
+      <text x="296" y="116">attention: 19</text>
+      <text x="296" y="134">MLP: 17 kombinacji</text>
+      <rect x="400" y="72" width="160" height="76" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="480" y="96" font-weight="600">Pomiar modułu</text>
+      <text x="480" y="116">accuracy = 1 −</text>
+      <text x="480" y="134">średni błąd wyjścia</text>
+      <rect x="584" y="72" width="160" height="76" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="664" y="96" font-weight="600">Wyżarzanie</text>
+      <text x="664" y="116">max Σ log(accuracy)</text>
+      <text x="664" y="134">≤ numel × target_bpw</text>
+      <rect x="768" y="72" width="160" height="76" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="848" y="96" font-weight="600">Ustawienie</text>
+      <text x="848" y="116">każdego modułu</text>
+      <text x="848" y="134">→ konwersja EXL2</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="193" y1="110" x2="214" y2="110" marker-end="url(#arrow)"/>
+      <line x1="377" y1="110" x2="398" y2="110" marker-end="url(#arrow)"/>
+      <line x1="561" y1="110" x2="582" y2="110" marker-end="url(#arrow)"/>
+      <line x1="745" y1="110" x2="766" y2="110" marker-end="url(#arrow)"/>
+    </g>
+
+    <text x="32" y="190" font-size="14" font-weight="600" fill="#1f2328">Jeden wariant na slot (schematycznie)</text>
+    <g font-size="13" fill="#1f2328">
+      <text x="40" y="223">warstwa 0 · attn</text>
+      <text x="40" y="251">warstwa 0 · MLP</text>
+      <text x="40" y="279">warstwa 1 · attn</text>
+      <text x="40" y="307">warstwa 1 · MLP</text>
+      <text x="40" y="330">…</text>
+    </g>
+    <g fill="#f6f8fa" stroke="#d0d7de" stroke-width="1">
+      <path d="M176,204h272v112h-272z"/>
+      <path fill="none" d="M210,204V316M244,204V316M278,204V316M312,204V316M346,204V316M380,204V316M414,204V316M176,232H448M176,260H448M176,288H448"/>
+    </g>
+    <g fill="#dafbe1" stroke="#1a7f37" stroke-width="2.5">
+      <rect x="279" y="205" width="32" height="26"/>
+      <rect x="347" y="233" width="32" height="26"/>
+      <rect x="245" y="261" width="32" height="26"/>
+      <rect x="313" y="289" width="32" height="26"/>
+    </g>
+    <g font-size="14" font-weight="600" fill="#1a7f37" text-anchor="middle">
+      <text x="295" y="223">✓</text>
+      <text x="363" y="251">✓</text>
+      <text x="261" y="279">✓</text>
+      <text x="329" y="307">✓</text>
+    </g>
+    <line x1="176" y1="330" x2="446" y2="330" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="176" y="348" font-size="12" fill="#57606a">warianty: mniej bitów → więcej bitów</text>
+    <text x="40" y="370" font-size="13" fill="#1f2328">✓ = wariant wybrany przez solver</text>
+    <text x="40" y="390" font-size="13" fill="#57606a">attn = q, k, v, o razem; MLP = gate, up, down razem</text>
+
+    <rect x="488" y="172" width="440" height="226" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="504" y="196" font-size="14" font-weight="600" fill="#1f2328">sim_anneal w C++ (740a19a27c79)</text>
+    <g font-size="13" fill="#1f2328">
+      <text x="504" y="222">• losowa zamiana wariantu w jednym slocie</text>
+      <text x="504" y="244">• temperatura 2 → 1e-4, chłodzenie 0,995</text>
+      <text x="504" y="266">• 1000 propozycji na krok</text>
+      <text x="504" y="288">• 3 etapy po 80 przebiegów; wykładnik normy</text>
+      <text x="516" y="306">błędu przeszukiwany w 1,5–3,5</text>
+      <text x="504" y="328">• ziarno z std::random_device: wynik</text>
+      <text x="516" y="346">nie jest powtarzalny</text>
+      <text x="504" y="368">• d302fa3d374c: potem podnosi sloty do</text>
+      <text x="516" y="386">następnego wariantu, póki mieści się budżet</text>
+    </g>
+
+    <text x="32" y="428" font-size="14" font-weight="600" fill="#1f2328">Historia wyboru ustawień</text>
+    <g font-size="13" fill="#1f2328">
+      <rect x="32" y="440" width="206" height="68" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="44" y="460" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#57606a">2023-08 bb834695741c</text>
+      <text x="44" y="480">15 wariantów na warstwę</text>
+      <text x="44" y="498">binarnie po max błędzie</text>
+      <rect x="262" y="440" width="206" height="68" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="274" y="460" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#57606a">2023-12 2e9123957141</text>
+      <text x="274" y="480">tabela KL-divergence</text>
+      <text x="274" y="498" fill="#cf222e">usunięta po 5 dniach</text>
+      <rect x="492" y="440" width="206" height="68" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="504" y="460" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#57606a">2023-12 0d63d6479cc9</text>
+      <text x="504" y="480">pomiar całych modułów</text>
+      <text x="504" y="498">+ solver zachłanny</text>
+      <rect x="722" y="440" width="206" height="68" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="734" y="460" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#57606a">2024-04 740a19a27c79</text>
+      <text x="734" y="480">symulowane wyżarzanie</text>
+      <text x="734" y="498">w C++ (dziś w HEAD)</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="239" y1="474" x2="260" y2="474" marker-end="url(#arrow)"/>
+      <line x1="469" y1="474" x2="490" y2="474" marker-end="url(#arrow)"/>
+      <line x1="699" y1="474" x2="720" y2="474" marker-end="url(#arrow)"/>
+    </g>
+  </g>
+</svg>

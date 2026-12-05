@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T19. Sampler bez pełnego sortowania: kopiec, odcięcie małych prawdopodobieństw i szybkie ścieżki</title>
+  <desc id="desc">U góry dawny sampler ExLlamaV2 sortuje cały słownik przy top-k i top-p na każdym kroku. Niżej wersja z HEAD: partycja odcina prawdopodobieństwa poniżej 1e-8, top-k do 500 idzie przez min-kopiec, top-k = 1 bierze indeks maksimum z softmaxu, a etapy bez efektu są pomijane.</desc>
+  <defs>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Zamiast sortować cały słownik: odcięcie, kopiec i argmax z softmaxu</text>
+
+    <text x="32" y="80" font-size="15" font-weight="600" fill="#cf222e">Bez: top-k i top-p sortują cały słownik na każdym kroku</text>
+    <rect x="32" y="92" width="896" height="36" rx="6" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="480" y="115" font-size="13" fill="#1f2328" text-anchor="middle">cały słownik, V tokenów → sortowanie O(V log V)</text>
+    <text x="32" y="148" font-size="12" fill="#57606a">Przy niskiej temperaturze prawie cały słownik ma prawdopodobieństwo zero, a i tak trafia do sortowania.</text>
+
+    <text x="32" y="186" font-size="15" font-weight="600" fill="#1a7f37">Z: odcięcie, kopiec i szybkie ścieżki (HEAD)</text>
+    <rect x="32" y="198" width="96" height="36" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="80" y="221" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">p ≥ 1e-8</text>
+    <rect x="128" y="198" width="800" height="36" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="528" y="221" font-size="13" fill="#57606a" text-anchor="middle">p &lt; 1e-8: odsunięte jednym przebiegiem O(V) (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">pre_sort_descending</tspan>), bez sortowania</text>
+    <path d="M80,234 L80,262 M80,262 L820,262" stroke="#1a7f37" stroke-width="1.5" fill="none"/>
+    <text x="96" y="254" font-size="12" fill="#1a7f37">tylko kandydaci idą dalej; częściowy quicksort sortuje tylko ich</text>
+    <line x1="139" y1="262" x2="139" y2="278" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <rect x="32" y="280" width="214" height="68" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="139" y="302" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">top-k = 1 lub T &lt; 0,01</text>
+    <text x="139" y="321" font-size="12" fill="#1f2328" text-anchor="middle">indeks max z softmaxu</text>
+    <text x="139" y="338" font-size="12" fill="#1f2328" text-anchor="middle">top-k = 1 to zamiana O(1)</text>
+    <line x1="366" y1="262" x2="366" y2="278" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <rect x="259" y="280" width="214" height="68" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="366" y="302" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">top-k ≤ 500</text>
+    <text x="366" y="321" font-size="12" fill="#1f2328" text-anchor="middle">min-kopiec: O(V log k),</text>
+    <text x="366" y="338" font-size="12" fill="#1f2328" text-anchor="middle">zwykle 1 porównanie na token</text>
+    <line x1="593" y1="262" x2="593" y2="278" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <rect x="486" y="280" width="214" height="68" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="593" y="302" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">top-k &gt; 500</text>
+    <text x="593" y="321" font-size="12" fill="#1f2328" text-anchor="middle">quicksort: „For larger values,</text>
+    <text x="593" y="338" font-size="12" fill="#1f2328" text-anchor="middle">quicksort is still faster”</text>
+    <line x1="820" y1="262" x2="820" y2="278" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <rect x="713" y="280" width="214" height="68" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="820" y="302" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">top-p</text>
+    <text x="820" y="321" font-size="12" fill="#1f2328" text-anchor="middle">jeden przebieg z kopcem,</text>
+    <text x="820" y="338" font-size="12" fill="#1f2328" text-anchor="middle">pomija p &lt; 1e-6</text>
+
+    <rect x="32" y="366" width="440" height="40" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="252" y="391" font-size="12" fill="#1f2328" text-anchor="middle">pominięte: etapy bez efektu (top-k ≥ V, top-p = 1) i normalizacja</text>
+    <rect x="488" y="366" width="440" height="40" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="708" y="391" font-size="12" fill="#1f2328" text-anchor="middle">Mirostat: porównanie z 2^−μ zamiast log2; smoothing w softmaxie</text>
+
+    <text x="32" y="436" font-size="13" fill="#1f2328">Python przy batchu: bez <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">clone()</tspan>, maska przez <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">memset</tspan> w C++, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">token_bias</tspan> dodawany w C++.</text>
+    <text x="32" y="460" font-size="13" fill="#cf222e">Koszt: p &lt; 1e-8 nie biorą udziału w sortowaniu i typical sampling; top-p odrzuca token przekraczający próg.</text>
+    <text x="32" y="484" font-size="13" fill="#57606a">Commity nie podają pomiarów, próg 500 dla kopca też nie ma pomiaru. Szerokości pasków schematycznie.</text>
+  </g>
+</svg>

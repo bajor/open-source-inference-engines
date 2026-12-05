@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 624" width="960" height="624" role="img" aria-labelledby="title desc">
+  <title id="title">T5. Rekonstrukcja wag do FP16 i cuBLAS powyżej 32 wierszy z limitem bufora dekwantyzacji</title>
+  <desc id="desc">Górny panel: ExLlamaV2 powyżej 32 wierszy odtwarza macierz do temp_dq w FP16 i woła cublasHgemm, a bufor ma limit 1 GiB; większa macierz idzie kernelem z dekwantyzacją w locie. Dolny panel: llama.cpp b12110 w unpolar dekwantyzuje całą macierz Q8_0 do bufora F32 przed jednym cblas_sgemm, a propozycja liczy panelami po 256 wierszy w stałym buforze 1 MiB.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="624" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Bufor dekwantyzacji ma limit, a nie rozmiar największej macierzy</text>
+
+    <rect x="24" y="60" width="912" height="242" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#1f2328">ExLlamaV2 (HEAD): gemm_half_q_half_cuda wybiera ścieżkę według M</text>
+    <rect x="40" y="104" width="170" height="80" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="13" fill="#1f2328" text-anchor="middle">
+      <text x="125" y="130">M wierszy aktywacji</text>
+      <text x="125" y="148">× skwantyzowana W</text>
+      <text x="125" y="166">(EXL2 albo GPTQ)</text>
+    </g>
+    <line x1="210" y1="144" x2="246" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="248" y="100" width="220" height="92" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <g font-size="13" fill="#1f2328" text-anchor="middle">
+      <text x="358" y="130">M &gt; 32, brak force_cuda</text>
+      <text x="358" y="150">i W ≤ max_dq_size</text>
+      <text x="358" y="170">(K mieści się w row_step)?</text>
+    </g>
+    <line x1="468" y1="121" x2="518" y2="121" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="493" y="114" font-size="12" fill="#1f2328" text-anchor="middle">tak</text>
+    <line x1="468" y1="171" x2="518" y2="171" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="493" y="164" font-size="12" fill="#1f2328" text-anchor="middle">nie</text>
+    <rect x="520" y="100" width="196" height="42" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="618" y="117" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">QMatrix::reconstruct</text>
+    <text x="618" y="134" font-size="12" fill="#1f2328" text-anchor="middle">→ temp_dq (FP16)</text>
+    <line x1="716" y1="121" x2="742" y2="121" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="744" y="100" width="176" height="42" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="832" y="117" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">cublasHgemm</text>
+    <text x="832" y="134" font-size="12" fill="#1f2328" text-anchor="middle">(tensor cores)</text>
+    <rect x="520" y="150" width="400" height="42" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="720" y="167" font-size="12" fill="#1f2328" text-anchor="middle">kernel z dekwantyzacją w locie (T3)</text>
+    <text x="720" y="184" font-size="12" fill="#57606a" text-anchor="middle">także dla dużego M, gdy W nie mieści się w buforze</text>
+
+    <rect x="40" y="212" width="420" height="20" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="470" y="227" font-size="13" fill="#1f2328">bez limitu: ok. 4,2 GB dla lm_head 256 000 × 8192 (arytmetyka)</text>
+    <rect x="40" y="242" width="107" height="20" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="157" y="257" font-size="13" fill="#1f2328">z limitem: max_dq_size = 512·1024² elementów = 1 GiB FP16 na każdym GPU</text>
+    <text x="40" y="288" font-size="12" fill="#57606a">Podział wzdłuż K utrudnia permutacja EXL2, więc zamiast pętli po kawałkach („TODO” w kodzie) autor przełącza ścieżkę.</text>
+
+    <rect x="24" y="318" width="912" height="290" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="342" font-size="15" font-weight="600" fill="#0969da">unpolar: ggml_backend_blas_mul_mat w llama.cpp b12110 (ubatch 64 albo 128)</text>
+
+    <text x="40" y="386" font-size="14" font-weight="600" fill="#cf222e">Dziś</text>
+    <text x="40" y="404" font-size="12" fill="#57606a">(b12110)</text>
+    <rect x="130" y="356" width="120" height="64" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="190" y="378" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Q8_0 W</text>
+    <text x="190" y="396" font-size="12" fill="#1f2328" text-anchor="middle">ne01 × ne00</text>
+    <text x="190" y="412" font-size="12" fill="#57606a" text-anchor="middle">(mmap)</text>
+    <line x1="250" y1="388" x2="290" y2="388" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="292" y="364" width="360" height="48" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="472" y="384" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">work_data F32: cała macierz × 4 B</text>
+    <text x="472" y="402" font-size="12" fill="#1f2328" text-anchor="middle">rośnie tylko w górę, żyje tyle co kontekst</text>
+    <line x1="652" y1="388" x2="688" y2="388" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="690" y="364" width="230" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="805" y="384" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">jedno cblas_sgemm</text>
+    <text x="805" y="402" font-size="12" fill="#1f2328" text-anchor="middle">na całą macierz</text>
+    <text x="130" y="440" font-size="12" fill="#57606a">przy hidden 1024: 4 MiB na każde 1024 elementy n, czyli 12–29 MB dla n = 3000–7000 (interpretacja)</text>
+
+    <text x="40" y="490" font-size="14" font-weight="600" fill="#1a7f37">Propozycja</text>
+    <text x="40" y="508" font-size="12" fill="#57606a">(panelami)</text>
+    <rect x="130" y="460" width="120" height="80" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="130" y="460" width="120" height="16" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <path d="M130,492H250M130,508H250M130,524H250" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="190" y="472" font-size="12" fill="#1f2328" text-anchor="middle">256 wierszy</text>
+    <text x="190" y="503" font-size="12" fill="#57606a" text-anchor="middle">Q8_0 W, mmap</text>
+    <line x1="250" y1="468" x2="290" y2="468" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <rect x="292" y="460" width="30" height="48" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="334" y="476" font-size="13" fill="#1f2328"><tspan font-weight="600">bufor F32 1 MiB, stały</tspan> (= 256 × 1024 × 4 B)</text>
+    <line x1="322" y1="490" x2="688" y2="490" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <rect x="690" y="466" width="230" height="48" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="805" y="486" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">cblas_sgemm na panel</text>
+    <text x="805" y="504" font-size="12" fill="#1f2328" text-anchor="middle">ldc = ne01, kolumny wyniku C</text>
+    <path d="M805,514V556H190V542" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <text x="480" y="550" font-size="12" fill="#1a7f37" text-anchor="middle">następny panel</text>
+
+    <text x="40" y="580" font-size="13" fill="#1f2328">Wagi zostają w Q8_0 i w mmap; każda kolumna wyniku dalej sumuje pełne K, więc podział nie zmienia matematyki.</text>
+    <text x="40" y="598" font-size="12" fill="#57606a">Długości pasków w dolnym panelu schematycznie; górne paski w skali (100 px = 1 GB).</text>
+  </g>
+</svg>

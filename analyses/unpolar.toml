@@ -151,3 +151,31 @@ technique = "T22. Profil czasu pracy i czekania na barierze dla każdego operato
 fit = "partial"
 reason = "unpolar liczy 4 wątkami na rdzeniach P i E, a pętla ciągła jest 1,30 do 1,37 raza wolniejsza od świeżego procesu. Pomiar pracy i czekania w ggml_barrier dla każdego operatora i wątku pokazałby, ile kosztuje wolniejszy rdzeń."
 commits = ["d54c044672c62d435915558405ea5e1eb4521a6b", "cd4eddfdc48927358ee555469b1f736e00f9dd56", "85086a0889e14b8ce448ae8fecfc70ba3f2156e2"]
+
+[[optimization]]
+engine = "turboderp-org/exllamav2"
+technique = "T5. Rekonstrukcja wag do FP16 i cuBLAS powyżej 32 wierszy z limitem bufora dekwantyzacji"
+fit = "high"
+reason = "ggml-blas w b12110 dekwantyzuje każdą macierz Q8_0 do F32 w buforze wielkości największej macierzy wag, trzymanym przez cały kontekst. Dekwantyzacja panelami, jak limit max_dq_size w ExLlamaV2, zmniejszy szczyt na iOS i może zmieścić n_ubatch 128, o 13% szybszy."
+commits = ["bfae7de3b4e8d66e604b1a7d1a81ac2729d27b5c", "87225fe0c1986f1ee09b853c47eb80bed9feb493", "bb834695741c4d420c25b3d1f7b6d5302c98ce58"]
+
+[[optimization]]
+engine = "turboderp-org/exllamav2"
+technique = "T9. Prompt cache i deduplikacja stron przez łańcuchowe hashe prefiksu"
+fit = "partial"
+reason = "Każdy element zaczyna się tymi samymi 37 tokenami. Stan po tym prefiksie, liczony raz i kopiowany przez llama_memory_seq_cp, wymaga trzeciej sekwencji z ok. 20 MB stanu rekurencyjnego: na Macu się mieści, na iOS nie przy marginesie 11,1 MB."
+commits = ["cd5865ec0787a3c1b5a0836cec2a1135d2b900f0", "f47059f6c1fa7c1da40bcba171d4bb48b80dddf4", "5c326be9132fcba49a2dc50aadfe7fd000d80e6f", "d7b19c09b991c5d69491154fed5cece7493e3281"]
+
+[[optimization]]
+engine = "turboderp-org/exllamav2"
+technique = "T11. KV cache Q4, Q6 i Q8 z grupową rotacją Hadamarda"
+fit = "partial"
+reason = "llama.cpp b12110 już obraca K i V macierzą Hadamarda przy kwantyzowanym KV cache. q8_0 oszczędza ok. 6 MB z 12,6 MB przy n_ctx 1024, a przy 2048 więcej niż brakujące 8,94 MB, ale dryf odczytów musi zostać w granicy 0,01."
+commits = ["bafe53972840cb0d0673bbd85a3afdeab360a9ab", "324404ebe4e3c4dd0447ffc1290c312de1df02be", "fb61a817ec7585bb88ae66d109ce687dbbc92cb1", "9f53341cbc5ef273628f42eacecd391b93a4e662"]
+
+[[optimization]]
+engine = "turboderp-org/exllamav2"
+technique = "T26. Leniwa inicjalizacja i krótszy start"
+fit = "partial"
+reason = "llama.cpp przy każdym ładowaniu buduje cache_token_to_piece dla 40 000 tokenów pico-t, ok. 1 MB, a unpolar nie detokenizuje. Leniwe budowanie, jak w tokenizerze ExLlamaV2, da mały margines pamięci i krótszy start."
+commits = ["55f70504fb5389a1cc3cc70485acd1e2c2b4d5ee", "31f31e1b08eeccf4a5ab31fd202ef3100dce8d22"]

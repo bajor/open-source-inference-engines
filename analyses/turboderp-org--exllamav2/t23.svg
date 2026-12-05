@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T23. Prefill w kawałkach ze wspólnym scratch i mniejsze bufory pomocnicze</title>
+  <desc id="desc">Długi prompt dzielony na kawałki po 2048 tokenów, z lm_head tylko w ostatnim kawałku. Jeden tensor scratch na GPU ma rozmiar największego zapotrzebowania modułu, a każda warstwa bierze z niego wycinek od offsetu 0. lm_head nie rezerwuje logitów FP32 dla wszystkich pozycji, co dla słownika 128 256 i 2048 pozycji daje ok. 1,05 GB.</desc>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Kawałki promptu, jeden scratch na GPU, logity tylko dla ostatniej pozycji</text>
+
+    <!-- 1. Kawałki -->
+    <text x="32" y="82" font-size="15" font-weight="600" fill="#1f2328">1. Prompt dzielony na kawałki po max_input_len · max_batch_size / bsz</text>
+    <text x="32" y="102" font-size="13" fill="#57606a">domyślnie 2048 tokenów (set_low_mem: 1024); długość promptu schematycznie</text>
+    <rect x="32" y="114" width="250" height="40" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="157" y="139" font-size="13" fill="#1f2328" text-anchor="middle">kawałek 1: 2048</text>
+    <rect x="284" y="114" width="250" height="40" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="409" y="139" font-size="13" fill="#1f2328" text-anchor="middle">kawałek 2: 2048</text>
+    <rect x="536" y="114" width="250" height="40" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="661" y="139" font-size="13" fill="#1f2328" text-anchor="middle">kawałek 3: 2048</text>
+    <rect x="788" y="114" width="140" height="40" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="858" y="139" font-size="13" fill="#1f2328" text-anchor="middle">kawałek 4: reszta</text>
+    <text x="157" y="174" font-size="12" fill="#57606a" text-anchor="middle">bez lm_head</text>
+    <text x="409" y="174" font-size="12" fill="#57606a" text-anchor="middle">bez lm_head</text>
+    <text x="661" y="174" font-size="12" fill="#57606a" text-anchor="middle">bez lm_head</text>
+    <text x="858" y="174" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="middle">z lm_head</text>
+    <text x="32" y="200" font-size="13" fill="#1f2328">Bez flash-attn kawałek jest dodatkowo ograniczony: (past_len + kawałek) · kawałek ≤ max_attention_size.</text>
+
+    <!-- 2. Scratch -->
+    <text x="32" y="240" font-size="15" font-weight="600" fill="#1f2328">2. Jeden scratch na GPU o rozmiarze maksimum po modułach</text>
+    <text x="32" y="260" font-size="13" fill="#57606a">ExLlamaV2DeviceContext alokuje go raz; każdy moduł bierze wycinek od offsetu 0 (rozmiary schematycznie)</text>
+    <text x="32" y="293" font-size="13" font-weight="600" fill="#1f2328">scratch na GPU</text>
+    <rect x="220" y="272" width="660" height="32" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="550" y="293" font-size="13" fill="#1f2328" text-anchor="middle">jeden tensor wspólny dla wszystkich warstw</text>
+
+    <text x="32" y="327" font-size="13" fill="#1f2328">warstwa 1: attention</text>
+    <rect x="220" y="313" width="470" height="20" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="32" y="353" font-size="13" fill="#1f2328">warstwa 1: MLP</text>
+    <rect x="220" y="339" width="660" height="20" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="230" y="353" font-size="12" fill="#1f2328">największe zapotrzebowanie = rozmiar scratch</text>
+    <text x="32" y="379" font-size="13" fill="#1f2328">warstwa 2: attention</text>
+    <rect x="220" y="365" width="470" height="20" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="32" y="405" font-size="13" fill="#1f2328">warstwa 2: MLP</text>
+    <rect x="220" y="391" width="660" height="20" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <line x1="220" y1="268" x2="220" y2="420" stroke="#0969da" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="214" y="434" font-size="12" fill="#0969da" text-anchor="end">offset 0</text>
+    <text x="230" y="434" font-size="12" fill="#57606a">… kolejne warstwy używają tego samego bufora</text>
+
+    <!-- 3. lm_head -->
+    <text x="32" y="474" font-size="15" font-weight="600" fill="#1f2328">3. lm_head bez rezerwacji logitów FP32 dla wszystkich pozycji <tspan font-size="13" font-weight="400" fill="#57606a">(65ed84406071, 51e9663ce013)</tspan></text>
+    <text x="32" y="507" font-size="14" font-weight="600" fill="#cf222e">Bez</text>
+    <rect x="220" y="488" width="660" height="30" rx="6" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="550" y="508" font-size="13" fill="#1f2328" text-anchor="middle">out_features · max_len · max_batch_size · 4 B, np. 128 256 · 2048 · 4 B ≈ 1,05 GB</text>
+    <text x="32" y="547" font-size="14" font-weight="600" fill="#1a7f37">Z</text>
+    <rect x="220" y="528" width="12" height="30" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="244" y="548" font-size="13" fill="#1f2328">brak tej rezerwacji; wynik alokowany osobno, logity tylko dla ostatniej pozycji</text>
+
+    <text x="32" y="586" font-size="13" fill="#57606a">1,05 GB to interpretacja (arytmetyka) dla słownika 128 256 i max_input_len 2048; commity nie podają pomiarów.</text>
+    <text x="32" y="606" font-size="13" fill="#9a6700">Koszt: limity ustalane przed ładowaniem; z max_output_len nie ma logitów wszystkich pozycji w jednym forward (np. perplexity).</text>
+  </g>
+</svg>

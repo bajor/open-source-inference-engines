@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T17. Częściowo sfuzowane MoE MLP z wagami routingu w kernelu GEMM</title>
+  <desc id="desc">Decode MoE w ExLlamaV2 dla co najwyżej 4 wierszy: router liczony jednym GEMM, jeden kernel robi softmax, top-k i renormalizację do gęstej macierzy wag z zerami, a kernele wszystkich ekspertów kończą się od razu przy zerowych wagach. w2 mnoży wynik przez wagę i dodaje go przez atomicAdd wprost do residual, bez synchronizacji hosta.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Routing MoE bez synchronizacji hosta i bez scatter/gather</text>
+
+    <rect x="32" y="84" width="128" height="58" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="96" y="108" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">x: ≤ 4 wiersze</text>
+    <text x="96" y="127" font-size="12" fill="#57606a" text-anchor="middle">decode</text>
+    <line x1="160" y1="113" x2="182" y2="113" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="184" y="84" width="150" height="58" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="259" y="108" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">router: logity</text>
+    <text x="259" y="127" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cublasHgemm</text>
+    <line x1="334" y1="113" x2="356" y2="113" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="358" y="78" width="232" height="70" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="474" y="99" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">1 kernel, wątek na token</text>
+    <text x="474" y="118" font-size="12" fill="#1f2328" text-anchor="middle">softmax, top-k (eliminacja</text>
+    <text x="474" y="136" font-size="12" fill="#1f2328" text-anchor="middle">najmniejszych), renormalizacja</text>
+    <line x1="590" y1="113" x2="612" y2="113" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="780" y="72" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">gęste wagi routingu, 0 = niewybrany</text>
+    <text x="661" y="90" font-size="12" fill="#57606a" text-anchor="middle">e0</text>
+    <text x="695" y="90" font-size="12" fill="#57606a" text-anchor="middle">e1</text>
+    <text x="729" y="90" font-size="12" fill="#57606a" text-anchor="middle">e2</text>
+    <text x="763" y="90" font-size="12" fill="#57606a" text-anchor="middle">e3</text>
+    <text x="797" y="90" font-size="12" fill="#57606a" text-anchor="middle">e4</text>
+    <text x="831" y="90" font-size="12" fill="#57606a" text-anchor="middle">e5</text>
+    <text x="865" y="90" font-size="12" fill="#57606a" text-anchor="middle">e6</text>
+    <text x="899" y="90" font-size="12" fill="#57606a" text-anchor="middle">e7</text>
+    <text x="636" y="113" font-size="12" fill="#57606a" text-anchor="end">t0</text>
+    <rect x="644" y="96" width="34" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="661" y="113" font-size="12" fill="#57606a" text-anchor="middle">0</text>
+    <rect x="678" y="96" width="34" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="695" y="113" font-size="12" fill="#1f2328" text-anchor="middle">0,62</text>
+    <rect x="712" y="96" width="34" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="729" y="113" font-size="12" fill="#57606a" text-anchor="middle">0</text>
+    <rect x="746" y="96" width="34" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="763" y="113" font-size="12" fill="#57606a" text-anchor="middle">0</text>
+    <rect x="780" y="96" width="34" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="797" y="113" font-size="12" fill="#57606a" text-anchor="middle">0</text>
+    <rect x="814" y="96" width="34" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="831" y="113" font-size="12" fill="#1f2328" text-anchor="middle">0,38</text>
+    <rect x="848" y="96" width="34" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="865" y="113" font-size="12" fill="#57606a" text-anchor="middle">0</text>
+    <rect x="882" y="96" width="34" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="899" y="113" font-size="12" fill="#57606a" text-anchor="middle">0</text>
+    <text x="636" y="137" font-size="12" fill="#57606a" text-anchor="end">t1</text>
+    <rect x="644" y="120" width="34" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="661" y="137" font-size="12" fill="#57606a" text-anchor="middle">0</text>
+    <rect x="678" y="120" width="34" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="695" y="137" font-size="12" fill="#1f2328" text-anchor="middle">0,55</text>
+    <rect x="712" y="120" width="34" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="729" y="137" font-size="12" fill="#57606a" text-anchor="middle">0</text>
+    <rect x="746" y="120" width="34" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="763" y="137" font-size="12" fill="#57606a" text-anchor="middle">0</text>
+    <rect x="780" y="120" width="34" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="797" y="137" font-size="12" fill="#57606a" text-anchor="middle">0</text>
+    <rect x="814" y="120" width="34" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="831" y="137" font-size="12" fill="#57606a" text-anchor="middle">0</text>
+    <rect x="848" y="120" width="34" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="865" y="137" font-size="12" fill="#1f2328" text-anchor="middle">0,45</text>
+    <rect x="882" y="120" width="34" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="899" y="137" font-size="12" fill="#57606a" text-anchor="middle">0</text>
+
+    <path d="M780,144 L780,184 M88,184 L872,184" stroke="#0969da" stroke-width="1.5" fill="none"/>
+    <text x="36" y="174" font-size="13" fill="#0969da">każdy kernel eksperta czyta do 4 wag routingu, bez kopii na hosta</text>
+    <text x="88" y="214" font-size="13" font-weight="600" fill="#57606a" text-anchor="middle">ekspert e0</text>
+    <line x1="88" y1="184" x2="88" y2="198" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+    <rect x="36" y="222" width="104" height="42" rx="7" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="88" y="239" font-size="12" font-weight="600" fill="#57606a" text-anchor="middle">w1 / w3</text>
+    <text x="88" y="256" font-size="12" fill="#57606a" text-anchor="middle">wagi 0: koniec</text>
+    <line x1="88" y1="264" x2="88" y2="278" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <rect x="36" y="280" width="104" height="42" rx="7" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="88" y="297" font-size="12" font-weight="600" fill="#57606a" text-anchor="middle">w2</text>
+    <text x="88" y="314" font-size="12" fill="#57606a" text-anchor="middle">wagi 0: koniec</text>
+    <text x="200" y="214" font-size="13" font-weight="600" fill="#1a7f37" text-anchor="middle">ekspert e1</text>
+    <line x1="200" y1="184" x2="200" y2="198" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+    <rect x="148" y="222" width="104" height="42" rx="7" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="200" y="239" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">w1 / w3, act</text>
+    <text x="200" y="256" font-size="12" fill="#1f2328" text-anchor="middle">waga &gt; 0: licz</text>
+    <line x1="200" y1="264" x2="200" y2="278" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="148" y="280" width="104" height="42" rx="7" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="200" y="297" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">w2 × waga</text>
+    <text x="200" y="314" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">atomicAdd</text>
+    <line x1="200" y1="322" x2="200" y2="346" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrow-green)"/>
+    <text x="312" y="214" font-size="13" font-weight="600" fill="#57606a" text-anchor="middle">ekspert e2</text>
+    <line x1="312" y1="184" x2="312" y2="198" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+    <rect x="260" y="222" width="104" height="42" rx="7" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="312" y="239" font-size="12" font-weight="600" fill="#57606a" text-anchor="middle">w1 / w3</text>
+    <text x="312" y="256" font-size="12" fill="#57606a" text-anchor="middle">wagi 0: koniec</text>
+    <line x1="312" y1="264" x2="312" y2="278" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <rect x="260" y="280" width="104" height="42" rx="7" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="312" y="297" font-size="12" font-weight="600" fill="#57606a" text-anchor="middle">w2</text>
+    <text x="312" y="314" font-size="12" fill="#57606a" text-anchor="middle">wagi 0: koniec</text>
+    <text x="424" y="214" font-size="13" font-weight="600" fill="#57606a" text-anchor="middle">ekspert e3</text>
+    <line x1="424" y1="184" x2="424" y2="198" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+    <rect x="372" y="222" width="104" height="42" rx="7" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="424" y="239" font-size="12" font-weight="600" fill="#57606a" text-anchor="middle">w1 / w3</text>
+    <text x="424" y="256" font-size="12" fill="#57606a" text-anchor="middle">wagi 0: koniec</text>
+    <line x1="424" y1="264" x2="424" y2="278" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <rect x="372" y="280" width="104" height="42" rx="7" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="424" y="297" font-size="12" font-weight="600" fill="#57606a" text-anchor="middle">w2</text>
+    <text x="424" y="314" font-size="12" fill="#57606a" text-anchor="middle">wagi 0: koniec</text>
+    <text x="536" y="214" font-size="13" font-weight="600" fill="#57606a" text-anchor="middle">ekspert e4</text>
+    <line x1="536" y1="184" x2="536" y2="198" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+    <rect x="484" y="222" width="104" height="42" rx="7" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="536" y="239" font-size="12" font-weight="600" fill="#57606a" text-anchor="middle">w1 / w3</text>
+    <text x="536" y="256" font-size="12" fill="#57606a" text-anchor="middle">wagi 0: koniec</text>
+    <line x1="536" y1="264" x2="536" y2="278" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <rect x="484" y="280" width="104" height="42" rx="7" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="536" y="297" font-size="12" font-weight="600" fill="#57606a" text-anchor="middle">w2</text>
+    <text x="536" y="314" font-size="12" fill="#57606a" text-anchor="middle">wagi 0: koniec</text>
+    <text x="648" y="214" font-size="13" font-weight="600" fill="#1a7f37" text-anchor="middle">ekspert e5</text>
+    <line x1="648" y1="184" x2="648" y2="198" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+    <rect x="596" y="222" width="104" height="42" rx="7" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="648" y="239" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">w1 / w3, act</text>
+    <text x="648" y="256" font-size="12" fill="#1f2328" text-anchor="middle">waga &gt; 0: licz</text>
+    <line x1="648" y1="264" x2="648" y2="278" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="596" y="280" width="104" height="42" rx="7" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="648" y="297" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">w2 × waga</text>
+    <text x="648" y="314" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">atomicAdd</text>
+    <line x1="648" y1="322" x2="648" y2="346" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrow-green)"/>
+    <text x="760" y="214" font-size="13" font-weight="600" fill="#1a7f37" text-anchor="middle">ekspert e6</text>
+    <line x1="760" y1="184" x2="760" y2="198" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+    <rect x="708" y="222" width="104" height="42" rx="7" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="760" y="239" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">w1 / w3, act</text>
+    <text x="760" y="256" font-size="12" fill="#1f2328" text-anchor="middle">waga &gt; 0: licz</text>
+    <line x1="760" y1="264" x2="760" y2="278" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="708" y="280" width="104" height="42" rx="7" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="760" y="297" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">w2 × waga</text>
+    <text x="760" y="314" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">atomicAdd</text>
+    <line x1="760" y1="322" x2="760" y2="346" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrow-green)"/>
+    <text x="872" y="214" font-size="13" font-weight="600" fill="#57606a" text-anchor="middle">ekspert e7</text>
+    <line x1="872" y1="184" x2="872" y2="198" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+    <rect x="820" y="222" width="104" height="42" rx="7" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="872" y="239" font-size="12" font-weight="600" fill="#57606a" text-anchor="middle">w1 / w3</text>
+    <text x="872" y="256" font-size="12" fill="#57606a" text-anchor="middle">wagi 0: koniec</text>
+    <line x1="872" y1="264" x2="872" y2="278" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <rect x="820" y="280" width="104" height="42" rx="7" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="872" y="297" font-size="12" font-weight="600" fill="#57606a" text-anchor="middle">w2</text>
+    <text x="872" y="314" font-size="12" fill="#57606a" text-anchor="middle">wagi 0: koniec</text>
+
+    <rect x="36" y="348" width="888" height="36" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="480" y="371" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">residual: wynik × waga dodany przez atomicAdd wprost w epilogu w2</text>
+
+    <text x="32" y="414" font-size="13" fill="#1f2328">Tylko ≤ 4 wiersze (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">MAX_Q_GEMM_WEIGHTS</tspan>). Prefill, większe batche i LoRA idą wolniejszą ścieżką PyTorch.</text>
+    <text x="32" y="438" font-size="13" fill="#cf222e">Koszt: 3 · liczba_ekspertów + 1 kerneli na warstwę niezależnie od top-k (dla 8 ekspertów: 25).</text>
+    <text x="32" y="462" font-size="13" fill="#1f2328">Obsługiwane liczby ekspertów: 4, 8, 16, później 128. Commity i #228 nie podają pomiarów.</text>
+    <text x="32" y="490" font-size="13" fill="#57606a">Schematycznie: 2 tokeny, top-2 z 8 ekspertów jak Mixtral przy decode; wartości wag przykładowe.</text>
+  </g>
+</svg>

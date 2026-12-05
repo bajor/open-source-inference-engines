@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 516" width="960" height="516" role="img" aria-labelledby="title desc">
+  <title id="title">T6. Autotune rozmiaru bloku GEMM na żywym ruchu</title>
+  <desc id="desc">Oś czasu pierwszych wywołań jednego kształtu macierzy: po 20 wywołaniach rozgrzewki kernel na przemian używa bloku 32 i 64, a host synchronizuje się na CUDA events. Po 200 próbkach at_select porównuje IQM i wybiera blok albo wraca do heurystyki; CUDA graph jest przechwytywany dopiero przy wywołaniu 205.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="516" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Blok 32 albo 64 wybierany pomiarem pierwszych wywołań</text>
+    <text x="32" y="72" font-size="14" fill="#57606a">Klucz (urządzenie, m ≤ 4, k, n); pomiar na prawdziwych wywołaniach, bez osobnego benchmarku</text>
+
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="220" y="100">20 na rozgrzewkę</text>
+      <text x="490" y="100">pomiary do 200. próbki: na przemian 32 i 64, czas z CUDA events</text>
+    </g>
+    <g font-size="14" font-weight="600" fill="#1f2328">
+      <text x="32" y="131">Kernel EXL2</text>
+      <text x="32" y="180">Host (CPU)</text>
+      <text x="32" y="226">CUDA graph</text>
+    </g>
+    <g fill="#f6f8fa" stroke="#d0d7de" stroke-width="1">
+      <rect x="160" y="108" width="20" height="36"/><rect x="180" y="108" width="20" height="36"/><rect x="200" y="108" width="20" height="36"/><rect x="220" y="108" width="20" height="36"/><rect x="240" y="108" width="20" height="36"/><rect x="260" y="108" width="20" height="36"/>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1">
+      <rect x="280" y="108" width="20" height="36"/><rect x="320" y="108" width="20" height="36"/><rect x="360" y="108" width="20" height="36"/><rect x="400" y="108" width="20" height="36"/><rect x="440" y="108" width="20" height="36"/><rect x="480" y="108" width="20" height="36"/><rect x="520" y="108" width="20" height="36"/><rect x="560" y="108" width="20" height="36"/><rect x="600" y="108" width="20" height="36"/><rect x="640" y="108" width="20" height="36"/><rect x="680" y="108" width="20" height="36"/>
+    </g>
+    <g fill="#fff8c5" stroke="#9a6700" stroke-width="1">
+      <rect x="300" y="108" width="20" height="36"/><rect x="340" y="108" width="20" height="36"/><rect x="380" y="108" width="20" height="36"/><rect x="420" y="108" width="20" height="36"/><rect x="460" y="108" width="20" height="36"/><rect x="500" y="108" width="20" height="36"/><rect x="540" y="108" width="20" height="36"/><rect x="580" y="108" width="20" height="36"/><rect x="620" y="108" width="20" height="36"/><rect x="660" y="108" width="20" height="36"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="170" y="131">32</text><text x="190" y="131">64</text><text x="210" y="131">32</text><text x="230" y="131">64</text><text x="250" y="131">32</text><text x="270" y="131">64</text><text x="290" y="131">32</text><text x="310" y="131">64</text><text x="330" y="131">32</text><text x="350" y="131">64</text><text x="370" y="131">32</text><text x="390" y="131">64</text><text x="410" y="131">32</text><text x="430" y="131">64</text><text x="450" y="131">32</text><text x="470" y="131">64</text><text x="490" y="131">32</text><text x="510" y="131">64</text><text x="530" y="131">32</text><text x="550" y="131">64</text><text x="570" y="131">32</text><text x="590" y="131">64</text><text x="610" y="131">32</text><text x="630" y="131">64</text><text x="650" y="131">32</text><text x="670" y="131">64</text><text x="690" y="131">32</text>
+    </g>
+    <rect x="700" y="108" width="70" height="36" fill="#ffffff" stroke="#57606a" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="735" y="131" font-size="13" fill="#1f2328" text-anchor="middle">wybór</text>
+    <rect x="770" y="108" width="130" height="36" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="835" y="131" font-size="13" fill="#1f2328" text-anchor="middle">wybrany blok</text>
+
+    <rect x="160" y="160" width="540" height="30" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="430" y="180" font-size="12" fill="#1f2328" text-anchor="middle">cudaEventSynchronize po każdym wywołaniu (dodatkowa synchronizacja hosta)</text>
+    <rect x="700" y="160" width="200" height="30" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="800" y="180" font-size="12" fill="#1f2328" text-anchor="middle">bez synchronizacji</text>
+
+    <rect x="160" y="206" width="610" height="30" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="465" y="226" font-size="12" fill="#1f2328" text-anchor="middle">bez grafu: capture zabronione, dopóki trwa cudaEventSynchronize (interpretacja)</text>
+    <rect x="770" y="206" width="130" height="30" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="835" y="226" font-size="12" fill="#1f2328" text-anchor="middle">capture → replay</text>
+
+    <line x1="160" y1="256" x2="912" y2="256" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path d="M160,251V261M280,251V261M700,251V261M770,251V261" stroke="#57606a" stroke-width="1.5"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="160" y="276">1</text>
+      <text x="280" y="276">20</text>
+      <text x="700" y="276">200</text>
+      <text x="770" y="276">205</text>
+    </g>
+    <text x="160" y="296" font-size="12" fill="#57606a">numer wywołania dla jednego klucza (oś schematycznie)</text>
+    <line x1="735" y1="262" x2="735" y2="308" stroke="#57606a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+
+    <rect x="470" y="310" width="458" height="136" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="486" y="334" font-size="13" font-weight="600" fill="#1f2328">at_select po 200 próbkach: IQM czasów bloku 32 i 64</text>
+    <rect x="486" y="346" width="426" height="34" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="498" y="368" font-size="13" fill="#1f2328">pomiary stabilne i różnica ≥ 2,5% → zapisz szybszy blok</text>
+    <rect x="486" y="390" width="426" height="46" rx="6" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="498" y="408" font-size="13" fill="#1f2328">szum (max &gt; min · 1,15) albo różnica &lt; 2,5% → heurystyka</text>
+    <text x="498" y="427" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#1f2328">max(k, n) &lt; 12000 ? 32 : 64</text>
+
+    <g font-size="13" fill="#1f2328">
+      <text x="32" y="334">IQM: średnia ze środkowego przedziału próbek</text>
+      <text x="32" y="356">m od 5 do 32: wynik największego zmierzonego m</text>
+      <text x="32" y="378">ROCm: autotune wyłączony, zawsze blok 64</text>
+      <text x="32" y="400">wybór w mapie w pamięci procesu, nie na dysku</text>
+      <text x="32" y="422">próg capture tuż nad liczbą pomiarów:</text>
+      <text x="32" y="440">50/40, 125/120, 205/200</text>
+    </g>
+    <g font-size="13" fill="#57606a">
+      <text x="32" y="478">README przy 17cfba5423df, gdy autotune był jeszcze wyłączony i działała sama heurystyka (3090Ti / 4090):</text>
+      <text x="32" y="498">Llama2 7B 3,0 bpw 195 / 224 → 211 / 245 t/s; Llama2 70B bez zmian (33 / 37 t/s).</text>
+    </g>
+  </g>
+</svg>

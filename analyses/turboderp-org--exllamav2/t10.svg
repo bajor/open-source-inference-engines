@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 510" width="960" height="510" role="img" aria-labelledby="title desc">
+  <title id="title">T10. Bezpośredni zapis K/V do ciągłych stron i defragmentacja cache</title>
+  <desc id="desc">Pula stron KV cache przed defragmentacją ma łańcuchy stron na przemian, więc nowy job dostaje strony nieciągłe i K/V idą przez tymczasowy tensor i kopię. Po defragmentacji przy pustej kolejce łańcuchy są ciągłe, wolne strony przydzielane są po kolei, a kernel QKV pisze K/V wprost do puli.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="510" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Ciągłe strony: K/V pisane wprost do puli, bez tymczasowej kopii</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Pula stron KV cache, schematycznie 12 stron: A, B = łańcuchy zapisanych promptów, N = strony nowego joba, · = wolna</text>
+
+    <!-- Before -->
+    <text x="32" y="140" font-size="15" font-weight="600" fill="#cf222e">Przed</text>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="124" y="106">0</text><text x="168" y="106">1</text><text x="212" y="106">2</text><text x="256" y="106">3</text><text x="300" y="106">4</text><text x="344" y="106">5</text><text x="388" y="106">6</text><text x="432" y="106">7</text><text x="476" y="106">8</text><text x="520" y="106">9</text><text x="564" y="106">10</text><text x="608" y="106">11</text>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <rect x="104" y="114" width="40" height="36" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/><text x="124" y="137" fill="#1f2328">A1</text>
+      <rect x="148" y="114" width="40" height="36" rx="4" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/><text x="168" y="137" fill="#1f2328">N1</text>
+      <rect x="192" y="114" width="40" height="36" rx="4" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/><text x="212" y="137" fill="#1f2328">B1</text>
+      <rect x="236" y="114" width="40" height="36" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/><text x="256" y="137" fill="#1f2328">A2</text>
+      <rect x="280" y="114" width="40" height="36" rx="4" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/><text x="300" y="137" fill="#1f2328">N2</text>
+      <rect x="324" y="114" width="40" height="36" rx="4" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/><text x="344" y="137" fill="#1f2328">B2</text>
+      <rect x="368" y="114" width="40" height="36" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/><text x="388" y="137" fill="#57606a">·</text>
+      <rect x="412" y="114" width="40" height="36" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/><text x="432" y="137" fill="#1f2328">A3</text>
+      <rect x="456" y="114" width="40" height="36" rx="4" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/><text x="476" y="137" fill="#1f2328">N3</text>
+      <rect x="500" y="114" width="40" height="36" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/><text x="520" y="137" fill="#57606a">·</text>
+      <rect x="544" y="114" width="40" height="36" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/><text x="564" y="137" fill="#57606a">·</text>
+      <rect x="588" y="114" width="40" height="36" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/><text x="608" y="137" fill="#57606a">·</text>
+    </g>
+    <text x="104" y="170" font-size="12" fill="#cf222e">łańcuchy A i B na przemian; nowy job N dostaje strony 1, 4, 8</text>
+    <rect x="652" y="108" width="274" height="68" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="668" y="129" font-size="13" font-weight="600" fill="#1f2328">Strony nieciągłe:</text>
+    <text x="668" y="148" font-size="12" fill="#1f2328">QKV → tymczasowy tensor K/V</text>
+    <text x="668" y="166" font-size="12" fill="#1f2328">→ kopia do stron w puli</text>
+
+    <!-- Defrag -->
+    <line x1="366" y1="178" x2="366" y2="198" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="32" y="200" width="894" height="110" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="48" y="222" font-size="13" font-weight="600" fill="#1f2328">Defragmentacja (b2eaedd8cad7; szybsza od a811641c3ba2, maj 2025)</text>
+    <text x="48" y="243" font-size="12" fill="#1f2328">• tylko przy pustej kolejce i najwyżej raz na max_pages alokacji (1b45e1b9ccb2)</text>
+    <text x="48" y="262" font-size="12" fill="#1f2328">• las stron połączonych prev_hash: od najstarszego korzenia strony dostają kolejne indeksy</text>
+    <text x="48" y="281" font-size="12" fill="#1f2328">• pominięta, gdy przesunąć trzeba co najwyżej 10% stron</text>
+    <text x="48" y="300" font-size="12" fill="#1f2328">• permutacja rozłożona na cykle, obracane kernelem cache_rotate (128 bloków × 512 wątków, bufor jednej strony)</text>
+    <line x1="366" y1="311" x2="366" y2="336" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- After -->
+    <text x="32" y="380" font-size="15" font-weight="600" fill="#1a7f37">Po</text>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="124" y="350">0</text><text x="168" y="350">1</text><text x="212" y="350">2</text><text x="256" y="350">3</text><text x="300" y="350">4</text><text x="344" y="350">5</text><text x="388" y="350">6</text><text x="432" y="350">7</text><text x="476" y="350">8</text><text x="520" y="350">9</text><text x="564" y="350">10</text><text x="608" y="350">11</text>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <rect x="104" y="356" width="40" height="36" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/><text x="124" y="379" fill="#1f2328">A1</text>
+      <rect x="148" y="356" width="40" height="36" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/><text x="168" y="379" fill="#1f2328">A2</text>
+      <rect x="192" y="356" width="40" height="36" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/><text x="212" y="379" fill="#1f2328">A3</text>
+      <rect x="236" y="356" width="40" height="36" rx="4" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/><text x="256" y="379" fill="#1f2328">B1</text>
+      <rect x="280" y="356" width="40" height="36" rx="4" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/><text x="300" y="379" fill="#1f2328">B2</text>
+      <rect x="324" y="356" width="40" height="36" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/><text x="344" y="379" fill="#1f2328">N1</text>
+      <rect x="368" y="356" width="40" height="36" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/><text x="388" y="379" fill="#1f2328">N2</text>
+      <rect x="412" y="356" width="40" height="36" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/><text x="432" y="379" fill="#1f2328">N3</text>
+      <rect x="456" y="356" width="40" height="36" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/><text x="476" y="379" fill="#57606a">·</text>
+      <rect x="500" y="356" width="40" height="36" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/><text x="520" y="379" fill="#57606a">·</text>
+      <rect x="544" y="356" width="40" height="36" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/><text x="564" y="379" fill="#57606a">·</text>
+      <rect x="588" y="356" width="40" height="36" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/><text x="608" y="379" fill="#57606a">·</text>
+    </g>
+    <text x="104" y="412" font-size="12" fill="#1a7f37">łańcuchy ciągłe; nowy job N dostaje wolne strony po kolei: 5, 6, 7</text>
+    <rect x="652" y="350" width="274" height="68" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="668" y="371" font-size="13" font-weight="600" fill="#1f2328">Strony ciągłe:</text>
+    <text x="668" y="390" font-size="12" fill="#1f2328">QKV/RoPE pisze K/V wprost do puli</text>
+    <text x="668" y="408" font-size="12" fill="#1f2328">flash-attn: k = v = None</text>
+
+    <!-- Notes -->
+    <text x="32" y="450" font-size="12" fill="#1f2328">Warunek zapisu wprost: batch 1 i strony pokrywające [cache_seqlen, cache_seqlen + q_len) mają kolejne indeksy (PagedParams, a658ca8f1e97).</text>
+    <text x="32" y="470" font-size="12" fill="#1f2328">access_serial = indeks po resecie (1d7f9833ef0f), więc kolejność LRU wolnych stron równa się ich kolejności fizycznej.</text>
+    <text x="32" y="490" font-size="12" fill="#9a6700">Koszt: na stale zajętym serwerze kolejka nigdy nie jest pusta, więc defragmentacja nie rusza; przenosi strony przez wszystkie warstwy.</text>
+  </g>
+</svg>
