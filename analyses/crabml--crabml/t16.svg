@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T16. Metryki czasu per operator i per wątek</title>
+  <desc id="desc">Każdy prymityw mierzy swój czas licznikiem z guardem, który dolicza czas przy wyjściu z zakresu. Czas forward jest dzielony na matmul, kwantyzację aktywacji, batch_matmul i resztę. Dla GEMV mierzony jest też czas każdego wątku, a różnica między całością a najdłuższym wątkiem szacuje koszt synchronizacji. Proporcje są schematyczne.</desc>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Licznik czasu na prymityw i na wątek GEMV pokazuje, gdzie idzie forward</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">tensor/metrics.rs: TimeMetric (Arc&lt;AtomicU64&gt;, ns) i guard track(); crabml-cli --verbose: dump_metrics; od bee56097b625 (2024-02-17)</text>
+
+    <rect x="32" y="88" width="420" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="44" y="115" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">let _t = metrics.matmul_walltime.track(); // Drop dolicza czas</text>
+
+    <text x="32" y="168" font-size="14" font-weight="600">Rozkład forward_walltime (schematycznie, bez liczb z historii)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="180" width="80" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="72" y="194">matmul_</text><text x="72" y="208">quantize</text>
+      <rect x="112" y="180" width="420" height="34" fill="#dafbe1" stroke="#1a7f37"/><text x="322" y="201">matmul_walltime (GEMV na wagach)</text>
+      <rect x="532" y="180" width="160" height="34" fill="#fff8c5" stroke="#9a6700"/><text x="612" y="201">batch_matmul</text>
+      <rect x="692" y="180" width="236" height="34" fill="#f6f8fa" stroke="#d0d7de"/><text x="810" y="201">non_matmul: reszta (#145)</text>
+    </g>
+    <text x="32" y="236" font-size="12" fill="#57606a">non_matmul = forward − matmul − batch_matmul; do tego osobne liczniki rms_norm, rope, softmax, silu, add, concatenate, alloc, sample.</text>
+
+    <text x="32" y="276" font-size="14" font-weight="600">Jedno wywołanie GEMV: czas każdego wątku (1cd4f227f5cb)</text>
+    <g font-size="12">
+      <text x="32" y="306">wątek 0</text><rect x="110" y="292" width="520" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="32" y="332">wątek 1</text><rect x="110" y="318" width="560" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="32" y="358">wątek 2</text><rect x="110" y="344" width="500" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="32" y="384">całość</text><rect x="110" y="370" width="610" height="20" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="670" y="370" width="50" height="20" fill="#ffebe9" stroke="#cf222e"/>
+      <line x1="670" y1="286" x2="670" y2="396" stroke="#cf222e" stroke-dasharray="4 3"/>
+      <text x="736" y="384" fill="#cf222e">total − najdłuższy wątek</text>
+      <text x="736" y="400" fill="#cf222e">= koszt synchronizacji</text>
+    </g>
+
+    <g font-size="12">
+      <text x="32" y="430">Kolejne kroki: add (#74), dequantize (#95), attention wierszami i kolumnami (#124), prefill osobno (#144), non_matmul (#145).</text>
+      <text x="32" y="448" fill="#57606a">Żaden commit nie zapisuje wyników tych liczników. W HEAD czasy wątków są mierzone w gemv_dense_2d_2d, ale nikt ich nie odczytuje.</text>
+    </g>
+  </g>
+</svg>

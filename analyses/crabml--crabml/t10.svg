@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T10. Kernele AVX2 i wybór ścieżki SIMD w czasie kompilacji</title>
+  <desc id="desc">Każdy kernel ma trzy warianty wybierane atrybutami cfg w czasie kompilacji: NEON, AVX2 i skalarny fallback. Domyślny build na x86-64 dostaje fallback, a flaga +avx2 bez +fma zostawia _mm256_fmadd_ps jako wywołanie funkcji. Oś czasu pokazuje okresy, w których build AVX2 się nie kompilował albo liczył błędnie, aż do dodania joba CI z AVX2 w grudniu 2024.</desc>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Ścieżkę SIMD wybiera RUSTFLAGS przy kompilacji, nie procesor przy starcie</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Wzorzec od 2d46b237ca7a (2024-02-29); w HEAD brak is_x86_feature_detected! i #[target_feature(enable)] na kernelach</text>
+
+    <rect x="32" y="88" width="470" height="112" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <text x="44" y="110">fn vec_dot_q8_0_q8_0(abs, bbs) -&gt; f32 {</text>
+      <text x="56" y="130">#[cfg(all(target_arch="aarch64", target_feature="neon"))]</text>
+      <text x="56" y="148">#[cfg(all(target_arch="x86_64", target_feature="avx2"))]</text>
+      <text x="56" y="166">#[cfg(not(any(...)))]  // fallback skalarny</text>
+      <text x="44" y="186">}</text>
+    </g>
+
+    <g font-size="12">
+      <rect x="520" y="88" width="408" height="34" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="532" y="110">cargo build --release na x86-64: tylko fallback skalarny</text>
+      <rect x="520" y="127" width="408" height="34" rx="6" fill="#fff8c5" stroke="#9a6700"/>
+      <text x="532" y="149">+avx2 bez +fma: _mm256_fmadd_ps jako call (rustc 1.95.0)</text>
+      <rect x="520" y="166" width="408" height="34" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="532" y="188">aarch64: NEON domyślnie; README: RUSTFLAGS +neon</text>
+    </g>
+
+    <text x="32" y="236" font-size="14" font-weight="600">Kernele AVX2 w historii</text>
+    <g font-size="12">
+      <text x="32" y="258">Q8_0: helpery z ggml (sign, maddubs, madd), od #118 dwa akumulatory; Q4_0: port z candle (#209);</text>
+      <text x="32" y="274">Q4_1, Q8_K, Q5_0, Q5_1 (#165 do #215); strided f32 dla attention (#41), dziś bez wywołań.</text>
+      <text x="32" y="290" fill="#57606a">PR #41: "178.91791 tokens/s, 2 threads", "298.54083 tokens/s, 32 threads"; model i sprzęt nie podane, x86 przed PR kończyło się panic.</text>
+    </g>
+
+    <text x="32" y="330" font-size="14" font-weight="600">Ścieżka AVX2 bez joba CI: okresy błędów (2024-03 do 2025-01)</text>
+    <g font-size="12">
+      <line x1="230" y1="350" x2="230" y2="486" stroke="#d0d7de"/>
+      <line x1="230" y1="486" x2="900" y2="486" stroke="#57606a"/>
+      <text x="230" y="504" text-anchor="middle">2024-03</text>
+      <text x="364" y="504" text-anchor="middle">2024-05</text>
+      <text x="498" y="504" text-anchor="middle">2024-07</text>
+      <text x="634" y="504" text-anchor="middle">2024-09</text>
+      <text x="768" y="504" text-anchor="middle">2024-11</text>
+      <text x="900" y="504" text-anchor="middle">2025-01</text>
+
+      <text x="32" y="368">nie kompiluje się</text>
+      <rect x="247" y="356" width="11" height="16" fill="#cf222e"/>
+      <rect x="302" y="356" width="13" height="16" fill="#cf222e"/>
+      <rect x="319" y="356" width="9" height="16" fill="#cf222e"/>
+      <rect x="400" y="356" width="490" height="16" fill="#cf222e"/>
+      <text x="645" y="368" text-anchor="middle" fill="#ffffff">#191 → #208: 223 dni</text>
+
+      <text x="32" y="400">Q8_0: ostatni blok a·a</text>
+      <rect x="267" y="388" width="623" height="16" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="578" y="400" text-anchor="middle">#130 → #208</text>
+
+      <text x="32" y="432">Q4_1: m + s zamiast m · s</text>
+      <rect x="328" y="420" width="572" height="16" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="614" y="432" text-anchor="middle">od #168, nadal w HEAD</text>
+
+      <text x="32" y="464">Q5_0, Q5_1</text>
+      <rect x="896" y="452" width="4" height="16" fill="#cf222e"/>
+      <text x="888" y="464" text-anchor="end">#215: Q5_0 różny od fallbacku</text>
+
+      <line x1="893" y1="346" x2="893" y2="486" stroke="#1a7f37" stroke-width="2" stroke-dasharray="4 3"/>
+    </g>
+    <g font-size="12">
+      <text x="32" y="532" fill="#1a7f37">Linia przerywana: 2024-12-29, #210 dodaje job CI z RUSTFLAGS=+avx2; od tej chwili błąd kompilacji wychodzi w CI, błąd wyniku tylko z testem.</text>
+      <text x="32" y="550" fill="#9a6700">Q5_0 sprawdzony w tej analizie testem różnicowym (1000 losowych bloków, 1000 rozbieżności); FMA jako call sprawdzone na rustc 1.95.0,</text>
+      <text x="32" y="566" fill="#9a6700">nie na przypiętym nightly-2024-12-31.</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T9. Wymiar batch w prymitywach bez włączonego batched prefill</title>
+  <desc id="desc">W HEAD prefill wywołuje forward osobno dla każdego tokena promptu i za każdym razem liczy logity całego słownika. Przygotowana ścieżka liczy wszystkie tokeny jednym forward i logity tylko dla ostatniego wiersza, ale nie jest włączona. Brakuje maski przyczynowej: bez niej token widziałby późniejsze tokeny z tego samego batcha.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Batch przygotowany w prymitywach, prefill nadal liczy token po tokenie</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">llama2.rs: prefill(prompt, bos, _batched) woła self.forward(&amp;[*token], pos) w pętli; commity 1e62297, d70946a, c52c2ba, 1752007</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">HEAD: N wywołań forward dla promptu N tokenów (schematycznie, N = 4)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="118" width="150" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="107" y="137">warstwy, token 0</text>
+      <rect x="182" y="118" width="46" height="30" fill="#ffebe9" stroke="#cf222e"/><text x="205" y="137">logity</text>
+      <rect x="242" y="118" width="150" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="317" y="137">warstwy, token 1</text>
+      <rect x="392" y="118" width="46" height="30" fill="#ffebe9" stroke="#cf222e"/><text x="415" y="137">logity</text>
+      <rect x="452" y="118" width="150" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="527" y="137">warstwy, token 2</text>
+      <rect x="602" y="118" width="46" height="30" fill="#ffebe9" stroke="#cf222e"/><text x="625" y="137">logity</text>
+      <rect x="662" y="118" width="150" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="737" y="137">warstwy, token 3</text>
+      <rect x="812" y="118" width="46" height="30" fill="#dafbe1" stroke="#1a7f37"/><text x="835" y="137">logity</text>
+    </g>
+    <text x="32" y="170" font-size="12" fill="#57606a">Każdy forward kończy się GEMV vocab × dim, choć prefill używa tylko logitów ostatniego tokena. Każda waga jest czytana N razy.</text>
+
+    <text x="32" y="210" font-size="14" font-weight="600">Przygotowane, niewłączone: jeden forward z n_batch = N (#136, #139, #145)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="224" width="600" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="332" y="243">warstwy na [N, dim]: rms_norm, rope (pos + bi), concatenate N wierszy KV, batch_matmul 3D</text>
+      <line x1="632" y1="239" x2="672" y2="239" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="674" y="224" width="120" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="734" y="243">ostatni wiersz</text>
+      <line x1="794" y1="239" x2="812" y2="239" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="812" y="224" width="46" height="30" fill="#dafbe1" stroke="#1a7f37"/><text x="835" y="243">logity</text>
+    </g>
+    <text x="32" y="276" font-size="12" fill="#57606a">GEMV dla batcha to vec_dot dla każdej pary (token, wiersz wag): wiersz wag jest czytany dla każdego tokena osobno, bez kafli GEMM.</text>
+
+    <text x="32" y="316" font-size="14" font-weight="600">Czego brakuje: maski przyczynowej w attention</text>
+    <g font-size="12" text-anchor="middle">
+      <text x="152" y="340">z maską (potrzebne)</text>
+      <g stroke="#d0d7de">
+        <rect x="92" y="350" width="30" height="30" fill="#dafbe1"/><rect x="122" y="350" width="30" height="30" fill="#f6f8fa"/><rect x="152" y="350" width="30" height="30" fill="#f6f8fa"/><rect x="182" y="350" width="30" height="30" fill="#f6f8fa"/>
+        <rect x="92" y="380" width="30" height="30" fill="#dafbe1"/><rect x="122" y="380" width="30" height="30" fill="#dafbe1"/><rect x="152" y="380" width="30" height="30" fill="#f6f8fa"/><rect x="182" y="380" width="30" height="30" fill="#f6f8fa"/>
+        <rect x="92" y="410" width="30" height="30" fill="#dafbe1"/><rect x="122" y="410" width="30" height="30" fill="#dafbe1"/><rect x="152" y="410" width="30" height="30" fill="#dafbe1"/><rect x="182" y="410" width="30" height="30" fill="#f6f8fa"/>
+        <rect x="92" y="440" width="30" height="30" fill="#dafbe1"/><rect x="122" y="440" width="30" height="30" fill="#dafbe1"/><rect x="152" y="440" width="30" height="30" fill="#dafbe1"/><rect x="182" y="440" width="30" height="30" fill="#dafbe1"/>
+      </g>
+      <text x="152" y="490">token i widzi klucze 0 … i</text>
+
+      <text x="412" y="340">bez maski (kod w HEAD przy N &gt; 1)</text>
+      <g stroke="#d0d7de">
+        <rect x="352" y="350" width="30" height="30" fill="#dafbe1"/><rect x="382" y="350" width="30" height="30" fill="#ffebe9"/><rect x="412" y="350" width="30" height="30" fill="#ffebe9"/><rect x="442" y="350" width="30" height="30" fill="#ffebe9"/>
+        <rect x="352" y="380" width="30" height="30" fill="#dafbe1"/><rect x="382" y="380" width="30" height="30" fill="#dafbe1"/><rect x="412" y="380" width="30" height="30" fill="#ffebe9"/><rect x="442" y="380" width="30" height="30" fill="#ffebe9"/>
+        <rect x="352" y="410" width="30" height="30" fill="#dafbe1"/><rect x="382" y="410" width="30" height="30" fill="#dafbe1"/><rect x="412" y="410" width="30" height="30" fill="#dafbe1"/><rect x="442" y="410" width="30" height="30" fill="#ffebe9"/>
+        <rect x="352" y="440" width="30" height="30" fill="#dafbe1"/><rect x="382" y="440" width="30" height="30" fill="#dafbe1"/><rect x="412" y="440" width="30" height="30" fill="#dafbe1"/><rect x="442" y="440" width="30" height="30" fill="#dafbe1"/>
+      </g>
+      <text x="412" y="490" fill="#cf222e">softmax po całym wierszu,</text>
+      <text x="412" y="506" fill="#cf222e">także przyszłe tokeny</text>
+    </g>
+    <g font-size="12">
+      <rect x="540" y="340" width="388" height="150" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="552" y="362">PR #131: "we found that the prefill phase may</text>
+      <text x="552" y="378">cost a lot of time (might because the cache is not</text>
+      <text x="552" y="394">hot?) … in the future, the prefill could be</text>
+      <text x="552" y="410">optimized with batching."</text>
+      <text x="552" y="434">#145, krok w commicie: "not enable batch yet".</text>
+      <text x="552" y="458" fill="#9a6700">Interpretacja: w repozytorium nie ma maski</text>
+      <text x="552" y="474" fill="#9a6700">(grep causal, mask), co tłumaczy wyłączony batch.</text>
+    </g>
+    <text x="32" y="540" font-size="12" fill="#57606a">Commity i PR nie podają pomiarów prefillu; od #131 CLI wypisuje osobno czas promptu i tokens/s generacji.</text>
+  </g>
+</svg>

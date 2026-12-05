@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T4. Pula wątków ze spin-wait i podział GEMV na kafle po 16 wierszy</title>
+  <desc id="desc">Wektor wyniku GEMV jest dzielony na tyle ciągłych części, ile jest wątków, a każda część jest liczona kaflami po 16 wyjść. Wątek wołający kwantyzuje aktywacje, rozsyła zadania kanałami do wątków puli, sam liczy pierwszą część i czeka w pętli aktywnej na licznik atomowy. Schemat czasowy jest poglądowy.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <pattern id="spin" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#ffebe9"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#cf222e" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wątek wołający liczy pierwszą część, potem kręci się na liczniku</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">thread_pool.rs: ThreadPool::scoped; matmul_vec.rs: gemv_dense_2d_2d; commit 1cd4f227f5cb (2024-03-31)</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">Podział wyniku C (b × m) przy thread_num = 4</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="116" width="220" height="34" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="252" y="116" width="220" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="472" y="116" width="220" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="692" y="116" width="220" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="142" y="137">część 0: wątek wołający</text>
+      <text x="362" y="137">część 1: worker</text>
+      <text x="582" y="137">część 2: worker</text>
+      <text x="802" y="137">część 3: worker</text>
+      <path d="M32,150 v8 M59.5,150 v6 M87,150 v6 M114.5,150 v6 M142,150 v6 M169.5,150 v6 M197,150 v6 M224.5,150 v6 M252,150 v8" stroke="#0969da" stroke-width="1.5"/>
+    </g>
+    <text x="32" y="178" font-size="12" fill="#57606a">work_len = len / thread_num, w środku kafle chunk_len = 16: 16 kolejnych wyjść, każde to vec_dot po całym k.</text>
+    <text x="32" y="194" font-size="12" fill="#57606a">Podział jest statyczny: wolniejszy rdzeń opóźnia całe wywołanie (llama.cpp rozdziela kafle dynamicznie przez licznik current_chunk).</text>
+
+    <text x="32" y="232" font-size="14" font-weight="600">Jedno wywołanie matmul_vec (schematycznie)</text>
+    <g font-size="12">
+      <text x="32" y="266">wątek wołający</text>
+      <rect x="150" y="250" width="110" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="205" y="267" text-anchor="middle">quantize x</text>
+      <rect x="260" y="250" width="50" height="26" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="285" y="267" text-anchor="middle">send</text>
+      <rect x="310" y="250" width="380" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="500" y="267" text-anchor="middle">thunk 0: część 0</text>
+      <rect x="690" y="250" width="120" height="26" fill="url(#spin)" stroke="#cf222e"/>
+      <text x="750" y="267" text-anchor="middle" font-weight="600">spin</text>
+
+      <text x="32" y="306">worker 1</text>
+      <rect x="320" y="290" width="420" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="530" y="307" text-anchor="middle">recv, thunk 1, fetch_sub</text>
+      <text x="32" y="346">worker 2</text>
+      <rect x="326" y="330" width="400" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="526" y="347" text-anchor="middle">recv, thunk 2, fetch_sub</text>
+      <text x="32" y="386">worker 3</text>
+      <rect x="332" y="370" width="478" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="571" y="387" text-anchor="middle">recv, thunk 3, fetch_sub</text>
+      <line x1="810" y1="244" x2="810" y2="402" stroke="#57606a" stroke-dasharray="4 3"/>
+      <text x="818" y="306">licznik == 1:</text>
+      <text x="818" y="322">koniec wywołania</text>
+    </g>
+
+    <g font-size="12">
+      <rect x="32" y="420" width="896" height="80" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="44" y="442">Komentarz w kodzie (1cd4f227f5cb): "a busy loop here appears to be faster than using crossbeam's WaitGroup. generating a token can</text>
+      <text x="44" y="458">trigger 100+ task coordination operations (using condvar inside), which might introduce an overhead about 2ms for each token generation."</text>
+      <text x="44" y="480" fill="#9a6700">Pula obsługuje tylko GEMV; attention, softmax, rope i rms_norm liczą się w HEAD na jednym wątku. Wcześniej: rayon,</text>
+      <text x="44" y="494" fill="#9a6700">a benchmark z PR #2 (macierz 100 × 500) dał 40 225 ns/iter dla par_iter wobec 35 747 ns/iter sekwencyjnie.</text>
+    </g>
+  </g>
+</svg>

@@ -11,7 +11,7 @@ silniki z katalogu dopisują się na końcu swojej kategorii.
 - [x] [Betelgeuse](betelgeuse-ai--betelgeuse.md) — `Betelgeuse-AI/Betelgeuse` — 2026-12-04, HEAD `163208c`
 - [x] [Candle-vLLM](ericlbuehler--candle-vllm.md) — `EricLBuehler/candle-vllm` — 2026-12-04, HEAD `b1055ec`
 - [x] [ChatLLM.cpp](foldl--chatllm.cpp.md) — `foldl/chatllm.cpp` — 2026-12-04, HEAD `1898550`
-- [ ] crabml — `crabml/crabml`
+- [x] [crabml](crabml--crabml.md) — `crabml/crabml` — 2026-12-05, HEAD `db55e53`
 - [ ] Crane — `lucasjinreal/Crane`
 - [ ] CTranslate2 — `OpenNMT/CTranslate2`
 - [ ] dotLLM — `kkokosa/dotLLM`

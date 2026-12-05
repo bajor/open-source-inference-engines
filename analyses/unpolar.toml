@@ -60,3 +60,10 @@ technique = "T7. Stan rekurencyjny Gated DeltaNet w F16"
 fit = "partial"
 reason = "Stan rekurencyjny to 40,4 MB budżetu iOS; F16 zdjęłoby ok. 18,9 MB przy marginesie 11,1 MB. llama.cpp b12110 trzyma ten stan jako F32, a kernel CPU przyjmuje tylko F32, więc port wymaga rzutowań i pomiaru dryfu wobec budżetu 0,01."
 commits = ["4eeb4560a3fc3836645859aadb1eb0f8f8e73b99"]
+
+[[optimization]]
+engine = "crabml/crabml"
+technique = "T5. KV cache prealokowany bez zerowania pamięci"
+fit = "partial"
+reason = "llama.cpp b12110 zeruje memsetem cały bufor KV zaraz po vm_allocate, więc 12,6 MB KV liczy się do footprintu od startu. Bez zerowania strony dochodziłyby z użyciem przy identycznych odczytach; zysk zależy od najdłuższego promptu w procesie i układu V, większy przy n_ctx 2048."
+commits = ["3473270561762a6669d25e769ce7cd724cbf651d", "bed263a1c09b495bca17334aaa2f3540f610233a", "f2ed4286148041c9f9bac233758770fdf9cf061b"]

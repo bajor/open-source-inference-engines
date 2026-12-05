@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T14. Backend WebGPU i jeden kod modelu dla wszystkich backendów</title>
+  <desc id="desc">Model jest napisany raz jako generyczny runner nad traitem Tensor, a backend wybiera typ tensora: CPU, wgpu albo Vulkan. Na GPU wagi trafiają przez model CPU i muszą być f32. W wgpu każda operacja tworzy bufor parametrów, pipeline i bind group, a potem osobno wysyła komendy. GEMV w WGSL liczy cztery wiersze na wątek przez vec4 i dot.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jeden kod modelu dla trzech backendów; GPU: tylko f32, submit na operację</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">tensor/api.rs: trait Tensor { type DeviceRef }; llama2.rs: Llama2Runner&lt;T: Tensor&gt;; model.rs: GpuLlamaModel::from_cpu</text>
+
+    <g font-size="13">
+      <rect x="330" y="88" width="300" height="40" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="480" y="113" text-anchor="middle" font-weight="600">Llama2Runner&lt;T: Tensor&gt;</text>
+      <line x1="400" y1="128" x2="160" y2="160" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="480" y1="128" x2="480" y2="160" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="560" y1="128" x2="800" y2="160" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="40" y="162" width="240" height="40" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="160" y="187" text-anchor="middle">CpuTensor&lt;'a&gt; (mmap, quanty)</text>
+      <rect x="380" y="162" width="200" height="40" rx="6" fill="#fff8c5" stroke="#9a6700"/>
+      <text x="480" y="187" text-anchor="middle">WgpuTensor (WGSL)</text>
+      <rect x="700" y="162" width="200" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="800" y="187" text-anchor="middle">VulkanTensor (T15)</text>
+    </g>
+    <text x="32" y="228" font-size="12" fill="#57606a">Wywołania rozwiązuje kompilator (monomorfizacja generyków), bez dyn. Każda metoda traitu to jeden kernel; brak fuzji i planowania pamięci.</text>
+
+    <text x="32" y="266" font-size="14" font-weight="600">Ładowanie wag na GPU</text>
+    <g font-size="12">
+      <rect x="32" y="278" width="170" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="117" y="302" text-anchor="middle">GGUF przez mmap</text>
+      <line x1="202" y1="298" x2="238" y2="298" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="240" y="278" width="170" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="325" y="302" text-anchor="middle">CpuLlamaModel</text>
+      <line x1="410" y1="298" x2="438" y2="298" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="440" y="278" width="270" height="40" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="575" y="295" text-anchor="middle">convert_cpu_tensor: tylko F32</text>
+      <text x="575" y="310" text-anchor="middle">inaczej "unsupported tensor type on gpu"</text>
+      <line x1="710" y1="298" x2="734" y2="298" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="736" y="278" width="192" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="832" y="302" text-anchor="middle">bufory STORAGE na GPU</text>
+    </g>
+
+    <text x="32" y="356" font-size="14" font-weight="600">Jedna operacja w wgpu (HEAD), powtarzana dla każdego op-a</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="368" width="160" height="40" rx="6" fill="#ffebe9" stroke="#cf222e"/><text x="112" y="385">create_buffer_init</text><text x="112" y="400">(meta, STORAGE)</text>
+      <rect x="208" y="368" width="170" height="40" rx="6" fill="#ffebe9" stroke="#cf222e"/><text x="293" y="385">create_compute_</text><text x="293" y="400">pipeline (bez cache)</text>
+      <rect x="394" y="368" width="150" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="469" y="392">create_bind_group</text>
+      <rect x="560" y="368" width="170" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="645" y="385">encoder, 1 dispatch,</text><text x="645" y="400">queue.submit</text>
+      <rect x="746" y="368" width="182" height="40" rx="6" fill="#dafbe1" stroke="#1a7f37"/><text x="837" y="385">czekanie tylko przy</text><text x="837" y="400">export logitów</text>
+    </g>
+
+    <text x="32" y="446" font-size="14" font-weight="600">sgemv.wgsl: GEMV na vec4</text>
+    <g font-size="12">
+      <text x="32" y="468">Wątek liczy 4 wiersze: tmp += vec4(dot(A[m], b), dot(A[m+1], b), dot(A[m+2], b), dot(A[m+3], b)), krok 4 po K; jeden odczyt b na 4 wiersze.</text>
+      <text x="32" y="486">Workgroup 8 wątków = 32 wiersze (0cbf2b9); w HEAD (1, 8, 1) z wymiarem batch. Każdy wątek sam przechodzi całe K, bez redukcji.</text>
+      <text x="32" y="512" fill="#57606a">Brak pomiarów GPU w historii. PR #104: "sadly, my VM have not GPU, so I cann't test Wgpu". README w HEAD: kolumna WebGPU "WIP"</text>
+      <text x="32" y="528" fill="#57606a">dla wszystkich formatów kwantyzacji. Test GPU używa modelu tinyllamas-stories-15m-f32.</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T7. Attention na f16 KV: iloczyn skalarny dla Q i K, FMA dla P i V</title>
+  <desc id="desc">Dla wyników Q razy K transponowane wiersze cache K są ciągłe, więc każdy wynik to iloczyn skalarny wiersza K z q. Dla P razy V kolumny V nie są ciągłe, więc kernel przechodzi po wierszach V i dodaje p[s] razy wiersz V do akumulatora wyniku (FMA, axpy). Oba kernele akumulują w f16 i działają na jednym wątku.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Dostęp zawsze po ciągłych wierszach cache: dot dla Q·Kᵀ, FMA dla P·V</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">batch_matmul.rs: batch_matmul_simd_f16 wybiera ścieżkę po stride B; buf_f16.rs: vec_dot_f16_f16_simd, vec_fma_f16_f16_neon</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">Q·Kᵀ: stride_bk == 1</text>
+    <g font-size="12">
+      <text x="32" y="128" fill="#57606a">cache K jednej głowy: wiersz = token</text>
+      <rect x="32" y="138" width="300" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="32" y="162" width="300" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="32" y="186" width="300" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="32" y="210" width="300" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="182" y="155" text-anchor="middle">K[s, 0 … head_dim]</text>
+      <text x="182" y="227" text-anchor="middle" fill="#57606a">…</text>
+      <rect x="32" y="250" width="300" height="24" fill="#fff8c5" stroke="#9a6700"/>
+      <text x="182" y="267" text-anchor="middle">q[0 … head_dim]</text>
+      <line x1="332" y1="150" x2="380" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="382" y="136" width="70" height="28" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="417" y="155" text-anchor="middle">score[s]</text>
+      <text x="32" y="300">score[s] = dot(q, K[s, :]): oba operandy ciągłe,</text>
+      <text x="32" y="316">16 elementów f16 na iterację, 2 akumulatory float16x8.</text>
+    </g>
+
+    <text x="490" y="104" font-size="14" font-weight="600">P·V: stride_bn == 1</text>
+    <g font-size="12">
+      <text x="490" y="128" fill="#57606a">cache V jednej głowy: wiersz = token</text>
+      <rect x="490" y="138" width="300" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="490" y="162" width="300" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="490" y="186" width="300" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="490" y="210" width="300" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="640" y="155" text-anchor="middle">p[0] · V[0, :]</text>
+      <text x="640" y="179" text-anchor="middle">p[1] · V[1, :]</text>
+      <text x="640" y="203" text-anchor="middle">p[2] · V[2, :]</text>
+      <text x="640" y="227" text-anchor="middle" fill="#57606a">…</text>
+      <rect x="490" y="250" width="300" height="24" fill="#fff8c5" stroke="#9a6700"/>
+      <text x="640" y="267" text-anchor="middle">tmpc[0 … head_dim] (f16)</text>
+      <line x1="800" y1="162" x2="800" y2="250" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <text x="808" y="210">+=</text>
+      <text x="490" y="300">out[:] += p[s] · V[s, :]: axpy po ciągłym wierszu V</text>
+      <text x="490" y="316">zamiast iloczynu po kolumnie V (stride = head_dim).</text>
+    </g>
+
+    <g font-size="12">
+      <rect x="32" y="344" width="896" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="44" y="362">PR #124: "in my benchmarks, this FMA iterations performs exactly same as the DOTPRODUCT iterations".</text>
+      <text x="44" y="377" fill="#57606a">Inne commity tej techniki nie podają pomiarów.</text>
+
+      <rect x="32" y="396" width="896" height="88" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="44" y="418" font-weight="600" fill="#cf222e">Koszty widoczne w kodzie HEAD</text>
+      <text x="44" y="438">Akumulacja w f16: vfmaq_f16 na rejestrach float16x8 i tmpc: Vec&lt;f16&gt;; interpretacja: błąd rośnie z długością sumy.</text>
+      <text x="44" y="456">Jeden wątek: pętle po bufc.iter_mut(); PR #143 ma punkt "disalbe rayon yet", a pula wątków obsługuje tylko GEMV.</text>
+      <text x="44" y="474">Na x86 brak ścieżki SIMD f16: fallback konwertuje każdy element f16 do f32 przez crate half.</text>
+    </g>
+  </g>
+</svg>

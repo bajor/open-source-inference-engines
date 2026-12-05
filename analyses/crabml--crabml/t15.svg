@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T15. Backend Vulkan z prekompilowanymi pipeline'ami i push constants</title>
+  <desc id="desc">Porównanie kosztów jednej operacji w backendzie wgpu i Vulkan. wgpu tworzy przy każdej operacji bufor parametrów, pipeline i bind group. Vulkan kompiluje shadery GLSL do SPIR-V przy budowie, trzyma pipeline'y w mapie i przekazuje parametry przez push constants. Oba backendy wysyłają jeden dispatch na command buffer. Na dole oś czasu powstania backendu Vulkan w 2024 roku.</desc>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Vulkan: pipeline'y kompilowane raz, parametry przez push constants</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">vulkan_device.rs: load_compute_pipeline, dispatch_compute; push_constants.rs; commity 194609e, 76febc1, ae564f6</text>
+
+    <g font-size="12">
+      <text x="32" y="92" font-size="14" font-weight="600">Koszt jednej operacji</text>
+      <text x="250" y="110" font-weight="600" text-anchor="middle">wgpu (T14)</text>
+      <text x="690" y="110" font-weight="600" text-anchor="middle">Vulkan (vulkano)</text>
+
+      <text x="32" y="132">parametry</text>
+      <rect x="130" y="116" width="240" height="26" fill="#ffebe9" stroke="#cf222e"/><text x="250" y="133" text-anchor="middle">nowy bufor STORAGE z meta</text>
+      <rect x="470" y="116" width="440" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="690" y="133" text-anchor="middle">push constants w command buffer, bez bufora</text>
+
+      <text x="32" y="166">pipeline</text>
+      <rect x="130" y="150" width="240" height="26" fill="#ffebe9" stroke="#cf222e"/><text x="250" y="167" text-anchor="middle">create_compute_pipeline</text>
+      <rect x="470" y="150" width="440" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="690" y="167" text-anchor="middle">z HashMap; GLSL → SPIR-V przy budowie (vulkano_shaders)</text>
+
+      <text x="32" y="200">wiązania</text>
+      <rect x="130" y="184" width="240" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="250" y="201" text-anchor="middle">create_bind_group</text>
+      <rect x="470" y="184" width="440" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="690" y="201" text-anchor="middle">PersistentDescriptorSet przy każdym dispatchu</text>
+
+      <text x="32" y="234">wysyłka</text>
+      <rect x="130" y="218" width="240" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="250" y="235" text-anchor="middle">encoder, 1 dispatch, submit</text>
+      <rect x="470" y="218" width="440" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="690" y="235" text-anchor="middle">OneTimeSubmit, 1 dispatch, flush() bez czekania</text>
+
+      <text x="32" y="270" fill="#57606a">Wspólne: jeden dispatch na command buffer; host czeka tylko przy uploadzie wag (fence na tensor) i odczycie logitów. Tylko f32.</text>
+    </g>
+
+    <text x="32" y="310" font-size="14" font-weight="600">Oś czasu backendu Vulkan (2024)</text>
+    <line x1="60" y1="350" x2="900" y2="350" stroke="#d0d7de" stroke-width="2"/>
+    <g font-size="12">
+      <circle cx="80" cy="350" r="6" fill="#0969da"/>
+      <text x="60" y="334">05-18</text>
+      <text x="60" y="374">szkielet, add</text>
+      <text x="60" y="390" fill="#57606a">194609e</text>
+
+      <circle cx="230" cy="350" r="6" fill="#0969da"/>
+      <text x="210" y="334">05-19</text>
+      <text x="210" y="374">push constants,</text>
+      <text x="210" y="390">arithmetic.glsl</text>
+      <text x="210" y="406" fill="#57606a">76febc1</text>
+
+      <circle cx="400" cy="350" r="6" fill="#0969da"/>
+      <text x="380" y="334">06-15</text>
+      <text x="380" y="374">silu, gelu, softmax,</text>
+      <text x="380" y="390">rms_norm, rope, kopie</text>
+      <text x="380" y="406" fill="#57606a">87063bb, b1c7733</text>
+
+      <circle cx="580" cy="350" r="6" fill="#0969da"/>
+      <text x="560" y="334">06-16</text>
+      <text x="560" y="374">concatenate, sgemv,</text>
+      <text x="560" y="390">batch_matmul</text>
+      <text x="560" y="406" fill="#57606a">a83d61c, d5aa9a2</text>
+
+      <circle cx="760" cy="350" r="6" fill="#1a7f37"/>
+      <text x="740" y="334">08-07</text>
+      <text x="740" y="374">test modelu przechodzi,</text>
+      <text x="740" y="390">poprawka bufB → bufA</text>
+      <text x="740" y="406" fill="#57606a">ae564f6</text>
+    </g>
+    <g font-size="12">
+      <text x="32" y="442">PR #196: "the vulkan support is still wip, thanks GPT-4o help me rewrite the shaders from the wgpu side."</text>
+      <text x="32" y="462" fill="#9a6700">W HEAD CLI nie oferuje Vulkana (tylko cpu i wgpu); backend działa w teście test_generate_f32_gpu. Brak pomiarów.</text>
+      <text x="32" y="480" fill="#9a6700">Interpretacja z kodu: wzór GELU w gelu.wgsl i gelu.glsl ma tanh(1.0 + …) zamiast 1.0 + tanh(…).</text>
+    </g>
+  </g>
+</svg>

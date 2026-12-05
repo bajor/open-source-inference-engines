@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T11. Tablice exp i GELU indeksowane bitami f16 oraz tańszy RoPE</title>
+  <desc id="desc">Wejście f32 jest zaokrąglane do f16, a jego 16 bitów służy jako indeks w tablicy 65 536 gotowych wyników f16, co zastępuje liczenie exp lub GELU. Tablica używana jest w softmax, SiLU, GELU i samplerze. RoPE liczy kąt mnożeniem przez stały czynnik zamiast potęgowania dla każdej pary. Ceną jest mniejsza dokładność: tolerancje testów zostały poluzowane.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">exp i GELU z tablicy 65 536 wartości f16 zamiast liczenia funkcji</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cpu_device.rs: init_exp_cache, init_gelu_cache; buf_f32.rs: exp_f32_cached; rope.rs: rope_llama; commity 1c7f2b9, 62ea10b, b2e7cd1</text>
+
+    <g font-size="13">
+      <rect x="32" y="92" width="130" height="52" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="97" y="114" text-anchor="middle" font-weight="600">x: f32</text>
+      <text x="97" y="132" text-anchor="middle" font-size="12">np. val − max</text>
+      <line x1="162" y1="118" x2="202" y2="118" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="204" y="92" width="190" height="52" rx="6" fill="#fff8c5" stroke="#9a6700"/>
+      <text x="299" y="114" text-anchor="middle" font-weight="600">f16::from_f32(x)</text>
+      <text x="299" y="132" text-anchor="middle" font-size="12">zaokrąglenie wejścia</text>
+      <line x1="394" y1="118" x2="434" y2="118" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="436" y="92" width="150" height="52" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="511" y="114" text-anchor="middle" font-weight="600">to_bits(): u16</text>
+      <text x="511" y="132" text-anchor="middle" font-size="12">indeks 0 … 65 535</text>
+      <line x1="586" y1="118" x2="626" y2="118" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="628" y="92" width="170" height="52" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="713" y="114" text-anchor="middle" font-weight="600">table[idx]: f16</text>
+      <text x="713" y="132" text-anchor="middle" font-size="12">65 536 × 2 B = 128 KiB</text>
+      <line x1="798" y1="118" x2="838" y2="118" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="840" y="92" width="88" height="52" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="884" y="123" text-anchor="middle" font-weight="600">to_f32()</text>
+    </g>
+    <g font-size="12">
+      <text x="32" y="172">Użycie: softmax attention i SiLU (#31, 2024-02-25), softmax w samplerze (#85), cała funkcja GELU (#164, tablica leniwa przez OnceLock).</text>
+      <text x="32" y="188" fill="#57606a">Tablica powstaje raz przy tworzeniu urządzenia: f16(exp(f16::from_bits(i))) dla każdego i. Odczyt skalarny, jeden na element, bez SIMD.</text>
+    </g>
+
+    <rect x="32" y="206" width="896" height="80" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <g font-size="12">
+      <text x="44" y="228" font-weight="600" fill="#cf222e">Cena w dokładności (zmiany tolerancji w testach tych commitów)</text>
+      <text x="44" y="248">softmax i SiLU: assert_eq zamienione na epsilon 1e-3; porównanie CPU z WGPU dla final_rmsnorm: 1e-4 → 1e-2 (#31);</text>
+      <text x="44" y="266">test SiLU: 1e-3 → 1e-1 (#145). Interpretacja: przy |x| ≈ 10 odstęp f16 to 2^-7, czyli ok. 0,8% błędu względnego exp.</text>
+    </g>
+
+    <text x="32" y="324" font-size="14" font-weight="600">RoPE: kąt przez mnożenie zamiast powf dla każdej pary (#31)</text>
+    <g font-size="13">
+      <rect x="32" y="338" width="430" height="84" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="44" y="360" font-weight="600">Przed</text>
+      <text x="44" y="380" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">dla każdej głowy, dla każdej pary i:</text>
+      <text x="44" y="398" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">  θ = pos · 10000^(−2i / head_dim)   // powf</text>
+      <rect x="480" y="338" width="448" height="84" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="492" y="360" font-weight="600">Po</text>
+      <text x="492" y="380" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">s = 10000^(−2 / head_dim)   // raz</text>
+      <text x="492" y="398" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">θ = pos; po każdej parze θ *= s</text>
+    </g>
+    <g font-size="12">
+      <text x="32" y="448">cos i sin nadal liczone dla każdej pary i każdej głowy; rope_neox w HEAD nadal liczy powf. Test q_roped (CPU z WGPU): 1e-5 → 1e-2.</text>
+      <text x="32" y="476" fill="#57606a">Commity i PR nie podają pomiarów czasu dla żadnej z tych zmian.</text>
+    </g>
+  </g>
+</svg>

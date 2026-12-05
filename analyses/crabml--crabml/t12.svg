@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T12. Formaty wag GGUF i skalarne kernele K-quants</title>
+  <desc id="desc">Wykres bitów na wagę dla dziesięciu formatów wag obsługiwanych przez crabml, wyliczonych z rozmiaru struktur bloków. Kolor i opis mówią, czy format ma kernel NEON i AVX2, tylko kernel skalarny, czy znany błąd w HEAD. K-quants od Q2_K do Q6_K mają tylko kernele skalarne.</desc>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Dziesięć formatów wag: SIMD dla bloków 32, K-quants skalarne</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Bity na wagę wyliczone z rozmiaru struktur bloków w buf/*.rs (HEAD); stan kerneli vec_dot w HEAD db55e53884a4</text>
+
+    <g font-size="12">
+      <text x="110" y="96" fill="#57606a">bity na wagę (1 bit = 56 px)</text>
+      <text x="620" y="96" fill="#57606a" font-weight="600">kernel vec_dot w HEAD</text>
+
+      <text x="32" y="122" font-weight="600">Q8_0</text>
+      <rect x="110" y="108" width="476" height="22" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="118" y="124">8,5 (blok 32)</text>
+      <text x="620" y="124">NEON i AVX2</text>
+
+      <text x="32" y="156" font-weight="600">Q6_K</text>
+      <rect x="110" y="142" width="367" height="22" fill="#fff8c5" stroke="#9a6700"/>
+      <text x="118" y="158">6,5625 (blok 256)</text>
+      <text x="620" y="158">tylko skalarny</text>
+
+      <text x="32" y="190" font-weight="600">Q5_1</text>
+      <rect x="110" y="176" width="336" height="22" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="118" y="192">6,0 (blok 32)</text>
+      <text x="620" y="192">NEON i AVX2 z błędnym układem bitów (#215)</text>
+
+      <text x="32" y="224" font-weight="600">Q5_0</text>
+      <rect x="110" y="210" width="308" height="22" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="118" y="226">5,5 (blok 32)</text>
+      <text x="620" y="226">NEON i AVX2; AVX2 różny od fallbacku (test)</text>
+
+      <text x="32" y="258" font-weight="600">Q5_K</text>
+      <rect x="110" y="244" width="308" height="22" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="118" y="260">5,5 (blok 256)</text>
+      <text x="620" y="260">skalarny z println! w pętli vec_dot</text>
+
+      <text x="32" y="292" font-weight="600">Q4_1</text>
+      <rect x="110" y="278" width="280" height="22" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="118" y="294">5,0 (blok 32)</text>
+      <text x="620" y="294">NEON; AVX2 liczy m + s zamiast m · s</text>
+
+      <text x="32" y="326" font-weight="600">Q4_0</text>
+      <rect x="110" y="312" width="252" height="22" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="118" y="328">4,5 (blok 32)</text>
+      <text x="620" y="328">NEON i AVX2 (AVX2 tylko gdy liczba bloków % 32 = 0)</text>
+
+      <text x="32" y="360" font-weight="600">Q4_K</text>
+      <rect x="110" y="346" width="252" height="22" fill="#fff8c5" stroke="#9a6700"/>
+      <text x="118" y="362">4,5 (blok 256)</text>
+      <text x="620" y="362">tylko skalarny</text>
+
+      <text x="32" y="394" font-weight="600">Q3_K</text>
+      <rect x="110" y="380" width="193" height="22" fill="#fff8c5" stroke="#9a6700"/>
+      <text x="118" y="396">3,4375 (blok 256)</text>
+      <text x="620" y="396">tylko skalarny</text>
+
+      <text x="32" y="428" font-weight="600">Q2_K</text>
+      <rect x="110" y="414" width="147" height="22" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="118" y="430">2,625 (256)</text>
+      <text x="620" y="430">skalarny; suma minimów w i16 (regresja c9f7149)</text>
+    </g>
+
+    <g font-size="12">
+      <rect x="32" y="452" width="896" height="74" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="44" y="472">Kolory: zielony = SIMD bez znanych błędów, żółty = tylko kernel skalarny, czerwony = znany błąd w HEAD.</text>
+      <text x="44" y="490">README w HEAD: "`Q8_0`， `Q4_0`， `Q4_1` are currently the most recommended quantization methods on CPUs!"</text>
+      <text x="44" y="508" fill="#57606a">Formaty dodawano w marcu 2024 (Q4_0 #63 … Q5_K #140). Commity i PR nie podają pomiarów szybkości ani dokładności modeli.</text>
+    </g>
+  </g>
+</svg>

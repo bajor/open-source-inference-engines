@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T8. GQA i MQA bez powielania K i V</title>
+  <desc id="desc">Przykład z ośmioma głowami zapytań i dwiema głowami KV. Od grudnia 2023 do marca 2024 K i V były powielane do ośmiu głów przed zapisem do cache, co zwiększało cache czterokrotnie. Od PR 103 cache trzyma tylko głowy KV, a kernel wybiera głowę KV indeksem; poprawne mapowanie przez dzielenie weszło w PR 155.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Głowy zapytań czytają wspólną głowę KV przez indeks, bez kopii K i V</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">batch_matmul.rs: offset_b = (bi_a / batch_broadcast) · stride_bb; przykład: n_heads = 8, n_kv_heads = 2 (schematycznie)</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">Bez techniki: #24 (2023-12-31), repeat_n przed zapisem</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="118" width="60" height="30" fill="#ddf4ff" stroke="#0969da"/><text x="62" y="138">kv0</text>
+      <rect x="92" y="118" width="60" height="30" fill="#fff8c5" stroke="#9a6700"/><text x="122" y="138">kv1</text>
+      <line x1="160" y1="133" x2="200" y2="133" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <text x="180" y="124">× 4</text>
+      <rect x="204" y="118" width="54" height="30" fill="#ffebe9" stroke="#cf222e"/><text x="231" y="138">kv0</text>
+      <rect x="258" y="118" width="54" height="30" fill="#ffebe9" stroke="#cf222e"/><text x="285" y="138">kv1</text>
+      <rect x="312" y="118" width="54" height="30" fill="#ffebe9" stroke="#cf222e"/><text x="339" y="138">kv0</text>
+      <rect x="366" y="118" width="54" height="30" fill="#ffebe9" stroke="#cf222e"/><text x="393" y="138">kv1</text>
+      <rect x="420" y="118" width="54" height="30" fill="#ffebe9" stroke="#cf222e"/><text x="447" y="138">kv0</text>
+      <rect x="474" y="118" width="54" height="30" fill="#ffebe9" stroke="#cf222e"/><text x="501" y="138">kv1</text>
+      <rect x="528" y="118" width="54" height="30" fill="#ffebe9" stroke="#cf222e"/><text x="555" y="138">kv0</text>
+      <rect x="582" y="118" width="54" height="30" fill="#ffebe9" stroke="#cf222e"/><text x="609" y="138">kv1</text>
+    </g>
+    <text x="652" y="130" font-size="12">cache [seq, n_heads, hd]: 4 × więcej pamięci</text>
+    <text x="652" y="146" font-size="12">kafelkowanie: głowa h dostaje kv h % 2</text>
+
+    <text x="32" y="196" font-size="14" font-weight="600">Z techniką: #103 (2024-03-12) i poprawka mapowania w #155 (2024-04-07)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="212" width="80" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="72" y="231">q0</text>
+      <rect x="122" y="212" width="80" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="162" y="231">q1</text>
+      <rect x="212" y="212" width="80" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="252" y="231">q2</text>
+      <rect x="302" y="212" width="80" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="342" y="231">q3</text>
+      <rect x="392" y="212" width="80" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="432" y="231">q4</text>
+      <rect x="482" y="212" width="80" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="522" y="231">q5</text>
+      <rect x="572" y="212" width="80" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="612" y="231">q6</text>
+      <rect x="662" y="212" width="80" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="702" y="231">q7</text>
+      <g stroke="#0969da" stroke-width="1.5">
+        <line x1="72" y1="240" x2="196" y2="292"/><line x1="162" y1="240" x2="200" y2="292"/>
+        <line x1="252" y1="240" x2="210" y2="292"/><line x1="342" y1="240" x2="216" y2="292"/>
+      </g>
+      <g stroke="#9a6700" stroke-width="1.5">
+        <line x1="432" y1="240" x2="550" y2="292"/><line x1="522" y1="240" x2="556" y2="292"/>
+        <line x1="612" y1="240" x2="566" y2="292"/><line x1="702" y1="240" x2="572" y2="292"/>
+      </g>
+      <rect x="150" y="294" width="120" height="32" fill="#dafbe1" stroke="#1a7f37"/><text x="210" y="315">kv0</text>
+      <rect x="500" y="294" width="120" height="32" fill="#dafbe1" stroke="#1a7f37"/><text x="560" y="315">kv1</text>
+    </g>
+    <text x="652" y="300" font-size="12">cache [n_kv_heads, seq, hd]</text>
+    <text x="652" y="316" font-size="12">głowa h czyta kv h / 4</text>
+
+    <g font-size="12">
+      <rect x="32" y="350" width="896" height="58" rx="6" fill="#fff8c5" stroke="#9a6700"/>
+      <text x="44" y="370">#103 wybierał wiersz przez (bi % a_batch), czyli h % n_kv_heads: poprawne dla MHA i MQA, inne niż konwencja llama dla GQA.</text>
+      <text x="44" y="386">#155 ("fix gqa") liczy bi_a / batch_broadcast w ścieżce f16. W HEAD ścieżka f32 (batch_matmul_naive_f32) nadal ma %,</text>
+      <text x="44" y="402">a shader wgpu batch_matmul nie rozgłasza głów KV wcale (interpretacja z kodu).</text>
+
+      <rect x="32" y="420" width="896" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="44" y="440">PR #103: "now we can inference gemma-2b-q8_0 at 18tok/s" oraz wydruk "18.82801 tokens/s, 2 threads";</text>
+      <text x="44" y="456">"while inference a openllama3b-q8_0 at &gt; 15tok/s". Sprzęt nie podany, brak wartości sprzed zmiany.</text>
+      <text x="44" y="472" fill="#57606a">Interpretacja: Gemma-2B ma jedną głowę KV (MQA), więc tam powielanie z #24 kosztowało najwięcej.</text>
+    </g>
+    <text x="32" y="506" font-size="12" fill="#57606a">Wcześniej (#3, 2023-10) powtórzenie było tylko widokiem w striderze (repeats), bez kopii; #24 je usunął i materializował kopie.</text>
+  </g>
+</svg>

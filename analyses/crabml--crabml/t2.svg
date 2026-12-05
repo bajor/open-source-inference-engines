@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T2. Kernele NEON z SDOT dla bloków Q8_0 i Q4</title>
+  <desc id="desc">Kernel NEON dla bloków Q8_0: każdy blok 32 bajtów jest ładowany jako dwa rejestry po 16 bajtów, instrukcja SDOT (vdotq_s32) sumuje po cztery iloczyny int8 do czterech lane'ów int32, a skala d_a razy d_b jest mnożona raz na blok. Pętla bierze dwa bloki naraz z dwoma akumulatorami. Na dole pomiary z PR-ów dla modelu 3B Q8_0, bez podanego sprzętu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">SDOT na 16 bajtach, skala raz na blok, dwa bloki na iterację</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">buf_q8_0.rs, vec_dot_q8_0_q8_0_neon w HEAD; wzorzec od commita d100fde25e10 (2024-02-16)</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">vdotq_s32: 16 par int8 → 4 lane'y int32</text>
+    <g font-size="12" text-anchor="middle">
+      <text x="20" y="133" text-anchor="start">a</text>
+      <rect x="32" y="118" width="24" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="56" y="118" width="24" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="80" y="118" width="24" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="104" y="118" width="24" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="128" y="118" width="24" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="152" y="118" width="24" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="176" y="118" width="24" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="200" y="118" width="24" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="224" y="118" width="24" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="248" y="118" width="24" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="272" y="118" width="24" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="296" y="118" width="24" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="320" y="118" width="24" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="344" y="118" width="24" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="368" y="118" width="24" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="392" y="118" width="24" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="20" y="161" text-anchor="start">b</text>
+      <rect x="32" y="146" width="24" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="56" y="146" width="24" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="80" y="146" width="24" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="104" y="146" width="24" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="128" y="146" width="24" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="152" y="146" width="24" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="176" y="146" width="24" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="200" y="146" width="24" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="224" y="146" width="24" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="248" y="146" width="24" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="272" y="146" width="24" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="296" y="146" width="24" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="320" y="146" width="24" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="344" y="146" width="24" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="368" y="146" width="24" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="392" y="146" width="24" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <line x1="80" y1="170" x2="80" y2="196" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="176" y1="170" x2="176" y2="196" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="272" y1="170" x2="272" y2="196" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="368" y1="170" x2="368" y2="196" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="36" y="198" width="88" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="132" y="198" width="88" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="228" y="198" width="88" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="324" y="198" width="88" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="80" y="216">Σ 4 iloczynów</text>
+      <text x="176" y="216">Σ 4 iloczynów</text>
+      <text x="272" y="216">Σ 4 iloczynów</text>
+      <text x="368" y="216">Σ 4 iloczynów</text>
+    </g>
+    <text x="32" y="250" font-size="12" fill="#57606a">Wewnątrz bloku suma zostaje w int32 bez strat;</text>
+    <text x="32" y="266" font-size="12" fill="#57606a">konwersja do f32 dopiero po 32 iloczynach.</text>
+
+    <text x="470" y="104" font-size="14" font-weight="600">Jedna iteracja pętli: bloki i oraz i+1</text>
+    <g font-size="13">
+      <rect x="470" y="118" width="458" height="30" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="482" y="138">vld1q_s8 × 4: qs[0..16] i qs[16..32] z bloku a i z bloku b</text>
+      <rect x="470" y="156" width="458" height="30" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="482" y="176">vaddq_s32(vdotq_s32(a_lo, b_lo), vdotq_s32(a_hi, b_hi))</text>
+      <rect x="470" y="194" width="458" height="30" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="482" y="214">vcvtq_f32_s32, potem vmlaq_n_f32(sumv0, ·, d_a · d_b)</text>
+      <rect x="470" y="232" width="458" height="30" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="482" y="252">blok i+1 to samo do sumv1: dwa niezależne łańcuchy</text>
+      <text x="470" y="282" font-size="12" fill="#57606a">Na końcu vaddvq_f32(sumv0) + vaddvq_f32(sumv1);</text>
+      <text x="470" y="298" font-size="12" fill="#57606a">nieparzysty ostatni blok liczony osobno.</text>
+    </g>
+
+    <text x="32" y="324" font-size="14" font-weight="600">Formaty z kernelem NEON w HEAD</text>
+    <g font-size="13">
+      <rect x="32" y="336" width="210" height="58" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="44" y="358" font-weight="600">Q8_0 × Q8_0</text>
+      <text x="44" y="378" font-size="12">wzór wyżej</text>
+      <rect x="254" y="336" width="210" height="58" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="266" y="358" font-weight="600">Q4_0 × Q8_0</text>
+      <text x="266" y="378" font-size="12">vandq 0x0F, vshrq 4, minus 8</text>
+      <rect x="476" y="336" width="210" height="58" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="488" y="358" font-weight="600">Q4_1 × Q8_1, Q8_K</text>
+      <text x="488" y="378" font-size="12">m · s doliczane skalarnie</text>
+      <rect x="698" y="336" width="230" height="58" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="710" y="358" font-weight="600">Q5_0, Q5_1 (2025-01)</text>
+      <text x="710" y="378" font-size="12">ten sam układ co błędny AVX2</text>
+    </g>
+
+    <text x="32" y="436" font-size="14" font-weight="600">Pomiary z PR-ów (model 3B Q8_0, sprzęt i liczba wątków nie podane)</text>
+    <g font-size="13">
+      <rect x="32" y="450" width="250" height="56" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="44" y="472" font-weight="600">PR #7, 2023-10</text>
+      <text x="44" y="492">"3b q8_0 3.3t/s"</text>
+      <line x1="282" y1="478" x2="330" y2="478" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="332" y="450" width="280" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="344" y="472" font-weight="600">PR #30, 2024-02</text>
+      <text x="344" y="492">"13tok/s on 3b q8_0 llama now"</text>
+      <line x1="612" y1="478" x2="660" y2="478" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="662" y="450" width="266" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="674" y="472" font-weight="600">PR #103, 2024-03</text>
+      <text x="674" y="492">"openllama3b-q8_0 at &gt; 15tok/s"</text>
+    </g>
+    <text x="32" y="534" font-size="12" fill="#57606a">Między PR #7 a #30 zmieniło się więcej niż kernel (kwantyzacja aktywacji, wątki), więc to nie jest pomiar samego SDOT.</text>
+  </g>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T5. KV cache prealokowany bez zerowania pamięci</title>
+  <desc id="desc">Bufor KV jednej warstwy ma kształt liczba głów KV razy seq_len razy head_dim i jest rezerwowany od startu, a nowe tokeny są dopisywane w zarezerwowane miejsce. Alokacja przeszła od wypełniania każdego elementu zerem f16 (84 do 200 ms według PR #126) do pamięci bez zapisu, więc strony dochodzą dopiero przy zapisie tokenów. Dla porównania llama.cpp b12110 zeruje cały bufor KV memsetem zaraz po alokacji.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Rezerwacja na cały kontekst, strony pamięci dochodzą dopiero przy zapisie</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">llama2.rs: T::alloc([n_kv_heads, seq_len, head_dim]).resize(1, 0); buf_f16.rs: alloc_f16_buf; commity 3473270, bed263a, f2ed428</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">Jedna warstwa: układ head-major, dopisywanie w zarezerwowane miejsce</text>
+    <g font-size="12">
+      <text x="32" y="133">głowa KV 0</text>
+      <rect x="120" y="118" width="230" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="350" y="118" width="24" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="374" y="118" width="554" height="24" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="4 3"/>
+      <text x="32" y="163">głowa KV 1</text>
+      <rect x="120" y="148" width="230" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="350" y="148" width="24" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="374" y="148" width="554" height="24" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="4 3"/>
+      <text x="235" y="190" text-anchor="middle">tokeny 0 … pos−1 (zapisane)</text>
+      <text x="362" y="190" text-anchor="middle" fill="#0969da">pos</text>
+      <text x="651" y="134" text-anchor="middle" fill="#57606a">zarezerwowane do seq_len, jeszcze niezapisane</text>
+      <text x="32" y="212" fill="#57606a">concatenate(axis = 1) kopiuje nowy token w dziurę; resize zmienia tylko shape, strides i bufor zostają. Bez realokacji i przesuwania.</text>
+    </g>
+
+    <text x="32" y="250" font-size="14" font-weight="600">Alokacja bufora f16 i strony pamięci (schematycznie, 16 stron)</text>
+    <g font-size="12">
+      <text x="32" y="280" font-weight="600">przed #126: zapis zer</text>
+      <text x="32" y="296" fill="#57606a">vec![f16::ZERO; n]</text>
+      <g fill="#ffebe9" stroke="#cf222e">
+        <rect x="250" y="268" width="30" height="26"/><rect x="280" y="268" width="30" height="26"/><rect x="310" y="268" width="30" height="26"/><rect x="340" y="268" width="30" height="26"/>
+        <rect x="370" y="268" width="30" height="26"/><rect x="400" y="268" width="30" height="26"/><rect x="430" y="268" width="30" height="26"/><rect x="460" y="268" width="30" height="26"/>
+        <rect x="490" y="268" width="30" height="26"/><rect x="520" y="268" width="30" height="26"/><rect x="550" y="268" width="30" height="26"/><rect x="580" y="268" width="30" height="26"/>
+        <rect x="610" y="268" width="30" height="26"/><rect x="640" y="268" width="30" height="26"/><rect x="670" y="268" width="30" height="26"/><rect x="700" y="268" width="30" height="26"/>
+      </g>
+      <text x="746" y="280">wszystkie strony brudne</text>
+      <text x="746" y="296" fill="#cf222e">PR #126: "84ms~200ms"</text>
+
+      <text x="32" y="332" font-weight="600">#126, #133: bez zapisu</text>
+      <text x="32" y="348" fill="#57606a">vec![0u16; n], potem set_len</text>
+      <g fill="#dafbe1" stroke="#1a7f37">
+        <rect x="250" y="320" width="30" height="26"/><rect x="280" y="320" width="30" height="26"/><rect x="310" y="320" width="30" height="26"/>
+      </g>
+      <g fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 2">
+        <rect x="340" y="320" width="30" height="26"/><rect x="370" y="320" width="30" height="26"/><rect x="400" y="320" width="30" height="26"/><rect x="430" y="320" width="30" height="26"/>
+        <rect x="460" y="320" width="30" height="26"/><rect x="490" y="320" width="30" height="26"/><rect x="520" y="320" width="30" height="26"/><rect x="550" y="320" width="30" height="26"/>
+        <rect x="580" y="320" width="30" height="26"/><rect x="610" y="320" width="30" height="26"/><rect x="640" y="320" width="30" height="26"/><rect x="670" y="320" width="30" height="26"/>
+        <rect x="700" y="320" width="30" height="26"/>
+      </g>
+      <text x="746" y="332">brudne tylko strony</text>
+      <text x="746" y="348">z zapisanymi tokenami</text>
+    </g>
+
+    <text x="32" y="398" font-size="14" font-weight="600">Dla porównania: llama.cpp b12110, ścieżka CPU na Apple (używana przez unpolar)</text>
+    <g font-size="13">
+      <rect x="32" y="412" width="250" height="52" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="44" y="434" font-weight="600">ggml_aligned_malloc</text>
+      <text x="44" y="452" font-size="12">vm_allocate: strony zerowe, leniwie</text>
+      <line x1="282" y1="438" x2="326" y2="438" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="328" y="412" width="300" height="52" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="340" y="434" font-weight="600">llama_memory_bufs::emplace</text>
+      <text x="340" y="452" font-size="12">ggml_backend_buffer_clear(buf, 0) = memset</text>
+      <line x1="628" y1="438" x2="672" y2="438" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="674" y="412" width="254" height="52" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="686" y="434" font-weight="600">cały KV brudny od startu</text>
+      <text x="686" y="452" font-size="12">unpolar: 12,6 MB na iOS (D29)</text>
+    </g>
+    <text x="32" y="492" font-size="12" fill="#57606a">Powód w kodzie llama.cpp: "initialize the buffer to avoid NaNs in the padding". Świeże strony z vm_allocate są już zerowe.</text>
+    <text x="32" y="512" font-size="12" fill="#9a6700">Interpretacja: bez memsetu do phys_footprint weszłyby tylko strony z zapisanymi komórkami; zysk zależy od najdłuższego promptu</text>
+    <text x="32" y="528" font-size="12" fill="#9a6700">w procesie i od tego, czy V jest transponowane (bez flash attention zapis jednej komórki dotyka wszystkich stron V).</text>
+    <text x="32" y="556" font-size="12" fill="#57606a">crabml nie mierzy pamięci; jedyna liczba to czas alokacji z PR #126 (sprzęt i model nie podane).</text>
+  </g>
+</svg>

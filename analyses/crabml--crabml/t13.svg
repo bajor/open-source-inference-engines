@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="title desc">
+  <title id="title">T13. Czat z KV cache zachowanym między turami</title>
+  <desc id="desc">Bez techniki każda tura czatu liczyłaby prefill całej historii rozmowy. W crabml runner zachowuje KV cache między turami, pozycja nowej wiadomości to aktualna długość cache, a prefill obejmuje tylko nową wiadomość użytkownika. Proporcje są schematyczne.</desc>
+  <rect width="960" height="460" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Druga tura liczy tylko nową wiadomość; historia zostaje w KV cache</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">chat.rs: Llama2Chat::reply; llama2.rs: prefill z base_pos = kv_cache_len(); commit 57b0fd1eb1d3 (2024-04-06), schematycznie</text>
+
+    <text x="32" y="106" font-size="14" font-weight="600">Bez techniki: tura 2 liczy prefill całej rozmowy od nowa</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="120" width="120" height="30" fill="#ffebe9" stroke="#cf222e"/><text x="92" y="139">system</text>
+      <rect x="152" y="120" width="140" height="30" fill="#ffebe9" stroke="#cf222e"/><text x="222" y="139">wiadomość 1</text>
+      <rect x="292" y="120" width="200" height="30" fill="#ffebe9" stroke="#cf222e"/><text x="392" y="139">odpowiedź 1</text>
+      <rect x="492" y="120" width="140" height="30" fill="#ddf4ff" stroke="#0969da"/><text x="562" y="139">wiadomość 2</text>
+      <text x="780" y="139" text-anchor="middle" fill="#cf222e">prefill: wszystkie bloki</text>
+    </g>
+
+    <text x="32" y="196" font-size="14" font-weight="600">Z techniką: runner zachowuje KV cache, prefill tylko delty</text>
+    <g font-size="12" text-anchor="middle">
+      <text x="32" y="226" text-anchor="start">tura 1</text>
+      <rect x="92" y="210" width="120" height="30" fill="#ddf4ff" stroke="#0969da"/><text x="152" y="229">system</text>
+      <rect x="212" y="210" width="140" height="30" fill="#ddf4ff" stroke="#0969da"/><text x="282" y="229">wiadomość 1</text>
+      <rect x="352" y="210" width="200" height="30" fill="#dafbe1" stroke="#1a7f37"/><text x="452" y="229">generate: odpowiedź 1</text>
+
+      <text x="32" y="270" text-anchor="start">tura 2</text>
+      <rect x="92" y="254" width="460" height="30" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="4 3"/><text x="322" y="273" fill="#57606a">już w KV cache, bez obliczeń</text>
+      <rect x="552" y="254" width="140" height="30" fill="#ddf4ff" stroke="#0969da"/><text x="622" y="273">wiadomość 2</text>
+      <rect x="692" y="254" width="200" height="30" fill="#dafbe1" stroke="#1a7f37"/><text x="792" y="273">generate: odpowiedź 2</text>
+      <text x="622" y="302" fill="#0969da">pos = kv_cache_len()</text>
+    </g>
+
+    <g font-size="12">
+      <rect x="32" y="322" width="896" height="118" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="44" y="344">BOS tylko w pierwszej turze (bos = kv_cache_len() == 0); system prompt tylko w pierwszej turze.</text>
+      <text x="44" y="362">finish(): gdy model skończył na EOS, a nie na znaczniku końca tury, prefill dopisuje znacznik, żeby cache miał poprawny koniec tury.</text>
+      <text x="44" y="380">prefill sprawdza assert_eq!(next_pos, base_pos + prompt_tokens.len()); długość cache jest jedynym źródłem pozycji.</text>
+      <text x="44" y="404" fill="#9a6700">Interpretacja: ostatni wygenerowany token nie trafia do cache (forward robi dopiero następna iteracja), a prefill nie sprawdza</text>
+      <text x="44" y="420" fill="#9a6700">przepełnienia kontekstu: PR #150 zostawia niezaznaczone "check context length on prefilling". Commit nie podaje pomiarów.</text>
+    </g>
+  </g>
+</svg>

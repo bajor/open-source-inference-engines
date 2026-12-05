@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T6. KV cache w f16 z konwersją przy zapisie</title>
+  <desc id="desc">Klucze i wartości wychodzą z projekcji jako f32 i są konwertowane do f16 w chwili dopisania do cache, wektorowo po cztery liczby instrukcją fcvtn na ARM. Przy odczycie zapytanie i prawdopodobieństwa attention są konwertowane do f16 przy każdym wywołaniu. Cache zajmuje połowę pamięci wersji f32.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">K i V w f16: połowa pamięci cache, konwersja przy zapisie i przy odczycie</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">concatenate.rs: concatenate_3d_dense_f16_f32; buf_f16.rs: vec_convert_f16_f32_neon; commity 79bedbf, 478832d, 698a9f3</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">Zapis jednego tokena do cache warstwy</text>
+    <g font-size="13">
+      <rect x="32" y="118" width="190" height="56" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="44" y="140" font-weight="600">k, v: f32</text>
+      <text x="44" y="160" font-size="12">[n_batch, n_kv_heads, head_dim]</text>
+      <line x1="222" y1="146" x2="262" y2="146" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="264" y="118" width="190" height="56" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="276" y="140" font-weight="600">transpose (widok)</text>
+      <text x="276" y="160" font-size="12">bez kopii, stride się zmienia</text>
+      <line x1="454" y1="146" x2="494" y2="146" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="496" y="118" width="230" height="56" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="508" y="140" font-weight="600">wiersz head_dim po 4 liczby</text>
+      <text x="508" y="160" font-size="12">vld1q_f32, fcvtn, vst1_u16</text>
+      <line x1="726" y1="146" x2="766" y2="146" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="768" y="118" width="160" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="780" y="140" font-weight="600">cache f16</text>
+      <text x="780" y="160" font-size="12">[n_kv_heads, seq, hd]</text>
+    </g>
+    <text x="32" y="196" font-size="12" fill="#57606a">Wcześniej (#121): konwersja przez tymczasowy Vec; #122 konwertuje w locie przy kopiowaniu; #143 dodaje wersję NEON. Poza ARM pętla skalarna.</text>
+
+    <text x="32" y="236" font-size="14" font-weight="600">Pamięć na token i warstwę (K plus V)</text>
+    <g font-size="12">
+      <text x="32" y="264">f32</text>
+      <rect x="80" y="250" width="640" height="22" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="400" y="266" text-anchor="middle">2 × n_kv_heads × head_dim × 4 B</text>
+      <text x="32" y="294">f16</text>
+      <rect x="80" y="280" width="320" height="22" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="240" y="296" text-anchor="middle">× 2 B: połowa</text>
+    </g>
+
+    <text x="32" y="338" font-size="14" font-weight="600">Odczyt w attention (każde wywołanie)</text>
+    <g font-size="13">
+      <rect x="32" y="352" width="270" height="52" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="44" y="374" font-weight="600">Q albo P (f32)</text>
+      <text x="44" y="392" font-size="12">quantize_f32_f16, nowy Vec</text>
+      <line x1="302" y1="378" x2="342" y2="378" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="344" y="352" width="290" height="52" rx="6" fill="#fff8c5" stroke="#9a6700"/>
+      <text x="356" y="374" font-weight="600">iloczyn f16 × f16 (T7)</text>
+      <text x="356" y="392" font-size="12">akumulacja w rejestrach f16</text>
+      <line x1="634" y1="378" x2="674" y2="378" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="676" y="352" width="252" height="52" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="688" y="374" font-weight="600">wynik attention f32</text>
+      <text x="688" y="392" font-size="12">po konwersji tmpc lub sumy</text>
+    </g>
+    <text x="32" y="434" font-size="12" fill="#57606a">CLI: runner CPU zawsze z f16 KV (use_f16_kv_cache = true), wgpu z f32. Commity i PR nie podają pomiarów szybkości ani pamięci.</text>
+    <text x="32" y="454" font-size="12" fill="#9a6700">Historia #88: "f16 kv cache seems works, but the result looks not good", potem "fix kv cache".</text>
+  </g>
+</svg>
