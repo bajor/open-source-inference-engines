@@ -123,3 +123,31 @@ technique = "T21. Rozgrzewka JIT przy starcie serwera i opcjonalny Native AOT"
 fit = "partial"
 reason = "Ciepły proces jest na iPhonie o ok. 14% szybszy od świeżego (M27i). Krótki forward zaraz po starcie handlera mógłby przenieść część tego kosztu przed pierwszy element, ale tylko gdy jest między nimi przerwa; llama.cpp ma rozgrzewkę tylko w common, nie w bibliotece."
 commits = ["5c3cb00937f20bce9ff40086c9cf93813fbb6957"]
+
+[[optimization]]
+engine = "lucienhuangfu/eLLM"
+technique = "T1. Statyczny graf operatorów i prefill całego promptu w jednym przebiegu"
+fit = "partial"
+reason = "unpolar liczy prefill w ubatchach po 64 albo 128 tokenów i każdy przechodzi przez wszystkie wagi; n_ubatch 128 jest o 13% szybszy, ale daje szczyt 127,68 MB przy limicie 130 MB. eLLM płaci za jeden przebieg pamięcią, której iOS nie ma."
+commits = ["34449089a5ea647f82f2ab40903d88f87e99b2b4", "4db3c28a6d2738ee5b8db664c9d12bac2cffbd9a", "562dc24a60c58aeef962e9a0faa78825172b53be", "aedbc0e9530134fbcdbbd1eed76795292690efa8"]
+
+[[optimization]]
+engine = "lucienhuangfu/eLLM"
+technique = "T7. MatMulAdd: residual jako początkowa wartość akumulatora w pierwszym panelu K"
+fit = "partial"
+reason = "ggml-cpu b12110 fuzuje tylko RMS_NORM z MUL, więc residual po projekcji wyjścia i po FFN to osobny węzeł ADD w każdej z 24 warstw. eLLM zmierzył 7,4% na tym operatorze; w unpolar zysk szacunkowo poniżej 1% czasu elementu."
+commits = ["73549e84a327edd7ea8e5e016c85e153006b1740", "1255a61c47369aaf8c148fe7baf29a95d7a875db"]
+
+[[optimization]]
+engine = "lucienhuangfu/eLLM"
+technique = "T21. Flagi kompilacji pod procesor docelowy, fat LTO i jeden codegen unit"
+fit = "partial"
+reason = "Kernel Q8_0 w ggml używa vdotq_s32 i vmmlaq_s32 tylko przy makrach dotprod i i8mm, a skrypt XCFramework llama.cpp nie ustawia GGML_CPU_ARM_ARCH. Trzeba sprawdzić flagi BasalRuntime; prefill od 32 tokenów i tak idzie przez Accelerate."
+commits = ["34449089a5ea647f82f2ab40903d88f87e99b2b4", "2ff5042dd885a5c598db2fda3d2708842bc2543f"]
+
+[[optimization]]
+engine = "lucienhuangfu/eLLM"
+technique = "T22. Profil czasu pracy i czekania na barierze dla każdego operatora oraz dziennik pomiarów"
+fit = "partial"
+reason = "unpolar liczy 4 wątkami na rdzeniach P i E, a pętla ciągła jest 1,30 do 1,37 raza wolniejsza od świeżego procesu. Pomiar pracy i czekania w ggml_barrier dla każdego operatora i wątku pokazałby, ile kosztuje wolniejszy rdzeń."
+commits = ["d54c044672c62d435915558405ea5e1eb4521a6b", "cd4eddfdc48927358ee555469b1f736e00f9dd56", "85086a0889e14b8ce448ae8fecfc70ba3f2156e2"]

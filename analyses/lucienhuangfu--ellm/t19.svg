@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">T19. Kernel decode attention: online softmax w blokach po 32 klucze</title>
+  <desc id="desc">Pasek KV cache jednej głowy podzielony na bloki po 32 klucze; dla każdego bloku 32 iloczyny z akumulacją FP32, wektorowy exp, przeskalowanie wyjścia FP16. Obok udział attention w czasie decode.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="380" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" font-weight="600">Decode: klucze blokami po 32, jeden exp na 32 wartości</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">block_flash_attention, jedna głowa Q na wątek; 1bedbff8671c: blok 8 → 32</text>
+  <rect x="32" y="108" width="56" height="30" rx="2" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/>
+  <text x="60" y="128" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">32</text>
+  <rect x="92" y="108" width="56" height="30" rx="2" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/>
+  <text x="120" y="128" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">32</text>
+  <rect x="152" y="108" width="56" height="30" rx="2" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/>
+  <text x="180" y="128" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">32</text>
+  <rect x="212" y="108" width="56" height="30" rx="2" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/>
+  <text x="240" y="128" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">32</text>
+  <rect x="272" y="108" width="56" height="30" rx="2" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/>
+  <text x="300" y="128" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">32</text>
+  <rect x="332" y="108" width="56" height="30" rx="2" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/>
+  <text x="360" y="128" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">32</text>
+  <rect x="392" y="108" width="56" height="30" rx="2" fill="#0969da" fill-opacity="0.32" stroke="#0969da"/>
+  <text x="420" y="128" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">32</text>
+  <rect x="452" y="108" width="56" height="30" rx="2" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/>
+  <text x="480" y="128" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">32</text>
+  <rect x="512" y="108" width="56" height="30" rx="2" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/>
+  <text x="540" y="128" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">32</text>
+  <rect x="572" y="108" width="56" height="30" rx="2" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/>
+  <text x="600" y="128" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">32</text>
+  <text x="32" y="160" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">dla bloku: 32 × dot (FP32) → exp512 (FP16) → przeskaluj wyjście → + Σ w · V</text>
+  <text x="32" y="182" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">4 razy mniej aktualizacji online softmax niż przy bloku 8 (Interpretacja)</text>
+  <line x1="32" y1="202" x2="928" y2="202" stroke="#d0d7de" stroke-width="1"/>
+  <text x="32" y="228" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328" font-weight="600">Decode, 10 001 tokenów wejścia, 100 wyjścia, 48 wątków (b9a7fe1483a1)</text>
+  <text x="204" y="255" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">Attention</text>
+  <rect x="212" y="242" width="468" height="18" rx="2" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+  <text x="686" y="255" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">51,50% (64,695 ms/token)</text>
+  <text x="204" y="281" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">ExpertMatMulSilu</text>
+  <rect x="212" y="268" width="122" height="18" rx="2" fill="#9a6700" fill-opacity="0.25" stroke="#9a6700"/>
+  <text x="340" y="281" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">13,46%</text>
+  <text x="204" y="307" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">MatMulAdd</text>
+  <rect x="212" y="294" width="88" height="18" rx="2" fill="#57606a" fill-opacity="0.25" stroke="#57606a"/>
+  <text x="306" y="307" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">9,64%</text>
+  <text x="204" y="333" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">ExpertMatMulDown</text>
+  <rect x="212" y="320" width="73" height="18" rx="2" fill="#57606a" fill-opacity="0.25" stroke="#57606a"/>
+  <text x="291" y="333" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">8,02%</text>
+  <text x="32" y="362" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">decode ok. 6,49 tokenu/s; 32 głowy Q na 48 wątków, brak podziału po długości KV</text>
+</svg>

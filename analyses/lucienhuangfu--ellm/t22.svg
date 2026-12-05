@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">T22. Profil czasu pracy i czekania na barierze dla każdego operatora oraz dziennik pomiarów</title>
+  <desc id="desc">Słupki pracy wątków dla jednego operatora z rozrzutem 1,82 razy: najwolniejszy wątek wyznacza czas, reszta czeka na barierze. Na dole zasady oceny zmian zapisane w dzienniku.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="430" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" font-weight="600">Praca i czekanie mierzone osobno, na każdym wątku</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">ELLM_PROFILE_OPS (lider) i ELLM_PROFILE_OP_THREADS=1 (każdy wątek): run i post_barrier na operator</text>
+  <text x="32" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" font-weight="600">MatMulAdd, 4 000 tokenów: praca wątków 1,040–1,887 s (1,82×), cd4eddfdc489 (schematycznie 6 z 48)</text>
+  <text x="110" y="134" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">wątek 0</text>
+  <rect x="120" y="120" width="197" height="18" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <rect x="317" y="120" width="163" height="18" rx="2" fill="#57606a" fill-opacity="0.12" stroke="#57606a"/>
+  <text x="110" y="160" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">wątek 1</text>
+  <rect x="120" y="146" width="229" height="18" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <rect x="349" y="146" width="131" height="18" rx="2" fill="#57606a" fill-opacity="0.12" stroke="#57606a"/>
+  <text x="110" y="186" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">wątek 2</text>
+  <rect x="120" y="172" width="256" height="18" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <rect x="376" y="172" width="104" height="18" rx="2" fill="#57606a" fill-opacity="0.12" stroke="#57606a"/>
+  <text x="110" y="212" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">wątek 3</text>
+  <rect x="120" y="198" width="288" height="18" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <rect x="408" y="198" width="72" height="18" rx="2" fill="#57606a" fill-opacity="0.12" stroke="#57606a"/>
+  <text x="110" y="238" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">wątek 4</text>
+  <rect x="120" y="224" width="315" height="18" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <rect x="435" y="224" width="45" height="18" rx="2" fill="#57606a" fill-opacity="0.12" stroke="#57606a"/>
+  <text x="110" y="264" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">wątek 5</text>
+  <rect x="120" y="250" width="358" height="18" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <rect x="478" y="250" width="2" height="18" rx="2" fill="#57606a" fill-opacity="0.12" stroke="#57606a"/>
+  <line x1="480" y1="112" x2="480" y2="280" stroke="#1f2328" stroke-width="2"/>
+  <text x="486" y="290" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">bariera</text>
+  <text x="560" y="136" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1a7f37">zielone: run</text>
+  <text x="560" y="156" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">szare: czekanie do bariery</text>
+  <line x1="32" y1="306" x2="928" y2="306" stroke="#d0d7de" stroke-width="1"/>
+  <text x="32" y="332" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328" font-weight="600">Zasady z dziennika (0623c3c97f32):</text>
+  <text x="44" y="358" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">„per-thread `run` 波动 ±30%+，必须用 wall clock（R+B）或 first_token 判断”</text>
+  <text x="44" y="382" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">„kernel 改动需要确认热路径是否命中”</text>
+  <text x="44" y="406" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">każda odrzucona próba zapisana z liczbami (tabela „Ślepe zaułki i regresje”)</text>
+</svg>

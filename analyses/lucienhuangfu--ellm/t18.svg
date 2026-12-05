@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T18. Podział prefill attention między wątki: wiersze ważone trójkątem albo głowy</title>
+  <desc id="desc">Trójkąt attention causal podzielony na cztery pasy o równym polu: górne pasy mają więcej wierszy, dolne mniej. Dla krótkich plasterków i decode silnik przełącza się na podział po głowach Q.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" font-weight="600">Wątki dostają równą pracę, nie równą liczbę wierszy</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">split_sequence_by_triangle: wiersz r kosztuje r + 1 kluczy; head split, gdy ceil(len / row_step) &lt; wątki</text>
+  <polygon points="60,100 60,100 200.0,240.0 60,240.0" fill="#0969da" fill-opacity="0.25" stroke="none"/>
+  <text x="356" y="174.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">wątek 0: 50% wierszy, 25% pracy</text>
+  <polygon points="60,240.0 200.0,240.0 257.96,297.96 60,297.96" fill="#1a7f37" fill-opacity="0.25" stroke="none"/>
+  <text x="356" y="272.98" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">wątek 1: 21% wierszy, 25% pracy</text>
+  <polygon points="60,297.96 257.96,297.96 302.48,342.48 60,342.48" fill="#9a6700" fill-opacity="0.25" stroke="none"/>
+  <text x="356" y="324.21999999999997" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">wątek 2: 16% wierszy, 25% pracy</text>
+  <polygon points="60,342.48 302.48,342.48 340.0,380.0 60,380.0" fill="#cf222e" fill-opacity="0.25" stroke="none"/>
+  <text x="356" y="365.24" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">wątek 3: 13% wierszy, 25% pracy</text>
+  <line x1="60" y1="100" x2="340" y2="380" stroke="#57606a" stroke-width="1"/>
+  <text x="60" y="404" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">schematycznie: 4 wątki; dla 4 000 wierszy i 48 wątków wątek 0 ma 577 wierszy, wątek 47 ma 41</text>
+  <text x="610" y="120" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328" font-weight="600">Reguła wyboru</text>
+  <text x="610" y="146" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#1f2328">ceil(len / row_step) ≥ wątki → wiersze</text>
+  <text x="610" y="168" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#1f2328">ceil(len / row_step) &lt; wątki → głowy</text>
+  <text x="610" y="200" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">head split: do 32 głów Q,</text>
+  <text x="610" y="220" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#cf222e">16 z 48 wątków stoi</text>
+  <text x="610" y="252" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">rozrzut pracy attention 1,25×</text>
+  <text x="610" y="272" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">(4 000 tokenów, cd4eddfdc489)</text>
+</svg>

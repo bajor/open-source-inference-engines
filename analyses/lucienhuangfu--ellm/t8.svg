@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T8. MatMul3: projekcje Q, K, V z QK-norm, RoPE i zapisem do KV cache w jednym operatorze</title>
+  <desc id="desc">Przed (schematycznie): projekcje zapisują Q, K i V, potem osobne przebiegi QK-norm, RoPE i kopii do KV cache. Po: jedno zadanie liczy całą głowę, nakłada normę i RoPE i zapisuje K i V wprost do cache. Pierwszy panel bez zerowania dał 2,8%.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" font-weight="600">Q, K, V, QK-norm, RoPE i zapis do KV cache w jednym operatorze</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">MatMul3: zadanie = (kafel 3 wierszy, głowa 128 kolumn), norma i RoPE na wyniku w L1</text>
+  <text x="32" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#cf222e" font-weight="600">Bez fuzji (schematycznie)</text>
+  <rect x="32" y="118" width="162" height="40" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="113.0" y="142.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">GEMM Q, K, V</text>
+  <rect x="214" y="118" width="162" height="40" rx="4" fill="#cf222e" fill-opacity="0.1" stroke="#cf222e"/>
+  <text x="295.0" y="142.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">zapis 5 120 FP16/tok.</text>
+  <line x1="194" y1="138" x2="212" y2="138" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="396" y="118" width="162" height="40" rx="4" fill="#cf222e" fill-opacity="0.1" stroke="#cf222e"/>
+  <text x="477.0" y="142.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">QK-norm</text>
+  <line x1="376" y1="138" x2="394" y2="138" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="578" y="118" width="162" height="40" rx="4" fill="#cf222e" fill-opacity="0.1" stroke="#cf222e"/>
+  <text x="659.0" y="142.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">RoPE</text>
+  <line x1="558" y1="138" x2="576" y2="138" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="760" y="118" width="162" height="40" rx="4" fill="#cf222e" fill-opacity="0.1" stroke="#cf222e"/>
+  <text x="841.0" y="142.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">kopia K, V do cache</text>
+  <line x1="740" y1="138" x2="758" y2="138" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="32" y="180" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#cf222e">każdy krok to przebieg po pamięci i bariera</text>
+  <text x="32" y="218" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1a7f37" font-weight="600">MatMul3 (HEAD)</text>
+  <rect x="32" y="232" width="896" height="72" rx="4" fill="#1a7f37" fill-opacity="0.06" stroke="#1a7f37"/>
+  <rect x="44" y="244" width="160" height="48" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="124.0" y="265.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">panel 0</text>
+  <text x="124.0" y="281.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">_first, akumulator 0</text>
+  <rect x="220" y="244" width="160" height="48" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="300.0" y="265.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">panele 1…</text>
+  <text x="300.0" y="281.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">3×32 FMA</text>
+  <line x1="206" y1="268" x2="218" y2="268" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="396" y="244" width="160" height="48" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="476.0" y="265.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">RMSNorm</text>
+  <text x="476.0" y="281.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">na głowie w L1</text>
+  <line x1="382" y1="268" x2="394" y2="268" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="572" y="244" width="160" height="48" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="652.0" y="265.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">RoPE</text>
+  <text x="652.0" y="281.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">AVX-512, w miejscu</text>
+  <line x1="558" y1="268" x2="570" y2="268" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="748" y="244" width="160" height="48" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="828.0" y="265.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">zapis</text>
+  <text x="828.0" y="281.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">Q; K i V do cache</text>
+  <line x1="734" y1="268" x2="746" y2="268" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="32" y="324" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">40 zadań na kafel: 8 dla K i V (4 głowy KV), 32 dla Q; głowa 128 kolumn mieści się w L1</text>
+  <line x1="32" y1="336" x2="928" y2="336" stroke="#d0d7de" stroke-width="1"/>
+  <text x="32" y="362" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">MatMul3, 4 000 tokenów (dziennik w 0623c3c97f32): 2,829 s → 2,750 s (−2,8%) po usunięciu zerowania.</text>
+  <text x="32" y="384" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">Pierwsza próba tej zmiany: „输出为 0 和 segfault”, wycofana. Fuzji jako całości nie porównano z wersją bez fuzji.</text>
+</svg>

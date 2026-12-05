@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">T20. Bariera po każdym operatorze, stałe wątki robocze i liczba wątków</title>
+  <desc id="desc">Oś czasu czterech wątków przez dwa operatory: zielone odcinki to praca, szare to czekanie na barierze. Na dole pomiar z opisu 583152a8edcd: 1,40 s przed i 694 ms po naprawie wykonania szeregowego.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="430" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" font-weight="600">Najwolniejszy wątek wyznacza koniec każdego operatora</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">ServingRunner: N zadań na N przypiętych wątkach, SpinBarrier::wait_with(n) po każdym operatorze</text>
+  <text x="110" y="122" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">wątek 0</text>
+  <rect x="120" y="108" width="180" height="22" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <rect x="300" y="108" width="80" height="22" rx="2" fill="#57606a" fill-opacity="0.12" stroke="#57606a"/>
+  <rect x="390" y="108" width="220" height="22" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <rect x="610" y="108" width="40" height="22" rx="2" fill="#57606a" fill-opacity="0.12" stroke="#57606a"/>
+  <text x="110" y="156" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">wątek 1</text>
+  <rect x="120" y="142" width="240" height="22" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <rect x="360" y="142" width="20" height="22" rx="2" fill="#57606a" fill-opacity="0.12" stroke="#57606a"/>
+  <rect x="390" y="142" width="150" height="22" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <rect x="540" y="142" width="110" height="22" rx="2" fill="#57606a" fill-opacity="0.12" stroke="#57606a"/>
+  <text x="110" y="190" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">wątek 2</text>
+  <rect x="120" y="176" width="150" height="22" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <rect x="270" y="176" width="110" height="22" rx="2" fill="#57606a" fill-opacity="0.12" stroke="#57606a"/>
+  <rect x="390" y="176" width="260" height="22" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <rect x="650" y="176" width="0" height="22" rx="2" fill="#57606a" fill-opacity="0.12" stroke="#57606a"/>
+  <text x="110" y="224" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">wątek 3</text>
+  <rect x="120" y="210" width="260" height="22" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <rect x="380" y="210" width="0" height="22" rx="2" fill="#57606a" fill-opacity="0.12" stroke="#57606a"/>
+  <rect x="390" y="210" width="200" height="22" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <rect x="590" y="210" width="60" height="22" rx="2" fill="#57606a" fill-opacity="0.12" stroke="#57606a"/>
+  <line x1="385" y1="100" x2="385" y2="244" stroke="#1f2328" stroke-width="2"/>
+  <line x1="655" y1="100" x2="655" y2="244" stroke="#1f2328" stroke-width="2"/>
+  <text x="385" y="262" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">bariera</text>
+  <text x="655" y="262" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">bariera</text>
+  <text x="780" y="120" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1a7f37">zielone: praca</text>
+  <text x="780" y="140" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">szare: czekanie</text>
+  <text x="780" y="160" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">(schematycznie)</text>
+  <text x="32" y="292" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">Prefill 4 000 tokenów: 486 operatorów, praca 13,187 s, bariera 3,197 s (ok. 19,5%, 73549e84a327)</text>
+  <line x1="32" y1="306" x2="928" y2="306" stroke="#d0d7de" stroke-width="1"/>
+  <text x="32" y="332" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328" font-weight="600">583152a8edcd: tokio new_current_thread → new_multi_thread (Qwen3-0.6B, batch 3, 4 rdzenie)</text>
+  <text x="254" y="359" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">zadania na jednym wątku</text>
+  <rect x="262" y="346" width="392" height="20" rx="2" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+  <text x="660" y="359" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">1,40 s</text>
+  <text x="254" y="387" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">osobny wątek na zadanie</text>
+  <rect x="262" y="374" width="194" height="20" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <text x="462" y="387" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">694 ms (~2×)</text>
+</svg>

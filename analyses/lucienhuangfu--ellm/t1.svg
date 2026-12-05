@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T1. Statyczny graf operatorów i prefill całego promptu w jednym przebiegu</title>
+  <desc id="desc">Górny panel: z chunkami każda część promptu przechodzi przez wszystkie wagi osobno, w eLLM cały prompt idzie jednym przebiegiem przez graf zbudowany raz. Dolny panel: TTFT z benchmark.md dla 10 000 do 50 000 tokenów, eLLM wobec SGLang CPU z chunkami i bez.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" font-weight="600">Jeden graf na maksimum, cały prompt w jednym przebiegu</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">Model::forward() raz przy starcie buduje kolejkę operatorów; ServingRunner ją odtwarza</text>
+  <text x="32" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328" font-weight="600">Z chunkami (SGLang CPU, chunk 23 000)</text>
+  <rect x="32" y="116" width="120" height="34" rx="4" fill="#cf222e" fill-opacity="0.12" stroke="#cf222e"/>
+  <text x="92.0" y="137.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">chunk 1</text>
+  <text x="92" y="168" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#cf222e" text-anchor="middle">wszystkie wagi</text>
+  <rect x="172" y="116" width="120" height="34" rx="4" fill="#cf222e" fill-opacity="0.12" stroke="#cf222e"/>
+  <text x="232.0" y="137.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">chunk 2</text>
+  <text x="232" y="168" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#cf222e" text-anchor="middle">wszystkie wagi</text>
+  <rect x="312" y="116" width="120" height="34" rx="4" fill="#cf222e" fill-opacity="0.12" stroke="#cf222e"/>
+  <text x="372.0" y="137.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">chunk 3</text>
+  <text x="372" y="168" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#cf222e" text-anchor="middle">wszystkie wagi</text>
+  <text x="32" y="190" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">wagi czytane raz na chunk, skok TTFT na każdej granicy</text>
+  <text x="500" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328" font-weight="600">eLLM (chunk_size = cały prompt)</text>
+  <rect x="500" y="116" width="400" height="34" rx="4" fill="#1a7f37" fill-opacity="0.12" stroke="#1a7f37"/>
+  <text x="700.0" y="137.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">cały prompt: jeden przebieg przez 48 warstw</text>
+  <text x="700" y="168" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1a7f37" text-anchor="middle">wagi czytane raz; bufory zwymiarowane na maksimum</text>
+  <text x="500" y="190" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">graf: kolejka ok. 486 operatorów z surowymi wskaźnikami</text>
+  <line x1="32" y1="206" x2="928" y2="206" stroke="#d0d7de" stroke-width="1"/>
+  <text x="32" y="232" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328" font-weight="600">TTFT w sekundach, Qwen3-Coder-30B-A3B FP16, batch 1, Xeon 6982P-C (benchmark.md)</text>
+  <text x="120" y="278" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">10 000 tok.</text>
+  <rect x="130" y="248" width="45" height="13" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <text x="181" y="259" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">30,4</text>
+  <rect x="130" y="264" width="51" height="13" rx="2" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+  <text x="187" y="275" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">34,2</text>
+  <rect x="130" y="280" width="51" height="13" rx="2" fill="#0969da" fill-opacity="0.25" stroke="#0969da"/>
+  <text x="187" y="291" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">34,1</text>
+  <text x="120" y="330" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">20 000 tok.</text>
+  <rect x="130" y="300" width="106" height="13" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <text x="242" y="311" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">71,1</text>
+  <rect x="130" y="316" width="135" height="13" rx="2" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+  <text x="271" y="327" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">90,7</text>
+  <rect x="130" y="332" width="112" height="13" rx="2" fill="#0969da" fill-opacity="0.25" stroke="#0969da"/>
+  <text x="248" y="343" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">75,4</text>
+  <text x="120" y="382" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">30 000 tok.</text>
+  <rect x="130" y="352" width="175" height="13" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <text x="311" y="363" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">118,1</text>
+  <rect x="130" y="368" width="207" height="13" rx="2" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+  <text x="343" y="379" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">139,3</text>
+  <rect x="130" y="384" width="183" height="13" rx="2" fill="#0969da" fill-opacity="0.25" stroke="#0969da"/>
+  <text x="319" y="395" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">123,5</text>
+  <text x="120" y="434" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">40 000 tok.</text>
+  <rect x="130" y="404" width="274" height="13" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <text x="410" y="415" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">184,8</text>
+  <rect x="130" y="420" width="374" height="13" rx="2" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+  <text x="510" y="431" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">251,8</text>
+  <rect x="130" y="436" width="271" height="13" rx="2" fill="#0969da" fill-opacity="0.25" stroke="#0969da"/>
+  <text x="407" y="447" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">182,6</text>
+  <text x="120" y="486" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">50 000 tok.</text>
+  <rect x="130" y="456" width="370" height="13" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <text x="506" y="467" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">249,3</text>
+  <rect x="130" y="472" width="640" height="13" rx="2" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+  <text x="776" y="483" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">430,9</text>
+  <rect x="130" y="488" width="379" height="13" rx="2" fill="#0969da" fill-opacity="0.25" stroke="#0969da"/>
+  <text x="515" y="499" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">255,1</text>
+  <rect x="780" y="252" width="12" height="12" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <text x="798" y="263" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">eLLM</text>
+  <rect x="780" y="270" width="12" height="12" rx="2" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+  <text x="798" y="281" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">SGLang z chunkami</text>
+  <rect x="780" y="288" width="12" height="12" rx="2" fill="#0969da" fill-opacity="0.25" stroke="#0969da"/>
+  <text x="798" y="299" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">SGLang bez chunków</text>
+</svg>

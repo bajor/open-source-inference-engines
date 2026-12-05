@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T11. Potok MoE: gate, up i SiLU w jednym kernelu, down z wagą routingu, scalanie z residualem</title>
+  <desc id="desc">Przepływ bloku MoE: router GEMM i ExpertsSoftmaxNorm, ExpertMatMulSilu liczy gate i up jednym kernelem z SiLU w epilogu, ExpertMatMulDown mnoży przez wagę routingu i pisze do slotów [B, K, H], ExpertMergeAdd dodaje residual i sumę slotów.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" font-weight="600">Gate+up+SiLU w jednym kernelu, waga routingu w epilogu down</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">SparseMoeBlock::forward, Qwen3-Coder-30B-A3B: 128 ekspertów, top-8, hidden 2048</text>
+  <rect x="32" y="104" width="162" height="56" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="113.0" y="129.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">router GEMM</text>
+  <text x="113.0" y="145.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">N = 128</text>
+  <rect x="214" y="104" width="162" height="56" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="295.0" y="129.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">ExpertsSoftmaxNorm</text>
+  <text x="295.0" y="145.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">top-8, kolejka</text>
+  <line x1="194" y1="132" x2="212" y2="132" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="396" y="104" width="162" height="56" rx="4" fill="#1a7f37" fill-opacity="0.12" stroke="#1a7f37"/>
+  <text x="477.0" y="129.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">ExpertMatMulSilu</text>
+  <text x="477.0" y="145.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">SiLU(g) · u</text>
+  <line x1="376" y1="132" x2="394" y2="132" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="578" y="104" width="162" height="56" rx="4" fill="#1a7f37" fill-opacity="0.12" stroke="#1a7f37"/>
+  <text x="659.0" y="129.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">ExpertMatMulDown</text>
+  <text x="659.0" y="145.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">× waga → slot</text>
+  <line x1="558" y1="132" x2="576" y2="132" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="760" y="104" width="162" height="56" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="841.0" y="129.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">ExpertMergeAdd</text>
+  <text x="841.0" y="145.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">residual + Σ slotów</text>
+  <line x1="740" y1="132" x2="758" y2="132" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="32" y="196" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">Kafel gate+up: 3 tokeny × 32 kolumny, 6 akumulatorów; jedna rozgłoszona wartość A zasila gate i up</text>
+  <text x="32" y="220" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">Wiersz (token, slot) w buforze [B, K, H] zapisuje dokładnie jeden ekspert: bez atomików i blokad</text>
+  <line x1="32" y1="240" x2="928" y2="240" stroke="#d0d7de" stroke-width="1"/>
+  <text x="32" y="266" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328" font-weight="600">Prefill 4 000 tokenów, 48 wątków (dziennik w 73549e84a327): praca i bariera</text>
+  <text x="194" y="293" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">Attention</text>
+  <rect x="202" y="280" width="289" height="20" rx="2" fill="#57606a" fill-opacity="0.25" stroke="#57606a"/>
+  <text x="497" y="293" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">4,240 s + bariera 1,317 s</text>
+  <text x="194" y="321" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">ExpertMatMulSilu</text>
+  <rect x="202" y="308" width="194" height="20" rx="2" fill="#9a6700" fill-opacity="0.25" stroke="#9a6700"/>
+  <text x="402" y="321" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">2,849 s + bariera 1,415 s</text>
+  <text x="194" y="349" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">ExpertMatMulDown</text>
+  <rect x="202" y="336" width="90" height="20" rx="2" fill="#9a6700" fill-opacity="0.25" stroke="#9a6700"/>
+  <text x="298" y="349" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">1,326 s + bariera 0,236 s</text>
+  <text x="194" y="377" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">ExpertsSoftmaxNorm</text>
+  <rect x="202" y="364" width="6" height="20" rx="2" fill="#57606a" fill-opacity="0.25" stroke="#57606a"/>
+  <text x="214" y="377" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">0,095 s</text>
+</svg>

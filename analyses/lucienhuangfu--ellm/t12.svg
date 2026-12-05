@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">T12. Kolejka tokenów dla każdego eksperta i płaska przestrzeń zadań</title>
+  <desc id="desc">Przed: gęsta maska 128 ekspertów na T tokenów przeglądana przez każde zadanie. Po: licznik na eksperta i zwarta lista tokenów, z której operator buduje płaską przestrzeń zadań.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="400" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" font-weight="600">Każdy ekspert dostaje zwartą listę swoich tokenów</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">ExpertRouting: expert_counts[e].fetch_add(1) → index_tensor[e, pos], score_tensor[e, pos]</text>
+  <text x="32" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#cf222e" font-weight="600">Przed (a612f4cca9d6): maska bool [E, T]</text>
+  <rect x="32" y="116" width="22" height="22" rx="2" fill="#cf222e" fill-opacity="0.3" stroke="#cf222e"/>
+  <rect x="58" y="116" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="84" y="116" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="110" y="116" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="136" y="116" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="162" y="116" width="22" height="22" rx="2" fill="#cf222e" fill-opacity="0.3" stroke="#cf222e"/>
+  <rect x="188" y="116" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="214" y="116" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="240" y="116" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="266" y="116" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="32" y="142" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="58" y="142" width="22" height="22" rx="2" fill="#cf222e" fill-opacity="0.3" stroke="#cf222e"/>
+  <rect x="84" y="142" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="110" y="142" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="136" y="142" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="162" y="142" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="188" y="142" width="22" height="22" rx="2" fill="#cf222e" fill-opacity="0.3" stroke="#cf222e"/>
+  <rect x="214" y="142" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="240" y="142" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="266" y="142" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="32" y="168" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="58" y="168" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="84" y="168" width="22" height="22" rx="2" fill="#cf222e" fill-opacity="0.3" stroke="#cf222e"/>
+  <rect x="110" y="168" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="136" y="168" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="162" y="168" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="188" y="168" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="214" y="168" width="22" height="22" rx="2" fill="#cf222e" fill-opacity="0.3" stroke="#cf222e"/>
+  <rect x="240" y="168" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="266" y="168" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="32" y="194" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="58" y="194" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="84" y="194" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="110" y="194" width="22" height="22" rx="2" fill="#cf222e" fill-opacity="0.3" stroke="#cf222e"/>
+  <rect x="136" y="194" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="162" y="194" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="188" y="194" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="214" y="194" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="240" y="194" width="22" height="22" rx="2" fill="#cf222e" fill-opacity="0.3" stroke="#cf222e"/>
+  <rect x="266" y="194" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="32" y="220" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="58" y="220" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="84" y="220" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="110" y="220" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="136" y="220" width="22" height="22" rx="2" fill="#cf222e" fill-opacity="0.3" stroke="#cf222e"/>
+  <rect x="162" y="220" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="188" y="220" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="214" y="220" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="240" y="220" width="22" height="22" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="266" y="220" width="22" height="22" rx="2" fill="#cf222e" fill-opacity="0.3" stroke="#cf222e"/>
+  <text x="32" y="260" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#cf222e">każde zadanie skanuje całą maskę: O(E × T)</text>
+  <text x="480" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1a7f37" font-weight="600">Po (0ba8c39157ed, 8db1138c712d): kolejka</text>
+  <rect x="480" y="118" width="50" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="505.0" y="136.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">e0</text>
+  <rect x="540" y="118" width="70" height="28" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="575.0" y="136.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">count 3</text>
+  <rect x="620" y="118" width="200" height="28" rx="4" fill="#1a7f37" fill-opacity="0.1" stroke="#1a7f37"/>
+  <text x="720.0" y="136.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">t2 t5 t8</text>
+  <rect x="480" y="152" width="50" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="505.0" y="170.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">e1</text>
+  <rect x="540" y="152" width="70" height="28" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="575.0" y="170.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">count 1</text>
+  <rect x="620" y="152" width="200" height="28" rx="4" fill="#1a7f37" fill-opacity="0.1" stroke="#1a7f37"/>
+  <text x="720.0" y="170.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">t4</text>
+  <rect x="480" y="186" width="50" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="505.0" y="204.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">e2</text>
+  <rect x="540" y="186" width="70" height="28" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="575.0" y="204.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">count 0</text>
+  <rect x="620" y="186" width="200" height="28" rx="4" fill="#1a7f37" fill-opacity="0.1" stroke="#1a7f37"/>
+  <text x="720.0" y="204.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">—</text>
+  <rect x="480" y="220" width="50" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="505.0" y="238.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">e3</text>
+  <rect x="540" y="220" width="70" height="28" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="575.0" y="238.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">count 2</text>
+  <rect x="620" y="220" width="200" height="28" rx="4" fill="#1a7f37" fill-opacity="0.1" stroke="#1a7f37"/>
+  <text x="720.0" y="238.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">t0 t9</text>
+  <text x="480" y="270" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">zadania: ceil(count / 3) × ceil(N / 128) na eksperta;</text>
+  <text x="480" y="288" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">assign() daje wątkowi ciągły zakres numerów zadań</text>
+  <line x1="32" y1="306" x2="928" y2="306" stroke="#d0d7de" stroke-width="1"/>
+  <text x="32" y="332" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">„mini routing” z prywatnymi listami wątków: „收益不明显，甚至略慢”, router to ok. 0,095 s z 4 000 tokenów.</text>
+  <text x="32" y="356" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">HEAD: router na wątku 0; pojemność B·K na eksperta, bo top-k „may emit repeated expert ids”.</text>
+</svg>

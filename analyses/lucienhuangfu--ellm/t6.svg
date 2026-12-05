@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450" role="img" aria-labelledby="title desc">
+  <title id="title">T6. Szczyt pamięci przy długich promptach: zwalnianie wag po prepacku, ładowanie z MADV_DONTNEED, węższe indeksy</title>
+  <desc id="desc">Trzy słupki szczytowego RSS: 175 684 040 KiB na początku, ok. 117 272 808 KiB po zwolnieniu oryginałów wag ekspertów i naprawie buforów routingu, 72 908 220 KiB po ładowaniu wyrównanym z MADV_DONTNEED i mapowaniach tymczasowych. Obok zmiany czasu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="450" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" font-weight="600">Peak RSS przy 10 001 tokenów spadł o 58,5%</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">Opis 3f1a4e51374a: ELLM_ATTENTION_BACKEND=brgemm, 48 wątków, batch 1, 10 001 tokenów</text>
+  <text x="32" y="114" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" font-weight="600">punkt wyjścia</text>
+  <rect x="380" y="100" width="360" height="30" rx="2" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+  <text x="746" y="120" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">175 684 040 KiB (167,5 GiB)</text>
+  <text x="32" y="178" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" font-weight="600">+ zwolnione oryginały wag ekspertów,</text>
+  <text x="32" y="194" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">naprawione bufory routingu Down</text>
+  <rect x="380" y="164" width="240" height="30" rx="2" fill="#9a6700" fill-opacity="0.25" stroke="#9a6700"/>
+  <text x="626" y="184" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">ok. 117 272 808 KiB (111,8 GiB)</text>
+  <text x="32" y="242" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" font-weight="600">+ ładowanie wyrównane, MADV_DONTNEED,</text>
+  <text x="32" y="258" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">mapowania tymczasowe</text>
+  <rect x="380" y="228" width="149" height="30" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <text x="535" y="248" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">72 908 220 KiB (69,5 GiB)</text>
+  <line x1="32" y1="300" x2="928" y2="300" stroke="#d0d7de" stroke-width="1"/>
+  <text x="32" y="326" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328" font-weight="600">Ten sam opis commita:</text>
+  <text x="44" y="352" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">First token: 32,102 s → 29,524 s (−8,0%)</text>
+  <text x="44" y="374" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">Budowa grafu bez ładowania wag: 42,216 s → 24,588 s (−41,8%)</text>
+  <text x="44" y="396" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">Minor page faults: 59 927 705 → 36 881 785 (−38,5%)</text>
+  <text x="44" y="418" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">05de2a5dac59: indeksy u32 i u8 w buforach routingu, „峰值内存降低约 1.89 GiB”</text>
+</svg>

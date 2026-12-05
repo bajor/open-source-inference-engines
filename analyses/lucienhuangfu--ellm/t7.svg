@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">T7. MatMulAdd: residual jako początkowa wartość akumulatora w pierwszym panelu K</title>
+  <desc id="desc">Przed: residual jest kopiowany do wyjścia, a pierwszy panel GEMM czyta tę kopię z powrotem. Po: pierwszy panel ładuje akumulatory wprost z residualu i zapisuje wyjście raz. Na dole czas MatMulAdd z dziennika: 1,883 s przed i 1,744 s po.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="440" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" font-weight="600">Residual wchodzi do akumulatora, a nie do osobnej kopii</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">MatMulAdd::run: compute_init na pierwszym panelu redukcji, compute na kolejnych</text>
+  <text x="32" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#cf222e" font-weight="600">Przed (1255a61c4736)</text>
+  <rect x="32" y="118" width="110" height="40" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="87.0" y="142.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">residual</text>
+  <line x1="142" y1="138" x2="182" y2="138" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="184" y="118" width="140" height="40" rx="4" fill="#cf222e" fill-opacity="0.12" stroke="#cf222e"/>
+  <text x="254.0" y="142.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">kopia → wyjście</text>
+  <line x1="324" y1="138" x2="364" y2="138" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="366" y="118" width="170" height="40" rx="4" fill="#cf222e" fill-opacity="0.12" stroke="#cf222e"/>
+  <text x="451.0" y="142.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">panel 0: czytaj wyjście</text>
+  <line x1="536" y1="138" x2="576" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="578" y="118" width="160" height="40" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="658.0" y="142.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">+ A × W, zapisz</text>
+  <line x1="738" y1="138" x2="778" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="780" y="118" width="148" height="40" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="854.0" y="142.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">panele 1…</text>
+  <text x="32" y="182" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#cf222e">dodatkowy przebieg: zapis kopii i ponowny odczyt w pierwszym panelu</text>
+  <text x="32" y="220" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1a7f37" font-weight="600">Po (73549e84a327)</text>
+  <rect x="32" y="234" width="110" height="40" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="87.0" y="258.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">residual</text>
+  <line x1="142" y1="254" x2="182" y2="254" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="184" y="234" width="352" height="40" rx="4" fill="#1a7f37" fill-opacity="0.12" stroke="#1a7f37"/>
+  <text x="360.0" y="258.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">panel 0: akumulator = residual, + A × W, zapisz</text>
+  <line x1="536" y1="254" x2="576" y2="254" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="578" y="234" width="160" height="40" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="658.0" y="258.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">panele 1…: + A × W</text>
+  <text x="32" y="298" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1a7f37">brak operatora ADD i brak kopii residualu; wynik numerycznie ten sam (akumulator FP16)</text>
+  <line x1="32" y1="318" x2="928" y2="318" stroke="#d0d7de" stroke-width="1"/>
+  <text x="32" y="344" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328" font-weight="600">MatMulAdd run, 4 000 tokenów, 48 wątków (dziennik w 73549e84a327)</text>
+  <text x="184" y="371" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">kopia + GEMM</text>
+  <rect x="192" y="358" width="527" height="20" rx="2" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+  <text x="725" y="371" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">1,883 s</text>
+  <text x="184" y="399" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">residual w panelu 0</text>
+  <rect x="192" y="386" width="488" height="20" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <text x="686" y="399" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">1,744 s (−7,4%)</text>
+  <text x="32" y="428" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">Autorzy: wahania innych operatorów w tej samej rundzie, first token nie rozstrzyga.</text>
+</svg>

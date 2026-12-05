@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">T4. Rozmiar bloków BRGEMM dobrany do budżetu L2</title>
+  <desc id="desc">Słupki: przestrzeń robocza jednego wątku dla sześciu rozmiarów bloku M×N z linią 512 KiB (25% L2), obok czas attention dla 5 000 tokenów. Najszybszy jest 160×384, nie blok najbliższy 25% L2.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="430" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" font-weight="600">Blok dobrany do ok. 25% L2 na wątek, wybrany pomiarem</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">przestrzeń robocza = M × (8 + 6N + 4·Kv) bajtów; L2 = 2 MiB na rdzeń, 2 wątki SMT</text>
+  <text x="32" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">przestrzeń robocza na wątek</text>
+  <text x="670" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">attention run + barrier (5 000 tok.)</text>
+  <text x="120" y="135" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#1f2328" text-anchor="end">512×768</text>
+  <rect x="130" y="120" width="340" height="22" rx="2" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+  <text x="482" y="135" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">2,50 MiB (poza skalą)</text>
+  <rect x="670" y="120" width="175" height="22" rx="2" fill="#57606a" fill-opacity="0.2" stroke="#57606a"/>
+  <text x="851" y="135" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">1,752 s</text>
+  <text x="120" y="173" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#1f2328" text-anchor="end">96×768</text>
+  <rect x="130" y="158" width="164" height="22" rx="2" fill="#0969da" fill-opacity="0.25" stroke="#0969da"/>
+  <text x="482" y="173" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">481 KiB</text>
+  <rect x="670" y="158" width="169" height="22" rx="2" fill="#57606a" fill-opacity="0.2" stroke="#57606a"/>
+  <text x="845" y="173" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">1,691 s</text>
+  <text x="120" y="211" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#1f2328" text-anchor="end">128×512</text>
+  <rect x="130" y="196" width="153" height="22" rx="2" fill="#0969da" fill-opacity="0.25" stroke="#0969da"/>
+  <text x="482" y="211" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">449 KiB</text>
+  <rect x="670" y="196" width="159" height="22" rx="2" fill="#57606a" fill-opacity="0.2" stroke="#57606a"/>
+  <text x="835" y="211" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">1,591 s</text>
+  <text x="120" y="249" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">160×384</text>
+  <rect x="130" y="234" width="150" height="22" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <text x="482" y="249" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">441 KiB</text>
+  <rect x="670" y="234" width="154" height="22" rx="2" fill="#1a7f37" fill-opacity="0.2" stroke="#1a7f37"/>
+  <text x="830" y="249" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" font-weight="600">1,542 s</text>
+  <text x="120" y="287" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#1f2328" text-anchor="end">192×384</text>
+  <rect x="130" y="272" width="180" height="22" rx="2" fill="#0969da" fill-opacity="0.25" stroke="#0969da"/>
+  <text x="482" y="287" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">529,5 KiB</text>
+  <rect x="670" y="272" width="163" height="22" rx="2" fill="#57606a" fill-opacity="0.2" stroke="#57606a"/>
+  <text x="839" y="287" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">1,626 s</text>
+  <text x="120" y="325" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#1f2328" text-anchor="end">256×256</text>
+  <rect x="130" y="310" width="175" height="22" rx="2" fill="#0969da" fill-opacity="0.25" stroke="#0969da"/>
+  <text x="482" y="325" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">514 KiB</text>
+  <rect x="670" y="310" width="183" height="22" rx="2" fill="#57606a" fill-opacity="0.2" stroke="#57606a"/>
+  <text x="859" y="325" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">1,832 s</text>
+  <line x1="304" y1="110" x2="304" y2="344" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="308" y="358" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#9a6700">25% L2 = 512 KiB</text>
+  <text x="32" y="392" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">10 000 tokenów: TTFT 32,786 s → 31,920 s, attention 6,155 s → 5,646 s. Na Xeonie 32/64 najlepsze było 160×448.</text>
+  <text x="32" y="414" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">Dziennik w 8358f0d10aad i 3f733bd20706: „缓存预算只是候选生成规则，不能替代实际 AMX/BRGEMM 测量”.</text>
+</svg>

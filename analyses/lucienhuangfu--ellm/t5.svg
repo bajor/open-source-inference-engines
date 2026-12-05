@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">T5. Natywny kernel GQA8: jeden odczyt K i V dla ośmiu głów Q</title>
+  <desc id="desc">Lewy panel: bez fuzji każda z ośmiu głów Q czyta ten sam wiersz K osobno. Prawy panel: wiersz K jest czytany raz i mnożony z ośmioma głowami. Na dole first token dla 4 000 tokenów po kolejnych poprawkach kernela.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="470" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" font-weight="600">Jeden odczyt wiersza K i V zasila osiem głów Q</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">block_flash_attention_gqa8: 32 głowy Q, 4 głowy KV, head_dim 128</text>
+  <text x="32" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#cf222e" font-weight="600">Bez fuzji: 8 odczytów tego samego wiersza</text>
+  <rect x="40" y="210" width="110" height="34" rx="4" fill="#cf222e" fill-opacity="0.12" stroke="#cf222e"/>
+  <text x="95.0" y="231.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">wiersz K</text>
+  <rect x="300" y="118" width="60" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="330.0" y="133.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q0</text>
+  <line x1="150" y1="227" x2="298" y2="129" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="300" y="144" width="60" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="330.0" y="159.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q1</text>
+  <line x1="150" y1="227" x2="298" y2="155" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="300" y="170" width="60" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="330.0" y="185.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q2</text>
+  <line x1="150" y1="227" x2="298" y2="181" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="300" y="196" width="60" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="330.0" y="211.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q3</text>
+  <line x1="150" y1="227" x2="298" y2="207" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="300" y="222" width="60" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="330.0" y="237.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q4</text>
+  <line x1="150" y1="227" x2="298" y2="233" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="300" y="248" width="60" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="330.0" y="263.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q5</text>
+  <line x1="150" y1="227" x2="298" y2="259" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="300" y="274" width="60" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="330.0" y="289.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q6</text>
+  <line x1="150" y1="227" x2="298" y2="285" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="300" y="300" width="60" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="330.0" y="315.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q7</text>
+  <line x1="150" y1="227" x2="298" y2="311" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="500" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1a7f37" font-weight="600">GQA8: 1 odczyt, 8 FMA</text>
+  <rect x="510" y="210" width="110" height="34" rx="4" fill="#1a7f37" fill-opacity="0.12" stroke="#1a7f37"/>
+  <text x="565.0" y="231.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">wiersz K</text>
+  <line x1="620" y1="227" x2="668" y2="227" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="670" y="116" width="120" height="218" rx="4" fill="#1a7f37" fill-opacity="0.06" stroke="#1a7f37"/>
+  <rect x="680" y="120" width="100" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="730.0" y="135.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q0 (FP32)</text>
+  <rect x="680" y="146" width="100" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="730.0" y="161.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q1 (FP32)</text>
+  <rect x="680" y="172" width="100" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="730.0" y="187.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q2 (FP32)</text>
+  <rect x="680" y="198" width="100" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="730.0" y="213.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q3 (FP32)</text>
+  <rect x="680" y="224" width="100" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="730.0" y="239.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q4 (FP32)</text>
+  <rect x="680" y="250" width="100" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="730.0" y="265.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q5 (FP32)</text>
+  <rect x="680" y="276" width="100" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="730.0" y="291.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q6 (FP32)</text>
+  <rect x="680" y="302" width="100" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="730.0" y="317.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q7 (FP32)</text>
+  <text x="800" y="230" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">Q w FP32</text>
+  <text x="800" y="246" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">raz na wiersz</text>
+  <line x1="32" y1="350" x2="928" y2="350" stroke="#d0d7de" stroke-width="1"/>
+  <text x="32" y="374" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328" font-weight="600">first token, 4 000 tokenów, 48 wątków (dziennik w cd4eddfdc489)</text>
+  <text x="294" y="401" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">przed strojeniem</text>
+  <rect x="302" y="388" width="473" height="18" rx="2" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+  <text x="781" y="401" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">15,624 s</text>
+  <text x="294" y="427" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">Q w rejestrach, akumulacja V blokami</text>
+  <rect x="302" y="414" width="402" height="18" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <text x="710" y="427" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">13,279 s</text>
+  <text x="294" y="453" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">+ wagi softmaxu per głowa</text>
+  <rect x="302" y="440" width="403" height="18" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <text x="711" y="453" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">13,307 s</text>
+</svg>

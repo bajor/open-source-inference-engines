@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">T21. Flagi kompilacji pod procesor docelowy, fat LTO i jeden codegen unit</title>
+  <desc id="desc">Górny panel: w eLLM ścieżki AVX-512 FP16 są wybierane przez cfg(target_feature) w czasie kompilacji. Dolny panel: w ggml dla unpolar ścieżka iloczynu Q8_0 zależy od makr dotprod i i8mm, a MUL_MAT z co najmniej 32 tokenami idzie do Accelerate.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="430" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" font-weight="600">O kernelu decyduje kompilator, więc flagi decydują o szybkości</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">eLLM: target-cpu=native, lto = "fat", codegen-units = 1, panic = "abort"</text>
+  <text x="32" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328" font-weight="600">eLLM</text>
+  <rect x="32" y="116" width="310" height="40" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="187.0" y="140.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">#[cfg(target_feature = "avx512fp16")]</text>
+  <line x1="342" y1="136" x2="380" y2="136" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="382" y="116" width="180" height="40" rx="4" fill="#1a7f37" fill-opacity="0.12" stroke="#1a7f37"/>
+  <text x="472.0" y="140.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">target-cpu=native</text>
+  <line x1="562" y1="136" x2="600" y2="136" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="602" y="116" width="150" height="40" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="677.0" y="140.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">kernel AVX-512</text>
+  <text x="770" y="132" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#cf222e">bez flagi:</text>
+  <text x="770" y="150" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#cf222e">wersja skalarna</text>
+  <line x1="32" y1="178" x2="928" y2="178" stroke="#d0d7de" stroke-width="1"/>
+  <text x="32" y="204" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328" font-weight="600">unpolar: llama.cpp b12110, ggml-cpu na iOS</text>
+  <rect x="32" y="218" width="200" height="46" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="132.0" y="238.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">MUL_MAT, ≥ 32 tokenów</text>
+  <text x="132.0" y="254.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">prefill w ubatch 64/128</text>
+  <line x1="232" y1="241" x2="280" y2="241" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="282" y="218" width="300" height="46" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="432.0" y="245.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">ggml-blas: Q8_0 → FP32, cblas_sgemm</text>
+  <rect x="32" y="284" width="200" height="46" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="132.0" y="304.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">MUL_MAT, &lt; 32 tokenów</text>
+  <text x="132.0" y="320.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">reszta, LM head</text>
+  <line x1="232" y1="307" x2="280" y2="307" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="282" y="284" width="300" height="46" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="432.0" y="311.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">ggml_vec_dot_q8_0_q8_0</text>
+  <line x1="582" y1="297" x2="630" y2="282" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="582" y1="317" x2="630" y2="332" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="632" y="262" width="296" height="38" rx="4" fill="#1a7f37" fill-opacity="0.1" stroke="#1a7f37"/>
+  <text x="780.0" y="285.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">__ARM_FEATURE_DOTPROD: vdotq_s32</text>
+  <rect x="632" y="314" width="296" height="38" rx="4" fill="#cf222e" fill-opacity="0.1" stroke="#cf222e"/>
+  <text x="780.0" y="337.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">bez makra: emulacja przez vmull_s8</text>
+  <text x="32" y="372" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">build-xcframework.sh: -DGGML_NATIVE=OFF, bez GGML_CPU_ARM_ARCH → cechy z domyślnego CPU kompilatora.</text>
+  <text x="32" y="396" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#9a6700">Do sprawdzenia: makra w buildzie BasalRuntime; poziom ISA musi pasować do najstarszego iPada z M1.</text>
+</svg>

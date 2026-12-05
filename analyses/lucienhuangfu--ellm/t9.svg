@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T9. Prepacking wag do paneli przy budowie grafu</title>
+  <desc id="desc">Oś czasu: transpozycja całego B w każdym run(), transpozycja w konstruktorze, prywatna pula paneli, wagi wczytywane jako N×K, pełny prepack w new() i zwalnianie oryginału. Na dole układ paneli: panele K, panele N, blok kc razy 32.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" font-weight="600">Pakowanie wag przeszło z każdego wywołania do konstruktora</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">Sześć kroków od września 2025 do czerwca 2026; run() liczy już tylko adres panelu</text>
+  <text x="32" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">2025-09</text>
+  <rect x="32" y="112" width="136" height="54" rx="4" fill="#cf222e" fill-opacity="0.12" stroke="#cf222e"/>
+  <text x="100.0" y="136.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">transpozycja B</text>
+  <text x="100.0" y="152.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">w każdym run()</text>
+  <text x="32" y="184" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#57606a">f0a7ea3058ac</text>
+  <text x="184" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">2025-09</text>
+  <rect x="184" y="112" width="136" height="54" rx="4" fill="#9a6700" fill-opacity="0.12" stroke="#9a6700"/>
+  <text x="252.0" y="136.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">transpozycja</text>
+  <text x="252.0" y="152.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">w new()</text>
+  <text x="184" y="184" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#57606a">dcec3da753be</text>
+  <line x1="170" y1="139" x2="182" y2="139" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="336" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">2025-11</text>
+  <rect x="336" y="112" width="136" height="54" rx="4" fill="#9a6700" fill-opacity="0.12" stroke="#9a6700"/>
+  <text x="404.0" y="136.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">pula paneli</text>
+  <text x="404.0" y="152.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">na wątek</text>
+  <text x="336" y="184" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#57606a">166b113f1bfa</text>
+  <line x1="322" y1="139" x2="334" y2="139" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="488" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">2026-01</text>
+  <rect x="488" y="112" width="136" height="54" rx="4" fill="#9a6700" fill-opacity="0.12" stroke="#9a6700"/>
+  <text x="556.0" y="136.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">wagi N×K</text>
+  <text x="556.0" y="152.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">bez transpozycji</text>
+  <text x="488" y="184" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#57606a">5059f7ae0299</text>
+  <line x1="474" y1="139" x2="486" y2="139" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="640" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">2026-03</text>
+  <rect x="640" y="112" width="136" height="54" rx="4" fill="#1a7f37" fill-opacity="0.12" stroke="#1a7f37"/>
+  <text x="708.0" y="136.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">prepack w new()</text>
+  <text x="708.0" y="152.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">run() czyta panele</text>
+  <text x="640" y="184" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#57606a">4448ef41d96c</text>
+  <line x1="626" y1="139" x2="638" y2="139" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="792" y="104" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">2026-06</text>
+  <rect x="792" y="112" width="136" height="54" rx="4" fill="#1a7f37" fill-opacity="0.12" stroke="#1a7f37"/>
+  <text x="860.0" y="136.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">zwolnij oryginał</text>
+  <text x="860.0" y="152.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">pakuj równolegle</text>
+  <text x="792" y="184" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#57606a">621782ed1f22</text>
+  <line x1="778" y1="139" x2="790" y2="139" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="32" y1="204" x2="928" y2="204" stroke="#d0d7de" stroke-width="1"/>
+  <text x="32" y="230" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328" font-weight="600">Układ packed_b: [panele K][panele N][kc × 32]</text>
+  <rect x="40" y="246" width="100" height="36" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="90.0" y="268.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">K0, N0</text>
+  <rect x="150" y="246" width="100" height="36" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="200.0" y="268.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">K0, N1</text>
+  <rect x="260" y="246" width="100" height="36" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="310.0" y="268.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">K0, N2</text>
+  <rect x="370" y="246" width="100" height="36" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="420.0" y="268.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">K0, N3</text>
+  <rect x="40" y="290" width="100" height="36" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="90.0" y="312.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">K1, N0</text>
+  <rect x="150" y="290" width="100" height="36" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="200.0" y="312.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">K1, N1</text>
+  <rect x="260" y="290" width="100" height="36" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="310.0" y="312.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">K1, N2</text>
+  <rect x="370" y="290" width="100" height="36" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="420.0" y="312.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">K1, N3</text>
+  <rect x="40" y="334" width="100" height="36" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="90.0" y="356.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">K2, N0</text>
+  <rect x="150" y="334" width="100" height="36" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="200.0" y="356.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">K2, N1</text>
+  <rect x="260" y="334" width="100" height="36" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="310.0" y="356.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">K2, N2</text>
+  <rect x="370" y="334" width="100" height="36" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="420.0" y="356.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">K2, N3</text>
+  <text x="500" y="262" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">panel = kc wierszy × 32 kolumny wyjścia, ciągły w pamięci</text>
+  <text x="500" y="284" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">mikrokernel czyta 32 FP16 (jeden zmm) na krok k</text>
+  <text x="500" y="306" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">packed_panel_ptr(n0, k0) w run(): tylko arytmetyka adresu</text>
+  <text x="500" y="336" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#cf222e">koszt: pakowanie przy każdym starcie procesu,</text>
+  <text x="500" y="356" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#cf222e">do 621782ed1f22 dwie kopie wag naraz</text>
+  <text x="500" y="390" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">budowa grafu 42,216 s → 24,588 s (3f1a4e51374a)</text>
+</svg>

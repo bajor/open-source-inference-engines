@@ -15,7 +15,7 @@ silniki z katalogu dopisują się na końcu swojej kategorii.
 - [x] [Crane](lucasjinreal--crane.md) — `lucasjinreal/Crane` — 2026-12-05, HEAD `5583518`
 - [x] [CTranslate2](opennmt--ctranslate2.md) — `OpenNMT/CTranslate2` — 2026-12-05, HEAD `270f605`
 - [x] [dotLLM](kkokosa--dotllm.md) — `kkokosa/dotLLM` — 2026-12-05, HEAD `90ef5ad`
-- [ ] eLLM — `lucienhuangfu/eLLM`
+- [x] [eLLM](lucienhuangfu--ellm.md) — `lucienhuangfu/eLLM` — 2026-12-05, HEAD `5df8de2`
 - [ ] ExLlamaV2 — `turboderp-org/exllamav2`
 - [ ] ExLlamaV3 — `turboderp-org/exllamav3`
 - [ ] FastLLM — `ztxz16/fastllm`

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">T2. Prefill attention przez BRGEMM z LibTorch na AMX-FP16 ze wspólnym prepackiem K i V</title>
+  <desc id="desc">Przepływ: K i V jednej głowy KV w FP16 są raz pakowane do układu VNNI i współdzielone przez osiem głów Q; dwa wywołania BRGEMM liczą QK i P razy V z akumulacją FP32. Na dole TTFT dla 10 000 tokenów z dziennika: od 45,193 s na kernelu natywnym do 38,309 s.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="470" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" font-weight="600">K i V pakowane raz na głowę KV, osiem głów Q czyta wspólną kopię</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">brgemm_attention.rs: dlsym at::native::cpublas::brgemm z libtorch_cpu.so, AMX-FP16</text>
+  <rect x="32" y="96" width="130" height="50" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="97.0" y="118.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">K, V FP16</text>
+  <text x="97.0" y="134.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">1 głowa KV</text>
+  <line x1="162" y1="121" x2="200" y2="121" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="202" y="96" width="170" height="50" rx="4" fill="#1a7f37" fill-opacity="0.12" stroke="#1a7f37"/>
+  <text x="287.0" y="118.5" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">pack raz (VNNI)</text>
+  <text x="287.0" y="134.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">OnceLock, wspólne</text>
+  <rect x="410" y="96" width="54" height="22" rx="4" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/>
+  <text x="437.0" y="111.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q0</text>
+  <rect x="472" y="96" width="54" height="22" rx="4" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/>
+  <text x="499.0" y="111.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q1</text>
+  <rect x="534" y="96" width="54" height="22" rx="4" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/>
+  <text x="561.0" y="111.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q2</text>
+  <rect x="596" y="96" width="54" height="22" rx="4" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/>
+  <text x="623.0" y="111.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q3</text>
+  <rect x="658" y="96" width="54" height="22" rx="4" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/>
+  <text x="685.0" y="111.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q4</text>
+  <rect x="720" y="96" width="54" height="22" rx="4" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/>
+  <text x="747.0" y="111.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q5</text>
+  <rect x="782" y="96" width="54" height="22" rx="4" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/>
+  <text x="809.0" y="111.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q6</text>
+  <rect x="844" y="96" width="54" height="22" rx="4" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/>
+  <text x="871.0" y="111.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">Q7</text>
+  <line x1="372" y1="121" x2="408" y2="121" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="658" y="136" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">8 głów Q grupy GQA czyta tę samą kopię</text>
+  <rect x="32" y="166" width="160" height="50" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="112.0" y="188.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">BRGEMM 1: Q × K</text>
+  <text x="112.0" y="204.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">wynik FP32</text>
+  <rect x="214" y="166" width="160" height="50" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="294.0" y="188.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">online softmax</text>
+  <text x="294.0" y="204.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">max, mianownik FP32</text>
+  <line x1="192" y1="191" x2="212" y2="191" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="396" y="166" width="160" height="50" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="476.0" y="188.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">P w FP16</text>
+  <text x="476.0" y="204.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">zera poza causal</text>
+  <line x1="374" y1="191" x2="394" y2="191" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="578" y="166" width="160" height="50" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="658.0" y="188.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">BRGEMM 2: P × V</text>
+  <text x="658.0" y="204.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">akumulator FP32</text>
+  <line x1="556" y1="191" x2="576" y2="191" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="760" y="166" width="160" height="50" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="840.0" y="188.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">wyjście FP16</text>
+  <text x="840.0" y="204.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="middle">÷ mianownik</text>
+  <line x1="738" y1="191" x2="758" y2="191" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="32" y1="236" x2="928" y2="236" stroke="#d0d7de" stroke-width="1"/>
+  <text x="32" y="262" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328" font-weight="600">TTFT dla 10 000 tokenów (batch 1, 48 wątków, maszyna 24/48), dziennik w a747be6832e2</text>
+  <text x="274" y="291" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">natywny kernel eLLM</text>
+  <rect x="282" y="278" width="550" height="20" rx="2" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+  <text x="838" y="291" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">45,193 s</text>
+  <text x="274" y="319" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">BRGEMM, pierwsza wersja</text>
+  <rect x="282" y="306" width="498" height="20" rx="2" fill="#9a6700" fill-opacity="0.25" stroke="#9a6700"/>
+  <text x="786" y="319" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">40,909 s</text>
+  <text x="274" y="347" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">pełny prepack per głowa Q</text>
+  <rect x="282" y="334" width="480" height="20" rx="2" fill="#9a6700" fill-opacity="0.25" stroke="#9a6700"/>
+  <text x="768" y="347" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">39,400 s</text>
+  <text x="274" y="375" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">wspólny prepack GQA8</text>
+  <rect x="282" y="362" width="466" height="20" rx="2" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+  <text x="754" y="375" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">38,309 s (−15,2%)</text>
+  <text x="274" y="403" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">SGLang na tej maszynie</text>
+  <rect x="282" y="390" width="458" height="20" rx="2" fill="#0969da" fill-opacity="0.25" stroke="#0969da"/>
+  <text x="746" y="403" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328">37,600 s</text>
+  <text x="32" y="434" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">Koszt wspólnej kopii: RSS +824 MiB przy 10 000 tokenów. Tylko x86 z AMX-FP16 i zainstalowanym PyTorchem.</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">T14. Top-k routera: bitonic sort w rejestrach, kopiec i softmax tylko po wybranych ekspertach</title>
+  <desc id="desc">128 logitów routera dzielonych na 4 kawałki po 32; każdy kawałek sortowany bitonic sortem w rejestrze zmm, pierwsze 8 trafia do kopca o rozmiarze 8. Softmax liczony tylko po 8 wybranych, bo pełny mianownik się skraca.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="380" rx="12" fill="#ffffff"/>
+  <text x="32" y="44" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328" font-weight="600">128 logitów → 4 bitonic sorty po 32 → kopiec 8 → softmax po 8</text>
+  <text x="32" y="68" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">get_topk w experts_topk_softmax_norm.rs; softmax tylko po wybranych od 763d1b02de76</text>
+  <rect x="32" y="104" width="130" height="36" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="97.0" y="126.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">logity 0–31</text>
+  <line x1="97" y1="140" x2="97" y2="166" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="32" y="168" width="130" height="36" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="97.0" y="190.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">bitonic 32 (zmm)</text>
+  <line x1="97" y1="204" x2="360" y2="236" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="182" y="104" width="130" height="36" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="247.0" y="126.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">logity 32–63</text>
+  <line x1="247" y1="140" x2="247" y2="166" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="182" y="168" width="130" height="36" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="247.0" y="190.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">bitonic 32 (zmm)</text>
+  <line x1="247" y1="204" x2="360" y2="236" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="332" y="104" width="130" height="36" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="397.0" y="126.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">logity 64–95</text>
+  <line x1="397" y1="140" x2="397" y2="166" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="332" y="168" width="130" height="36" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="397.0" y="190.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">bitonic 32 (zmm)</text>
+  <line x1="397" y1="204" x2="360" y2="236" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="482" y="104" width="130" height="36" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="547.0" y="126.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">logity 96–127</text>
+  <line x1="547" y1="140" x2="547" y2="166" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="482" y="168" width="130" height="36" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+  <text x="547.0" y="190.2" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="middle">bitonic 32 (zmm)</text>
+  <line x1="547" y1="204" x2="360" y2="236" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="280" y="238" width="160" height="40" rx="4" fill="#1a7f37" fill-opacity="0.12" stroke="#1a7f37"/>
+  <text x="360.0" y="262.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">kopiec min, 8</text>
+  <line x1="440" y1="258" x2="486" y2="258" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="488" y="238" width="220" height="40" rx="4" fill="#1a7f37" fill-opacity="0.12" stroke="#1a7f37"/>
+  <text x="598.0" y="262.6" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">softmax tylko po 8</text>
+  <text x="660" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#1f2328">exp(x_i) / Σ_top-k exp(x_j)</text>
+  <text x="660" y="138" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">pełny mianownik ze 128 skraca się</text>
+  <text x="660" y="160" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a">przy norm_topk_prob = true</text>
+  <text x="32" y="312" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">exp512 w FP16 (8ab291e31666): wejście obcięte do [−17; 11,088], bo „ln(65504) ~= 11.09”.</text>
+  <text x="32" y="336" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#57606a">Commity nie podają pomiarów; cały router to ok. 0,095 s z 4 000 tokenów.</text>
+</svg>
