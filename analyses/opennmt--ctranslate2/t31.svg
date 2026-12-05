@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 434" width="960" height="434" role="img" aria-labelledby="title desc">
+  <title id="title">T31. Ładowanie modelu do wyrównanych buforów zamiast mmap</title>
+  <desc id="desc">Oś czasu 2018: prototyp z mmap, wprowadzenie wyrównania 64 B i rezygnacja z mmap półtorej godziny później. Pod spodem porównanie z mapowaniem GGUF w llama.cpp.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="434" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Wyrównanie musi być w formacie pliku, inaczej mmap przegrywa z kopią</text>
+    <line x1="60" y1="92" x2="60" y2="224" stroke="#d0d7de" stroke-width="2"/>
+    <circle cx="60" cy="92" r="7" fill="#0969da"/>
+    <text x="80" y="97" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">2018-04-16</text>
+    <text x="230" y="97" font-size="13" fill="#1f2328" text-anchor="start">prototyp: mmap(MAP_PRIVATE | MAP_POPULATE), zmienne to widoki w plik</text>
+    <circle cx="60" cy="136" r="7" fill="#9a6700"/>
+    <text x="80" y="141" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">2018-05-24 12:19</text>
+    <text x="230" y="141" font-size="13" fill="#1f2328" text-anchor="start">„always align storage”: wszystkie bufory wyrównane do 64 B</text>
+    <circle cx="60" cy="180" r="7" fill="#cf222e"/>
+    <text x="80" y="185" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">2018-05-24 13:49</text>
+    <text x="230" y="185" font-size="13" fill="#1f2328" text-anchor="start">„do not use mmap”: ifstream, kopia do wyrównanych buforów</text>
+    <circle cx="60" cy="224" r="7" fill="#1a7f37"/>
+    <text x="80" y="229" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">2019-01-09</text>
+    <text x="230" y="229" font-size="13" fill="#1f2328" text-anchor="start">odczyt wprost do bufora zmiennej, bez tymczasowej kopii</text>
+    <rect x="24" y="268" width="440" height="116" rx="10" fill="#ffffff" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="40" y="294" font-size="16" font-weight="600" fill="#cf222e" text-anchor="start">CTranslate2 dziś</text>
+    <text x="44" y="318" font-size="13" fill="#1f2328" text-anchor="start">cały model w pamięci anonimowej;</text>
+    <text x="44" y="336" font-size="13" fill="#1f2328" text-anchor="start">przekształcenia przy ładowaniu (typ, pakowanie,</text>
+    <text x="44" y="354" font-size="13" fill="#1f2328" text-anchor="start">GPU) i tak tworzą nowe bufory</text>
+    <rect x="488" y="268" width="448" height="116" rx="10" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="504" y="294" font-size="16" font-weight="600" fill="#1a7f37" text-anchor="start">llama.cpp (GGUF)</text>
+    <text x="508" y="318" font-size="13" fill="#1f2328" text-anchor="start">sekcja danych wyrównana do 32 B w formacie;</text>
+    <text x="508" y="336" font-size="13" fill="#1f2328" text-anchor="start">mmap odrzucany przy niewyrównanym offsecie;</text>
+    <text x="508" y="354" font-size="13" fill="#1f2328" text-anchor="start">unpolar: zmapowane wagi = 1,0 MB w ledgerze iOS</text>
+    <text x="32" y="414" font-size="13" fill="#57606a" text-anchor="start">Interpretacja: format bez paddingu nie pozwalał na wyrównane widoki w mapowanie, a MAP_POPULATE i tak czytał cały plik.</text>
+  </g>
+</svg>

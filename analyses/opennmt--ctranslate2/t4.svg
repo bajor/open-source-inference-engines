@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T4. Pakowanie wag MKL przy ładowaniu</title>
+  <desc id="desc">Lewy panel: MKL pakuje stałe wagi przy każdym GEMM. Prawy panel: wagi pakowane raz przy ładowaniu. Wykres z PR #2055 pokazuje zysk dla int8 i int16 oraz wolniejszy float32.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Wagi pakowane raz przy ładowaniu, nie w każdym GEMM</text>
+    <rect x="24" y="64" width="440" height="210" rx="10" fill="#ffffff" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="40" y="90" font-size="16" font-weight="600" fill="#cf222e" text-anchor="start">Bez pakowania: przy każdym wywołaniu</text>
+    <rect x="48" y="104" width="170" height="50" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="133.0" y="124.9" font-size="14" fill="#1f2328" text-anchor="middle">pack(B) do bufora</text>
+    <text x="133.0" y="142.9" font-size="14" fill="#1f2328" text-anchor="middle">mikrokernela</text>
+    <rect x="260" y="104" width="170" height="50" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="345.0" y="133.9" font-size="14" fill="#1f2328" text-anchor="middle">compute(A, B)</text>
+    <line x1="218" y1="129" x2="258" y2="129" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+    <text x="48" y="190" font-size="13" fill="#cf222e" text-anchor="start">× każdy token, każda warstwa</text>
+    <text x="48" y="220" font-size="13" fill="#57606a" text-anchor="start">Wagi B są stałe, a MKL pakuje je</text>
+    <text x="48" y="238" font-size="13" fill="#57606a" text-anchor="start">od nowa przy każdym GEMM.</text>
+    <rect x="488" y="64" width="448" height="210" rx="10" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="504" y="90" font-size="16" font-weight="600" fill="#1a7f37" text-anchor="start">Z pakowaniem (#182, domyślne od #2055)</text>
+    <rect x="512" y="104" width="190" height="50" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="607.0" y="124.9" font-size="14" fill="#1f2328" text-anchor="middle">ładowanie: cblas_*_pack</text>
+    <text x="607.0" y="142.9" font-size="14" fill="#1f2328" text-anchor="middle">→ &lt;name&gt;_packed</text>
+    <rect x="730" y="104" width="182" height="50" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="821.0" y="124.9" font-size="14" fill="#1f2328" text-anchor="middle">cblas_*_compute</text>
+    <text x="821.0" y="142.9" font-size="14" fill="#1f2328" text-anchor="middle">(CblasPacked)</text>
+    <line x1="702" y1="129" x2="728" y2="129" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <text x="512" y="190" font-size="13" fill="#1a7f37" text-anchor="start">raz przy ładowaniu</text>
+    <text x="512" y="220" font-size="13" fill="#57606a" text-anchor="start">Warstwa projection (vmap, Gather)</text>
+    <text x="512" y="238" font-size="13" fill="#57606a" text-anchor="start">zostaje niepakowana.</text>
+    <text x="24" y="312" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">PR #2055, czas całego testu w sekundach (procesor i model niepodane):</text>
+    <text x="214" y="342.0" font-size="13" fill="#1f2328" text-anchor="end">int8 bez pakowania</text>
+    <rect x="224" y="328" width="225" height="20" rx="3" fill="#57606a"/>
+    <text x="457" y="342.0" font-size="13" fill="#1f2328" text-anchor="start">343.76 s</text>
+    <text x="214" y="372.0" font-size="13" fill="#1f2328" text-anchor="end">int8 z pakowaniem</text>
+    <rect x="224" y="358" width="176" height="20" rx="3" fill="#1a7f37"/>
+    <text x="408" y="372.0" font-size="13" fill="#1f2328" text-anchor="start">269.63 s (+22%)</text>
+    <text x="214" y="402.0" font-size="13" fill="#1f2328" text-anchor="end">int16 bez pakowania</text>
+    <rect x="224" y="388" width="388" height="20" rx="3" fill="#57606a"/>
+    <text x="620" y="402.0" font-size="13" fill="#1f2328" text-anchor="start">593.07 s</text>
+    <text x="214" y="432.0" font-size="13" fill="#1f2328" text-anchor="end">int16 z pakowaniem</text>
+    <rect x="224" y="418" width="294" height="20" rx="3" fill="#1a7f37"/>
+    <text x="526" y="432.0" font-size="13" fill="#1f2328" text-anchor="start">450.00 s (+24%)</text>
+    <text x="214" y="462.0" font-size="13" fill="#1f2328" text-anchor="end">float32 bez pakowania</text>
+    <rect x="224" y="448" width="490" height="20" rx="3" fill="#57606a"/>
+    <text x="722" y="462.0" font-size="13" fill="#1f2328" text-anchor="start">748.80 s</text>
+    <text x="214" y="492.0" font-size="13" fill="#1f2328" text-anchor="end">float32 z pakowaniem</text>
+    <rect x="224" y="478" width="520" height="20" rx="3" fill="#cf222e"/>
+    <text x="752" y="492.0" font-size="13" fill="#1f2328" text-anchor="start">795.13 s („-6% (noise)”)</text>
+  </g>
+</svg>

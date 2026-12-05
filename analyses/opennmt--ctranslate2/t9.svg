@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 510" width="960" height="510" role="img" aria-labelledby="title desc">
+  <title id="title">T9. Typy obliczeń FP16, BF16, INT16 i INT8 z FP16 oraz wybór auto</title>
+  <desc id="desc">Dwa wykresy z dokumentacji CTranslate2: przepustowość i pamięć GPU dla czterech typów obliczeń na A10G oraz rozmiar modelu na dysku dla pięciu typów. Pod spodem reguły wyboru auto i fallbacków.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="510" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Typ wybierany przy ładowaniu: FP16 najszybszy, INT8 najmniejszy</text>
+    <text x="32" y="84" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">README w HEAD (CTranslate2 3.6.0, A10G), OpenNMT-py WMT14, tokeny/s:</text>
+    <text x="222" y="115.4" font-size="13" fill="#1f2328" text-anchor="end">float32</text>
+    <rect x="232" y="100" width="314" height="22" rx="3" fill="#57606a"/>
+    <text x="554" y="115.4" font-size="13" fill="#1f2328" text-anchor="start">6634.7 tok/s, 1261MB</text>
+    <text x="222" y="149.4" font-size="13" fill="#1f2328" text-anchor="end">int8</text>
+    <rect x="232" y="134" width="405" height="22" rx="3" fill="#0969da"/>
+    <text x="645" y="149.4" font-size="13" fill="#1f2328" text-anchor="start">8567.2 tok/s, 1005MB</text>
+    <text x="222" y="183.4" font-size="13" fill="#1f2328" text-anchor="end">float16</text>
+    <rect x="232" y="168" width="520" height="22" rx="3" fill="#1a7f37"/>
+    <text x="760" y="183.4" font-size="13" fill="#1f2328" text-anchor="start">10990.7 tok/s, 941MB</text>
+    <text x="222" y="217.4" font-size="13" fill="#1f2328" text-anchor="end">int8 + float16</text>
+    <rect x="232" y="202" width="413" height="22" rx="3" fill="#9a6700"/>
+    <text x="653" y="217.4" font-size="13" fill="#1f2328" text-anchor="start">8725.4 tok/s, 813MB</text>
+    <text x="32" y="268" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Rozmiar modelu Transformer base, słownik 32k (docs/quantization.md):</text>
+    <text x="222" y="296.6" font-size="13" fill="#1f2328" text-anchor="end">float32</text>
+    <rect x="232" y="284" width="520" height="18" rx="3" fill="#57606a"/>
+    <text x="760" y="296.6" font-size="13" fill="#1f2328" text-anchor="start">364MB</text>
+    <text x="222" y="324.6" font-size="13" fill="#1f2328" text-anchor="end">int16</text>
+    <rect x="232" y="312" width="267" height="18" rx="3" fill="#0969da"/>
+    <text x="507" y="324.6" font-size="13" fill="#1f2328" text-anchor="start">187MB</text>
+    <text x="222" y="352.6" font-size="13" fill="#1f2328" text-anchor="end">float16</text>
+    <rect x="232" y="340" width="260" height="18" rx="3" fill="#1a7f37"/>
+    <text x="500" y="352.6" font-size="13" fill="#1f2328" text-anchor="start">182MB</text>
+    <text x="222" y="380.6" font-size="13" fill="#1f2328" text-anchor="end">int8</text>
+    <rect x="232" y="368" width="143" height="18" rx="3" fill="#0969da"/>
+    <text x="383" y="380.6" font-size="13" fill="#1f2328" text-anchor="start">100MB</text>
+    <text x="222" y="408.6" font-size="13" fill="#1f2328" text-anchor="end">int8_float16</text>
+    <rect x="232" y="396" width="136" height="18" rx="3" fill="#9a6700"/>
+    <text x="376" y="408.6" font-size="13" fill="#1f2328" text-anchor="start">95MB</text>
+    <text x="32" y="444" font-size="13" fill="#1f2328" text-anchor="start">auto (#425): CUDA → int8_float16 od #514, CPU → int8_float32, MPS → float16 („not faster than FP16 for [...] batch-1”).</text>
+    <text x="32" y="462" font-size="13" fill="#1f2328" text-anchor="start">Drabina fallbacków przy ładowaniu: INT16 → INT8 na CPU (#213), INT16 → FP16 na GPU (#240); BF16 tylko od Ampere (#1316).</text>
+    <text x="32" y="490" font-size="13" fill="#9a6700" text-anchor="start">Na A10G int8_float16 jest wolniejszy od float16, a mimo to auto na CUDA go wybiera; zysk jest pamięciowy.</text>
+  </g>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">T30. Rozmiar binariów i zależności</title>
+  <desc id="desc">Pary pasków pokazują rozmiar kół i biblioteki przed i po statycznym linkowaniu oneDNN, stripowaniu i usunięciu bibliotek DLL. Pod spodem pozostałe zmiany zależności.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="440" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Mniej i mniejsze zależności: koła 2–4 razy mniejsze</text>
+    <text x="32" y="84" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">Rozmiary z CHANGELOG i PR-ów (przed → po):</text>
+    <text x="282" y="112.6" font-size="13" fill="#1f2328" text-anchor="end">koło Linux (#651)</text>
+    <rect x="292" y="100" width="333" height="18" rx="3" fill="#57606a"/>
+    <text x="633" y="112.6" font-size="13" fill="#1f2328" text-anchor="start">43MB</text>
+    <text x="282" y="140.6" font-size="13" fill="#1f2328" text-anchor="end">koło Linux, statyczny oneDNN</text>
+    <rect x="292" y="128" width="132" height="18" rx="3" fill="#1a7f37"/>
+    <text x="432" y="140.6" font-size="13" fill="#1f2328" text-anchor="start">17MB</text>
+    <text x="282" y="168.6" font-size="13" fill="#1f2328" text-anchor="end">koło Windows (#651)</text>
+    <rect x="292" y="156" width="317" height="18" rx="3" fill="#57606a"/>
+    <text x="617" y="168.6" font-size="13" fill="#1f2328" text-anchor="start">41MB</text>
+    <text x="282" y="196.6" font-size="13" fill="#1f2328" text-anchor="end">koło Windows, statyczny oneDNN</text>
+    <rect x="292" y="184" width="85" height="18" rx="3" fill="#1a7f37"/>
+    <text x="385" y="196.6" font-size="13" fill="#1f2328" text-anchor="start">11MB</text>
+    <text x="282" y="224.6" font-size="13" fill="#1f2328" text-anchor="end">_ext.so (#2162)</text>
+    <rect x="292" y="212" width="520" height="18" rx="3" fill="#57606a"/>
+    <text x="820" y="224.6" font-size="13" fill="#1f2328" text-anchor="start">67.2 MB</text>
+    <text x="282" y="252.6" font-size="13" fill="#1f2328" text-anchor="end">_ext.so po strip</text>
+    <rect x="292" y="240" width="14" height="18" rx="3" fill="#1a7f37"/>
+    <text x="314" y="252.6" font-size="13" fill="#1f2328" text-anchor="start">1.8 MB</text>
+    <text x="282" y="280.6" font-size="13" fill="#1f2328" text-anchor="end">koło ROCm Windows (#1989)</text>
+    <rect x="292" y="268" width="449" height="18" rx="3" fill="#57606a"/>
+    <text x="749" y="280.6" font-size="13" fill="#1f2328" text-anchor="start">58MB</text>
+    <text x="282" y="308.6" font-size="13" fill="#1f2328" text-anchor="end">bez 2 DLL</text>
+    <rect x="292" y="296" width="93" height="18" rx="3" fill="#1a7f37"/>
+    <text x="393" y="308.6" font-size="13" fill="#1f2328" text-anchor="start">12MB</text>
+    <text x="32" y="352" font-size="13" fill="#1f2328" text-anchor="start">Usunięcie TensorRT (#303, CHANGELOG v1.15.0): obraz Docker GPU −600MB, „memory usage on the GPU and the system by up 1GB”.</text>
+    <text x="32" y="370" font-size="13" fill="#1f2328" text-anchor="start">cuDNN tylko do softmaxu (#175): „This saves memory on disk and during runtime.”</text>
+    <text x="32" y="388" font-size="13" fill="#1f2328" text-anchor="start">Biblioteki CUDA ładowane przy pierwszym wywołaniu stubu (#467); MKL statycznie, linker wycina nieużywane obiekty (#20).</text>
+    <text x="32" y="406" font-size="13" fill="#1f2328" text-anchor="start">FlashAttention usunięty z kół w v4.4.0; v4.2.0 i v4.3.0 nie weszły na PyPI przez limity rozmiaru.</text>
+  </g>
+</svg>

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" width="960" height="410" role="img" aria-labelledby="title desc">
+  <title id="title">T15. Usuwanie paddingu i batchowanie po długości</title>
+  <desc id="desc">Lewy panel: batch czterech zdań o długościach 8, 5, 3 i 2 dopełniony do 8 pozycji. Prawy panel: te same 18 tokenów po spłaszczeniu bez paddingu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="410" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Warstwy liniowe liczą tylko prawdziwe tokeny</text>
+    <rect x="24" y="64" width="440" height="270" rx="10" fill="#ffffff" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="40" y="90" font-size="16" font-weight="600" fill="#cf222e" text-anchor="start">Batch z paddingiem: 4 × 8 pozycji</text>
+    <rect x="48" y="104" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="94" y="104" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="140" y="104" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="186" y="104" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="232" y="104" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="278" y="104" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="324" y="104" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="370" y="104" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="48" y="144" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="94" y="144" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="140" y="144" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="186" y="144" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="232" y="144" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="278" y="144" width="40" height="32" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="324" y="144" width="40" height="32" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="370" y="144" width="40" height="32" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="48" y="184" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="94" y="184" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="140" y="184" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="186" y="184" width="40" height="32" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="232" y="184" width="40" height="32" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="278" y="184" width="40" height="32" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="324" y="184" width="40" height="32" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="370" y="184" width="40" height="32" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="48" y="224" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="94" y="224" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="140" y="224" width="40" height="32" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="186" y="224" width="40" height="32" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="232" y="224" width="40" height="32" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="278" y="224" width="40" height="32" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="324" y="224" width="40" height="32" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="370" y="224" width="40" height="32" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="48" y="286" font-size="13" fill="#cf222e" text-anchor="start">32 wiersze przez warstwy liniowe, 14 z nich to padding</text>
+    <rect x="488" y="64" width="448" height="270" rx="10" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="504" y="90" font-size="16" font-weight="600" fill="#1a7f37" text-anchor="start">Padder (#251): spłaszczenie bez paddingu</text>
+    <rect x="512" y="104" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="558" y="104" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="604" y="104" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="650" y="104" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="696" y="104" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="742" y="104" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="788" y="104" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="834" y="104" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="512" y="144" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="558" y="144" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="604" y="144" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="650" y="144" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="696" y="144" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="742" y="144" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="788" y="144" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="834" y="144" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="512" y="184" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="558" y="184" width="40" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="512" y="240" font-size="13" fill="#57606a" text-anchor="start">18 wierszy przez warstwy liniowe;</text>
+    <text x="512" y="258" font-size="13" fill="#57606a" text-anchor="start">padding wraca tylko na czas attention</text>
+    <text x="512" y="286" font-size="13" fill="#9a6700" text-anchor="start">FP16 na GPU: wyłączone w #258 (brak zysku)</text>
+    <text x="32" y="370" font-size="13" fill="#1f2328" text-anchor="start">Sortowanie po długości i max_batch_size (#96), batch w tokenach (#171), czytanie 16 batchy naprzód (#482),</text>
+    <text x="32" y="388" font-size="13" fill="#1f2328" text-anchor="start">usuwanie skończonych zdań z batcha i cache w trakcie dekodowania, wrapper buforujący równoległe żądania (#486).</text>
+  </g>
+</svg>

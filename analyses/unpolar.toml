@@ -81,3 +81,31 @@ technique = "T9. KV cache warstw attention z zapasem 256 pozycji i kwantyzacją 
 fit = "partial"
 reason = "KV w 6 warstwach attention to 12,6 MB budżetu iOS; 8 bitów na wartość dałoby ok. 5,5 MB marginesu przy 11,1 MB. Wariant Crane dekwantyzuje cały cache co krok, więc port to natywny typ q8_0 dla K i V w llama.cpp z pomiarem dryfu wobec 0,01."
 commits = ["3670c2a5578b6ca74348689c4337169a802aa6f4", "1863cbe61f9c342d75a7b5a094dc6eed5184bfb1"]
+
+[[optimization]]
+engine = "OpenNMT/CTranslate2"
+technique = "T8. Trwała pula wątków i równoległe pętle z progiem ziarna"
+fit = "high"
+reason = "W buildzie iOS bez OpenMP llama.cpp b12110 bez llama_attach_threadpool tworzy 3 wątki przy każdym splicie CPU grafu, a backend BLAS uruchamia std::async przy każdym mul_mat. Trwała pula w BasalRuntime usuwa ten koszt bez zmiany odczytów i pamięci; zysk trzeba zmierzyć."
+commits = ["4bdab791f239124b64bcd3943ca23e0d0918533a", "4a9ed43ddf315ff0a31965d4b8a7a39cb360f0c3", "78d8fa71c63f563fcf5cfcc12d7774b6b215e722", "fc51aedec2468b2d09265249fd468865d278bcd1"]
+
+[[optimization]]
+engine = "OpenNMT/CTranslate2"
+technique = "T17. Cache stanu dla statycznego prefiksu promptu"
+fit = "partial"
+reason = "Każdy element zaczyna się tymi samymi 37 tokenami, a stan po nich policzony raz zdjąłby je z prefillu. Trzecia sekwencja to ok. 20 MB stanu rekurencyjnego: mieści się na Macu (330,6 z 730 MB), nie na iOS przy marginesie 11,1 MB."
+commits = ["5818e7af26b2108f0a022051a89e2b45a5ad1d14", "78b1e1770fd3c28dbd125bbe586d90ae45e611b8", "aa5dc02575b3dcdda14cda7522d2ba7e8c0a21f1"]
+
+[[optimization]]
+engine = "OpenNMT/CTranslate2"
+technique = "T29. Rekurencja GatedDeltaNet na CPU z aktualizacją stanu i odczytem w jednej pętli"
+fit = "partial"
+reason = "Dotyczy prefillu 18 z 24 warstw qwen35: ggml b12110 przechodzi po stanie GDN cztery razy na token, a fuzja wiersz po wierszu daje identyczne wyniki bez nowej pamięci. CTranslate2 łączy aktualizację z odczytem, ale zysku nikt nie zmierzył."
+commits = ["61519bfd0713d855e5635f6711707b3c943c4bf8"]
+
+[[optimization]]
+engine = "OpenNMT/CTranslate2"
+technique = "T32. Słownik z jedną kopią tekstu tokenu"
+fit = "partial"
+reason = "llama.cpp b12110 trzyma tekst tokenu w kluczach token_to_id i drugi raz w id_to_token, a słownik to 14,7 MB budżetu iOS. Jedna kopia tekstu, jak w CTranslate2, da szacunkowo ok. 1 MB marginesu bez zmiany tokenizacji; trzeba to zmierzyć."
+commits = ["aad4576dc6cbbb4d1fe8a555ae44506aab00313b"]

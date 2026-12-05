@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">T25. Padding wymiarów pod Tensor Cores</title>
+  <desc id="desc">Górny rząd: wiersze słownika Whispera dopełnione siedmioma wierszami do wielokrotności 16. Oś czasu: pięć decyzji o paddingu od 2020 do 2026 z ich powodami.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="430" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Padding pod Tensor Cores: dwa razy dla szybkości, raz dla poprawności</text>
+    <text x="32" y="84" font-size="13" fill="#1f2328" text-anchor="start">cuBLAS używa Tensor Cores tylko dla wymiarów podzielnych przez 8 (FP16) albo 16 (INT8).</text>
+    <text x="32" y="102" font-size="13" fill="#1f2328" text-anchor="start">Słownik Whispera ma 51865 tokenów, więc warstwa wyjściowa dostaje dodatkowe wiersze z biasem −1e10.</text>
+    <rect x="32" y="128" width="34" height="30" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="72" y="128" width="34" height="30" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="112" y="128" width="34" height="30" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="152" y="128" width="34" height="30" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="192" y="128" width="34" height="30" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="232" y="128" width="34" height="30" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="272" y="128" width="34" height="30" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="312" y="128" width="34" height="30" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="352" y="128" width="34" height="30" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="392" y="128" width="34" height="30" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="432" y="128" width="34" height="30" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="472" y="128" width="34" height="30" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="520" y="148" font-size="13" fill="#1f2328" text-anchor="start">… 51865 wierszy</text>
+    <rect x="660" y="128" width="32" height="30" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <rect x="698" y="128" width="32" height="30" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <rect x="736" y="128" width="32" height="30" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <rect x="774" y="128" width="32" height="30" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <rect x="812" y="128" width="32" height="30" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <rect x="850" y="128" width="32" height="30" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <rect x="888" y="128" width="32" height="30" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="660" y="178" font-size="13" fill="#9a6700" text-anchor="start">+7 → 51872 (×16), bias −1e10</text>
+    <line x1="60" y1="222" x2="60" y2="406" stroke="#d0d7de" stroke-width="2"/>
+    <circle cx="60" cy="222" r="7" fill="#1a7f37"/>
+    <text x="80" y="227" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">2020-07 #237</text>
+    <text x="210" y="227" font-size="13" fill="#1f2328" text-anchor="start">FP16: ×8 długość i słownik</text>
+    <text x="470" y="227" font-size="13" fill="#1a7f37" text-anchor="start">włączone</text>
+    <circle cx="60" cy="268" r="7" fill="#9a6700"/>
+    <text x="80" y="273" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">2020-11 #320</text>
+    <text x="210" y="273" font-size="13" fill="#1f2328" text-anchor="start">INT8: ×16</text>
+    <text x="470" y="273" font-size="13" fill="#9a6700" text-anchor="start">błąd warunku: nigdy nie działało</text>
+    <circle cx="60" cy="314" r="7" fill="#cf222e"/>
+    <text x="80" y="319" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">2020-11 #332</text>
+    <text x="210" y="319" font-size="13" fill="#1f2328" text-anchor="start">INT8: naprawa i wyłączenie</text>
+    <text x="470" y="319" font-size="13" fill="#cf222e" text-anchor="start">„padding to a multiple of 16 does not help”</text>
+    <circle cx="60" cy="360" r="7" fill="#cf222e"/>
+    <text x="80" y="365" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">2025-12 #1937</text>
+    <text x="210" y="365" font-size="13" fill="#1f2328" text-anchor="start">INT8 wyłączony na sm120</text>
+    <text x="470" y="365" font-size="13" fill="#cf222e" text-anchor="start">CUBLAS_STATUS_NOT_SUPPORTED przy n % 4 ≠ 0</text>
+    <circle cx="60" cy="406" r="7" fill="#1a7f37"/>
+    <text x="80" y="411" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">2026-01 #1982</text>
+    <text x="210" y="411" font-size="13" fill="#1f2328" text-anchor="start">INT8: ×16 znowu włączone</text>
+    <text x="470" y="411" font-size="13" fill="#1a7f37" text-anchor="start">dla poprawności; Turing: „no change in performance”</text>
+  </g>
+</svg>

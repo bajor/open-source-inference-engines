@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 530" width="960" height="530" role="img" aria-labelledby="title desc">
+  <title id="title">T1. Kwantyzacja INT8 wag per wiersz z kwantyzacją aktywacji w locie</title>
+  <desc id="desc">Konwerter liczy skalę INT8 dla każdego wiersza wag, a runtime kwantyzuje każdy wiersz aktywacji, mnoży INT8 i dzieli wynik przez iloczyn skal. Wykres z PR #292 pokazuje, że dopiero jednokernelowa kwantyzacja aktywacji dała zysk nad FP32.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="530" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Jedna skala na wiersz wag i na wiersz aktywacji</text>
+    <rect x="24" y="64" width="440" height="300" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="90" font-size="16" font-weight="600" fill="#1f2328" text-anchor="start">Konwersja (offline)</text>
+    <rect x="48" y="104" width="180" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="138.0" y="127.9" font-size="14" fill="#1f2328" text-anchor="middle">Wagi FP32</text>
+    <text x="138.0" y="145.9" font-size="14" fill="#1f2328" text-anchor="middle">W [N × K]</text>
+    <rect x="260" y="104" width="180" height="56" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="350.0" y="127.9" font-size="14" fill="#1f2328" text-anchor="middle">skala wiersza j</text>
+    <text x="350.0" y="145.9" font-size="14" fill="#1f2328" text-anchor="middle">127 / amax(|W[j]|)</text>
+    <line x1="228" y1="132" x2="258" y2="132" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="120" y="200" width="260" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="250.0" y="223.9" font-size="14" fill="#1f2328" text-anchor="middle">W INT8 + wektor skal</text>
+    <text x="250.0" y="241.9" font-size="14" fill="#1f2328" text-anchor="middle">(jedna skala na wiersz)</text>
+    <line x1="350" y1="160" x2="300" y2="198" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="48" y="290" font-size="13" fill="#57606a" text-anchor="start">Skala liczona raz przy konwersji;</text>
+    <text x="48" y="308" font-size="13" fill="#57606a" text-anchor="start">SmoothQuant (#1038) przenosi</text>
+    <text x="48" y="326" font-size="13" fill="#57606a" text-anchor="start">outliery aktywacji do wag.</text>
+    <rect x="488" y="64" width="448" height="300" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="504" y="90" font-size="16" font-weight="600" fill="#1f2328" text-anchor="start">Runtime: każda warstwa Dense</text>
+    <rect x="508" y="104" width="130" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="573.0" y="127.9" font-size="14" fill="#1f2328" text-anchor="middle">Wiersz x</text>
+    <text x="573.0" y="145.9" font-size="14" fill="#1f2328" text-anchor="middle">(jeden token)</text>
+    <rect x="658" y="104" width="130" height="56" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="723.0" y="127.9" font-size="14" fill="#1f2328" text-anchor="middle">amax(x)</text>
+    <text x="723.0" y="145.9" font-size="14" fill="#1f2328" text-anchor="middle">skala 127/amax</text>
+    <rect x="808" y="104" width="112" height="56" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="864.0" y="136.9" font-size="14" fill="#1f2328" text-anchor="middle">x → INT8</text>
+    <line x1="638" y1="132" x2="656" y2="132" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="788" y1="132" x2="806" y2="132" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="560" y="196" width="170" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="645.0" y="219.9" font-size="14" fill="#1f2328" text-anchor="middle">GEMM INT8 × INT8</text>
+    <text x="645.0" y="237.9" font-size="14" fill="#1f2328" text-anchor="middle">→ INT32</text>
+    <rect x="752" y="196" width="168" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="836.0" y="219.9" font-size="14" fill="#1f2328" text-anchor="middle">÷ (s_x · s_w)</text>
+    <text x="836.0" y="237.9" font-size="14" fill="#1f2328" text-anchor="middle">→ FP32</text>
+    <line x1="864" y1="160" x2="650" y2="194" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="730" y1="224" x2="750" y2="224" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="508" y="290" font-size="13" fill="#57606a" text-anchor="start">Kwantyzacja aktywacji to osobny kernel:</text>
+    <text x="508" y="308" font-size="13" fill="#57606a" text-anchor="start">przed #292 zjadała zysk z INT8 GEMM.</text>
+    <text x="24" y="400" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">PR #292, GTX 1060, Transformer base, batch 32, beam 4 (tokeny/s):</text>
+    <text x="244" y="431.4" font-size="13" fill="#1f2328" text-anchor="end">FP32</text>
+    <rect x="254" y="416" width="495" height="22" rx="3" fill="#57606a"/>
+    <text x="757" y="431.4" font-size="13" fill="#1f2328" text-anchor="start">1969.09</text>
+    <text x="244" y="465.4" font-size="13" fill="#1f2328" text-anchor="end">INT8, kwantyzacja przez Thrust</text>
+    <rect x="254" y="450" width="492" height="22" rx="3" fill="#cf222e"/>
+    <text x="754" y="465.4" font-size="13" fill="#1f2328" text-anchor="start">1955.49</text>
+    <text x="244" y="499.4" font-size="13" fill="#1f2328" text-anchor="end">INT8, jeden kernel na wiersz</text>
+    <rect x="254" y="484" width="560" height="22" rx="3" fill="#1a7f37"/>
+    <text x="822" y="499.4" font-size="13" fill="#1f2328" text-anchor="start">2225.47</text>
+  </g>
+</svg>

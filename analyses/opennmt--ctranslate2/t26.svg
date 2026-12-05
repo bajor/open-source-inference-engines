@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">T26. AWQ INT4 GEMM i GEMV</title>
+  <desc id="desc">Wagi int4 spakowane po osiem w int32 i trzy ścieżki obliczeń: kernel GEMM, dekwantyzacja z cuBLAS powyżej 1024 tokenów i kernel GEMV. Wykres z PR #1727 porównuje int8, AWQ GEMM i AWQ GEMV dla Mistral 7B.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="400" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">INT4 wygrywa tylko w GEMV dekodowania</text>
+    <rect x="32" y="92" width="260" height="70" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="162.0" y="113.5" font-size="13" fill="#1f2328" text-anchor="middle">wagi int4: 8 wartości w int32</text>
+    <text x="162.0" y="131.5" font-size="13" fill="#1f2328" text-anchor="middle">skala half + zero int32</text>
+    <text x="162.0" y="149.5" font-size="13" fill="#1f2328" text-anchor="middle">na grupę 64 lub 128 kolumn</text>
+    <rect x="360" y="68" width="470" height="34" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="595.0" y="89.2" font-size="12" fill="#1f2328" text-anchor="middle">AWQ_GEMM, tokenów &lt; 1024: kernel GemmAwq (mma.sync)</text>
+    <line x1="292" y1="127" x2="358" y2="85" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <rect x="360" y="110" width="470" height="34" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="595.0" y="131.2" font-size="12" fill="#1f2328" text-anchor="middle">AWQ_GEMM, tokenów ≥ 1024: dekwantyzacja do FP16 + cuBLAS</text>
+    <line x1="292" y1="127" x2="358" y2="127" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="360" y="152" width="470" height="34" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="595.0" y="173.2" font-size="12" fill="#1f2328" text-anchor="middle">AWQ_GEMV: kernel GemvAwq (decode, batch ≤ 8 bez split-K)</text>
+    <line x1="292" y1="127" x2="358" y2="169" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <text x="32" y="226" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">PR #1727, Mistral 7B, batch 1, GPU niepodane (tokeny/s, VRAM):</text>
+    <text x="222" y="257.4" font-size="13" fill="#1f2328" text-anchor="end">int8</text>
+    <rect x="232" y="242" width="354" height="22" rx="3" fill="#57606a"/>
+    <text x="594" y="257.4" font-size="13" fill="#1f2328" text-anchor="start">86,4 tok/s, 7722MiB</text>
+    <text x="222" y="291.4" font-size="13" fill="#1f2328" text-anchor="end">awq gemm</text>
+    <rect x="232" y="276" width="299" height="22" rx="3" fill="#cf222e"/>
+    <text x="539" y="291.4" font-size="13" fill="#1f2328" text-anchor="start">73 tok/s, 4746MiB</text>
+    <text x="222" y="325.4" font-size="13" fill="#1f2328" text-anchor="end">awq gemv</text>
+    <rect x="232" y="310" width="520" height="22" rx="3" fill="#1a7f37"/>
+    <text x="760" y="325.4" font-size="13" fill="#1f2328" text-anchor="start">127 tok/s, 4746MiB</text>
+    <text x="32" y="360" font-size="13" fill="#57606a" text-anchor="start">Decode z batchem 1 jest ograniczony pamięcią: int4 czyta połowę bajtów int8,</text>
+    <text x="32" y="380" font-size="13" fill="#57606a" text-anchor="start">ale kernel GEMM z kafelkiem M = 16 marnuje pracę przy M = 1 (interpretacja).</text>
+  </g>
+</svg>

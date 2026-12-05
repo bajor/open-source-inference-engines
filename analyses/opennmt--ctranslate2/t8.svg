@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 490" width="960" height="490" role="img" aria-labelledby="title desc">
+  <title id="title">T8. Trwała pula wątków i równoległe pętle z progiem ziarna</title>
+  <desc id="desc">Górny rząd: w buildzie iOS llama.cpp b12110 każdy split CPU tworzy i dołącza wątki, a każdy mul_mat w backendzie BLAS uruchamia wątki std::async. Dolny rząd: wzorzec CTranslate2 z pulą tworzoną raz i budzoną przy kolejnych grafach.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="490" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Wątki tworzone raz, nie przy każdym grafie</text>
+    <text x="32" y="82" font-size="15" font-weight="600" fill="#cf222e" text-anchor="start">Dziś w unpolar (b12110, iOS bez OpenMP, bez llama_attach_threadpool):</text>
+    <rect x="32" y="98" width="166" height="34" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="115.0" y="119.5" font-size="13" fill="#1f2328" text-anchor="middle">split CPU</text>
+    <rect x="32" y="138" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="115.0" y="157.2" font-size="12" fill="#1f2328" text-anchor="middle">utwórz 3 wątki</text>
+    <rect x="32" y="174" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="115.0" y="193.2" font-size="12" fill="#1f2328" text-anchor="middle">dołącz 3 wątki</text>
+    <rect x="214" y="98" width="166" height="34" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="297.0" y="119.5" font-size="13" fill="#1f2328" text-anchor="middle">mul_mat BLAS</text>
+    <rect x="214" y="138" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="297.0" y="157.2" font-size="12" fill="#1f2328" text-anchor="middle">std::async × 3 (dekwant.)</text>
+    <rect x="214" y="174" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="297.0" y="193.2" font-size="12" fill="#1f2328" text-anchor="middle">get() × 3</text>
+    <rect x="396" y="98" width="166" height="34" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="479.0" y="119.5" font-size="13" fill="#1f2328" text-anchor="middle">split CPU</text>
+    <rect x="396" y="138" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="479.0" y="157.2" font-size="12" fill="#1f2328" text-anchor="middle">utwórz 3 wątki</text>
+    <rect x="396" y="174" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="479.0" y="193.2" font-size="12" fill="#1f2328" text-anchor="middle">dołącz 3 wątki</text>
+    <rect x="578" y="98" width="166" height="34" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="661.0" y="119.5" font-size="13" fill="#1f2328" text-anchor="middle">mul_mat BLAS</text>
+    <rect x="578" y="138" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="661.0" y="157.2" font-size="12" fill="#1f2328" text-anchor="middle">std::async × 3 (dekwant.)</text>
+    <rect x="578" y="174" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="661.0" y="193.2" font-size="12" fill="#1f2328" text-anchor="middle">get() × 3</text>
+    <rect x="760" y="98" width="166" height="34" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="843.0" y="119.5" font-size="13" fill="#1f2328" text-anchor="middle">split CPU</text>
+    <rect x="760" y="138" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="843.0" y="157.2" font-size="12" fill="#1f2328" text-anchor="middle">utwórz 3 wątki</text>
+    <rect x="760" y="174" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="843.0" y="193.2" font-size="12" fill="#1f2328" text-anchor="middle">dołącz 3 wątki</text>
+    <text x="32" y="228" font-size="13" fill="#57606a" text-anchor="start">Każdy split CPU to osobne ggml_graph_compute z jednorazową pulą; każdy mul_mat w BLAS uruchamia nowe wątki do dekwantyzacji Q8_0.</text>
+    <text x="32" y="276" font-size="15" font-weight="600" fill="#1a7f37" text-anchor="start">Wzorzec CTranslate2 (#1188, #2053): pula tworzona raz na wątek workera</text>
+    <rect x="32" y="292" width="166" height="64" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="115.0" y="319.6" font-size="13" fill="#1f2328" text-anchor="middle">utwórz pulę</text>
+    <text x="115.0" y="337.6" font-size="13" fill="#1f2328" text-anchor="middle">raz, przy starcie</text>
+    <rect x="214" y="292" width="162" height="30" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="295.0" y="311.2" font-size="12" fill="#1f2328" text-anchor="middle">obudź → licz → bariera</text>
+    <rect x="214" y="326" width="162" height="30" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="295.0" y="345.2" font-size="12" fill="#1f2328" text-anchor="middle">graf / op 1</text>
+    <rect x="392" y="292" width="162" height="30" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="473.0" y="311.2" font-size="12" fill="#1f2328" text-anchor="middle">obudź → licz → bariera</text>
+    <rect x="392" y="326" width="162" height="30" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="473.0" y="345.2" font-size="12" fill="#1f2328" text-anchor="middle">graf / op 2</text>
+    <rect x="570" y="292" width="162" height="30" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="651.0" y="311.2" font-size="12" fill="#1f2328" text-anchor="middle">obudź → licz → bariera</text>
+    <rect x="570" y="326" width="162" height="30" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="651.0" y="345.2" font-size="12" fill="#1f2328" text-anchor="middle">graf / op 3</text>
+    <rect x="748" y="292" width="162" height="30" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="829.0" y="311.2" font-size="12" fill="#1f2328" text-anchor="middle">obudź → licz → bariera</text>
+    <rect x="748" y="326" width="162" height="30" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="829.0" y="345.2" font-size="12" fill="#1f2328" text-anchor="middle">graf / op 4</text>
+    <text x="32" y="392" font-size="13" fill="#1f2328" text-anchor="start">parallel_for: praca poniżej progu ziarna (GRAIN_SIZE = 32768 / koszt op), jeden wątek albo zagnieżdżony region → inline (#216);</text>
+    <text x="32" y="410" font-size="13" fill="#1f2328" text-anchor="start">kopie poniżej 4096 B na wątek bez wielowątkowości (#1126). #2053: średnio −11.93% czasu opów po nowszej puli.</text>
+    <text x="32" y="450" font-size="13" fill="#0969da" text-anchor="start">Dla unpolar: ggml_threadpool_new + llama_attach_threadpool w BasalRuntime.</text>
+    <text x="32" y="470" font-size="13" fill="#0969da" text-anchor="start">Schematycznie; kosztu utworzenia wątku na iPhonie nikt nie zmierzył.</text>
+  </g>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">T24. Cache tensorów pozycyjnych i fused rotary</title>
+  <desc id="desc">Górny rząd: osiem opów, które przed PR #1179 nakładały rotary. Środek: jeden kernel rotary. Dół: tensor ALiBi budowany na CPU w każdym kroku i jego wersja trzymana na urządzeniu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="400" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Kodowanie pozycji liczone raz i jednym kernelem</text>
+    <text x="32" y="84" font-size="15" font-weight="600" fill="#cf222e" text-anchor="start">Rotary przed #1179: łańcuch opów na Q i K w każdej warstwie i kroku</text>
+    <rect x="32" y="100" width="100" height="34" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="82.0" y="121.2" font-size="12" fill="#1f2328" text-anchor="middle">Split</text>
+    <rect x="146" y="100" width="100" height="34" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="196.0" y="121.2" font-size="12" fill="#1f2328" text-anchor="middle">rotate: Split</text>
+    <rect x="260" y="100" width="100" height="34" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="310.0" y="121.2" font-size="12" fill="#1f2328" text-anchor="middle">Sub</text>
+    <rect x="374" y="100" width="100" height="34" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="424.0" y="121.2" font-size="12" fill="#1f2328" text-anchor="middle">Concat</text>
+    <rect x="488" y="100" width="100" height="34" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="538.0" y="121.2" font-size="12" fill="#1f2328" text-anchor="middle">mul cos</text>
+    <rect x="602" y="100" width="100" height="34" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="652.0" y="121.2" font-size="12" fill="#1f2328" text-anchor="middle">mul sin</text>
+    <rect x="716" y="100" width="100" height="34" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="766.0" y="121.2" font-size="12" fill="#1f2328" text-anchor="middle">Add</text>
+    <rect x="830" y="100" width="100" height="34" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="880.0" y="121.2" font-size="12" fill="#1f2328" text-anchor="middle">Concat</text>
+    <text x="32" y="180" font-size="15" font-weight="600" fill="#1a7f37" text-anchor="start">Po #1179: jeden kernel rotary_kernel; tablice sin i cos rosną kawałkami, od #1303 liczone na GPU</text>
+    <rect x="32" y="196" width="300" height="40" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="182.0" y="220.6" font-size="13" fill="#1f2328" text-anchor="middle">y = x·cos + rotate(x)·sin</text>
+    <rect x="32" y="270" width="420" height="70" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="242.0" y="291.2" font-size="12" fill="#1f2328" text-anchor="middle">ALiBi przed: tensor [batch, heads, q, k] budowany</text>
+    <text x="242.0" y="309.2" font-size="12" fill="#1f2328" text-anchor="middle">na CPU czterema pętlami w każdym kroku</text>
+    <text x="242.0" y="327.2" font-size="12" fill="#1f2328" text-anchor="middle">i kopiowany na GPU (#1261: odczyty skalarów z GPU)</text>
+    <rect x="500" y="270" width="428" height="70" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="714.0" y="300.2" font-size="12" fill="#1f2328" text-anchor="middle">ALiBi po #1278: [1, heads, 1, L] na urządzeniu,</text>
+    <text x="714.0" y="318.2" font-size="12" fill="#1f2328" text-anchor="middle">wspólny dla warstw, op AlibiAdd z przesunięciem</text>
+    <line x1="452" y1="305" x2="498" y2="305" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <text x="32" y="374" font-size="13" fill="#57606a" text-anchor="start">Bias pozycji T5 liczony raz na forward i wspólny dla warstw (#1335); od #2103 tylko gdy model ma jedną tabelę (UMT5 ma osobne).</text>
+  </g>
+</svg>

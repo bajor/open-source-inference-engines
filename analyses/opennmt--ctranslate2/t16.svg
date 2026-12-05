@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 370" width="960" height="370" role="img" aria-labelledby="title desc">
+  <title id="title">T16. Vocabulary mapping zawężający projekcję wyjściową</title>
+  <desc id="desc">Lewy panel: pełna macierz projekcji wyjściowej mnożona w każdym kroku. Prawy panel: tylko wiersze kandydatów wybrane raz na tłumaczenie.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="370" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">GEMM tylko dla tokenów, które mogą wystąpić</text>
+    <rect x="24" y="64" width="440" height="250" rx="10" fill="#ffffff" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="40" y="90" font-size="16" font-weight="600" fill="#cf222e" text-anchor="start">Pełna projekcja wyjściowa</text>
+    <rect x="60" y="104" width="120" height="180" rx="4" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="120" y="190" font-size="13" fill="#1f2328" text-anchor="middle">W</text>
+    <text x="120" y="208" font-size="13" fill="#1f2328" text-anchor="middle">V × d</text>
+    <text x="120" y="226" font-size="13" fill="#1f2328" text-anchor="middle">32–64 tys.</text>
+    <text x="210" y="150" font-size="13" fill="#1f2328" text-anchor="start">każdy krok dekodowania</text>
+    <text x="210" y="168" font-size="13" fill="#1f2328" text-anchor="start">mnoży stan przez cały</text>
+    <text x="210" y="186" font-size="13" fill="#1f2328" text-anchor="start">słownik</text>
+    <rect x="488" y="64" width="448" height="250" rx="10" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="504" y="90" font-size="16" font-weight="600" fill="#1a7f37" text-anchor="start">vmap: tylko kandydaci zdania</text>
+    <rect x="524" y="104" width="120" height="180" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="530" y="114" width="108" height="10" rx="2" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <rect x="530" y="150" width="108" height="10" rx="2" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <rect x="530" y="196" width="108" height="10" rx="2" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <rect x="530" y="232" width="108" height="10" rx="2" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <rect x="530" y="262" width="108" height="10" rx="2" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <rect x="700" y="150" width="210" height="60" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="805.0" y="175.6" font-size="13" fill="#1f2328" text-anchor="middle">Gather wierszy raz</text>
+    <text x="805.0" y="193.6" font-size="13" fill="#1f2328" text-anchor="middle">na tłumaczenie (2019)</text>
+    <line x1="644" y1="180" x2="698" y2="180" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <text x="700" y="250" font-size="12" fill="#57606a" text-anchor="start">liczba kandydatów ×16 (#168),</text>
+    <text x="700" y="268" font-size="12" fill="#57606a" text-anchor="start">dopełnienie z biasem −1e10</text>
+    <text x="32" y="350" font-size="13" fill="#0969da" text-anchor="start">unpolar: projekcja pico-t w jednej pozycji to ~41 mln MAC na pytanie wobec dziesiątek miliardów MAC prefillu (interpretacja).</text>
+  </g>
+</svg>

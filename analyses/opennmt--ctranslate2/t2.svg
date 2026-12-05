@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450" role="img" aria-labelledby="title desc">
+  <title id="title">T2. Przesunięcie aktywacji do u8 z kompensacją liczoną raz</title>
+  <desc id="desc">Lewy panel: przesunięcie aktywacji do u8 i kompensacja liczone przy każdym GEMM. Prawy panel: przesunięcie w pętli kwantyzacji, kompensacja raz przy ładowaniu modelu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="450" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Przesunięcie za darmo w kwantyzacji, kompensacja raz na model</text>
+    <rect x="24" y="64" width="440" height="330" rx="10" fill="#ffffff" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="40" y="90" font-size="16" font-weight="600" fill="#cf222e" text-anchor="start">Przed (#94): przy każdym wywołaniu</text>
+    <rect x="48" y="104" width="180" height="50" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="138.0" y="133.9" font-size="14" fill="#1f2328" text-anchor="middle">a (s8) po kwantyzacji</text>
+    <rect x="260" y="104" width="180" height="50" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="350.0" y="124.9" font-size="14" fill="#1f2328" text-anchor="middle">a + 128 → u8</text>
+    <text x="350.0" y="142.9" font-size="14" fill="#1f2328" text-anchor="middle">osobny przebieg</text>
+    <line x1="228" y1="129" x2="258" y2="129" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+    <rect x="48" y="180" width="300" height="50" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="198.0" y="200.9" font-size="14" fill="#1f2328" text-anchor="middle">kompensacja c[j] = −128 · Σ_k B[j][k]</text>
+    <text x="198.0" y="218.9" font-size="14" fill="#1f2328" text-anchor="middle">liczona od nowa w każdym GEMM</text>
+    <rect x="140" y="260" width="220" height="50" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="250.0" y="280.9" font-size="14" fill="#1f2328" text-anchor="middle">cblas_gemm_s8u8s32</text>
+    <text x="250.0" y="298.9" font-size="14" fill="#1f2328" text-anchor="middle">+ CblasRowOffset</text>
+    <line x1="400" y1="154" x2="330" y2="258" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+    <line x1="198" y1="230" x2="198" y2="258" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+    <text x="48" y="346" font-size="13" fill="#57606a" text-anchor="start">Dwa TODO w kodzie: „apply the shift during</text>
+    <text x="48" y="364" font-size="13" fill="#57606a" text-anchor="start">quantization”, „compute the compensation once”.</text>
+    <rect x="488" y="64" width="448" height="330" rx="10" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="504" y="90" font-size="16" font-weight="600" fill="#1a7f37" text-anchor="start">Po (#95, #179)</text>
+    <rect x="512" y="104" width="400" height="50" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="712.0" y="133.9" font-size="14" fill="#1f2328" text-anchor="middle">kwantyzacja: q = x · s + 128 w tej samej pętli</text>
+    <rect x="512" y="180" width="400" height="50" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="712.0" y="200.9" font-size="14" fill="#1f2328" text-anchor="middle">Model::process_linear_weights (ładowanie):</text>
+    <text x="712.0" y="218.9" font-size="14" fill="#1f2328" text-anchor="middle">zmienna &lt;weight&gt;_compensation, raz na model</text>
+    <rect x="600" y="260" width="220" height="50" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="710.0" y="280.9" font-size="14" fill="#1f2328" text-anchor="middle">cblas_gemm_s8u8s32</text>
+    <text x="710.0" y="298.9" font-size="14" fill="#1f2328" text-anchor="middle">+ gotowa kompensacja</text>
+    <line x1="712" y1="154" x2="712" y2="178" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <line x1="712" y1="230" x2="712" y2="258" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <text x="512" y="346" font-size="13" fill="#57606a" text-anchor="start">Repliki współdzielą jedną kopię; przy vocabulary</text>
+    <text x="512" y="364" font-size="13" fill="#57606a" text-anchor="start">map wystarcza Gather zamiast przeliczenia.</text>
+    <text x="24" y="424" font-size="13" fill="#57606a" text-anchor="start">Problem istnieje tylko na x86 (MKL, VNNI vpdpbusd: u8 × s8). Na ARM sdot i smmla mnożą s8 × s8 bez przesunięcia.</text>
+  </g>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">T18. Beam search i TopK bez zbędnej pracy</title>
+  <desc id="desc">Krok dekodowania: logity, LogSoftMax, TopK i aktualizacja beamów, z listą pominięć wprowadzonych w historii. Wykres z PR #303 porównuje TopK z TensorRT i z FasterTransformer dla różnych beamów.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="430" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Pomijać normalizację i sortowanie, gdy wynik ich nie potrzebuje</text>
+    <rect x="32" y="76" width="200" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="132.0" y="102.5" font-size="13" fill="#1f2328" text-anchor="middle">logits</text>
+    <rect x="262" y="76" width="200" height="44" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="362.0" y="102.5" font-size="13" fill="#1f2328" text-anchor="middle">LogSoftMax</text>
+    <line x1="232" y1="98" x2="260" y2="98" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="492" y="76" width="200" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="592.0" y="102.5" font-size="13" fill="#1f2328" text-anchor="middle">TopK</text>
+    <line x1="462" y1="98" x2="490" y2="98" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="722" y="76" width="200" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="822.0" y="102.5" font-size="13" fill="#1f2328" text-anchor="middle">aktualizacja beamów</text>
+    <line x1="692" y1="98" x2="720" y2="98" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="32" y="154" font-size="13" fill="#1f2328" text-anchor="start">Greedy bez wyników: LogSoftMax pomijany, bo nie zmienia argmax (#170); k == 1 → max_element zamiast partial_sort (#172).</text>
+    <text x="32" y="172" font-size="13" fill="#1f2328" text-anchor="start">Beam search: krok 0 liczy tylko pierwszy beam, replikacja na beamy dopiero po nim (#254; na GPU cofnięte w #263).</text>
+    <text x="32" y="190" font-size="13" fill="#1f2328" text-anchor="start">Kara pokrycia liczona raz przy zakończeniu hipotezy (#610); sampling Multinomial i TopPMask kernelami CUDA (#631, #1274).</text>
+    <text x="32" y="236" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">PR #303: dwuetapowy TopK z FasterTransformer zamiast TensorRT (tokeny/s, float, sprzęt niepodany):</text>
+    <text x="252" y="264.6" font-size="13" fill="#1f2328" text-anchor="end">beam 1, TensorRT</text>
+    <rect x="262" y="252" width="368" height="18" rx="3" fill="#57606a"/>
+    <text x="638" y="264.6" font-size="13" fill="#1f2328" text-anchor="start">4575.7</text>
+    <text x="252" y="292.6" font-size="13" fill="#1f2328" text-anchor="end">beam 1, FasterTransformer</text>
+    <rect x="262" y="280" width="400" height="18" rx="3" fill="#1a7f37"/>
+    <text x="670" y="292.6" font-size="13" fill="#1f2328" text-anchor="start">4977.2 (GPU 2204MB → 882MB)</text>
+    <text x="252" y="320.6" font-size="13" fill="#1f2328" text-anchor="end">beam 5, TensorRT</text>
+    <rect x="262" y="308" width="140" height="18" rx="3" fill="#57606a"/>
+    <text x="410" y="320.6" font-size="13" fill="#1f2328" text-anchor="start">1745.4</text>
+    <text x="252" y="348.6" font-size="13" fill="#1f2328" text-anchor="end">beam 5, FasterTransformer</text>
+    <rect x="262" y="336" width="138" height="18" rx="3" fill="#cf222e"/>
+    <text x="408" y="348.6" font-size="13" fill="#1f2328" text-anchor="start">1721.5</text>
+    <text x="252" y="376.6" font-size="13" fill="#1f2328" text-anchor="end">beam 10, TensorRT</text>
+    <rect x="262" y="364" width="82" height="18" rx="3" fill="#57606a"/>
+    <text x="352" y="376.6" font-size="13" fill="#1f2328" text-anchor="start">1016.8</text>
+    <text x="252" y="404.6" font-size="13" fill="#1f2328" text-anchor="end">beam 10, FasterTransformer</text>
+    <rect x="262" y="392" width="81" height="18" rx="3" fill="#cf222e"/>
+    <text x="351" y="404.6" font-size="13" fill="#1f2328" text-anchor="start">1009.1</text>
+  </g>
+</svg>

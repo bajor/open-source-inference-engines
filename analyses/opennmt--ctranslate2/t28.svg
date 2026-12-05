@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">T28. Natywny backend Apple Metal i MPS</title>
+  <desc id="desc">Polecenia CTranslate2 trafiają do command bufferów po kilkanaście dispatchy, z najwyżej ośmioma buforami w locie, a dekodowanie ma osobny GEMV z epilogiem. Wykres z PR #2077 porównuje Whispera na CPU i MPS na M1.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="440" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Na Apple GPU liczy się kodowanie i synchronizacja, nie sam GEMM</text>
+    <rect x="32" y="76" width="170" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="117.0" y="99.5" font-size="13" fill="#1f2328" text-anchor="middle">ops CTranslate2</text>
+    <text x="117.0" y="117.5" font-size="13" fill="#1f2328" text-anchor="middle">(wątek workera)</text>
+    <rect x="240" y="76" width="300" height="56" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="390.0" y="99.2" font-size="12" fill="#1f2328" text-anchor="middle">command buffer: do 16 dispatchy compute</text>
+    <text x="390.0" y="117.2" font-size="12" fill="#1f2328" text-anchor="middle">i 64 blit, wspólne encodery</text>
+    <line x1="202" y1="104" x2="238" y2="104" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="580" y="76" width="80" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="620.0" y="108.2" font-size="12" fill="#1f2328" text-anchor="middle">CB 1</text>
+    <rect x="668" y="76" width="80" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="708.0" y="108.2" font-size="12" fill="#1f2328" text-anchor="middle">CB 2</text>
+    <rect x="756" y="76" width="80" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="796.0" y="108.2" font-size="12" fill="#1f2328" text-anchor="middle">CB 3</text>
+    <rect x="844" y="76" width="80" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="884.0" y="108.2" font-size="12" fill="#1f2328" text-anchor="middle">CB 4</text>
+    <line x1="540" y1="104" x2="578" y2="104" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="580" y="152" font-size="12" fill="#57606a" text-anchor="start">najwyżej 8 w locie (backpressure, pamięć wspólna)</text>
+    <rect x="32" y="176" width="430" height="50" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="247.0" y="196.2" font-size="12" fill="#1f2328" text-anchor="middle">dekodowanie M == 1: GEMV FP16, wagi „output-major”,</text>
+    <text x="247.0" y="214.2" font-size="12" fill="#1f2328" text-anchor="middle">epilog bias + residual + aktywacja w tym samym kernelu</text>
+    <rect x="490" y="176" width="438" height="50" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="709.0" y="196.2" font-size="12" fill="#1f2328" text-anchor="middle">host czeka tylko przy odczycie wyniku;</text>
+    <text x="709.0" y="214.2" font-size="12" fill="#1f2328" text-anchor="middle">błąd command buffera przypisany do własnego streamu</text>
+    <text x="32" y="268" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">PR #2077, MacBook Air M1 (7-rdzeniowe GPU, 8 GB), CPU FP32 wobec MPS FP16:</text>
+    <text x="282" y="299.4" font-size="13" fill="#1f2328" text-anchor="end">Whisper 12,52 s audio, CPU FP32</text>
+    <rect x="292" y="284" width="500" height="22" rx="3" fill="#57606a"/>
+    <text x="800" y="299.4" font-size="13" fill="#1f2328" text-anchor="start">54.950 s</text>
+    <text x="282" y="333.4" font-size="13" fill="#1f2328" text-anchor="end">Whisper 12,52 s audio, MPS FP16</text>
+    <rect x="292" y="318" width="141" height="22" rx="3" fill="#1a7f37"/>
+    <text x="441" y="333.4" font-size="13" fill="#1f2328" text-anchor="start">15.531 s (3.54×)</text>
+    <text x="32" y="372" font-size="13" fill="#1f2328" text-anchor="start">LibriSpeech clean, beam 5: 1.93× szybciej, WER 2.9125% → 2.9089%.</text>
+    <text x="32" y="390" font-size="13" fill="#1f2328" text-anchor="start">WMT14 En→De, beam 4, batch 4: 2.13× szybciej, BLEU 27.9152 → 27.9332.</text>
+    <text x="32" y="408" font-size="13" fill="#1f2328" text-anchor="start">INT8 na MPS: mniej pamięci wag, ale FP16 zwykle szybszy przy batchu 1 (domyślny auto).</text>
+  </g>
+</svg>

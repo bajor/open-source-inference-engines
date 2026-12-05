@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" width="960" height="390" role="img" aria-labelledby="title desc">
+  <title id="title">T22. Attention na CPU z mniejszą liczbą transpozycji, MQA i sliding window</title>
+  <desc id="desc">Lewy panel: podział połączonego QKV i trzy osobne transpozycje. Prawy panel: jedna transpozycja przed podziałem po osi głów oraz reshape w kroku dekodowania.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="390" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Jedna transpozycja zamiast trzech, reshape przy T = 1</text>
+    <rect x="24" y="64" width="440" height="250" rx="10" fill="#ffffff" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="40" y="90" font-size="16" font-weight="600" fill="#cf222e" text-anchor="start">Przed (#762)</text>
+    <rect x="48" y="104" width="150" height="40" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="123.0" y="128.6" font-size="13" fill="#1f2328" text-anchor="middle">QKV [B,T,3H,D]</text>
+    <rect x="230" y="96" width="90" height="40" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="275.0" y="120.2" font-size="12" fill="#1f2328" text-anchor="middle">Split → Q</text>
+    <rect x="340" y="96" width="110" height="40" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="395.0" y="120.2" font-size="12" fill="#1f2328" text-anchor="middle">transpozycja</text>
+    <line x1="198" y1="124" x2="228" y2="116" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+    <line x1="320" y1="116" x2="338" y2="116" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+    <rect x="230" y="148" width="90" height="40" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="275.0" y="172.2" font-size="12" fill="#1f2328" text-anchor="middle">Split → K</text>
+    <rect x="340" y="148" width="110" height="40" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="395.0" y="172.2" font-size="12" fill="#1f2328" text-anchor="middle">transpozycja</text>
+    <line x1="198" y1="124" x2="228" y2="168" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+    <line x1="320" y1="168" x2="338" y2="168" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+    <rect x="230" y="200" width="90" height="40" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="275.0" y="224.2" font-size="12" fill="#1f2328" text-anchor="middle">Split → V</text>
+    <rect x="340" y="200" width="110" height="40" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="395.0" y="224.2" font-size="12" fill="#1f2328" text-anchor="middle">transpozycja</text>
+    <line x1="198" y1="124" x2="228" y2="220" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+    <line x1="320" y1="220" x2="338" y2="220" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+    <text x="48" y="282" font-size="13" fill="#cf222e" text-anchor="start">3 podziały, 3 kopie z przestawieniem osi</text>
+    <rect x="488" y="64" width="448" height="250" rx="10" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="504" y="90" font-size="16" font-weight="600" fill="#1a7f37" text-anchor="start">Po (#227, #762, db021fb)</text>
+    <rect x="512" y="104" width="150" height="40" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="587.0" y="128.6" font-size="13" fill="#1f2328" text-anchor="middle">QKV [B,T,3H,D]</text>
+    <rect x="690" y="104" width="220" height="40" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="800.0" y="128.2" font-size="12" fill="#1f2328" text-anchor="middle">jedna transpozycja wierszami D</text>
+    <rect x="690" y="160" width="220" height="40" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="800.0" y="184.2" font-size="12" fill="#1f2328" text-anchor="middle">Split po osi głów → Q, K, V</text>
+    <line x1="662" y1="124" x2="688" y2="124" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <line x1="800" y1="144" x2="800" y2="158" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <text x="512" y="232" font-size="12" fill="#57606a" text-anchor="start">krok dekodowania (T = 1): sam reshape;</text>
+    <text x="512" y="250" font-size="12" fill="#57606a" text-anchor="start">MQA (#1246): Q jako [B, T·H, d], cache H razy mniejszy</text>
+    <text x="32" y="350" font-size="13" fill="#1f2328" text-anchor="start">Batched GEMM: cblas_sgemm_batch, potem cblas_sgemm_batch_strided bez tablic wskaźników (#274).</text>
+    <text x="32" y="368" font-size="13" fill="#1f2328" text-anchor="start">Mistral (#1524): prompt dłuższy niż okno idzie w kawałkach po sliding_window, cache przycinany operacją Slide.</text>
+  </g>
+</svg>

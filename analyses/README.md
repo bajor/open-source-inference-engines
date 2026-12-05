@@ -13,7 +13,7 @@ silniki z katalogu dopisują się na końcu swojej kategorii.
 - [x] [ChatLLM.cpp](foldl--chatllm.cpp.md) — `foldl/chatllm.cpp` — 2026-12-04, HEAD `1898550`
 - [x] [crabml](crabml--crabml.md) — `crabml/crabml` — 2026-12-05, HEAD `db55e53`
 - [x] [Crane](lucasjinreal--crane.md) — `lucasjinreal/Crane` — 2026-12-05, HEAD `5583518`
-- [ ] CTranslate2 — `OpenNMT/CTranslate2`
+- [x] [CTranslate2](opennmt--ctranslate2.md) — `OpenNMT/CTranslate2` — 2026-12-05, HEAD `270f605`
 - [ ] dotLLM — `kkokosa/dotLLM`
 - [ ] eLLM — `lucienhuangfu/eLLM`
 - [ ] ExLlamaV2 — `turboderp-org/exllamav2`

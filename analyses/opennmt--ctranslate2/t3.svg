@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T3. Fuzja epilogu GEMM z dekwantyzacją, biasem, aktywacją i residual</title>
+  <desc id="desc">Górny rząd: GEMM i cztery osobne operacje po nim. Dolny rząd: GEMM dostawcy i jeden kernel, który robi dekwantyzację, bias, aktywację i residual.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Jeden przebieg po wyniku GEMM zamiast czterech</text>
+    <text x="32" y="86" font-size="15" font-weight="600" fill="#cf222e" text-anchor="start">Bez fuzji: każdy krok czyta i zapisuje całą macierz wyjściową</text>
+    <rect x="32" y="104" width="150" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="107.0" y="132.9" font-size="14" fill="#1f2328" text-anchor="middle">GEMM</text>
+    <rect x="214" y="104" width="150" height="48" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="289.0" y="132.9" font-size="14" fill="#1f2328" text-anchor="middle">dekwantyzacja</text>
+    <line x1="184" y1="128" x2="212" y2="128" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+    <rect x="396" y="104" width="150" height="48" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="471.0" y="132.9" font-size="14" fill="#1f2328" text-anchor="middle">+ bias</text>
+    <line x1="366" y1="128" x2="394" y2="128" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+    <rect x="578" y="104" width="150" height="48" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="653.0" y="132.9" font-size="14" fill="#1f2328" text-anchor="middle">aktywacja</text>
+    <line x1="548" y1="128" x2="576" y2="128" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+    <rect x="760" y="104" width="150" height="48" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="835.0" y="132.9" font-size="14" fill="#1f2328" text-anchor="middle">+ residual</text>
+    <line x1="730" y1="128" x2="758" y2="128" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+    <text x="32" y="184" font-size="13" fill="#57606a" text-anchor="start">4 dodatkowe przebiegi po pamięci na warstwę Dense; w profilu enkodera Whispera (#1975)</text>
+    <text x="32" y="202" font-size="13" fill="#57606a" text-anchor="start">sam BiasAdd to 8.73% czasu, a Add 3.34%.</text>
+    <text x="32" y="244" font-size="15" font-weight="600" fill="#1a7f37" text-anchor="start">Z fuzją: GEMM dostawcy + jeden kernel epilogu</text>
+    <rect x="32" y="262" width="150" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="107.0" y="281.9" font-size="14" fill="#1f2328" text-anchor="middle">GEMM (cuBLAS,</text>
+    <text x="107.0" y="299.9" font-size="14" fill="#1f2328" text-anchor="middle">MKL, Ruy)</text>
+    <rect x="214" y="262" width="560" height="48" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="494.0" y="290.9" font-size="14" fill="#1f2328" text-anchor="middle">epilog: y = act(c · 1/(s_a · s_b) + bias) + residual</text>
+    <line x1="182" y1="286" x2="212" y2="286" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <text x="32" y="344" font-size="13" fill="#1f2328" text-anchor="start">GPU: #330 dekwantyzacja + bias, #501 aktywacja, #502 BiasAdd dla FP32/FP16, #1975 residual.</text>
+    <text x="32" y="362" font-size="13" fill="#1f2328" text-anchor="start">CPU: #1402 wektorowy epilog na AVX, AVX512 i NEON. cuBLASLt sprawdzony i odrzucony (issue #350).</text>
+    <text x="32" y="392" font-size="13" fill="#57606a" text-anchor="start">#1975 szacuje z profilu: ~3% za residual i dalsze ~8% przy epilogu wewnątrz GEMM; to szacunek, nie pomiar.</text>
+  </g>
+</svg>

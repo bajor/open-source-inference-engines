@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">T7. Pula replik modelu z wątkami inter i intra</title>
+  <desc id="desc">Kolejka zadań zasila trzy repliki modelu, każda z własnym wątkiem, buforami i czterema wątkami obliczeniowymi; wszystkie repliki współdzielą jeden zestaw wag.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="430" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Repliki dzielą wagi, a każda ma własne wątki i bufory</text>
+    <rect x="32" y="150" width="160" height="70" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="112.0" y="171.6" font-size="13" fill="#1f2328" text-anchor="middle">kolejka zadań</text>
+    <text x="112.0" y="189.6" font-size="13" fill="#1f2328" text-anchor="middle">(mutex + condvar,</text>
+    <text x="112.0" y="207.6" font-size="13" fill="#1f2328" text-anchor="middle">limit 4 × workerzy)</text>
+    <rect x="250" y="72" width="460" height="88" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="266" y="96" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">replika 1 (inter_threads): własny wątek, bufory i cache</text>
+    <rect x="266" y="110" width="96" height="36" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="314.0" y="132.6" font-size="13" fill="#1f2328" text-anchor="middle">intra 1</text>
+    <rect x="374" y="110" width="96" height="36" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="422.0" y="132.6" font-size="13" fill="#1f2328" text-anchor="middle">intra 2</text>
+    <rect x="482" y="110" width="96" height="36" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="530.0" y="132.6" font-size="13" fill="#1f2328" text-anchor="middle">intra 3</text>
+    <rect x="590" y="110" width="96" height="36" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="638.0" y="132.6" font-size="13" fill="#1f2328" text-anchor="middle">intra 4</text>
+    <line x1="192" y1="185" x2="248" y2="116" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="250" y="176" width="460" height="88" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="266" y="200" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">replika 2 (inter_threads): własny wątek, bufory i cache</text>
+    <rect x="266" y="214" width="96" height="36" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="314.0" y="236.6" font-size="13" fill="#1f2328" text-anchor="middle">intra 1</text>
+    <rect x="374" y="214" width="96" height="36" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="422.0" y="236.6" font-size="13" fill="#1f2328" text-anchor="middle">intra 2</text>
+    <rect x="482" y="214" width="96" height="36" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="530.0" y="236.6" font-size="13" fill="#1f2328" text-anchor="middle">intra 3</text>
+    <rect x="590" y="214" width="96" height="36" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="638.0" y="236.6" font-size="13" fill="#1f2328" text-anchor="middle">intra 4</text>
+    <line x1="192" y1="185" x2="248" y2="220" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="250" y="280" width="460" height="88" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="266" y="304" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">replika 3 (inter_threads): własny wątek, bufory i cache</text>
+    <rect x="266" y="318" width="96" height="36" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="314.0" y="340.6" font-size="13" fill="#1f2328" text-anchor="middle">intra 1</text>
+    <rect x="374" y="318" width="96" height="36" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="422.0" y="340.6" font-size="13" fill="#1f2328" text-anchor="middle">intra 2</text>
+    <rect x="482" y="318" width="96" height="36" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="530.0" y="340.6" font-size="13" fill="#1f2328" text-anchor="middle">intra 3</text>
+    <rect x="590" y="318" width="96" height="36" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="638.0" y="340.6" font-size="13" fill="#1f2328" text-anchor="middle">intra 4</text>
+    <line x1="192" y1="185" x2="248" y2="324" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="760" y="150" width="170" height="70" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="845.0" y="171.6" font-size="13" fill="#1f2328" text-anchor="middle">wspólne wagi</text>
+    <text x="845.0" y="189.6" font-size="13" fill="#1f2328" text-anchor="middle">shared_ptr&lt;const</text>
+    <text x="845.0" y="207.6" font-size="13" fill="#1f2328" text-anchor="middle">Model&gt;</text>
+    <line x1="710" y1="116" x2="758" y2="185" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <line x1="710" y1="220" x2="758" y2="185" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <line x1="710" y1="324" x2="758" y2="185" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="32" y="410" font-size="13" fill="#57606a" text-anchor="start">„The total number of computing threads launched by the process is inter_threads * intra_threads.” (docs/parallel.md)</text>
+  </g>
+</svg>

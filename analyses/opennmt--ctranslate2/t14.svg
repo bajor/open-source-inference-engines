@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" width="960" height="410" role="img" aria-labelledby="title desc">
+  <title id="title">T14. Prompt jednym wywołaniem dekodera</title>
+  <desc id="desc">Górny rząd: pięć tokenów promptu, każdy z GEMV, projekcją na słownik, softmaxem i TopK. Dolny rząd: jedna sekwencja przez wszystkie warstwy i projekcja tylko w potrzebnej pozycji.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="410" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Prompt jako jedna sekwencja, logity tylko tam, gdzie są czytane</text>
+    <text x="32" y="84" font-size="15" font-weight="600" fill="#cf222e" text-anchor="start">Przed (#257): prompt token po tokenie, każdy z pełnym krokiem</text>
+    <rect x="32" y="100" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="115.0" y="119.2" font-size="12" fill="#1f2328" text-anchor="middle">token 1: GEMV</text>
+    <rect x="32" y="134" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="115.0" y="153.2" font-size="12" fill="#1f2328" text-anchor="middle">projekcja V × d</text>
+    <rect x="32" y="168" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="115.0" y="187.2" font-size="12" fill="#1f2328" text-anchor="middle">softmax + TopK</text>
+    <rect x="214" y="100" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="297.0" y="119.2" font-size="12" fill="#1f2328" text-anchor="middle">token 2: GEMV</text>
+    <rect x="214" y="134" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="297.0" y="153.2" font-size="12" fill="#1f2328" text-anchor="middle">projekcja V × d</text>
+    <rect x="214" y="168" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="297.0" y="187.2" font-size="12" fill="#1f2328" text-anchor="middle">softmax + TopK</text>
+    <rect x="396" y="100" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="479.0" y="119.2" font-size="12" fill="#1f2328" text-anchor="middle">token 3: GEMV</text>
+    <rect x="396" y="134" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="479.0" y="153.2" font-size="12" fill="#1f2328" text-anchor="middle">projekcja V × d</text>
+    <rect x="396" y="168" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="479.0" y="187.2" font-size="12" fill="#1f2328" text-anchor="middle">softmax + TopK</text>
+    <rect x="578" y="100" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="661.0" y="119.2" font-size="12" fill="#1f2328" text-anchor="middle">token 4: GEMV</text>
+    <rect x="578" y="134" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="661.0" y="153.2" font-size="12" fill="#1f2328" text-anchor="middle">projekcja V × d</text>
+    <rect x="578" y="168" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="661.0" y="187.2" font-size="12" fill="#1f2328" text-anchor="middle">softmax + TopK</text>
+    <rect x="760" y="100" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="843.0" y="119.2" font-size="12" fill="#1f2328" text-anchor="middle">token 5: GEMV</text>
+    <rect x="760" y="134" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="843.0" y="153.2" font-size="12" fill="#1f2328" text-anchor="middle">projekcja V × d</text>
+    <rect x="760" y="168" width="166" height="30" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="843.0" y="187.2" font-size="12" fill="#1f2328" text-anchor="middle">softmax + TopK</text>
+    <text x="32" y="252" font-size="15" font-weight="600" fill="#1a7f37" text-anchor="start">Po (#992, #994, #1012): cała sekwencja jednym wywołaniem, maska przyczynowa</text>
+    <rect x="32" y="268" width="712" height="40" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="388.0" y="292.6" font-size="13" fill="#1f2328" text-anchor="middle">tokeny 1…n: GEMM przez wszystkie warstwy, KV cache wypełniony w kroku 0</text>
+    <rect x="762" y="268" width="166" height="40" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="845.0" y="283.2" font-size="12" fill="#1f2328" text-anchor="middle">projekcja tylko</text>
+    <text x="845.0" y="301.2" font-size="12" fill="#1f2328" text-anchor="middle">w potrzebnej pozycji</text>
+    <line x1="744" y1="288" x2="760" y2="288" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <text x="32" y="342" font-size="13" fill="#9a6700" text-anchor="start">HEAD: generate_batch z include_prompt_in_result=True nadal idzie token po tokenie;</text>
+    <text x="32" y="362" font-size="13" fill="#9a6700" text-anchor="start">docstring radzi False „to increase the performance for long inputs”.</text>
+    <text x="32" y="390" font-size="13" fill="#0969da" text-anchor="start">llama.cpp: cały prompt w jednym llama_decode (ubatche n_ubatch), wyjścia tylko dla tokenów z flagą logits.</text>
+  </g>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T5. Backend GEMM na CPU wybierany w runtime i Ruy na ARM</title>
+  <desc id="desc">Funkcja get_gemm_backend wybiera bibliotekę GEMM osobno dla każdego typu obliczeń. Wykres z PR #558 porównuje na Apple M1 GEMM float przez OpenBLAS i Accelerate z INT8 przez Ruy.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Na Apple M1 FP32 przez Accelerate wyprzedza INT8 przez Ruy</text>
+    <rect x="32" y="80" width="190" height="50" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="127.0" y="100.9" font-size="14" fill="#1f2328" text-anchor="middle">get_gemm_backend</text>
+    <text x="127.0" y="118.9" font-size="14" fill="#1f2328" text-anchor="middle">(compute_type)</text>
+    <rect x="290" y="64" width="230" height="38" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="405.0" y="87.5" font-size="13" fill="#1f2328" text-anchor="middle">MKL: tylko GenuineIntel</text>
+    <line x1="222" y1="105" x2="288" y2="83" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="290" y="110" width="230" height="38" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="405.0" y="133.6" font-size="13" fill="#1f2328" text-anchor="middle">oneDNN: FP32, INT8</text>
+    <line x1="222" y1="105" x2="288" y2="129" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="290" y="156" width="230" height="38" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="405.0" y="179.6" font-size="13" fill="#1f2328" text-anchor="middle">Accelerate: FP32 (Apple, AMX)</text>
+    <line x1="222" y1="105" x2="288" y2="175" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="290" y="202" width="230" height="38" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="405.0" y="225.6" font-size="13" fill="#1f2328" text-anchor="middle">OpenBLAS: FP32</text>
+    <line x1="222" y1="105" x2="288" y2="221" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="290" y="248" width="230" height="38" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="405.0" y="271.6" font-size="13" fill="#1f2328" text-anchor="middle">Ruy: INT8, FP32 bez BLAS</text>
+    <line x1="222" y1="105" x2="288" y2="267" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="560" y="92" font-size="13" fill="#1f2328" text-anchor="start">macOS arm64: Accelerate dla FP32,</text>
+    <text x="560" y="110" font-size="13" fill="#1f2328" text-anchor="start">Ruy dla INT8 (#769, #1148).</text>
+    <text x="560" y="128" font-size="13" fill="#1f2328" text-anchor="start">Linux AArch64: OpenBLAS + Ruy (#674).</text>
+    <text x="560" y="146" font-size="13" fill="#1f2328" text-anchor="start">Linux x86-64: MKL + oneDNN.</text>
+    <text x="32" y="324" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">PR #558, jeden GEMM jednowątkowo (M = 1024, N = 2048, K = 512), Apple M1:</text>
+    <text x="252" y="355.4" font-size="13" fill="#1f2328" text-anchor="end">float, OpenBLAS</text>
+    <rect x="262" y="340" width="560" height="22" rx="3" fill="#57606a"/>
+    <text x="830" y="355.4" font-size="13" fill="#1f2328" text-anchor="start">22.3854 ms</text>
+    <text x="252" y="389.4" font-size="13" fill="#1f2328" text-anchor="end">int8, Ruy</text>
+    <rect x="262" y="374" width="144" height="22" rx="3" fill="#9a6700"/>
+    <text x="414" y="389.4" font-size="13" fill="#1f2328" text-anchor="start">5.76957 ms</text>
+    <text x="252" y="423.4" font-size="13" fill="#1f2328" text-anchor="end">float, Accelerate</text>
+    <rect x="262" y="408" width="63" height="22" rx="3" fill="#1a7f37"/>
+    <text x="333" y="423.4" font-size="13" fill="#1f2328" text-anchor="start">2.51734 ms</text>
+    <text x="32" y="458" font-size="13" fill="#57606a" text-anchor="start">Na M1 GEMM FP32 przez Accelerate jest 2,3 raza szybszy od INT8 przez Ruy; Neoverse-N1: float OpenBLAS 64.15 ms, int8 Ruy 12.78 ms.</text>
+  </g>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">T21. Kernele CUDA dla LayerNorm, transpozycji i kopii</title>
+  <desc id="desc">Górny rząd: ewolucja LayerNorm na GPU od czterech uruchomień kernela do jednego. Dolny rząd: kopie 16-bajtowe i indeksy liczone na GPU.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="380" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Mniej uruchomień i szersze kopie w opach pamięciowych</text>
+    <text x="32" y="84" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">LayerNorm na GPU: liczba uruchomień kernela na wywołanie</text>
+    <rect x="32" y="100" width="210" height="50" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="137.0" y="120.2" font-size="12" fill="#1f2328" text-anchor="middle">2018: cuDNN BatchNorm</text>
+    <text x="137.0" y="138.2" font-size="12" fill="#1f2328" text-anchor="middle">+ 2 broadcasty</text>
+    <rect x="32" y="160" width="42" height="22" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <rect x="82" y="160" width="42" height="22" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <rect x="132" y="160" width="42" height="22" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <rect x="182" y="160" width="42" height="22" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <rect x="260" y="100" width="210" height="50" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="365.0" y="129.2" font-size="12" fill="#1f2328" text-anchor="middle">2019: gamma i beta razem</text>
+    <rect x="260" y="160" width="42" height="22" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <rect x="310" y="160" width="42" height="22" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <rect x="360" y="160" width="42" height="22" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <rect x="488" y="100" width="210" height="50" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="593.0" y="120.2" font-size="12" fill="#1f2328" text-anchor="middle">#49: kernele PyTorch</text>
+    <text x="593.0" y="138.2" font-size="12" fill="#1f2328" text-anchor="middle">momenty + norma</text>
+    <rect x="488" y="160" width="42" height="22" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <rect x="538" y="160" width="42" height="22" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <rect x="716" y="100" width="210" height="50" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="821.0" y="120.2" font-size="12" fill="#1f2328" text-anchor="middle">#604, #644: jeden kernel</text>
+    <text x="821.0" y="138.2" font-size="12" fill="#1f2328" text-anchor="middle">CUB BlockReduce</text>
+    <rect x="716" y="160" width="42" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="32" y="224" font-size="15" font-weight="600" fill="#1f2328" text-anchor="start">Kopie i indeksy</text>
+    <rect x="32" y="240" width="280" height="70" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="172.0" y="270.6" font-size="13" fill="#1f2328" text-anchor="middle">skalar: 1 element na wątek</text>
+    <text x="172.0" y="288.6" font-size="13" fill="#1f2328" text-anchor="middle">FP16 = 2 B na wątek</text>
+    <rect x="340" y="240" width="280" height="70" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="480.0" y="270.6" font-size="13" fill="#1f2328" text-anchor="middle">uint4: 16 B na wątek</text>
+    <text x="480.0" y="288.6" font-size="13" fill="#1f2328" text-anchor="middle">Gather, Concat, Split, Tile, 0213</text>
+    <line x1="312" y1="275" x2="338" y2="275" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <rect x="648" y="240" width="280" height="70" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="788.0" y="270.6" font-size="13" fill="#1f2328" text-anchor="middle">indeks liczony na GPU</text>
+    <text x="788.0" y="288.6" font-size="13" fill="#1f2328" text-anchor="middle">zamiast mapy z CPU i H2D</text>
+    <text x="32" y="346" font-size="13" fill="#1f2328" text-anchor="start">cublasSgemmStridedBatched zamiast trzech tablic wskaźników kopiowanych z hosta przy każdym batched GEMM (2018).</text>
+    <text x="32" y="364" font-size="13" fill="#1f2328" text-anchor="start">Indeksy 32-bitowe we wszystkich kernelach (#570): „to slightly improve performance” (CHANGELOG v2.5.0).</text>
+  </g>
+</svg>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" width="960" height="390" role="img" aria-labelledby="title desc">
+  <title id="title">T32. Słownik z jedną kopią tekstu tokenu</title>
+  <desc id="desc">Lewy panel: tekst tokenu zapisany w wektorze i w kluczach mapy. Prawy panel: tekst tylko w kluczach mapy, a wektor trzyma wskaźniki.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="390" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Tekst tokenu raz, drugi kierunek przez wskaźnik</text>
+    <rect x="24" y="64" width="440" height="250" rx="10" fill="#ffffff" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="40" y="90" font-size="16" font-weight="600" fill="#cf222e" text-anchor="start">Przed #151: dwie kopie tekstu</text>
+    <rect x="48" y="104" width="180" height="40" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="138.0" y="128.6" font-size="13" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vector&lt;string&gt;</text>
+    <rect x="256" y="104" width="184" height="40" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="348.0" y="128.2" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">unordered_map&lt;string,id&gt;</text>
+    <rect x="48" y="160" width="180" height="34" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="138.0" y="181.2" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[0] "▁the"</text>
+    <rect x="256" y="160" width="184" height="34" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="348.0" y="181.2" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">"▁the" → 0</text>
+    <rect x="48" y="204" width="180" height="34" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="138.0" y="225.2" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[1] "▁in"</text>
+    <rect x="256" y="204" width="184" height="34" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="348.0" y="225.2" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">"▁in" → 1</text>
+    <rect x="48" y="248" width="180" height="34" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="138.0" y="269.2" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[2] "ing"</text>
+    <rect x="256" y="248" width="184" height="34" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="348.0" y="269.2" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">"ing" → 2</text>
+    <rect x="488" y="64" width="448" height="250" rx="10" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="504" y="90" font-size="16" font-weight="600" fill="#1a7f37" text-anchor="start">Po #151: tekst raz, wskaźnik na klucz</text>
+    <rect x="512" y="104" width="180" height="40" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="602.0" y="128.2" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vector&lt;const string*&gt;</text>
+    <rect x="720" y="104" width="196" height="40" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="818.0" y="128.2" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">unordered_map&lt;string,id&gt;</text>
+    <rect x="512" y="160" width="180" height="34" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="602.0" y="181.2" font-size="12" fill="#1f2328" text-anchor="middle">[0] wskaźnik</text>
+    <rect x="720" y="160" width="196" height="34" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="818.0" y="181.2" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">"▁the" → 0</text>
+    <line x1="692" y1="177" x2="718" y2="177" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <rect x="512" y="204" width="180" height="34" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="602.0" y="225.2" font-size="12" fill="#1f2328" text-anchor="middle">[1] wskaźnik</text>
+    <rect x="720" y="204" width="196" height="34" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="818.0" y="225.2" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">"▁in" → 1</text>
+    <line x1="692" y1="221" x2="718" y2="221" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <rect x="512" y="248" width="180" height="34" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="602.0" y="269.2" font-size="12" fill="#1f2328" text-anchor="middle">[2] wskaźnik</text>
+    <rect x="720" y="248" width="196" height="34" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="818.0" y="269.2" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">"ing" → 2</text>
+    <line x1="692" y1="265" x2="718" y2="265" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <text x="32" y="350" font-size="13" fill="#1f2328" text-anchor="start">llama.cpp b12110 (src/llama-vocab.cpp): tekst w kluczach token_to_id i drugi raz w id_to_token[].text;</text>
+    <text x="32" y="368" font-size="13" fill="#1f2328" text-anchor="start">bpe_ranks trzyma pary std::string. Słownik to 14,7 MB budżetu iOS unpolar; oszczędność trzeba zmierzyć.</text>
+  </g>
+</svg>

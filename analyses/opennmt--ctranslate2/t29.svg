@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">T29. Rekurencja GatedDeltaNet na CPU z aktualizacją stanu i odczytem w jednej pętli</title>
+  <desc id="desc">Trzy kolumny: cztery przejścia po stanie w ggml b12110, trzy w CTranslate2 z aktualizacją i odczytem w jednej pętli oraz proponowana fuzja wiersz po wierszu z jednym przejściem.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="430" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">Mniej przejść po stanie GDN przy tych samych operacjach</text>
+    <text x="32" y="82" font-size="14" fill="#1f2328" text-anchor="start">Jeden token jednej głowy: stan S ma d_k × d_v (w qwen35 interpretacyjnie 128 × 128 = 64 KiB)</text>
+    <rect x="24" y="100" width="296" height="250" rx="10" fill="#ffffff" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="40" y="126" font-size="16" font-weight="600" fill="#cf222e" text-anchor="start">ggml b12110 (unpolar dziś)</text>
+    <text x="40" y="160" font-size="12" fill="#1f2328" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">1. S *= exp(g)   (cały stan)</text>
+    <text x="40" y="186" font-size="12" fill="#1f2328" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">2. d[j] = β(v[j] − S_j·k)</text>
+    <text x="40" y="212" font-size="12" fill="#1f2328" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">3. S_j += d[j] · k</text>
+    <text x="40" y="238" font-size="12" fill="#1f2328" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">4. out[j] = S_j·q · scale</text>
+    <rect x="40" y="280" width="264" height="46" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="172.0" y="307.6" font-size="13" fill="#1f2328" text-anchor="middle">4 odczyty + 2 zapisy stanu</text>
+    <rect x="336" y="100" width="296" height="250" rx="10" fill="#ffffff" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="352" y="126" font-size="16" font-weight="600" fill="#9a6700" text-anchor="start">CTranslate2 #2121</text>
+    <text x="352" y="160" font-size="12" fill="#1f2328" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">1. M *= exp(g)</text>
+    <text x="352" y="186" font-size="12" fill="#1f2328" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">2. r = β(v − kᵀM)</text>
+    <text x="352" y="212" font-size="12" fill="#1f2328" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">3. M += k·r; out += q·M</text>
+    <text x="352" y="238" font-size="12" fill="#1f2328" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">   (aktualizacja + odczyt)</text>
+    <rect x="352" y="280" width="264" height="46" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="484.0" y="307.6" font-size="13" fill="#1f2328" text-anchor="middle">3 odczyty + 2 zapisy stanu</text>
+    <rect x="648" y="100" width="296" height="250" rx="10" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="664" y="126" font-size="16" font-weight="600" fill="#1a7f37" text-anchor="start">Fuzja wierszy (propozycja)</text>
+    <text x="664" y="160" font-size="12" fill="#1f2328" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">dla każdego wiersza j:</text>
+    <text x="664" y="186" font-size="12" fill="#1f2328" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"> S_j *= exp(g)</text>
+    <text x="664" y="212" font-size="12" fill="#1f2328" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"> d = β(v[j] − S_j·k); S_j += d·k</text>
+    <text x="664" y="238" font-size="12" fill="#1f2328" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"> out[j] = S_j·q · scale</text>
+    <rect x="664" y="280" width="264" height="46" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="796.0" y="307.6" font-size="13" fill="#1f2328" text-anchor="middle">1 odczyt + 1 zapis stanu</text>
+    <text x="32" y="386" font-size="13" fill="#1f2328" text-anchor="start">W układzie ggml (wiersz = wymiar wartości j) poprawka delta[j] zależy tylko od wiersza j, więc fuzja nie zmienia wyniku ani pamięci.</text>
+    <text x="32" y="404" font-size="13" fill="#1f2328" text-anchor="start">Zysk zależy od udziału opu w prefillu 18 z 24 warstw qwen35; nikt go nie zmierzył (interpretacja, schematycznie).</text>
+  </g>
+</svg>
