@@ -115,19 +115,20 @@ tbody tr:hover {
 
 td:first-child {
   font-weight: 600;
+}
+
+/* Column rules of the catalog table only; the unpolar table has other columns. */
+#engines td:first-child,
+#engines td:nth-child(n + 4) {
   white-space: nowrap;
 }
 
-td:nth-child(3) {
+#engines td:nth-child(3) {
   min-width: 22rem;
 }
 
-td:nth-child(n + 4) {
-  white-space: nowrap;
-}
-
 .num,
-td:nth-child(6) {
+#engines td:nth-child(6) {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
