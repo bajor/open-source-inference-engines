@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T2. Przeplot wierszy R4 przy ładowaniu i L2-tiled GEMM na układzie R4</title>
+  <desc id="desc">Po lewej układ row-major z GGUF, w którym kernel liczący 4 wiersze naraz skacze między wierszami co 4352 bajty; po prawej układ R4, w którym bloki 4 wierszy dla tej samej kolumny leżą obok siebie w 136 bajtach. Na dole koszt: kopia R4 leży obok zmapowanego pliku, więc szczytowy working set dla Llama-3.2-1B Q8_0 to 2690 MiB przy pliku 1260 MiB.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">4 wiersze wag czytane sekwencyjnie, kosztem drugiej kopii wag w RAM</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">WeightRepacking.RepackR4 przy ładowaniu; przykład Q8_0, K = 4096 (128 bloków po 34 B na wiersz)</text>
+
+    <!-- left panel: row-major -->
+    <text x="32" y="108" font-size="15" font-weight="600">Bez przeplotu: row-major z pliku GGUF</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="122" width="60" height="26" fill="#cf222e" fill-opacity="0.18" stroke="#cf222e"/><text x="62" y="140">r0 b0</text>
+      <rect x="92" y="122" width="60" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="122" y="140">r0 b1</text>
+      <rect x="152" y="122" width="60" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="182" y="140">r0 b2</text>
+      <rect x="212" y="122" width="90" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="257" y="140">… r0 b127</text>
+      <rect x="32" y="156" width="60" height="26" fill="#cf222e" fill-opacity="0.18" stroke="#cf222e"/><text x="62" y="174">r1 b0</text>
+      <rect x="92" y="156" width="60" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="122" y="174">r1 b1</text>
+      <rect x="152" y="156" width="60" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="182" y="174">r1 b2</text>
+      <rect x="212" y="156" width="90" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="257" y="174">… r1 b127</text>
+      <rect x="32" y="190" width="60" height="26" fill="#cf222e" fill-opacity="0.18" stroke="#cf222e"/><text x="62" y="208">r2 b0</text>
+      <rect x="92" y="190" width="60" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="122" y="208">r2 b1</text>
+      <rect x="152" y="190" width="60" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="182" y="208">r2 b2</text>
+      <rect x="212" y="190" width="90" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="257" y="208">… r2 b127</text>
+      <rect x="32" y="224" width="60" height="26" fill="#cf222e" fill-opacity="0.18" stroke="#cf222e"/><text x="62" y="242">r3 b0</text>
+      <rect x="92" y="224" width="60" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="122" y="242">r3 b1</text>
+      <rect x="152" y="224" width="60" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="182" y="242">r3 b2</text>
+      <rect x="212" y="224" width="90" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="257" y="242">… r3 b127</text>
+    </g>
+    <path d="M318,135 C350,135 350,169 318,169" fill="none" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path d="M318,169 C350,169 350,203 318,203" fill="none" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path d="M318,203 C350,203 350,237 318,237" fill="none" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="360" y="176" font-size="13" fill="#cf222e">skok co 4352 B</text>
+    <text x="360" y="194" font-size="13" fill="#cf222e">(K/32 × 34 B)</text>
+    <text x="32" y="276" font-size="13" fill="#57606a">Kernel 4-row czyta blok b0 z 4 odległych miejsc: 4 strumienie</text>
+    <text x="32" y="294" font-size="13" fill="#57606a">dla prefetchera i 4 strony TLB naraz.</text>
+
+    <!-- right panel: R4 -->
+    <text x="500" y="108" font-size="15" font-weight="600">Z przeplotem R4 (kopia przy ładowaniu)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="500" y="122" width="52" height="26" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37"/><text x="526" y="140">r0 b0</text>
+      <rect x="552" y="122" width="52" height="26" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37"/><text x="578" y="140">r1 b0</text>
+      <rect x="604" y="122" width="52" height="26" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37"/><text x="630" y="140">r2 b0</text>
+      <rect x="656" y="122" width="52" height="26" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37"/><text x="682" y="140">r3 b0</text>
+      <rect x="708" y="122" width="52" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="734" y="140">r0 b1</text>
+      <rect x="760" y="122" width="52" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="786" y="140">r1 b1</text>
+      <rect x="812" y="122" width="116" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="870" y="140">… r3 b127</text>
+    </g>
+    <line x1="500" y1="160" x2="708" y2="160" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="500" y="180" font-size="13" fill="#1a7f37">136 B ciągiem (4 × 34 B): jeden strumień, 2–3 linie cache</text>
+    <text x="500" y="214" font-size="13">Ten sam blok aktywacji x b0 mnożony przez 4 wiersze;</text>
+    <text x="500" y="232" font-size="13">ogon M mod 4 zostaje row-major za grupami.</text>
+    <text x="500" y="266" font-size="13">Prefill (#400): kafel grup R4 ≈ 256 KB w L2, potem</text>
+    <text x="500" y="284" font-size="13">wszystkie N tokenów promptu przez ten kafel.</text>
+
+    <!-- bottom: memory cost -->
+    <line x1="32" y1="318" x2="928" y2="318" stroke="#d0d7de"/>
+    <text x="32" y="348" font-size="15" font-weight="600">Koszt w pamięci (PR #398, Llama-3.2-1B-Instruct Q8_0, plik 1 260 MiB)</text>
+    <text x="32" y="384" font-size="13">przed #398 raport</text>
+    <rect x="200" y="368" width="276" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="210" y="385" font-size="12">wagi: 1 285 MiB („memory-mapped”)</text>
+    <text x="32" y="420" font-size="13">po #398 raport</text>
+    <rect x="200" y="404" width="276" height="24" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="210" y="421" font-size="12">zmapowany plik</text>
+    <rect x="476" y="404" width="269" height="24" fill="#cf222e" fill-opacity="0.18" stroke="#cf222e"/>
+    <text x="486" y="421" font-size="12">kopia R4, razem 2 538 MiB</text>
+    <text x="32" y="456" font-size="13">szczytowy working set</text>
+    <rect x="200" y="440" width="577" height="24" fill="#9a6700" fill-opacity="0.15" stroke="#9a6700"/>
+    <text x="210" y="457" font-size="12">2 690 MiB (reszta ~5,7% to CLR, JIT, GC)</text>
+
+    <text x="32" y="500" font-size="13" fill="#1a7f37">Zysk: decode Llama-1B Q4_K_M 21,2 → 25,4 tok/s (+20%, PR #60);</text>
+    <text x="32" y="520" font-size="13" fill="#1a7f37">prefill 611 tokenów Q8_0: 5 114 → 4 415 ms (.NET 10), 3 643 → 3 110 ms (.NET 11) (PR #400).</text>
+    <text x="32" y="544" font-size="12" fill="#57606a">Długości pasków w skali MiB; wiersze krótsze niż 1024 B (InterleavedMinRowBytes) nie są przeplatane.</text>
+  </g>
+</svg>

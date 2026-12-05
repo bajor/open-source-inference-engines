@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">T15. Speculative decoding: draft, weryfikacja k+1 tokenów jednym forwardem, rollback przez długość cache</title>
+  <desc id="desc">Model draft generuje k tokenów po kolei, model docelowy weryfikuje je jednym forwardem na k+1 pozycjach, akceptowany jest najdłuższy zgodny prefiks i jeden token od modelu docelowego, a odrzucone pozycje KV cache są wycofywane przez zmniejszenie licznika długości. Pomiary z PR #99 na CPU pokazują przyspieszenie tylko dla jednej z trzech par.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="470" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jedna runda: k tokenów draftu, jeden forward weryfikacji, rollback w O(1)</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">SpeculativeDecoder.DraftAndVerify (c9d56fe7f88b), od dcc9986134d6 tylko przy temperaturze ≤ 0 i repetition penalty = 1</text>
+
+    <text x="32" y="100" font-size="14" font-weight="600">1. Draft: k = 5 kroków po 1 tokenie</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="110" width="50" height="26" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="57" y="128">d1</text>
+      <rect x="86" y="110" width="50" height="26" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="111" y="128">d2</text>
+      <rect x="140" y="110" width="50" height="26" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="165" y="128">d3</text>
+      <rect x="194" y="110" width="50" height="26" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="219" y="128">d4</text>
+      <rect x="248" y="110" width="50" height="26" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="273" y="128">d5</text>
+    </g>
+    <text x="380" y="100" font-size="14" font-weight="600">2. Weryfikacja: 1 forward celu na [last, d1…d5]</text>
+    <rect x="380" y="110" width="330" height="26" fill="#9a6700" fill-opacity="0.15" stroke="#9a6700"/>
+    <text x="545" y="128" font-size="12" text-anchor="middle">logity dla 6 pozycji w jednym przejściu po wagach</text>
+    <text x="32" y="164" font-size="14" font-weight="600">3. Akceptacja (greedy): draft przyjęty, dopóki równa się argmax celu</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="174" width="40" height="26" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37"/><text x="52" y="192">✓</text>
+      <rect x="76" y="174" width="40" height="26" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37"/><text x="96" y="192">✓</text>
+      <rect x="120" y="174" width="40" height="26" fill="#cf222e" fill-opacity="0.18" stroke="#cf222e"/><text x="140" y="192">✗</text>
+      <rect x="164" y="174" width="60" height="26" fill="#1a7f37" fill-opacity="0.3" stroke="#1a7f37"/><text x="194" y="192">argmax</text>
+    </g>
+    <text x="240" y="192" font-size="12">d1, d2 przyjęte, d3 zastąpiony argmaxem celu; przy 5 z 5 dochodzi token bonusowy</text>
+    <text x="32" y="222" font-size="13"><tspan font-weight="600">4. Rollback:</tspan> IKvCache.Rollback(position + accepted) tylko zmniejsza licznik długości w cache celu i draftu.</text>
+
+    <rect x="32" y="234" width="896" height="62" rx="6" fill="#9a6700" fill-opacity="0.08" stroke="#9a6700"/>
+    <text x="46" y="254" font-size="13" fill="#9a6700" font-weight="600">Dlaczego tylko greedy (dcc9986134d6)</text>
+    <text x="46" y="272" font-size="12">Ścieżka probabilistyczna liczyła p i q z surowego softmaxu, a tokeny losował pełny SamplerPipeline; tylko argmax</text>
+    <text x="46" y="288" font-size="12">jest niezmienniczy wobec tych przekształceń. Konstruktor rzuca NotSupportedException, żądania niegreedy idą zwykłą pętlą.</text>
+
+    <line x1="32" y1="308" x2="928" y2="308" stroke="#d0d7de"/>
+    <text x="32" y="336" font-size="15" font-weight="600">PR #99: CPU, temperatura 0, k = 5, „best-of-9”, sprzęt niepodany</text>
+    <g font-size="12">
+      <text x="32" y="364">Llama 3B Q8 + 1B Q4 (akceptacja 67%)</text>
+      <rect x="330" y="352" width="278" height="18" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37"/><text x="616" y="365">1,11×  (8,9 → 9,9 tok/s)</text>
+      <text x="32" y="390">Qwen 3B Q8 + 0.5B Q8 (25%)</text>
+      <rect x="330" y="378" width="98" height="18" fill="#cf222e" fill-opacity="0.18" stroke="#cf222e"/><text x="436" y="391">0,39×  (10,1 → 4,0 tok/s)</text>
+      <text x="32" y="416">Qwen 7B Q8 + 1.5B Q8 (35%)</text>
+      <rect x="330" y="404" width="158" height="18" fill="#cf222e" fill-opacity="0.18" stroke="#cf222e"/><text x="496" y="417">0,63×  (4,5 → 2,8 tok/s)</text>
+    </g>
+    <line x1="580" y1="346" x2="580" y2="428" stroke="#57606a" stroke-dasharray="4 3"/>
+    <text x="584" y="440" font-size="12" fill="#57606a">1,0×</text>
+    <text x="32" y="458" font-size="12" fill="#57606a">Skala 250 px na 1,0×. Do PR #450 weryfikacja wymuszała LM head na wszystkich pozycjach także w zwykłym prefillu (T11).</text>
+  </g>
+</svg>

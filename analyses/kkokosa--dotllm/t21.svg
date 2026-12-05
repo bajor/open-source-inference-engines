@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T21. Rozgrzewka JIT przy starcie serwera i opcjonalny Native AOT</title>
+  <desc id="desc">Serwer przed zgłoszeniem gotowości uruchamia trzy krótkie generowania, żeby JIT skompilował gorące metody, a cuBLAS się zainicjował; pierwsze prawdziwe zapytanie jest wtedy szybsze, ale start dłuższy. Native AOT skraca inicjalizację, ale w ustalonym stanie decode jest wolniejszy niż JIT z Dynamic PGO, co wyszło dopiero po poprawce metody pomiaru.</desc>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Koszt JIT przeniesiony przed pierwsze zapytanie albo usunięty przez AOT</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">WarmupRunner: 3 × Generate (10 + 16 tokenów), /ready zwraca 503 do końca (5c3cb00937f2); PublishAot (80c019663a1a)</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">PR #93, SmolLM-135M Q8_0, CPU [ms]</text>
+    <g font-size="12">
+      <text x="32" y="132">bez rozgrzewki</text>
+      <rect x="160" y="120" width="311" height="18" fill="#f6f8fa" stroke="#d0d7de"/><text x="170" y="133">start 3 113</text>
+      <rect x="471" y="120" width="81" height="18" fill="#cf222e" fill-opacity="0.2" stroke="#cf222e"/><text x="560" y="133">1. zapytanie 811</text>
+      <text x="32" y="160">z rozgrzewką</text>
+      <rect x="160" y="148" width="517" height="18" fill="#f6f8fa" stroke="#d0d7de"/><text x="170" y="161">start 5 174 (w tym rozgrzewka 1 955)</text>
+      <rect x="677" y="148" width="11" height="18" fill="#1a7f37" fill-opacity="0.3" stroke="#1a7f37"/><text x="696" y="161">107</text>
+    </g>
+    <text x="32" y="190" font-size="12" fill="#57606a">Skala 0,1 px na ms. Start dłuższy o ~2,1 s, pierwsze zapytanie krótsze o ~0,7 s: zysk tylko, gdy start ukrywa bramka /ready.</text>
+    <text x="32" y="208" font-size="12" fill="#57606a">Średnio „~2-7x” szybsze pierwsze zapytanie w 14 modelach; Ministral-3-3B 1,1×. Sprzęt i liczba wątków niepodane.</text>
+
+    <line x1="32" y1="228" x2="928" y2="228" stroke="#d0d7de"/>
+    <text x="32" y="256" font-size="14" font-weight="600">Native AOT: wniosek odwrócony po poprawce pomiaru</text>
+    <g font-size="12">
+      <rect x="32" y="270" width="430" height="110" rx="6" fill="#cf222e" fill-opacity="0.06" stroke="#cf222e"/>
+      <text x="44" y="292" font-weight="600">80c019663a1a (2 tokeny w świeżym procesie)</text>
+      <text x="44" y="314">start AOT średnio 1,60× szybszy</text>
+      <text x="44" y="332">decode małych modeli AOT „1.36x–3.93x faster”</text>
+      <text x="44" y="350">decode modeli ≥ 1B JIT „1.2x–4.0x faster”</text>
+      <text x="44" y="368" fill="#57606a">pomiar zdominowany przez rozgrzewkę JIT (Tier-0)</text>
+      <rect x="498" y="270" width="430" height="110" rx="6" fill="#1a7f37" fill-opacity="0.06" stroke="#1a7f37"/>
+      <text x="510" y="292" font-weight="600">e2171e057275 (128 tokenów, init osobno)</text>
+      <text x="510" y="314">decode AOT/JIT SmolLM-135M: 5,15× → 0,68×</text>
+      <text x="510" y="332">decode AOT/JIT Llama-3.2-1B: 1,04× → 0,38×</text>
+      <text x="510" y="350">init Llama-3.2-1B: 604 → 335 ms (AOT 1,81×)</text>
+      <text x="510" y="368" fill="#57606a">„JIT wins steady-state decode”</text>
+    </g>
+    <text x="32" y="408" font-size="13">AOT: jeden plik ~24 MB, JSON z source generatora, CreateSlimBuilder; bez Dynamic PGO, SIMD wybiera IsSupported.</text>
+    <text x="32" y="428" font-size="13">docs/AOT.md w HEAD dalej pokazuje starą tabelę z 2 tokenami.</text>
+    <text x="32" y="462" font-size="12" fill="#57606a">Pomiary AOT: Windows 11, AMD Ryzen (model niepodany), .NET 10.</text>
+  </g>
+</svg>

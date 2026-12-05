@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T16. Backend CUDA z C#: PTX przez Driver API, aktywacje FP16, prefill przez cuBLAS, decode przez własny GEMV</title>
+  <desc id="desc">C# woła libcuda i cuBLAS przez P/Invoke, a kernele to pliki PTX kompilowane przez sterownik przy ładowaniu. Prefill dekwantyzuje projekcję do bufora FP16 i liczy cublasGemmEx z akumulacją FP32; decode liczy własny GEMV bezpośrednio na blokach skwantyzowanych. Aktywacje, residual stream i KV cache są w FP16.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Bez natywnej biblioteki pośredniej: C# → libcuda → PTX</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">CudaDriverApi, CudaKernels, CudaTransformerModel.Project (4bcf0e0b603d); przepisane kernele w e8f89512eb63 (Wave 6)</text>
+
+    <g font-size="13">
+      <rect x="32" y="90" width="170" height="46" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="44" y="110">C# (LibraryImport)</text><text x="44" y="127" font-size="12" fill="#57606a">~30 funkcji Driver API</text>
+      <rect x="240" y="90" width="200" height="46" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="252" y="110">cuModuleLoadData(PTX)</text><text x="252" y="127" font-size="12" fill="#57606a">compute_61, JIT sterownika</text>
+      <rect x="478" y="90" width="170" height="46" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="490" y="110">CUfunction w polach</text><text x="490" y="127" font-size="12" fill="#57606a">uchwyty raz przy starcie</text>
+      <rect x="686" y="90" width="242" height="46" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="698" y="110">cuLaunchKernel, 1 stream</text><text x="698" y="127" font-size="12" fill="#57606a">jedna synchronizacja na forward</text>
+    </g>
+    <line x1="202" y1="113" x2="236" y2="113" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="440" y1="113" x2="474" y2="113" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="648" y1="113" x2="682" y2="113" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="32" y="172" font-size="15" font-weight="600">Projekcja w CudaTransformerModel.Project</text>
+    <g font-size="13">
+      <rect x="32" y="186" width="120" height="36" rx="6" fill="#9a6700" fill-opacity="0.15" stroke="#9a6700"/><text x="44" y="209">seqLen &gt; 1</text>
+      <rect x="180" y="186" width="246" height="36" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="192" y="209">dekwantyzacja → DequantScratch</text>
+      <rect x="446" y="186" width="330" height="36" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="458" y="209">cublasGemmEx FP16, COMPUTE_32F, Tensor Cores</text>
+      <rect x="32" y="234" width="120" height="36" rx="6" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="44" y="257">seqLen = 1</text>
+      <rect x="180" y="234" width="578" height="36" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="192" y="257">quantized_gemv: 256 wątków na wiersz, wątek na blok (Q8_0, Q5_0, Q4_K, Q5_K, Q6_K)</text>
+    </g>
+    <line x1="152" y1="204" x2="176" y2="204" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="426" y1="204" x2="442" y2="204" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="152" y1="252" x2="176" y2="252" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="32" y="296" font-size="12" fill="#57606a">Aktywacje, residual i KV w FP16 (akumulacja FP32). Qwen2.5-0.5B: maxDiff 4,7 na warstwę (Llama 0,3), 14,9 po 24 warstwach; poprawki brak.</text>
+
+    <line x1="32" y1="314" x2="928" y2="314" stroke="#d0d7de"/>
+    <text x="32" y="342" font-size="15" font-weight="600">PR #71, RTX 3050 Laptop 4 GB, decode [tok/s]</text>
+    <g font-size="12">
+      <text x="32" y="370">Llama-3.2-1B Q8_0 dotLLM GPU</text><rect x="300" y="358" width="354" height="18" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37"/><text x="662" y="371">44,3</text>
+      <text x="32" y="394">Llama-3.2-1B Q8_0 llama.cpp GPU</text><rect x="300" y="382" width="196" height="18" fill="#f6f8fa" stroke="#d0d7de"/><text x="504" y="395">24,5</text>
+      <text x="32" y="418">Llama-3.2-1B Q4_K_M dotLLM GPU</text><rect x="300" y="406" width="166" height="18" fill="#cf222e" fill-opacity="0.18" stroke="#cf222e"/><text x="474" y="419">20,7</text>
+      <text x="32" y="442">Llama-3.2-1B Q4_K_M llama.cpp GPU</text><rect x="300" y="430" width="292" height="18" fill="#f6f8fa" stroke="#d0d7de"/><text x="600" y="443">36,5</text>
+    </g>
+    <text x="32" y="476" font-size="12" fill="#57606a">Skala 8 px na tok/s. Wave 6 na tym samym laptopie: Q4_K_M 1B 20,9 → 17,8 tok/s (−15%), na GTX 1050 Q8_0 1B 4,0 → 6,1 (+53%).</text>
+    <text x="32" y="492" font-size="12" fill="#57606a">Interpretacja z notatek: Q4_K ma 8 superbloków na wiersz przy K = 2048, więc pracuje 8 z 256 wątków.</text>
+  </g>
+</svg>

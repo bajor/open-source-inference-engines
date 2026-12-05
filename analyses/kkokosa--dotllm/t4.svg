@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T4. Kernele Q8_0 na x86: sign trick, akumulator FMA, 4 wiersze naraz, AVX-512 i AVX-VNNI</title>
+  <desc id="desc">Iloczyn int8 na AVX2 wymaga triku ze znakiem, bo vpmaddubsw mnoży bajty bez znaku przez bajty ze znakiem; vpdpbusd z AVX-VNNI robi oba kroki naraz. Wykres z PR #416 na hoście z AVX-512 pokazuje, że kernel AVX2 4-row jest najszybszy, choć dispatch w ComputeRows wybiera najpierw VNNI, potem AVX-512.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Szerszy SIMD nie wygrał: przy skali co 32 wartości AVX2 4-row jest najszybszy</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">MatMul.ComputeRows: kolejność AVX-512BW + AVX-VNNI → AVX-512BW → AVX2 (4-row) → scalar/NEON</text>
+
+    <text x="32" y="104" font-size="15" font-weight="600">Blok Q8_0 na AVX2 (od c4f3bc3eddb6)</text>
+    <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <rect x="32" y="116" width="200" height="30" rx="4" fill="#f6f8fa" stroke="#d0d7de"/><text x="42" y="136">ax = Sign(x, x)  // |x|</text>
+      <rect x="32" y="152" width="200" height="30" rx="4" fill="#f6f8fa" stroke="#d0d7de"/><text x="42" y="172">aw = Sign(w, x)</text>
+      <rect x="260" y="134" width="210" height="30" rx="4" fill="#cf222e" fill-opacity="0.1" stroke="#cf222e"/><text x="270" y="154">vpmaddubsw → 16 × i16</text>
+      <rect x="260" y="174" width="210" height="30" rx="4" fill="#cf222e" fill-opacity="0.1" stroke="#cf222e"/><text x="270" y="194">vpmaddwd(·, 1) → 8 × i32</text>
+      <rect x="260" y="222" width="210" height="30" rx="4" fill="#1a7f37" fill-opacity="0.1" stroke="#1a7f37"/><text x="270" y="242">vpdpbusd → 8 × i32</text>
+      <rect x="500" y="174" width="220" height="30" rx="4" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/><text x="510" y="194">cvt f32, FMA(dx·dw, acc)</text>
+    </g>
+    <line x1="232" y1="140" x2="258" y2="148" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="365" y1="164" x2="365" y2="172" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="470" y1="189" x2="498" y2="189" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="470" y1="237" x2="560" y2="206" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="740" y="150" font-size="12">4-row: blok x ładowany raz</text>
+    <text x="740" y="166" font-size="12">dla 4 wierszy wag, 4 akumulatory</text>
+    <text x="740" y="190" font-size="12">AVX-VNNI (7c7d57cc1fc2):</text>
+    <text x="740" y="206" font-size="12">wynik bit w bit jak AVX2,</text>
+    <text x="740" y="222" font-size="12">bo |x|,|w| ≤ 127 nie nasyca i16</text>
+
+    <line x1="32" y1="268" x2="928" y2="268" stroke="#d0d7de"/>
+    <text x="32" y="296" font-size="15" font-weight="600">PR #416: host AVX-512 (F+CD+BW+DQ+VL+VBMI), .NET 10.0.10, 1 wątek, K = 4096 [ns]</text>
+    <g font-size="12">
+      <text x="32" y="326">Q8_0 4-row AVX2</text>
+      <rect x="230" y="314" width="348" height="18" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37"/><text x="586" y="327">695,54 (nie jest wybierany)</text>
+      <text x="32" y="352">Q8_0 4-row VNNI</text>
+      <rect x="230" y="340" width="398" height="18" fill="#9a6700" fill-opacity="0.18" stroke="#9a6700"/><text x="636" y="353">795,41 (wybierany pierwszy)</text>
+      <text x="32" y="378">Q8_0 4-row AVX-512</text>
+      <rect x="230" y="366" width="408" height="18" fill="#cf222e" fill-opacity="0.18" stroke="#cf222e"/><text x="646" y="379">816,83</text>
+      <text x="32" y="414">R4 4-row AVX2</text>
+      <rect x="230" y="402" width="371" height="18" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37"/><text x="609" y="415">742,99 (dispatch R4)</text>
+      <text x="32" y="440">R4 4-row VNNI</text>
+      <rect x="230" y="428" width="672" height="18" fill="#cf222e" fill-opacity="0.18" stroke="#cf222e"/><text x="894" y="441" text-anchor="end">1 344,40</text>
+    </g>
+    <text x="32" y="476" font-size="13">Autor #416: koszt to składanie Vector512 i rozgłaszanie skali co 2 bloki; skala f16 co 32 wartości przerywa długi łańcuch int32,</text>
+    <text x="32" y="494" font-size="13">dla którego VNNI istnieje. Kernel VNNI R4 został w kodzie bez dispatchu; kolejność w ComputeRows nie zmieniona (issue #415).</text>
+    <text x="32" y="512" font-size="12" fill="#57606a">Skala 0,5 px na ns. Mikrobenchmark BDN, nie pomiar end-to-end.</text>
+  </g>
+</svg>

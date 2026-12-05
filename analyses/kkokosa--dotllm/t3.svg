@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T3. Aktywacje kwantyzowane do formatu partnera wag: Q8_0, Q8_1 z sumą bloku, Q8_K z bsums</title>
+  <desc id="desc">Każdy format wag ma przypisany 8-bitowy format aktywacji: Q8_0 dla Q8_0, Q8_1 z zapisaną sumą bloku dla Q5_0 i Q8_K z sumami po 16 wartości dla Q4_K, Q5_K i Q6_K. Iloczyn liczony jest na liczbach całkowitych, a poprawki za przesunięcie i minima biorą gotowe sumy zamiast drugiego przejścia po danych. Wejście jest kwantyzowane raz i współdzielone przez Q, K, V albo gate i up.</desc>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Format aktywacji wynika z formatu wag, a sumy bloku są policzone z góry</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">QuantizeInput w TransformerModel.cs, IsCompatiblePreQuant; QuantizeF32ToQ8_0, QuantizeF32ToQ8_1, QuantizeF32ToQ8_K</text>
+
+    <g font-size="13">
+      <text x="32" y="106" font-weight="600">wagi</text>
+      <text x="200" y="106" font-weight="600">aktywacje</text>
+      <text x="520" y="106" font-weight="600">iloczyn bloku (liczby całkowite, skala raz)</text>
+
+      <rect x="32" y="118" width="140" height="56" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="44" y="142">Q8_0</text><text x="44" y="162" font-size="12" fill="#57606a">34 B / 32 wartości</text>
+      <rect x="200" y="118" width="300" height="56" rx="6" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+      <text x="212" y="142">Q8_0: d (f16) + 32 × int8</text><text x="212" y="162" font-size="12" fill="#57606a">34 B</text>
+      <text x="520" y="150" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">dw·dx·Σ qw·qx</text>
+
+      <rect x="32" y="186" width="140" height="56" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="44" y="210">Q5_0</text><text x="44" y="230" font-size="12" fill="#57606a">22 B / 32</text>
+      <rect x="200" y="186" width="300" height="56" rx="6" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+      <text x="212" y="210">Q8_1: d + s = d·Σq (f16) + 32 × int8</text><text x="212" y="230" font-size="12" fill="#57606a">36 B (c12ba0a5d329)</text>
+      <text x="520" y="218" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">d5·d8·Σ q5·q8 − 16·d5·s</text>
+
+      <rect x="32" y="254" width="140" height="56" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="44" y="278">Q4_K, Q5_K, Q6_K</text><text x="44" y="298" font-size="12" fill="#57606a">superblok 256</text>
+      <rect x="200" y="254" width="300" height="56" rx="6" fill="#0969da" fill-opacity="0.1" stroke="#0969da"/>
+      <text x="212" y="278">Q8_K: d (f32) + 256 × int8 + bsums[16]</text><text x="212" y="298" font-size="12" fill="#57606a">292 B (5b0468021150)</text>
+      <text x="520" y="278" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">d·d8·Σ sc·(Σ q·q8)</text>
+      <text x="520" y="298" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">− dmin·d8·Σ mn·bsums</text>
+    </g>
+    <text x="520" y="330" font-size="12" fill="#57606a">K-quants: skala podbloku w vpmaddwd, int32 przez cały superblok</text>
+
+    <line x1="32" y1="350" x2="928" y2="350" stroke="#d0d7de"/>
+    <text x="32" y="378" font-size="15" font-weight="600">Kwantyzacja raz na grupę projekcji</text>
+    <rect x="32" y="394" width="150" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="107" y="419" font-size="13" text-anchor="middle">normOut [n × hidden]</text>
+    <line x1="182" y1="414" x2="220" y2="414" stroke="#57606a" stroke-width="1.5"/>
+    <rect x="222" y="394" width="150" height="40" rx="6" fill="#1a7f37" fill-opacity="0.12" stroke="#1a7f37"/><text x="297" y="419" font-size="13" text-anchor="middle">InputQ8Scratch</text>
+    <line x1="372" y1="414" x2="420" y2="398" stroke="#57606a" stroke-width="1.5"/>
+    <line x1="372" y1="414" x2="420" y2="414" stroke="#57606a" stroke-width="1.5"/>
+    <line x1="372" y1="414" x2="420" y2="430" stroke="#57606a" stroke-width="1.5"/>
+    <text x="428" y="402" font-size="13">GEMM Q</text><text x="428" y="418" font-size="13">GEMM K</text><text x="428" y="434" font-size="13">GEMM V</text>
+    <text x="540" y="404" font-size="13">To samo dla gate i up. Q8_0 i Q5_0 nie dzielą bufora</text>
+    <text x="540" y="422" font-size="13">(różne formaty aktywacji), K-quants dzielą Q8_K.</text>
+    <text x="32" y="470" font-size="13">PR #37 (Ryzen 7 5800HS, AVX2): kwantyzacja SIMD 4096 wartości 6 682 → 938 ns (7,1×) wobec wersji skalarnej.</text>
+    <text x="32" y="490" font-size="12" fill="#57606a">Na ARM64 wszystkie trzy kwantyzatory aktywacji są w HEAD skalarne.</text>
+  </g>
+</svg>

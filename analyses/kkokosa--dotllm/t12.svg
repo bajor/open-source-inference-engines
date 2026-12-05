@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T12. KV cache prealokowany na warstwę i prompt caching przez wspólny prefiks tokenów</title>
+  <desc id="desc">SimpleKvCache trzyma K i V każdej warstwy w jednym buforze FP32 na maksymalną długość, więc decode liczy tylko nowy token. PrefixCache trzyma kilka żywych cache z ich sekwencjami tokenów; nowe zapytanie szuka najdłuższego wspólnego prefiksu, przycina długość cache w miejscu i liczy prefill tylko dla reszty promptu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Nowa tura czatu liczy tylko tokeny, których cache jeszcze nie ma</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">SimpleKvCache (115bc59ef6dd), PrefixCache i TextGenerator.ResolveKvCache (a89d9260dc14), poprawka pojemności (62f1c63d46cf)</text>
+
+    <text x="32" y="104" font-size="15" font-weight="600">Tura 1: prompt + odpowiedź zostają w cache</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="118" width="300" height="28" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="182" y="137">system + user 1</text>
+      <rect x="332" y="118" width="160" height="28" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="412" y="137">assistant 1</text>
+      <rect x="492" y="118" width="300" height="28" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="4 3"/><text x="642" y="137">wolne pozycje (prealokowane)</text>
+    </g>
+    <text x="492" y="164" font-size="12" fill="#57606a">K i V każdej warstwy: FP32, [maxSeqLen × kvStride], alokowane z góry</text>
+
+    <text x="32" y="186" font-size="15" font-weight="600">Tura 2: CommonPrefixLength(tokeny w cache, nowy prompt)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="200" width="460" height="28" fill="#1a7f37" fill-opacity="0.15" stroke="#1a7f37"/><text x="262" y="219">trafienie: matched tokenów, SetCurrentLength(matched), bez kopiowania</text>
+      <rect x="492" y="200" width="180" height="28" fill="#9a6700" fill-opacity="0.18" stroke="#9a6700"/><text x="582" y="219">prefill: user 2</text>
+      <rect x="672" y="200" width="120" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="732" y="219">decode</text>
+    </g>
+    <text x="32" y="254" font-size="13">Wpisy: 1 w chat, 4 w serve (--prompt-cache-size), LRU; dopasowanie liniowe po wszystkich wpisach, najdłuższy wygrywa.</text>
+    <text x="32" y="274" font-size="13">Gdy cały prompt trafia, ostatni token przechodzi forward jeszcze raz, żeby dostać logity.</text>
+
+    <rect x="32" y="292" width="896" height="62" rx="6" fill="#9a6700" fill-opacity="0.08" stroke="#9a6700"/>
+    <text x="46" y="314" font-size="13" fill="#9a6700" font-weight="600">Błąd w wersji z kwietnia (naprawa w listopadzie, PR #449)</text>
+    <text x="46" y="334" font-size="12">Cache z tury 1 miał MaxLength = prompt1 + maxTokens; warunek „≥ promptLen” przepuszczał za mały cache,</text>
+    <text x="46" y="350" font-size="12">a długość zmieniano przed sprawdzeniem. Teraz za mały cache to miss przed zmianą; nowe alokacje mają ≥ 2048 pozycji.</text>
+
+    <line x1="32" y1="374" x2="928" y2="374" stroke="#d0d7de"/>
+    <text x="32" y="402" font-size="15" font-weight="600">Pomiar przy wprowadzeniu KV cache (PR #23)</text>
+    <text x="32" y="426" font-size="13">SmolLM-135M Q8_0, Ryzen 9 7950X, 1 wątek: eval 1 091 → 227 ms/token (4,8×), bo bez cache każdy token liczył cały prompt od nowa.</text>
+    <text x="32" y="448" font-size="13">Prompt caching (PR #91): „near-100% cache hit rates” w czacie, bez liczb czasu; quantized, CUDA i hybrid KV zawsze dają miss.</text>
+    <text x="32" y="470" font-size="12" fill="#57606a">Długości segmentów schematyczne.</text>
+  </g>
+</svg>

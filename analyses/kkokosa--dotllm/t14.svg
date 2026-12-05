@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">T14. Kwantyzacja KV cache do Q8_0 i Q4_0 z oknem ostatnich tokenów w pełnej precyzji</title>
+  <desc id="desc">Każda warstwa ma dwa regiony: skwantyzowany bufor Q8_0 albo Q4_0 dla starszych pozycji i ring buffer ostatnich W pozycji w FP32 na CPU lub FP16 na GPU. Token wypadający z okna jest kwantyzowany. Attention na CPU dekwantyzuje tylko bieżący kafel. Na dole bajty na wartość, z których PR liczy współczynniki kompresji.</desc>
+  <rect width="960" height="470" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Stare pozycje w 8 lub 4 bitach, ostatnie W pozycji w pełnej precyzji</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">QuantizedKvCache i CudaQuantizedKvCache (1652b8647b31); --cache-type-k, --cache-type-v, --cache-window (domyślnie 0)</text>
+
+    <text x="32" y="104" font-size="15" font-weight="600">Jedna warstwa, W = 4</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="118" width="70" height="30" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="67" y="137">0 Q8_0</text>
+      <rect x="102" y="118" width="70" height="30" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="137" y="137">1 Q8_0</text>
+      <rect x="172" y="118" width="70" height="30" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="207" y="137">2 Q8_0</text>
+      <rect x="242" y="118" width="70" height="30" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="277" y="137">3 Q8_0</text>
+      <rect x="312" y="118" width="70" height="30" fill="#0969da" fill-opacity="0.3" stroke="#0969da"/><text x="347" y="137">4 Q8_0</text>
+      <rect x="400" y="118" width="80" height="30" fill="#1a7f37" fill-opacity="0.15" stroke="#1a7f37"/><text x="440" y="137">5 FP32</text>
+      <rect x="480" y="118" width="80" height="30" fill="#1a7f37" fill-opacity="0.15" stroke="#1a7f37"/><text x="520" y="137">6 FP32</text>
+      <rect x="560" y="118" width="80" height="30" fill="#1a7f37" fill-opacity="0.15" stroke="#1a7f37"/><text x="600" y="137">7 FP32</text>
+      <rect x="640" y="118" width="80" height="30" fill="#1a7f37" fill-opacity="0.15" stroke="#1a7f37"/><text x="680" y="137">8 FP32</text>
+    </g>
+    <text x="32" y="172" font-size="12" fill="#0969da">region skwantyzowany: append-only, na maxSeqLen</text>
+    <text x="400" y="172" font-size="12" fill="#1a7f37">ring buffer W pozycji: slot = pos mod W</text>
+    <text x="32" y="196" font-size="13">Zapis pozycji 8 wypycha pozycję 4 z okna: jest kwantyzowana z ringu do regionu Q8_0 („quantize-on-evict”).</text>
+    <text x="32" y="216" font-size="13">Przy W = 0 (domyślnie, także zawsze w serwerze) każda pozycja jest kwantyzowana od razu.</text>
+    <text x="32" y="240" font-size="13">CPU: attention dekwantyzuje kafel jednej głowy do bufora tymczasowego (ExecuteTiledQuantizedHead), potem czyta ring wprost.</text>
+    <text x="32" y="260" font-size="13">GPU: cały region dekwantyzowany do scratch FP16 przed attention w każdej warstwie.</text>
+
+    <line x1="32" y1="282" x2="928" y2="282" stroke="#d0d7de"/>
+    <text x="32" y="310" font-size="15" font-weight="600">Bajty na wartość (blok 32 wartości)</text>
+    <g font-size="12">
+      <text x="32" y="340">FP32 (CPU)</text><rect x="160" y="328" width="400" height="18" fill="#f6f8fa" stroke="#d0d7de"/><text x="568" y="341">4 B</text>
+      <text x="32" y="366">FP16 (GPU)</text><rect x="160" y="354" width="200" height="18" fill="#f6f8fa" stroke="#d0d7de"/><text x="368" y="367">2 B</text>
+      <text x="32" y="392">Q8_0 (34 B / 32)</text><rect x="160" y="380" width="106" height="18" fill="#0969da" fill-opacity="0.18" stroke="#0969da"/><text x="274" y="393">1,0625 B → 3,76× wobec FP32, 1,88× wobec FP16</text>
+      <text x="32" y="418">Q4_0 (18 B / 32)</text><rect x="160" y="406" width="56" height="18" fill="#0969da" fill-opacity="0.3" stroke="#0969da"/><text x="224" y="419">0,5625 B → 7,11× wobec FP32, 3,56× wobec FP16</text>
+    </g>
+    <text x="32" y="450" font-size="12" fill="#57606a">Współczynniki z PR #75 wynikają z tych bajtów (bez okna i scratch); PR nie podaje pomiarów szybkości ani jakości. Skala 100 px na bajt.</text>
+  </g>
+</svg>

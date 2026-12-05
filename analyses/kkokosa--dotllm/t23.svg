@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T23. Metodologia pomiarów: BenchmarkDotNet, porównanie z llama.cpp, przeplatane A/B i wiele runtime'ów .NET</title>
+  <desc id="desc">Oś czasu poprawek metody pomiaru w dotLLM: od BenchmarkDotNet i skryptu porównującego z llama.cpp, przez best-of-N i współczynnik zmienności, po przeplatane pary A/B, wyrównanie liczby wątków, wiele runtime'ów .NET i prompty, które naprawdę generują tokeny. Na dole różnica między .NET 10 i .NET 11 z tych samych pomiarów.</desc>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Większość błędów pomiaru znaleziono dopiero po kilku miesiącach</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">InferenceBenchmarks, scripts/bench_compare.py, bench_history.py, MultiRuntimeConfig</text>
+
+    <line x1="60" y1="96" x2="60" y2="352" stroke="#d0d7de" stroke-width="2"/>
+    <g font-size="12">
+      <circle cx="60" cy="104" r="5" fill="#0969da"/><text x="76" y="108"><tspan font-weight="600">2026-03-06</tspan> BDN (2 rozgrzewki, 5 pomiarów), bench_compare.py z llama.cpp --mlock, mediana (653dca0b7a58)</text>
+      <circle cx="60" cy="136" r="5" fill="#0969da"/><text x="76" y="140"><tspan font-weight="600">2026-03-22</tspan> best-of-N + CV: „run-to-run noise is typically 6--30%”; bench_history.py na worktree per commit (8d1f6d359c47)</text>
+      <circle cx="60" cy="168" r="5" fill="#1a7f37"/><text x="76" y="172"><tspan font-weight="600">2026-07-29</tspan> przeplatane pary A/B z dwóch buildów jednego drzewa, mediana z 9 par, „won 9 of 9” (a9aea8b51158)</text>
+      <circle cx="60" cy="200" r="5" fill="#1a7f37"/><text x="76" y="204"><tspan font-weight="600">2026-07-29</tspan> zysk VNNI w szumie: „reported here as unproven rather than claimed” (7c7d57cc1fc2)</text>
+      <circle cx="60" cy="232" r="5" fill="#cf222e"/><text x="76" y="236"><tspan font-weight="600">2026-07-29</tspan> wątki: dotLLM 32 vs llama.cpp 16 w tym samym porównaniu → --threads (e77bc581aeb5)</text>
+      <circle cx="60" cy="264" r="5" fill="#cf222e"/><text x="76" y="268"><tspan font-weight="600">2026-07-29</tspan> wyniki runtime'ów nadpisywały się w jednym pliku: „identical tok/s while their Means differed” (39e407351716)</text>
+      <circle cx="60" cy="296" r="5" fill="#cf222e"/><text x="76" y="300"><tspan font-weight="600">2026-07-29</tspan> prompty medium i large nie generowały nic na modelach instruct: decode puste (5c42a4ad9eb1)</text>
+      <circle cx="60" cy="328" r="5" fill="#cf222e"/><text x="76" y="332"><tspan font-weight="600">2026-07-30</tspan> AOT mierzony na 2 tokenach: wniosek o decode odwrócony (e2171e057275)</text>
+    </g>
+    <text x="76" y="360" font-size="12" fill="#57606a"><tspan fill="#0969da">●</tspan> narzędzie  <tspan fill="#1a7f37">●</tspan> dobra praktyka  <tspan fill="#cf222e">●</tspan> naprawiony błąd metody</text>
+
+    <line x1="32" y1="378" x2="928" y2="378" stroke="#d0d7de"/>
+    <text x="32" y="404" font-size="14" font-weight="600">Ten sam kod, inny runtime: prefill 611 tokenów, Llama-3.2-1B Q8_0, baseline z PR #400 [ms]</text>
+    <g font-size="12">
+      <text x="32" y="432">.NET 10.0.10</text>
+      <rect x="160" y="420" width="511" height="18" fill="#cf222e" fill-opacity="0.18" stroke="#cf222e"/><text x="680" y="433">5 114,0</text>
+      <text x="32" y="458">.NET 11.0.0-p6</text>
+      <rect x="160" y="446" width="364" height="18" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37"/><text x="532" y="459">3 642,6</text>
+    </g>
+    <text x="32" y="490" font-size="12" fill="#57606a">Skala 0,1 px na ms. Decode SmolLM-135M (PR #406, test dymny, 16 wątków): llama.cpp 304,6, .NET 10 360,3, .NET 11 417,0 tok/s.</text>
+  </g>
+</svg>

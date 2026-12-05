@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="title desc">
+  <title id="title">T8. Fused RMSNorm z kwantyzacją i kafelkowy SwiGLU w decode</title>
+  <desc id="desc">Bez fuzji RMSNorm zapisuje cały wektor normOut, a kwantyzacja czyta go ponownie. Z fuzją każdy blok 32 albo 256 wartości jest normalizowany do bufora na stosie i od razu kwantyzowany. SwiGLU liczy sigmoid w kaflach po 256 floatów (1 KB) zamiast pełnego wektora pośredniego.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="460" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wynik pośredni zostaje w L1 zamiast w pamięci</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">FusedOps.RmsNormQuantize (Q8_0, Q8_1, Q8_K) i FusedOps.SwiGLU; ścieżka tylko dla seqLen = 1 z pulą wątków</text>
+
+    <text x="32" y="104" font-size="15" font-weight="600" fill="#cf222e">Bez fuzji (prefill nadal tak)</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="32" y="118" width="120" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="92" y="143">hidden</text>
+      <rect x="190" y="118" width="120" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="250" y="143">RmsNorm</text>
+      <rect x="348" y="118" width="150" height="40" rx="6" fill="#cf222e" fill-opacity="0.12" stroke="#cf222e"/><text x="423" y="143">normOut (zapis)</text>
+      <rect x="536" y="118" width="130" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="601" y="143">Quantize</text>
+      <rect x="704" y="118" width="130" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="769" y="143">bufor Q8</text>
+    </g>
+    <line x1="152" y1="138" x2="186" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="310" y1="138" x2="344" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="498" y1="138" x2="532" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="666" y1="138" x2="700" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="32" y="198" font-size="15" font-weight="600" fill="#1a7f37">Z fuzją: dwa przejścia po hidden, bez normOut</text>
+    <g font-size="13">
+      <rect x="32" y="212" width="250" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="44" y="237">1. SumOfSquares → rmsScale</text>
+      <rect x="310" y="212" width="320" height="40" rx="6" fill="#1a7f37" fill-opacity="0.12" stroke="#1a7f37"/><text x="322" y="237">2. blok: x·rmsScale·w → stos (128 B dla Q8_0)</text>
+      <rect x="658" y="212" width="176" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="670" y="237">maxAbs → blok Q8</text>
+    </g>
+    <line x1="282" y1="232" x2="306" y2="232" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="630" y1="232" x2="654" y2="232" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="32" y="276" font-size="12" fill="#57606a">Tylko gdy Q, K, V (albo gate i up) mają jedną rodzinę formatów; wynik bajt w bajt jak RmsNorm + Quantize (30 testów w PR #64).</text>
+
+    <line x1="32" y1="296" x2="928" y2="296" stroke="#d0d7de"/>
+    <text x="32" y="324" font-size="15" font-weight="600">SwiGLU: gate · sigmoid(gate) · up w kaflach po 256 floatów</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="338" width="80" height="26" fill="#1a7f37" fill-opacity="0.15" stroke="#1a7f37"/><text x="72" y="355">kafel 1 KB</text>
+      <rect x="116" y="338" width="80" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="156" y="355">kafel 2</text>
+      <rect x="200" y="338" width="80" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="240" y="355">…</text>
+    </g>
+    <text x="300" y="350" font-size="13">TensorPrimitives.Sigmoid → Multiply → Multiply na kaflu w L1</text>
+    <text x="300" y="368" font-size="13">zamiast SiLu i Multiply po całym wektorze (do 57 KB dla Llama-3B według PR).</text>
+    <rect x="32" y="384" width="896" height="44" rx="6" fill="#9a6700" fill-opacity="0.08" stroke="#9a6700"/>
+    <text x="46" y="404" font-size="13" fill="#9a6700">Odrzucone w tym PR: własny wielomian exp (Cephes) w sigmoid zmieniał greedy decode po 9+ warstwach;</text>
+    <text x="46" y="421" font-size="13" fill="#9a6700">zostało TensorPrimitives.Sigmoid. Benchmark przed i po pozostał w PR niezaznaczony: brak pomiarów.</text>
+    <text x="32" y="450" font-size="12" fill="#57606a">Schemat; rozmiary bloków nie są w skali.</text>
+  </g>
+</svg>

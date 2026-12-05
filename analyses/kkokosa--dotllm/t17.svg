@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">T17. Hybrydowy podział warstw między GPU i CPU</title>
+  <desc id="desc">Pierwsze N warstw i embedding liczy GPU w FP16, pozostałe warstwy, final norm i LM head liczy CPU w FP32 na wagach R4. Na granicy stan ukryty jest kopiowany raz z GPU do pamięci hosta i konwertowany z FP16 do FP32; GPU czeka, gdy liczy CPU.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="400" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Model większy niż VRAM: dolne warstwy na GPU, reszta na CPU</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">HybridTransformerModel i HybridKvCache (0e482e430e75); VRAM ≈ (N / L) · wagi + embedding + KV warstw GPU + scratch</text>
+
+    <g font-size="13">
+      <rect x="32" y="92" width="130" height="44" rx="6" fill="#9a6700" fill-opacity="0.15" stroke="#9a6700"/><text x="44" y="112">embedding</text><text x="44" y="128" font-size="12">GPU, FP16</text>
+      <rect x="190" y="92" width="200" height="44" rx="6" fill="#9a6700" fill-opacity="0.15" stroke="#9a6700"/><text x="202" y="112">warstwy 0 … N−1</text><text x="202" y="128" font-size="12">GPU, FP16, KV w VRAM</text>
+      <rect x="418" y="92" width="170" height="44" rx="6" fill="#cf222e" fill-opacity="0.12" stroke="#cf222e"/><text x="430" y="112">D2H + FP16 → FP32</text><text x="430" y="128" font-size="12">po stream sync</text>
+      <rect x="616" y="92" width="170" height="44" rx="6" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="628" y="112">warstwy N … L−1</text><text x="628" y="128" font-size="12">CPU, FP32, KV w RAM</text>
+      <rect x="806" y="92" width="130" height="44" rx="6" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="814" y="112">norm, LM head</text><text x="814" y="128" font-size="12">CPU</text>
+    </g>
+    <line x1="162" y1="114" x2="186" y2="114" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="390" y1="114" x2="414" y2="114" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="588" y1="114" x2="612" y2="114" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="786" y1="114" x2="802" y2="114" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="32" y="172" font-size="14" font-weight="600">Oś czasu jednego kroku (schematycznie)</text>
+    <g font-size="12">
+      <text x="32" y="200">GPU</text>
+      <rect x="80" y="188" width="260" height="18" fill="#9a6700" fill-opacity="0.2" stroke="#9a6700"/>
+      <rect x="340" y="188" width="420" height="18" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="3 2"/><text x="350" y="201" fill="#57606a">bezczynny</text>
+      <text x="32" y="226">kopia</text>
+      <rect x="340" y="214" width="40" height="18" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+      <text x="32" y="252">CPU</text>
+      <rect x="80" y="240" width="300" height="18" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="3 2"/><text x="90" y="253" fill="#57606a">czeka</text>
+      <rect x="380" y="240" width="380" height="18" fill="#0969da" fill-opacity="0.2" stroke="#0969da"/>
+    </g>
+    <text x="780" y="210" font-size="12">bez nakładania:</text>
+    <text x="780" y="226" font-size="12">jeden stream, bufor</text>
+    <text x="780" y="242" font-size="12">hosta stronicowany</text>
+
+    <line x1="32" y1="280" x2="928" y2="280" stroke="#d0d7de"/>
+    <text x="32" y="308" font-size="13">PR #73: „8 KB per decode token”, „~1 ms for 4096-token prefill on PCIe 4.0” (szacunek z przepustowości, nie pomiar).</text>
+    <text x="32" y="330" font-size="13">Jedyny pomiar: GTX 1050 2 GB, SmolLM-135M w całości w VRAM „43 tok/s GPU vs 30 tok/s CPU”; brak liczb dla podziału warstw.</text>
+    <text x="32" y="352" font-size="13">Koszty z kodu: repacking R4 obejmuje też warstwy GPU (kopia w RAM), tryb hybrydowy nie ma skwantyzowanego KV.</text>
+    <text x="32" y="384" font-size="12" fill="#57606a">Szerokości na osi czasu ilustracyjne.</text>
+  </g>
+</svg>

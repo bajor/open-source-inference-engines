@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T1. Prefill jako GEMM z jednorazową kwantyzacją wejścia i kaflami wag w L2</title>
+  <desc id="desc">Przy kolejności token po tokenie cała macierz wag jest czytana z pamięci raz na każdy token promptu. Przy kolejności kafel wag najpierw fragment około 256 KB zostaje w L2, a wszystkie N tokenów przechodzi przez niego, zanim kernel weźmie kolejny kafel. Na dole pomiary z PR #38 na Ryzen 7 5800HS dla macierzy 4096 na 4096.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Kafel wag w L2 dla wszystkich tokenów promptu zamiast całej macierzy na token</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">ComputeGemmTiled i ComputeTileM w MatMul.cs: kafel = 256 KB / bajty wiersza, wyrównany do 4 wierszy, w zakresie 4–256</text>
+
+    <!-- token-first -->
+    <text x="32" y="106" font-size="15" font-weight="600" fill="#cf222e">Bez: token po tokenie (GEMV dla każdego tokena)</text>
+    <g font-size="12">
+      <rect x="32" y="120" width="150" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="42" y="138">token 1</text>
+      <rect x="32" y="150" width="150" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="42" y="168">token 2</text>
+      <rect x="32" y="180" width="150" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="42" y="198">… token N</text>
+      <rect x="200" y="120" width="260" height="26" fill="#cf222e" fill-opacity="0.15" stroke="#cf222e"/><text x="210" y="138">cała W [M × K] z DRAM/L3</text>
+      <rect x="200" y="150" width="260" height="26" fill="#cf222e" fill-opacity="0.15" stroke="#cf222e"/><text x="210" y="168">cała W [M × K] z DRAM/L3</text>
+      <rect x="200" y="180" width="260" height="26" fill="#cf222e" fill-opacity="0.15" stroke="#cf222e"/><text x="210" y="198">cała W [M × K] z DRAM/L3</text>
+    </g>
+    <text x="32" y="230" font-size="13" fill="#cf222e">Ruch wag: N × |W|; wejście kwantyzowane</text>
+    <text x="32" y="248" font-size="13" fill="#cf222e">osobno w każdym GEMV</text>
+
+    <!-- tile-first -->
+    <text x="500" y="106" font-size="15" font-weight="600" fill="#1a7f37">Z: kafel wag najpierw</text>
+    <g font-size="12">
+      <rect x="500" y="120" width="120" height="86" fill="#1a7f37" fill-opacity="0.15" stroke="#1a7f37"/>
+      <text x="510" y="140">kafel 1 wag</text>
+      <text x="510" y="158">≈ 256 KB</text>
+      <text x="510" y="176">(w L2)</text>
+      <rect x="640" y="120" width="120" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="650" y="138">token 1</text>
+      <rect x="640" y="150" width="120" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="650" y="168">token 2</text>
+      <rect x="640" y="180" width="120" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="650" y="198">… token N</text>
+      <rect x="780" y="120" width="148" height="86" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="790" y="140">potem kafel 2,</text>
+      <text x="790" y="158">kafel 3, …</text>
+      <text x="790" y="176">każdy z DRAM raz</text>
+    </g>
+    <line x1="620" y1="133" x2="636" y2="133" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="620" y1="163" x2="636" y2="163" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="620" y1="193" x2="636" y2="193" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="500" y="230" font-size="13" fill="#1a7f37">Ruch wag: |W| raz; wejście [N × K] skwantyzowane raz</text>
+    <text x="500" y="248" font-size="13" fill="#1a7f37">i współdzielone przez Q, K, V oraz gate i up</text>
+
+    <!-- measurements -->
+    <line x1="32" y1="272" x2="928" y2="272" stroke="#d0d7de"/>
+    <text x="32" y="300" font-size="15" font-weight="600">PR #38, M = K = 4096, AMD Ryzen 7 5800HS, 1 wątek: czas GEMM [ms]</text>
+    <g font-size="12">
+      <text x="32" y="332">Q8_0, N = 64</text>
+      <rect x="180" y="318" width="369" height="20" fill="#cf222e" fill-opacity="0.18" stroke="#cf222e"/><text x="558" y="332">92,2 token po tokenie</text>
+      <rect x="180" y="342" width="297" height="20" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37"/><text x="486" y="356">74,2 kafle (1,24×)</text>
+      <text x="32" y="394">F32, N = 64</text>
+      <rect x="180" y="380" width="676" height="20" fill="#cf222e" fill-opacity="0.18" stroke="#cf222e"/><text x="865" y="394">169</text>
+      <rect x="180" y="404" width="394" height="20" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37"/><text x="583" y="418">98,5 kafle (1,71×)</text>
+    </g>
+    <text x="32" y="458" font-size="13" fill="#57606a">Skala: 4 px na ms.</text>
+    <text x="32" y="484" font-size="13">Autor PR: Q8_0 zyskuje mniej, bo macierz Q8_0 4096 × 4096 (~17 MB) częściowo mieści się w 16 MB L3 tego CPU;</text>
+    <text x="32" y="504" font-size="13">wagi F32 (64 MB) nie mieszczą się wcale. Ta sama pętla z podziałem kafli na 8 wątków: Q8_0 N = 64 82,7 → 16,4 ms (PR #39).</text>
+  </g>
+</svg>

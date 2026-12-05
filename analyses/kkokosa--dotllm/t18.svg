@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450" role="img" aria-labelledby="title desc">
+  <title id="title">T18. Constrained decoding z maską tokenów zapamiętaną dla stanu automatu</title>
+  <desc id="desc">Przy pierwszym wejściu w dany stan automatu (JSON, schemat, regex DFA, gramatyka PDA) silnik przechodzi cały słownik, kopiuje automat jako struct dla każdego tokenu i sprawdza jego znaki; wynik to maska bitowa zapisywana w cache pod kluczem stanu. Kolejne tokeny w tym samym stanie biorą maskę z cache, a nakładanie maski na logity robi AVX2. Dla JSON Schema tokeny są pogrupowane po pierwszym znaku.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="450" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Drogi skan słownika raz na stan, potem maska z cache</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">IDecodingConstraint, TokenMask (bit na token), TokenMaskApplier; bf15f1a71690, 230221e17ca6, 17cec2aaf552, d156058ac645</text>
+
+    <g font-size="13">
+      <rect x="32" y="90" width="170" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="44" y="110">stan automatu</text><text x="44" y="126" font-size="12" fill="#57606a">klucz: stan, stos, trie</text>
+      <rect x="240" y="90" width="150" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="252" y="117">cache masek</text>
+      <rect x="430" y="82" width="250" height="28" rx="6" fill="#1a7f37" fill-opacity="0.12" stroke="#1a7f37"/><text x="442" y="101">trafienie: maska od razu</text>
+      <rect x="430" y="118" width="250" height="28" rx="6" fill="#cf222e" fill-opacity="0.12" stroke="#cf222e"/><text x="442" y="137">miss: skan V tokenów</text>
+      <rect x="720" y="90" width="208" height="44" rx="6" fill="#0969da" fill-opacity="0.12" stroke="#0969da"/><text x="732" y="110">AVX2: VBLENDVPS</text><text x="732" y="126" font-size="12">−∞ dla zakazanych tokenów</text>
+    </g>
+    <line x1="202" y1="112" x2="236" y2="112" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="390" y1="106" x2="426" y2="96" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="390" y1="118" x2="426" y2="130" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="680" y1="96" x2="716" y2="106" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="32" y="170" font-size="14" font-weight="600">Skan przy miss: dla każdego tokenu kopia automatu (struct) i jego znaki po kolei</text>
+    <g font-size="12">
+      <text x="32" y="196">JSON mode</text><text x="200" y="196">JsonCharParser, stos InlineArray(64), klucz: hash (stan, głębokość ≤ 2, wierzch stosu), cache bez limitu</text>
+      <text x="32" y="216">JSON Schema</text><text x="200" y="216">+ SchemaTracker (~1,3 KB), klucz SchemaStateKey, LRU 4096; od d156: kubełki po pierwszym znaku</text>
+      <text x="32" y="236">Regex</text><text x="200" y="236">DFA po minimalizacji Hopcrofta, symulator to jeden int, klucz: numer stanu, cache bez limitu</text>
+      <text x="32" y="256">Gramatyka (GBNF)</text><text x="200" y="256">PDA ze stosem powrotów InlineArray(64), klucz: hash całego stosu, 4096 i Clear() przy przepełnieniu</text>
+    </g>
+
+    <line x1="32" y1="276" x2="928" y2="276" stroke="#d0d7de"/>
+    <text x="32" y="302" font-size="14" font-weight="600">Kubełki pierwszego znaku dla JSON Schema (d156058ac645)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="314" width="60" height="26" fill="#1a7f37" fill-opacity="0.15" stroke="#1a7f37"/><text x="62" y="331">"</text>
+      <rect x="96" y="314" width="60" height="26" fill="#cf222e" fill-opacity="0.12" stroke="#cf222e"/><text x="126" y="331">a</text>
+      <rect x="160" y="314" width="60" height="26" fill="#cf222e" fill-opacity="0.12" stroke="#cf222e"/><text x="190" y="331">1</text>
+      <rect x="224" y="314" width="60" height="26" fill="#1a7f37" fill-opacity="0.15" stroke="#1a7f37"/><text x="254" y="331">}</text>
+      <rect x="288" y="314" width="60" height="26" fill="#cf222e" fill-opacity="0.12" stroke="#cf222e"/><text x="318" y="331">…</text>
+    </g>
+    <text x="370" y="326" font-size="12">schemat odrzuca cały kubełek jednym sprawdzeniem; tokeny sprawdzane</text>
+    <text x="370" y="342" font-size="12">po kolei tylko w kubełkach, które przeszły (zielone)</text>
+
+    <text x="32" y="380" font-size="13">Liczby w PR #81 i dokumentacji to szacunki, np. „steady-state &lt;0.5% overhead for models ≥135M”, „~5–15μs per token”;</text>
+    <text x="32" y="400" font-size="13">d156: „only ~10 of ~256 buckets survive, eliminating &gt;95%” bez pomiaru. Benchmarki dodane bez wyników.</text>
+    <text x="32" y="424" font-size="12" fill="#57606a">Cache są per żądanie: każdy Generate tworzy nowy constraint, więc pierwsze tokeny zawsze płacą za skan.</text>
+  </g>
+</svg>

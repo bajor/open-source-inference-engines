@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">T22. Wagi wskazywane w zmapowanym pliku GGUF i bufory pośrednie poza stertą GC</title>
+  <desc id="desc">Plik GGUF jest mapowany w całości, a projekcje są wskaźnikami do tego mapowania; tylko małe wektory norm są dekwantyzowane do tablic float przy ładowaniu. Bufory aktywacji forward pass są alokowane natywnie z wyrównaniem do 64 bajtów, rosną do potęgi dwójki i nie są zwalniane między krokami, więc decode nie alokuje na stercie GC.</desc>
+  <rect width="960" height="440" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Ładowanie bez kopii, a w pętli zero alokacji zarządzanych</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">GgufFile.Open: MemoryMappedFile + AcquirePointer (87b4de93e1bc); TransformerWeights, TransformerForwardState (058a9fbbe3ac)</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">Plik GGUF (zmapowany tylko do odczytu)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="116" width="110" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="87" y="135">nagłówek, KV</text>
+      <rect x="142" y="116" width="140" height="30" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="212" y="135">token_embd</text>
+      <rect x="282" y="116" width="40" height="30" fill="#9a6700" fill-opacity="0.2" stroke="#9a6700"/><text x="302" y="135">norm</text>
+      <rect x="322" y="116" width="200" height="30" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="422" y="135">attn_q, k, v, o</text>
+      <rect x="522" y="116" width="220" height="30" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="632" y="135">ffn_gate, up, down</text>
+      <rect x="742" y="116" width="80" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="782" y="135">…</text>
+    </g>
+    <text x="32" y="170" font-size="12"><tspan fill="#0969da">niebieskie</tspan>: nint do mapowania + typ kwantyzacji (bez kopii); <tspan fill="#9a6700">brązowe</tspan>: dekwantyzowane do float[] przy ładowaniu (normy, biasy)</text>
+    <text x="32" y="188" font-size="12" fill="#57606a">LM head przy tied embeddings to ten sam wskaźnik co token_embd. Od 2026-03-12 projekcje dostają też kopię R4 w RAM (T2).</text>
+
+    <line x1="32" y1="208" x2="928" y2="208" stroke="#d0d7de"/>
+    <text x="32" y="236" font-size="14" font-weight="600">TransformerForwardState: NativeMemory.AlignedAlloc(·, 64)</text>
+    <g font-size="12">
+      <rect x="32" y="248" width="120" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="42" y="265">HiddenState</text>
+      <rect x="156" y="248" width="90" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="166" y="265">Residual</text>
+      <rect x="250" y="248" width="110" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="260" y="265">NormOutput</text>
+      <rect x="364" y="248" width="90" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="374" y="265">Q, K, V</text>
+      <rect x="458" y="248" width="160" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="468" y="265">FfnGate, FfnUp, Silu</text>
+      <rect x="622" y="248" width="130" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="632" y="265">InputQ8Scratch</text>
+      <rect x="756" y="248" width="120" height="26" fill="#9a6700" fill-opacity="0.15" stroke="#9a6700"/><text x="766" y="265">Logits</text>
+    </g>
+    <text x="32" y="296" font-size="12">EnsureCapacity(seqLen, logitRows): wzrost do RoundUpToPowerOf2, nigdy w dół; decode (seqLen = 1) używa istniejących buforów.</text>
+    <text x="32" y="314" font-size="12">Logits: 1 wiersz w 058a9fb, cała sekwencja od speculative decoding (c9d56fe7f88b), znowu osobno od 318c5d1c6615 (T11).</text>
+
+    <line x1="32" y1="334" x2="928" y2="334" stroke="#d0d7de"/>
+    <text x="32" y="362" font-size="13">docs/BENCHMARKS.md w 058a9fb (Ryzen 9 7950X, SmolLM-135M Q8_0 136 MiB): Load 203 ms wobec 228 ms llama.cpp b5291;</text>
+    <text x="32" y="382" font-size="13">„Model weights 136.4 MiB (memory-mapped)”, „Compute 0.9 MiB”. Strony wag wchodzą przy pierwszym dotknięciu.</text>
+    <text x="32" y="404" font-size="13">Ograniczenie: Forward nadal zwraca nowy UnmanagedTensor z logitami w każdym wywołaniu (alokacja natywna, nie GC).</text>
+    <text x="32" y="428" font-size="12" fill="#57606a">Szerokości bloków schematyczne.</text>
+  </g>
+</svg>

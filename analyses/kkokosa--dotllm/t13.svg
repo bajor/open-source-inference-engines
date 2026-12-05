@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">T13. Paged KV cache: pula bloków po 16 tokenów, tablice bloków i kopiowanie do bufora przed attention</title>
+  <desc id="desc">Wspólna pula dzieli pamięć KV na bloki po 16 tokenów. Każda sekwencja ma tablicę bloków logicznych na fizyczne, przydzielanych na żądanie. Przed attention każda warstwa zbiera bloki sekwencji do ciągłego bufora i uruchamia zwykły kernel, więc to tylko połowa PagedAttention: zarządzanie pamięcią bez kernela czytającego bloki.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="440" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Bloki przydzielane na żądanie, ale attention dostaje ciągłą kopię</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">KvBlockPool, KvBlockTable, PagedKvCache (17bc43835faa); domyślnie w serve, opcja --paged w run i chat</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">Pula (65 536 tokenów = 4 096 bloków × 16, FP32, alokowana z góry)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="118" width="60" height="28" fill="#0969da" fill-opacity="0.18" stroke="#0969da"/><text x="62" y="137">0: A</text>
+      <rect x="96" y="118" width="60" height="28" fill="#9a6700" fill-opacity="0.18" stroke="#9a6700"/><text x="126" y="137">1: B</text>
+      <rect x="160" y="118" width="60" height="28" fill="#0969da" fill-opacity="0.18" stroke="#0969da"/><text x="190" y="137">2: A</text>
+      <rect x="224" y="118" width="60" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="254" y="137">3</text>
+      <rect x="288" y="118" width="60" height="28" fill="#0969da" fill-opacity="0.18" stroke="#0969da"/><text x="318" y="137">4: A</text>
+      <rect x="352" y="118" width="60" height="28" fill="#9a6700" fill-opacity="0.18" stroke="#9a6700"/><text x="382" y="137">5: B</text>
+      <rect x="416" y="118" width="60" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="446" y="137">6</text>
+      <rect x="480" y="118" width="80" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="520" y="137">… wolne</text>
+    </g>
+    <text x="580" y="130" font-size="12">wolna lista pod lock, licznik referencji,</text>
+    <text x="580" y="146" font-size="12">copy-on-write w EnsureWritable</text>
+
+    <text x="32" y="186" font-size="14" font-weight="600">Tablica bloków sekwencji A: logiczny → fizyczny</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="198" width="70" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="67" y="215">0 → 0</text>
+      <rect x="106" y="198" width="70" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="141" y="215">1 → 2</text>
+      <rect x="180" y="198" width="70" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="215" y="215">2 → 4</text>
+    </g>
+    <text x="270" y="215" font-size="12">Resolve(pos) = (blockIds[pos / 16], pos % 16)</text>
+
+    <line x1="215" y1="224" x2="215" y2="254" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="32" y="258" width="400" height="30" rx="6" fill="#cf222e" fill-opacity="0.1" stroke="#cf222e"/>
+    <text x="44" y="278" font-size="13">GetKeysRef(layer): kopia wszystkich bloków do bufora</text>
+    <line x1="432" y1="273" x2="466" y2="273" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="470" y="258" width="300" height="30" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="482" y="278" font-size="13">zwykły kernel attention (ciągły)</text>
+    <text x="32" y="312" font-size="12" fill="#57606a">Bufor staging [maxSeqLen × kvStride] na sekwencję; kopia co warstwę i co krok. Na GPU paged KV nie ma (fallback do CudaKvCache).</text>
+
+    <line x1="32" y1="330" x2="928" y2="330" stroke="#d0d7de"/>
+    <text x="32" y="358" font-size="15" font-weight="600">Liczby z PR #97 to szacunki projektowe, bez pomiarów</text>
+    <text x="32" y="382" font-size="13">„&lt;4% waste vs ~60% for static pre-allocation” przy wielu równoległych sekwencjach; „Single-user CLI … doesn't benefit from paging”.</text>
+    <text x="32" y="404" font-size="13">Serwer obsługuje jedno żądanie naraz (SemaphoreSlim(1, 1)), a Fork (współdzielenie bloków) nie ma wywołań poza testami.</text>
+    <text x="32" y="428" font-size="12" fill="#57606a">Liczba i kolejność bloków w rysunku przykładowa.</text>
+  </g>
+</svg>

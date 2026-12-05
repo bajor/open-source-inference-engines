@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T7. Jeden dispatch dla projekcji Q, K, V oraz gate i up w decode</title>
+  <desc id="desc">Bez fuzji decode wysyła na pulę wątków osobny dispatch dla każdej z projekcji Q, K i V, a każdy kończy się barierą. Z fuzją jeden dispatch dzieli łączną liczbę wierszy Q, K i V między wątki, a każdy wątek przechodzi swój zakres kolejno przez trzy macierze; to samo dla gate i up.</desc>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">5 dispatchy na warstwę zamieniają się w 2</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">FusedDecodeGemv3 i FusedDecodeGemv2 w MatMulFusedDecode.cs; tylko seqLen = 1 i jedna rodzina formatów wag</text>
+
+    <text x="32" y="106" font-size="15" font-weight="600" fill="#cf222e">Bez fuzji: dispatch i bariera na macierz</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="120" width="120" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="92" y="140">GEMV Q</text>
+      <rect x="152" y="120" width="8" height="30" fill="#cf222e"/>
+      <rect x="160" y="120" width="80" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="200" y="140">GEMV K</text>
+      <rect x="240" y="120" width="8" height="30" fill="#cf222e"/>
+      <rect x="248" y="120" width="80" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="288" y="140">GEMV V</text>
+      <rect x="328" y="120" width="8" height="30" fill="#cf222e"/>
+      <rect x="350" y="120" width="160" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="430" y="140">GEMV gate</text>
+      <rect x="510" y="120" width="8" height="30" fill="#cf222e"/>
+      <rect x="518" y="120" width="160" height="30" fill="#f6f8fa" stroke="#d0d7de"/><text x="598" y="140">GEMV up</text>
+      <rect x="678" y="120" width="8" height="30" fill="#cf222e"/>
+    </g>
+    <text x="700" y="140" font-size="13"><tspan fill="#cf222e">▮</tspan> dispatch + bariera</text>
+
+    <text x="32" y="196" font-size="15" font-weight="600" fill="#1a7f37">Z fuzją: każdy wątek bierze zakres łącznych wierszy Q|K|V</text>
+    <g font-size="12">
+      <text x="32" y="226">wątek 0</text>
+      <rect x="110" y="214" width="96" height="18" fill="#0969da" fill-opacity="0.2" stroke="#0969da"/><text x="118" y="227">Q[0..a)</text>
+      <text x="32" y="250">wątek 1</text>
+      <rect x="110" y="238" width="96" height="18" fill="#0969da" fill-opacity="0.2" stroke="#0969da"/><text x="118" y="251">Q[a..b)</text>
+      <text x="32" y="274">wątek 2</text>
+      <rect x="110" y="262" width="48" height="18" fill="#0969da" fill-opacity="0.2" stroke="#0969da"/><text x="114" y="275">Q[b..)</text>
+      <rect x="158" y="262" width="48" height="18" fill="#9a6700" fill-opacity="0.2" stroke="#9a6700"/><text x="162" y="275">K[0..c)</text>
+      <text x="32" y="298">wątek 3</text>
+      <rect x="110" y="286" width="48" height="18" fill="#9a6700" fill-opacity="0.2" stroke="#9a6700"/><text x="114" y="299">K[c..)</text>
+      <rect x="158" y="286" width="48" height="18" fill="#1a7f37" fill-opacity="0.2" stroke="#1a7f37"/><text x="162" y="299">V</text>
+    </g>
+    <rect x="206" y="214" width="8" height="90" fill="#cf222e"/>
+    <text x="230" y="232" font-size="13">jeden dispatch, jedna bariera dla Q, K, V;</text>
+    <text x="230" y="250" font-size="13">wejście skwantyzowane raz (współdzielone);</text>
+    <text x="230" y="268" font-size="13">drugi dispatch dla gate i up.</text>
+    <text x="230" y="292" font-size="13" fill="#57606a">Różne rodziny formatów: osobne GEMV, bez zysku.</text>
+
+    <line x1="32" y1="324" x2="928" y2="324" stroke="#d0d7de"/>
+    <text x="32" y="352" font-size="15" font-weight="600">PR #58: SmolLM-135M Q4_K_M, krótki prompt, 20 tokenów</text>
+    <text x="32" y="378" font-size="13">decode 109,5 → 119,5 tok/s (+9,2%); autor: „Larger models (Llama-1B, 3B) show marginal impact since per-token compute dominates”.</text>
+    <text x="32" y="400" font-size="13">Szacunek z PR (bez pomiaru): 72 dispatchy mniej na token dla 24 warstw, ok. 144–216 μs. Szerokości bloków schematyczne.</text>
+  </g>
+</svg>

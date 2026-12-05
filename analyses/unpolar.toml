@@ -109,3 +109,17 @@ technique = "T32. Słownik z jedną kopią tekstu tokenu"
 fit = "partial"
 reason = "llama.cpp b12110 trzyma tekst tokenu w kluczach token_to_id i drugi raz w id_to_token, a słownik to 14,7 MB budżetu iOS. Jedna kopia tekstu, jak w CTranslate2, da szacunkowo ok. 1 MB marginesu bez zmiany tokenizacji; trzeba to zmierzyć."
 commits = ["aad4576dc6cbbb4d1fe8a555ae44506aab00313b"]
+
+[[optimization]]
+engine = "kkokosa/dotLLM"
+technique = "T14. Kwantyzacja KV cache do Q8_0 i Q4_0 z oknem ostatnich tokenów w pełnej precyzji"
+fit = "partial"
+reason = "KV cache unpolar to 12,6 MB tylko w 6 warstwach pełnej uwagi; Q8_0 zamiast F16 daje ok. 5,9 MB marginesu pod limitem 130 MB na iOS. llama.cpp ma to jako type_k i type_v, ale dryf odczytów musi zmieścić się w 0,01, a okno pełnej precyzji z dotLLM przy samym prefillu nic nie daje."
+commits = ["1652b8647b31d28defce7aa48ef0c860af44e405"]
+
+[[optimization]]
+engine = "kkokosa/dotLLM"
+technique = "T21. Rozgrzewka JIT przy starcie serwera i opcjonalny Native AOT"
+fit = "partial"
+reason = "Ciepły proces jest na iPhonie o ok. 14% szybszy od świeżego (M27i). Krótki forward zaraz po starcie handlera mógłby przenieść część tego kosztu przed pierwszy element, ale tylko gdy jest między nimi przerwa; llama.cpp ma rozgrzewkę tylko w common, nie w bibliotece."
+commits = ["5c3cb00937f20bce9ff40086c9cf93813fbb6957"]

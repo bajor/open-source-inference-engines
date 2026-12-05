@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T9. Attention na CPU: GQA bez kopiowania K i V, kafelki z online softmax, maski przez granice pętli</title>
+  <desc id="desc">Bez kafelków attention zapisuje pełną macierz score seqQ na seqKv, przy kontekście 4096 to 64 MB na głowę. Z online softmax wiersz Q przechodzi przez kafle K i V po 64 do 256 pozycji, trzyma bieżące maksimum, sumę i akumulator wyjścia, a przy zmianie maksimum przeskalowuje akumulator. Głowy Q mapują się na głowy KV przez dzielenie, bez kopii.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Score w kaflu na stosie zamiast macierzy seqQ × seqKv</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Attention.ExecuteTiledCore i TiledAttentionWorker (a06274353b4a); ścieżka naiwna zostaje, gdy seqQ·seqKv·4 ≤ 8 KB</text>
+
+    <text x="32" y="104" font-size="15" font-weight="600" fill="#cf222e">Bez kafelków</text>
+    <rect x="32" y="116" width="150" height="150" fill="#cf222e" fill-opacity="0.12" stroke="#cf222e"/>
+    <path d="M32,116 L182,266 L32,266 Z" fill="#cf222e" fill-opacity="0.18"/>
+    <text x="107" y="286" font-size="12" text-anchor="middle">scores [seqQ × seqKv]</text>
+    <text x="196" y="160" font-size="13">ctx 4096, headDim 128:</text>
+    <text x="196" y="178" font-size="13" fill="#cf222e">64 MB na głowę</text>
+    <text x="196" y="196" font-size="13">(× liczba wątków)</text>
+
+    <text x="420" y="104" font-size="15" font-weight="600" fill="#1a7f37">Z online softmax (dla każdego wiersza Q)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="420" y="120" width="90" height="28" fill="#1a7f37" fill-opacity="0.15" stroke="#1a7f37"/><text x="465" y="139">kafel K,V 1</text>
+      <rect x="514" y="120" width="90" height="28" fill="#1a7f37" fill-opacity="0.15" stroke="#1a7f37"/><text x="559" y="139">kafel 2</text>
+      <rect x="608" y="120" width="90" height="28" fill="#f6f8fa" stroke="#d0d7de"/><text x="653" y="139">…</text>
+      <rect x="702" y="120" width="90" height="28" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="4 3"/><text x="747" y="139">poza maską</text>
+    </g>
+    <text x="420" y="172" font-size="12" fill="#57606a">Tc = 64…256 pozycji (kafel K i V w 256 KB L2); score kafla w stackalloc ≤ 1 KB</text>
+    <g font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="420" y="200">s   = Q·Kᵀ · scale            // kafel</text>
+      <text x="420" y="220">m'  = max(m, max(s))</text>
+      <text x="420" y="240">c   = exp(m − m');  l = l·c;  o = o·c</text>
+      <text x="420" y="260">l  += Σ exp(s − m');  o += exp(s − m')·V</text>
+      <text x="420" y="280">wynik = o / l                 // po ostatnim kaflu</text>
+    </g>
+
+    <line x1="32" y1="304" x2="928" y2="304" stroke="#d0d7de"/>
+    <text x="32" y="332" font-size="15" font-weight="600">GQA i maski bez dodatkowej pamięci</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="346" width="40" height="24" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="52" y="362">q0</text>
+      <rect x="76" y="346" width="40" height="24" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="96" y="362">q1</text>
+      <rect x="120" y="346" width="40" height="24" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="140" y="362">q2</text>
+      <rect x="164" y="346" width="40" height="24" fill="#0969da" fill-opacity="0.15" stroke="#0969da"/><text x="184" y="362">q3</text>
+      <rect x="76" y="404" width="84" height="24" fill="#9a6700" fill-opacity="0.15" stroke="#9a6700"/><text x="118" y="420">kv0</text>
+    </g>
+    <line x1="52" y1="370" x2="100" y2="402" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <line x1="96" y1="370" x2="110" y2="402" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <line x1="140" y1="370" x2="126" y2="402" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <line x1="184" y1="370" x2="136" y2="402" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <text x="230" y="362" font-size="13">kvHead = h / (numHeads / numKvHeads): MHA, MQA i GQA w jednym kernelu (a0445576191a).</text>
+    <text x="230" y="384" font-size="13">Ścieżka kafelkowa: visibleStart = max(0, pos − window + 1), visibleEnd = pos + 1, więc maska przyczynowa</text>
+    <text x="230" y="402" font-size="13">i sliding window (Mistral) skracają pętlę. W ścieżce naiwnej okno tylko wpisuje −∞ do już policzonych score.</text>
+    <text x="230" y="426" font-size="13">Wielowątkowość po głowach; od f50cefe37578 exp w kaflach to przybliżenie Schraudolpha (T10).</text>
+    <text x="32" y="466" font-size="13">PR #62: „64 MB → ~1 KB at context 4096”; testy porównują z referencją skalarną, PR nie podaje pomiarów czasu.</text>
+    <text x="32" y="488" font-size="12" fill="#57606a">Schemat; rozmiary prostokątów nie są w skali.</text>
+  </g>
+</svg>

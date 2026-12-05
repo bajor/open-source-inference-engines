@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T19. Sampling i pętla generowania bez zbędnych przejść po słowniku</title>
+  <desc id="desc">Pipeline samplera działa w miejscu na logitach. Przy temperaturze zero kończy się na argmax. Min-P porównuje logity z progiem w przestrzeni logitów bez softmaxu, top-K szuka K-tego elementu kopcem rozmiaru K, a detokenizacja w pętli generowania jest przyrostowa zamiast dekodować cały wynik w każdym kroku.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Każdy krok samplera omija pełny softmax albo pełne sortowanie, gdzie może</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">SamplerPipeline.Sample (482b75042422), TopKSampler.FindKthLargest (d156058ac645), IncrementalDetokenizer (dcc9986134d6)</text>
+
+    <g font-size="12">
+      <rect x="32" y="90" width="130" height="50" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="42" y="110">repetition</text><text x="42" y="126">penalty</text>
+      <rect x="182" y="90" width="120" height="50" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="192" y="110">temperatura</text><text x="192" y="126">= 0 → argmax</text>
+      <rect x="322" y="90" width="130" height="50" rx="6" fill="#1a7f37" fill-opacity="0.12" stroke="#1a7f37"/><text x="332" y="110">top-K: kopiec K</text><text x="332" y="126">O(V log K)</text>
+      <rect x="472" y="90" width="130" height="50" rx="6" fill="#cf222e" fill-opacity="0.1" stroke="#cf222e"/><text x="482" y="110">top-P: softmax</text><text x="482" y="126">+ sort O(V log V)</text>
+      <rect x="622" y="90" width="130" height="50" rx="6" fill="#1a7f37" fill-opacity="0.12" stroke="#1a7f37"/><text x="632" y="110">min-P: próg</text><text x="632" y="126">max + ln(minP)</text>
+      <rect x="772" y="90" width="156" height="50" rx="6" fill="#f6f8fa" stroke="#d0d7de"/><text x="782" y="110">categorical</text><text x="782" y="126">softmax + CDF</text>
+    </g>
+    <line x1="162" y1="115" x2="178" y2="115" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="302" y1="115" x2="318" y2="115" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="452" y1="115" x2="468" y2="115" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="602" y1="115" x2="618" y2="115" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="752" y1="115" x2="768" y2="115" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="32" y="164" font-size="12" fill="#57606a">Kroki maskują logity wpisując −∞ w miejscu; wyłączone kroki nie trafiają do tablicy; bufory ze stackalloc (≤ 4096 albo K ≤ 512) lub ArrayPool.</text>
+    <text x="32" y="184" font-size="12" fill="#57606a">Czerwony: top-P nadal sortuje cały słownik, także gdy top-K zostawił tylko K wartości (wniosek z czytania kodu).</text>
+
+    <line x1="32" y1="204" x2="928" y2="204" stroke="#d0d7de"/>
+    <text x="32" y="232" font-size="14" font-weight="600">Detokenizacja w pętli generowania</text>
+    <g font-size="12">
+      <text x="32" y="260" fill="#cf222e">482b: Decode(całe wyjście) w każdym kroku</text>
+      <rect x="380" y="248" width="20" height="16" fill="#cf222e" fill-opacity="0.2" stroke="#cf222e"/>
+      <rect x="404" y="248" width="40" height="16" fill="#cf222e" fill-opacity="0.2" stroke="#cf222e"/>
+      <rect x="448" y="248" width="60" height="16" fill="#cf222e" fill-opacity="0.2" stroke="#cf222e"/>
+      <rect x="512" y="248" width="80" height="16" fill="#cf222e" fill-opacity="0.2" stroke="#cf222e"/>
+      <text x="600" y="260">O(n²) dla n tokenów</text>
+      <text x="32" y="290" fill="#1a7f37">dcc9986: okno 4–32 ostatnich tokenów</text>
+      <rect x="380" y="278" width="20" height="16" fill="#1a7f37" fill-opacity="0.2" stroke="#1a7f37"/>
+      <rect x="404" y="278" width="20" height="16" fill="#1a7f37" fill-opacity="0.2" stroke="#1a7f37"/>
+      <rect x="428" y="278" width="20" height="16" fill="#1a7f37" fill-opacity="0.2" stroke="#1a7f37"/>
+      <rect x="452" y="278" width="20" height="16" fill="#1a7f37" fill-opacity="0.2" stroke="#1a7f37"/>
+      <text x="600" y="290">O(n), także dla sprawdzania stop strings</text>
+    </g>
+
+    <line x1="32" y1="314" x2="928" y2="314" stroke="#d0d7de"/>
+    <text x="32" y="342" font-size="13">Brak pomiarów samplera. Komentarz w kodzie top-K (szacunek): „~5–15× faster than a full Array.Sort” (K = 40, słownik 128K).</text>
+    <text x="32" y="364" font-size="13">PR #116: wahania ±40–60% w benchmarkach po zmianie przypisane dławieniu termicznemu, bo top-K nie działa przy temperaturze 0.</text>
+    <text x="32" y="400" font-size="12" fill="#57606a">Szerokości bloków schematyczne.</text>
+  </g>
+</svg>
