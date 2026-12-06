@@ -12,7 +12,8 @@
   <p class="meta"><a href="../">Silniki inference open source</a></p>
   <h1>Optymalizacje pasujące do unpolar</h1>
   <p class="lede"><a href="https://bajor.github.io/unpolar/">unpolar</a> to open source'owe rozszerzenie Safari i aplikacja na iPhone'a, iPada i Maca, które na urządzeniu uruchamia mały model decyzyjny basal przez llama.cpp. Tu trafiają techniki z analiz silników z katalogu, które mogą mu pomóc: <strong>{{OPTIMIZATION_COUNT}}</strong> do tej pory.</p>
-  <p class="meta">Model niczego nie generuje: liczy się prefill przy batchu 1 na CPU z Accelerate (iPhone Air), pik pamięci poniżej 130 MB na iOS, wagi Q8_0 i odchyłka prawdopodobieństw do 0,01. Każdą ocenę uzasadnia raport silnika, do którego prowadzi nazwa techniki.</p>
+  <p class="meta">Model niczego nie generuje: liczy się prefill przy batchu 1 na CPU z Accelerate (iPhone Air), pik pamięci poniżej 130 MB na iOS, wagi Q8_0 i odchyłka prawdopodobieństw do 0,01 wobec niezmienionego llama.cpp. Każdą ocenę uzasadnia raport silnika, do którego prowadzi nazwa techniki.</p>
+  <p class="meta">Od 2026-12-06 te techniki zasilają <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">program optymalizacji unpolar</a>: każda sprawdzana jest jako jedna zmiana zmierzona na iPhonie wobec bazowego R1, według <a href="https://bajor.github.io/unpolar-performance/plan.html">planu do DSS AI 2027</a>, a wyniki trafiają na stronę <a href="https://bajor.github.io/unpolar-performance/postep.html">Postęp</a>.</p>
 </header>
 <main>
 {{OPTIMIZATIONS}}

@@ -7,16 +7,31 @@ filter the user wrote. This file is the only input for rating techniques: do not
 fetch the unpolar repositories during a run.
 
 Source: the public architecture repository `et/unpolar/unpolar-architecture`
-(Entire) at commit `7d286c8` (2026-12-03). Keys such as D30 or M27i point into
+(Entire) at commit `555d3a9` (2026-12-06). Keys such as D30 or M27i point into
 it (list at the end). Units as the sources state them: MB = 10^6 bytes,
 MiB = 2^20 bytes. If this file is more than a month older than the run, say so
 in the final message and suggest refreshing it from that repository in a
 separate commit.
 
+## The goal and the program
+
+- Until the owner's talk at Data Science Summit AI Edition in June 2027,
+  unpolar is an inference project: R1 ships filtering only, and training,
+  collection, sync and imports wait for the release after the talk (A55).
+- After R1 an optimization program measures one change at a time against B0,
+  card 078's run on the stock llama.cpp `b12110`, on the floor iPhone (D34),
+  in the cards O01 to O15 (OD). When a technique matches a card, name it in
+  the report's next step: O05 threads and a persistent pool, O06 the ARM
+  target of the build, O07 int8 products instead of dequantize-and-SGEMM, O08
+  the Gated DeltaNet prefill path, O10 spending freed memory on `n_ubatch` or
+  `n_ctx`, O11 recurrent-state and KV precision, O12 a llama.cpp patch or an
+  engine of the project's own, O13 the first item of a fresh process.
+
 ## The workload
 
 - One call decides one item (a post) for the single active filter of the
-  page's domain: 0 or 1 question per item (D30 §30.5, A45).
+  page's domain: 0 or 1 question per item on iPhone and iPad, up to 3 on the
+  Mac (D30 §30.5, A45).
 - **Nothing is generated.** One forward pass over the prompt, then a float32
   softmax over the option-code logits at the last position, calibrated with a
   temperature (D30 §30.4, R20 §3.4). Decode speed, sampling and speculative
@@ -30,8 +45,10 @@ separate commit.
 - Batch size 1: one sequence per `llama_decode`, `n_seq_max` 2 (the state and
   one question), one item at a time on a serial executor (D30 §30.2-30.3).
 - Cost model: `item_ms = state_prefill(S) + N × c`, c ≈ 170 ms per question
-  (M24R §8). On the floor iPhone one filter takes 1,339 ms (M27i), mostly state
-  prefill. **Prefill at batch 1 on the CPU is what to speed up.**
+  on the iPad and the Mac (M24R §8). On the floor iPhone one filter takes
+  1,339 ms (M27i); there c is 225 to 270 ms and the 256-token state prefill
+  about 1,070 to 1,115 ms, about 230 to 240 tokens per second (computed in
+  D34 §34.3). **Prefill at batch 1 on the CPU is what to speed up.**
 - Probabilities are cached per item, question and model, so revisits cost
   nothing (D30 §30.5).
 
@@ -45,8 +62,10 @@ separate commit.
 - Quantization: **Q8_0 only**. Allowed derivations are none, vocabulary trim and
   a distilled student (D20 MODEL-04); lower-bit quantization is not allowed.
 - Numerics: every probability must stay within **0.01** of its reference
-  (MODEL-05); the cross-platform difference already uses 9.675e-03 of it, and
-  `n_ubatch` 64 vs 128 moves readouts by 1.781e-03 (M27i).
+  (MODEL-05). An engine change on a platform is compared with the stock
+  `b12110` build of that platform on the same device, never with the previous
+  step (D20 MODEL-05, D34 §34.1). For scale: macOS and iOS already differ by
+  up to 9.675e-03, and `n_ubatch` 64 vs 128 moves readouts by 1.781e-03 (M27i).
 - Artifact size caps: **600 MB on iOS**, 900 MB on macOS (D29 §29.3).
 - Only basal models and derivatives with the same architecture, tokenizer family
   and prompt format (D02 REQ-BASAL-MODELS).
@@ -86,7 +105,10 @@ separate commit.
 | Floor Mac | MacBook Air M4 | M4, 16 GiB | macOS 26.5.2 |
 
 The App Store gate admits iPhone 15 Pro and later, M1 and later iPads and arm64
-Macs; deployment target 26.0 (D29 §29.5).
+Macs; deployment target 26.0 (D29 §29.5). A CPU feature that some admitted
+device lacks, for example `i8mm` on an M1 device (an assumption card O06
+checks), needs a run-time choice; the iOS XCFramework is built with
+`GGML_NATIVE=OFF` and no `GGML_CPU_ARM_ARCH` (D34 §34.5).
 
 ## Budgets and today's numbers
 
@@ -94,12 +116,14 @@ Macs; deployment target 26.0 (D29 §29.5).
   (D29 §29.2). **Peak cap: 130 MB on iOS**, 730 MB on macOS, read as the
   kernel's `phys_footprint` peak over three fresh processes (D29 §29.2, §29.8).
 - Floor iPhone today (`pico-t`, `n_ctx` 1,024): peak **118.93 MB at `n_ubatch`
-  64** (11.1 MB margin); 127.68 MB at `n_ubatch` 128 (2.32 MB margin, 13% faster)
-  (M27i).
-- iOS ledger, 122.8 MB in total (D29 §29.4): recurrent state 40.4, vocabulary
+  64** (11.1 MB margin); 127.68 MB at `n_ubatch` 128 (2.32 MB margin), which
+  is 13% faster with ten questions but 5.4% faster with the one question iOS
+  asks (M27i, computed in D34 §34.3).
+- iOS ledger, 121.8 MB in total (D29 §29.4): recurrent state 40.4, vocabulary
   14.7, KV cache 12.6 (only the 6 attention layers), allocator 10.0, compute
   buffer 9.9, mapped weights 1.0, output 0.3, Accelerate scratch 26.9
-  (transient), product 7.0.
+  (transient: the BLAS backend dequantizes each Q8_0 weight matrix to F32
+  before `cblas_sgemm`, D34 §34.5), product 6.0.
 - Latency on the floor iPhone (M27i, M27e): 1,339 ms for one filter (fresh
   process); sustained loops are 1.30 to 1.37 times slower; a warm process is
   about 14% faster than a fresh one; the iPhone takes 1.26 to 1.30 times the
@@ -134,9 +158,10 @@ deciding fact. Apply these questions in order:
 2. **Can it reach the iPhone?** iOS is CPU-only, in an app extension, without
    environment variables, statically linked, inside 130 MB. A Metal-only or
    Mac-only gain is at most **częściowa** (it helps the Mac build).
-3. **Does it respect the rules?** Q8_0, readouts within 0.01, mapped weights,
-   no repacking, MIT/Apache-compatible code. Breaking a rule makes it **brak**
-   unless the gain is large enough to argue for changing the rule; say so.
+3. **Does it respect the rules?** Q8_0, readouts within 0.01 of the stock
+   build on the same device, mapped weights, no repacking, MIT/Apache-compatible
+   code. Breaking a rule makes it **brak** unless the gain is large enough to
+   argue for changing the rule; say so.
 4. **Is the gain measurable where it counts?** Time per item on the floor
    iPhone, or memory margin under 130 MB (11.1 MB today). Memory savings count
    when they create margin: for example 8.94 MB off the 138.94 MB iPad case at
@@ -169,7 +194,8 @@ within 0.01).
 ## Source keys
 
 Paths in `docs/` of `et/unpolar/unpolar-architecture`: D02
-`02-product-business-architecture.md`, D14 `14-licensing-strategy.md`, D18
+`02-product-business-architecture.md`, D34 `34-inference-optimization.md`, OD
+`optimization-delivery/README.md`, A55 `adr/0055-inference-only-until-dss-2027.md`, D14 `14-licensing-strategy.md`, D18
 `18-risks-and-unknowns.md`, D20 `20-enforcement.md`, D29
 `29-device-performance.md`, D30 `30-inference-placement.md`, R20
 `research/2026-11-20-basal-on-apple-devices.md`, A45
