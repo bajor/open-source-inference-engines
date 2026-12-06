@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 556" width="960" height="556" role="img" aria-labelledby="title desc">
+  <title id="title">T8. MultiLinear: projekcje z tego samego wejścia w jednym uruchomieniu</title>
+  <desc id="desc">Schematyczne obłożenie SM-ów w czasie: osobne uruchomienia Q, K i V obracają wejście trzy razy, a wąskie K i V zajmują kilka SM-ów, zostawiając resztę bezczynną. Z exl3_mgemm plastry kolumn Q, K i V równej szerokości są grupami z jednego uruchomienia, wejście jest obracane raz i wszystkie SM-y pracują.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <pattern id="idle" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffebe9"/><line x1="0" y1="0" x2="0" y2="6" stroke="#cf222e" stroke-width="1.5"/></pattern>
+  </defs>
+  <rect width="960" height="556" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Q, K i V w jednym uruchomieniu wypełniają wszystkie SM-y</text>
+
+    <rect x="24" y="62" width="912" height="204" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="86" font-size="15" font-weight="600" fill="#cf222e">Osobne uruchomienia na projekcję</text>
+    <rect x="640" y="75" width="14" height="14" fill="#57606a"/>
+    <text x="647" y="86" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">H</text>
+    <text x="660" y="86" font-size="12" fill="#1f2328">Hadamard wejścia</text>
+    <rect x="776" y="75" width="14" height="14" fill="url(#idle)" stroke="#cf222e" stroke-width="1"/>
+    <text x="796" y="86" font-size="12" fill="#1f2328">bezczynne SM-y</text>
+
+    <text x="122" y="109" font-size="12" fill="#57606a" text-anchor="end">SM 0</text>
+    <text x="122" y="241" font-size="12" fill="#57606a" text-anchor="end">SM 11</text>
+    <text x="122" y="176" font-size="12" fill="#57606a" text-anchor="end">⋮</text>
+    <g stroke="none">
+      <rect x="130" y="100" width="14" height="142" fill="#57606a"/>
+      <rect x="144" y="100" width="150" height="142" fill="#ddf4ff"/>
+      <rect x="302" y="100" width="14" height="34" fill="#57606a"/>
+      <rect x="316" y="100" width="150" height="34" fill="#fff8c5"/>
+      <rect x="302" y="136" width="164" height="106" fill="url(#idle)"/>
+      <rect x="474" y="100" width="14" height="34" fill="#57606a"/>
+      <rect x="488" y="100" width="150" height="34" fill="#f6f8fa"/>
+      <rect x="474" y="136" width="164" height="106" fill="url(#idle)"/>
+    </g>
+    <path d="M130,111H640M130,123H640M130,135H640M130,147H640M130,159H640M130,171H640M130,183H640M130,195H640M130,207H640M130,219H640M130,231H640" stroke="#ffffff" stroke-width="2"/>
+    <g fill="none" stroke-width="1.5">
+      <rect x="144" y="100" width="150" height="142" stroke="#0969da"/>
+      <rect x="316" y="100" width="150" height="34" stroke="#9a6700"/>
+      <rect x="488" y="100" width="150" height="34" stroke="#57606a"/>
+    </g>
+    <text x="219" y="176" font-size="15" font-weight="600" fill="#1f2328" text-anchor="middle">Q</text>
+    <text x="391" y="122" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">K</text>
+    <text x="563" y="122" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">V</text>
+    <rect x="344" y="180" width="80" height="20" rx="3" fill="#ffffff"/>
+    <text x="384" y="194" font-size="12" font-weight="600" fill="#cf222e" text-anchor="middle">bezczynne</text>
+    <rect x="516" y="180" width="80" height="20" rx="3" fill="#ffffff"/>
+    <text x="556" y="194" font-size="12" font-weight="600" fill="#cf222e" text-anchor="middle">bezczynne</text>
+    <line x1="130" y1="254" x2="640" y2="254" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="648" y="258" font-size="12" fill="#57606a">czas</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="660" y="116" font-size="13" font-weight="600" fill="#cf222e">3 uruchomienia</text>
+      <text x="660" y="136">wejście obracane 3 razy (H)</text>
+      <text x="660" y="160">K i V: np. 8 głów KV × 128</text>
+      <text x="660" y="176">= 1024 kolumny, kilka SM-ów</text>
+      <text x="660" y="200" font-weight="600" fill="#cf222e">reszta GPU czeka</text>
+      <text x="660" y="224" fill="#57606a">to samo dla gate i up w MLP</text>
+    </g>
+
+    <rect x="24" y="280" width="912" height="200" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="304" font-size="15" font-weight="600" fill="#1a7f37">exl3_mgemm (SlicedMultiLinear): plastry kolumn jako grupy z jednego uruchomienia</text>
+    <text x="122" y="327" font-size="12" fill="#57606a" text-anchor="end">SM 0</text>
+    <text x="122" y="455" font-size="12" fill="#57606a" text-anchor="end">SM 11</text>
+    <text x="122" y="392" font-size="12" fill="#57606a" text-anchor="end">⋮</text>
+    <rect x="130" y="318" width="14" height="142" fill="#57606a"/>
+    <g stroke-width="1.5" font-size="12" fill="#1f2328" text-anchor="middle">
+      <rect x="144" y="318" width="225" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="144" y="342" width="225" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="144" y="366" width="225" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="144" y="390" width="225" height="22" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="144" y="414" width="225" height="22" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="144" y="438" width="225" height="22" fill="#f6f8fa" stroke="#57606a"/>
+      <text x="256" y="333" stroke="none">Q, plaster 1</text>
+      <text x="256" y="357" stroke="none">Q, plaster 2</text>
+      <text x="256" y="381" stroke="none">Q, plaster 3</text>
+      <text x="256" y="405" stroke="none">Q, plaster 4</text>
+      <text x="256" y="429" stroke="none">K</text>
+      <text x="256" y="453" stroke="none">V</text>
+    </g>
+    <line x1="130" y1="470" x2="640" y2="470" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="648" y="474" font-size="12" fill="#57606a">czas</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="392" y="332" font-size="13" font-weight="600" fill="#1a7f37">1 uruchomienie kooperacyjne</text>
+      <text x="392" y="352">grupy gridDim.z z osobnymi zakresami blokad</text>
+      <text x="392" y="370">plaster = gcd(out_features) kolumn, równa szerokość</text>
+      <text x="392" y="388">wejście obracane raz na źródło (H)</text>
+      <text x="392" y="410" fill="#57606a">„a wide Q can't leave the K/V groups idle the way</text>
+      <text x="392" y="426" fill="#57606a">per-matrix scheduling does”</text>
+      <text x="392" y="448" font-weight="600" fill="#1a7f37">brak bezczynnych SM-ów</text>
+    </g>
+
+    <text x="40" y="502" font-size="12" fill="#1f2328">Używane w grafach attention i GDN przy R ≤ 32 wierszach; na ROCm plastry są wyłączone (EXL3_QKV_SLICE=0).</text>
+    <text x="40" y="520" font-size="12" fill="#1f2328">Modele FP16: wagi kilku projekcji sklejone przy ładowaniu w jeden LinearFP16.</text>
+    <text x="40" y="540" font-size="12" fill="#57606a">12 SM-ów, 4 plastry Q i długości na wspólnej osi czasu schematycznie; commity nie podają pomiarów.</text>
+  </g>
+</svg>

@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T24. Offload ekspertów MoE na CPU: GEMV na sumie bajtów, gorący prefill na GPU i promocja ekspertów</title>
+  <desc id="desc">Przy decode kernel GPU zapisuje aktywacje do pinned slotu, strumień czeka na flagę, proces CPU liczy GEMV na sumie bajtów przypiętymi wątkami, a kernel collect dodaje wynik do sumy. Przy prefillu gorący eksperci idą DMA z page-locked areny do pierścienia w VRAM i liczą się na GPU; dolny panel podaje pomiary z PR #341 i #349.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Eksperci w RAM liczeni na CPU, gorący eksperci strumieniowani na GPU</text>
+
+    <!-- Panel A: decode handoff -->
+    <rect x="24" y="60" width="912" height="258" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#1f2328">Decode: GPU zleca pracę procesowi CPU, a forward nie blokuje się na CPU</text>
+    <g font-size="13" font-weight="600" fill="#1f2328">
+      <text x="40" y="126">GPU</text>
+      <text x="40" y="190">pinned</text>
+      <text x="40" y="256">CPU</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="40" y="206">pamięć</text>
+      <text x="40" y="272">osobny proces</text>
+    </g>
+
+    <g stroke-width="1.5">
+      <rect x="150" y="100" width="140" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="310" y="100" width="190" height="46" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="520" y="100" width="180" height="46" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="720" y="100" width="200" height="46" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="220" y="119">router + eksperci</text>
+      <text x="220" y="136">trzymani w VRAM</text>
+      <text x="405" y="119" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">moe_split_issue</text>
+      <text x="405" y="136">zero-copy do pinned slotu</text>
+      <text x="610" y="119" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cuStreamWaitValue32</text>
+      <text x="610" y="136">„no SM occupancy”</text>
+      <text x="820" y="119" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">moe_split_collect_add</text>
+      <text x="820" y="136">dodaje wynik CPU do sumy</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="290" y1="123" x2="308" y2="123"/>
+      <line x1="500" y1="123" x2="518" y2="123"/>
+      <line x1="700" y1="123" x2="718" y2="123"/>
+    </g>
+
+    <rect x="150" y="172" width="770" height="36" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="535" y="195" font-size="12" fill="#1f2328" text-anchor="middle">zarejestrowana pamięć współdzielona: kolejka zadań, slot danych, flagi</text>
+
+    <g stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)">
+      <line x1="405" y1="146" x2="405" y2="170"/>
+      <line x1="405" y1="208" x2="405" y2="230"/>
+      <line x1="820" y1="232" x2="820" y2="210"/>
+      <line x1="820" y1="172" x2="820" y2="148"/>
+    </g>
+
+    <g stroke-width="1.5">
+      <rect x="310" y="232" width="190" height="58" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="520" y="232" width="180" height="58" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="720" y="232" width="200" height="58" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="405" y="252">worker czyta zadanie:</text>
+      <text x="405" y="268">krótki spin, potem drzemki</text>
+      <text x="405" y="284" fill="#57606a">(#583: „200% to 2%” CPU)</text>
+      <text x="610" y="252" font-weight="600">GEMV na sumie bajtów</text>
+      <text x="610" y="268"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vpdpbusd</tspan> (VNNI):</text>
+      <text x="610" y="284">16 wag na instrukcję</text>
+      <text x="820" y="252">wątki przypięte do rdzeni,</text>
+      <text x="820" y="268">1 rdzeń dla hosta, split-K</text>
+      <text x="820" y="284">z kradzieżą pracy</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="500" y1="261" x2="518" y2="261"/>
+      <line x1="700" y1="261" x2="718" y2="261"/>
+    </g>
+    <text x="40" y="308" font-size="12" fill="#57606a">Gdy żaden wybrany ekspert nie jest na CPU, issue pomija dane (bez ruchu po PCIe), a collect nic nie robi.</text>
+
+    <!-- Panel B: prefill streaming and promotion -->
+    <rect x="24" y="330" width="912" height="164" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="354" font-size="15" font-weight="600" fill="#1f2328">Prefill: gorący eksperci na GPU, reszta na CPU</text>
+    <g stroke-width="1.5">
+      <rect x="40" y="368" width="180" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="320" y="368" width="200" height="56" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="540" y="368" width="180" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="740" y="368" width="180" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="5 3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="130" y="391" font-size="13" font-weight="600">page-locked arena</text>
+      <text x="130" y="409">w RAM, wagi ekspertów</text>
+      <text x="420" y="386" font-size="13" font-weight="600">pierścień w VRAM</text>
+      <text x="420" y="402">eksperci z co najmniej</text>
+      <text x="420" y="418"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">EXL3_MOE_STREAM_T</tspan> wierszy</text>
+      <text x="630" y="391" font-weight="600">GPU: odwrotny swizzle</text>
+      <text x="630" y="409">i GEMM eksperta</text>
+      <text x="830" y="391">pozostali eksperci</text>
+      <text x="830" y="409">liczeni na CPU, równolegle</text>
+    </g>
+    <line x1="220" y1="396" x2="318" y2="396" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+    <text x="269" y="388" font-size="12" fill="#0969da" text-anchor="middle">DMA wprost</text>
+    <text x="269" y="414" font-size="12" fill="#0969da" text-anchor="middle">bez stagingu</text>
+    <line x1="520" y1="396" x2="538" y2="396" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="40" y="444" font-size="12" fill="#57606a">Staging przez memcpy „measured only 11-18 GB/s”. Próg strumieniowania skaluje się pierwiastkiem z przepustowości PCIe.</text>
+    <text x="40" y="464" font-size="12" fill="#1f2328"><tspan font-weight="600" fill="#1a7f37">Promocja:</tspan> ekspert policzony na CPU trafia do wolnego slotu GPU, a najrzadziej używany schodzi na CPU, z budżetem transferów</text>
+    <text x="40" y="480" font-size="12" fill="#1f2328">na krok. Zapisane rankingi częstości: kolejne ładowanie zaczyna od gorących ekspertów na GPU.</text>
+
+    <!-- Panel C: numbers -->
+    <rect x="24" y="506" width="912" height="120" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <line x1="480" y1="516" x2="480" y2="574" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="40" y="528" font-size="13" font-weight="600" fill="#1f2328">#341: prefill 4096 tokenów, 7900X + RTX 4090, Windows</text>
+    <rect x="40" y="538" width="179" height="12" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="225" y="549" font-size="12" fill="#1f2328">895 tok/s (upstream)</text>
+    <rect x="40" y="556" width="389" height="12" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="236" y="567" font-size="12" fill="#1f2328" text-anchor="middle">1944 tok/s (ta gałąź, /Ox)</text>
+
+    <text x="496" y="528" font-size="13" font-weight="600" fill="#1f2328">#349: GLM-5.3-Flash, 232/288 ekspertów warstwy na CPU</text>
+    <rect x="496" y="538" width="98" height="12" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="600" y="549" font-size="12" fill="#1f2328">4.3–4.9 T/s</text>
+    <rect x="496" y="556" width="234" height="12" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="736" y="567" font-size="12" fill="#1f2328">11.7 T/s</text>
+
+    <text x="40" y="594" font-size="12" fill="#1f2328">Przypięcie wątków do fizycznych rdzeni: przepustowość „61–105 GB/s run to run, pinned flat at ~105 GB/s”.</text>
+    <text x="40" y="612" font-size="12" fill="#57606a">Czerwony = przed, zielony = po; skale 0,2 px = 1 tok/s i 20 px = 1 T/s. Kernele CPU tylko dla x86, aarch64 ma skalarny fallback.</text>
+  </g>
+</svg>

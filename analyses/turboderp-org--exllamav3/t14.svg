@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 632" width="960" height="632" role="img" aria-labelledby="title desc">
+  <title id="title">T14. Sparse attention DSA i QSA: indeksery top-k, wspólne bloki w prefillu i stałe workspace</title>
+  <desc id="desc">Górny panel: indekser liczy wyniki kluczy, top-k dzieli długi skan na 32 zakresy i scala je, a attention czyta tylko wybrane bloki KV. Środkowy panel: w prefillu QSA kolejne zapytania ładują sumę swoich zbiorów bloków raz i maskują pary (zapytanie, blok); dolny panel: workspace ma stały rozmiar zamiast nowego wpisu przy wzroście kontekstu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="632" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Top-k wybiera bloki KV; w prefillu wspólne bloki ładowane raz</text>
+
+    <rect x="24" y="60" width="912" height="190" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#1f2328">Indekser top-k (DSA na MLA, 7d82b7db533d; QSA, 2fe9c9f25ee0)</text>
+
+    <rect x="40" y="100" width="130" height="70" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="200" y="100" width="180" height="70" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="410" y="100" width="210" height="70" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="650" y="100" width="130" height="70" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="810" y="100" width="110" height="70" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <g font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">
+      <text x="105" y="131">zapytanie q</text>
+      <text x="290" y="124">indekser</text>
+      <text x="515" y="120">top-k</text>
+      <text x="715" y="131">wybrane</text>
+      <text x="715" y="149">bloki KV</text>
+      <text x="865" y="124">attention</text>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="290" y="142">wynik dla każdego</text>
+      <text x="290" y="158">klucza albo bloku</text>
+      <text x="515" y="161">32 zakresy → merge</text>
+      <text x="865" y="142">tylko po</text>
+      <text x="865" y="158">wybranych</text>
+    </g>
+    <g fill="#ffffff" stroke="#0969da" stroke-width="1.2">
+      <rect x="426" y="128" width="18" height="14"/><rect x="448" y="128" width="18" height="14"/><rect x="470" y="128" width="18" height="14"/>
+      <rect x="542" y="128" width="18" height="14"/><rect x="564" y="128" width="18" height="14"/><rect x="586" y="128" width="18" height="14"/>
+    </g>
+    <text x="515" y="140" font-size="12" fill="#0969da" text-anchor="middle">…</text>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="170" y1="135" x2="198" y2="135"/>
+      <line x1="380" y1="135" x2="408" y2="135"/>
+      <line x1="620" y1="135" x2="648" y2="135"/>
+      <line x1="780" y1="135" x2="808" y2="135"/>
+    </g>
+    <text x="40" y="192" font-size="12" fill="#1f2328">DSA: warstwy „full” liczą wybór, warstwy „shared” go reużywają; merge zachowuje kolejność remisów.</text>
+    <text x="40" y="210" font-size="12" fill="#1f2328">QSA: klucze uśrednione w blokach po 4 tokeny w osobnych płaszczyznach cache; zapytanie bierze top bloki i własny blok.</text>
+    <text x="40" y="230" font-size="12" fill="#57606a">DSv4: pule skompresowanego KV aliasują strony tokenów, więc działa prefix cache, eviction i warstwa RAM.</text>
+
+    <rect x="24" y="266" width="912" height="234" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="290" font-size="15" font-weight="600" fill="#1f2328">Wspólne bloki w prefillu QSA (234633e84d23, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">EXL3_QSA_UNION=1</tspan>), schematycznie</text>
+    <text x="40" y="314" font-size="13" font-weight="600" fill="#cf222e">Bez union: każde zapytanie ładuje swoje bloki</text>
+    <text x="480" y="314" font-size="13" font-weight="600" fill="#1a7f37">Z union: suma zbiorów bloków ładowana raz</text>
+
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="124" y="332">b1</text><text x="152" y="332">b2</text><text x="180" y="332">b3</text><text x="208" y="332">b4</text><text x="236" y="332">b5</text><text x="264" y="332">b6</text><text x="292" y="332">b7</text><text x="320" y="332">b8</text>
+      <text x="554" y="332">b1</text><text x="582" y="332">b2</text><text x="610" y="332">b3</text><text x="638" y="332">b4</text><text x="666" y="332">b5</text><text x="694" y="332">b6</text><text x="722" y="332">b7</text><text x="750" y="332">b8</text>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="end">
+      <text x="102" y="352">q1</text><text x="102" y="374">q2</text><text x="102" y="396">q3</text><text x="102" y="418">q4</text><text x="102" y="440">q5</text>
+      <text x="532" y="352">q1</text><text x="532" y="374">q2</text><text x="532" y="396">q3</text><text x="532" y="418">q4</text><text x="532" y="440">q5</text>
+    </g>
+    <g fill="#ffffff" stroke="#d0d7de" stroke-width="1">
+      <rect x="110" y="338" width="224" height="110"/>
+      <rect x="540" y="338" width="224" height="110"/>
+    </g>
+    <g fill="#ffebe9" stroke="#cf222e" stroke-width="1.2">
+      <rect x="110" y="338" width="28" height="22"/><rect x="166" y="338" width="28" height="22"/><rect x="194" y="338" width="28" height="22"/><rect x="278" y="338" width="28" height="22"/>
+      <rect x="110" y="360" width="28" height="22"/><rect x="166" y="360" width="28" height="22"/><rect x="194" y="360" width="28" height="22"/><rect x="250" y="360" width="28" height="22"/>
+      <rect x="110" y="382" width="28" height="22"/><rect x="166" y="382" width="28" height="22"/><rect x="194" y="382" width="28" height="22"/><rect x="278" y="382" width="28" height="22"/>
+      <rect x="110" y="404" width="28" height="22"/><rect x="138" y="404" width="28" height="22"/><rect x="194" y="404" width="28" height="22"/><rect x="278" y="404" width="28" height="22"/>
+      <rect x="110" y="426" width="28" height="22"/><rect x="166" y="426" width="28" height="22"/><rect x="194" y="426" width="28" height="22"/><rect x="278" y="426" width="28" height="22"/>
+    </g>
+    <g fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.2">
+      <rect x="568" y="338" width="28" height="22"/><rect x="680" y="338" width="28" height="22"/>
+      <rect x="568" y="360" width="28" height="22"/><rect x="708" y="360" width="28" height="22"/>
+      <rect x="568" y="382" width="28" height="22"/><rect x="680" y="382" width="28" height="22"/>
+      <rect x="596" y="404" width="28" height="22"/><rect x="680" y="404" width="28" height="22"/>
+      <rect x="568" y="426" width="28" height="22"/><rect x="680" y="426" width="28" height="22"/>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="582" y="353">–</text><text x="694" y="353">–</text>
+      <text x="582" y="375">–</text><text x="722" y="375">–</text>
+      <text x="582" y="397">–</text><text x="694" y="397">–</text>
+      <text x="610" y="419">–</text><text x="694" y="419">–</text>
+      <text x="582" y="441">–</text><text x="694" y="441">–</text>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="540" y="338" width="28" height="22"/><rect x="596" y="338" width="28" height="22"/><rect x="624" y="338" width="28" height="22"/><rect x="708" y="338" width="28" height="22"/>
+      <rect x="540" y="360" width="28" height="22"/><rect x="596" y="360" width="28" height="22"/><rect x="624" y="360" width="28" height="22"/><rect x="680" y="360" width="28" height="22"/>
+      <rect x="540" y="382" width="28" height="22"/><rect x="596" y="382" width="28" height="22"/><rect x="624" y="382" width="28" height="22"/><rect x="708" y="382" width="28" height="22"/>
+      <rect x="540" y="404" width="28" height="22"/><rect x="568" y="404" width="28" height="22"/><rect x="624" y="404" width="28" height="22"/><rect x="708" y="404" width="28" height="22"/>
+      <rect x="540" y="426" width="28" height="22"/><rect x="596" y="426" width="28" height="22"/><rect x="624" y="426" width="28" height="22"/><rect x="708" y="426" width="28" height="22"/>
+    </g>
+    <g fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2">
+      <rect x="540" y="452" width="28" height="14"/><rect x="568" y="452" width="28" height="14"/><rect x="596" y="452" width="28" height="14"/><rect x="624" y="452" width="28" height="14"/><rect x="680" y="452" width="28" height="14"/><rect x="708" y="452" width="28" height="14"/>
+    </g>
+    <text x="110" y="466" font-size="12" fill="#1f2328">każda komórka = osobny odczyt bloku</text>
+
+    <g font-size="12" fill="#1f2328">
+      <rect x="780" y="340" width="12" height="12" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="798" y="351">blok użyty</text>
+      <rect x="780" y="364" width="12" height="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.2"/>
+      <text x="798" y="375">– zamaskowana para</text>
+      <text x="798" y="391">(zapytanie, blok)</text>
+      <rect x="780" y="452" width="12" height="12" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="798" y="463">ładowany raz</text>
+    </g>
+    <text x="40" y="488" font-size="12" fill="#1f2328">G = 5 kolejnych zapytań; „~60-75% overlap for G=5 tokens on Qwen3.8” (bez pomiaru czasu); wynik jest dokładny.</text>
+
+    <rect x="24" y="516" width="912" height="100" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="540" font-size="15" font-weight="600" fill="#1f2328">Workspace niezależny od długości kontekstu (036d26b21990, f3f7e420a349)</text>
+    <text x="40" y="569" font-size="13" font-weight="600" fill="#cf222e">Przed</text>
+    <g fill="#ffebe9" stroke="#cf222e" stroke-width="1.2">
+      <rect x="100" y="556" width="20" height="18"/><rect x="124" y="556" width="20" height="18"/><rect x="148" y="556" width="20" height="18"/><rect x="172" y="556" width="20" height="18"/><rect x="196" y="556" width="20" height="18"/><rect x="220" y="556" width="20" height="18"/><rect x="244" y="556" width="20" height="18"/>
+    </g>
+    <text x="272" y="569" font-size="12" fill="#1f2328">nowy wpis tensor-cache co 4·block_n tokenów: „hundreds of MB of dead workspace”</text>
+    <text x="40" y="601" font-size="13" font-weight="600" fill="#1a7f37">Po</text>
+    <rect x="100" y="588" width="40" height="18" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+    <text x="152" y="601" font-size="12" fill="#1f2328">jeden workspace o stałym rozmiarze, który działa też w grafach CUDA</text>
+  </g>
+</svg>

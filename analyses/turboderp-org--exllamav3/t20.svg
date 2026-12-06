@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T20. Moduły C++ dla decode i CUDA graphs z łataniem parametrów węzłów</title>
+  <desc id="desc">Górny panel: Python wywołuje kilkanaście małych kerneli warstwy po kolei, a GPU czeka na hosta między nimi. Środkowy panel: jedno wywołanie C++ podmienia zmienione wskaźniki w węzłach grafu i woła cudaGraphLaunch, więc kernele idą jeden za drugim; dolny pasek podaje zasięg grafów, efekt na CUDA i powód wyłączenia na ROCm.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Jedno wywołanie C++ i replay grafu zamiast kilkunastu launchy z Pythona</text>
+
+    <!-- Panel 1: before -->
+    <rect x="24" y="60" width="912" height="166" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#cf222e">Bez: decode warstwy z Pythona, każdy kernel osobnym wywołaniem PyTorch</text>
+    <text x="920" y="84" font-size="12" fill="#57606a" text-anchor="end">czas schematycznie →</text>
+    <text x="40" y="122" font-size="13" font-weight="600" fill="#1f2328">Host</text>
+    <text x="40" y="138" font-size="12" fill="#57606a">Python</text>
+    <text x="40" y="192" font-size="13" font-weight="600" fill="#1f2328">GPU</text>
+
+    <g fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5">
+      <rect x="150" y="104" width="68" height="36" rx="4"/><rect x="230" y="104" width="68" height="36" rx="4"/>
+      <rect x="310" y="104" width="68" height="36" rx="4"/><rect x="390" y="104" width="68" height="36" rx="4"/>
+      <rect x="470" y="104" width="68" height="36" rx="4"/><rect x="550" y="104" width="68" height="36" rx="4"/>
+      <rect x="630" y="104" width="68" height="36" rx="4"/><rect x="710" y="104" width="68" height="36" rx="4"/>
+      <rect x="790" y="104" width="68" height="36" rx="4"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="184" y="126">wyw. 1</text><text x="264" y="126">wyw. 2</text><text x="344" y="126">wyw. 3</text>
+      <text x="424" y="126">wyw. 4</text><text x="504" y="126">wyw. 5</text><text x="584" y="126">wyw. 6</text>
+      <text x="664" y="126">wyw. 7</text><text x="744" y="126">wyw. 8</text><text x="824" y="126">wyw. 9</text>
+    </g>
+    <g fill="#ffebe9">
+      <rect x="248" y="176" width="52" height="28"/><rect x="328" y="176" width="52" height="28"/>
+      <rect x="408" y="176" width="52" height="28"/><rect x="488" y="176" width="52" height="28"/>
+      <rect x="568" y="176" width="52" height="28"/><rect x="648" y="176" width="52" height="28"/>
+      <rect x="728" y="176" width="52" height="28"/><rect x="808" y="176" width="52" height="28"/>
+    </g>
+    <g font-size="12" fill="#cf222e" text-anchor="middle">
+      <text x="274" y="195">czeka</text><text x="354" y="195">czeka</text><text x="434" y="195">czeka</text>
+      <text x="514" y="195">czeka</text><text x="594" y="195">czeka</text><text x="674" y="195">czeka</text>
+      <text x="754" y="195">czeka</text><text x="834" y="195">czeka</text>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.5">
+      <rect x="220" y="176" width="28" height="28"/><rect x="300" y="176" width="28" height="28"/>
+      <rect x="380" y="176" width="28" height="28"/><rect x="460" y="176" width="28" height="28"/>
+      <rect x="540" y="176" width="28" height="28"/><rect x="620" y="176" width="28" height="28"/>
+      <rect x="700" y="176" width="28" height="28"/><rect x="780" y="176" width="28" height="28"/>
+      <rect x="860" y="176" width="28" height="28"/>
+    </g>
+    <g stroke="#57606a" stroke-width="1" stroke-dasharray="2 2">
+      <line x1="219" y1="140" x2="219" y2="176"/><line x1="299" y1="140" x2="299" y2="176"/>
+      <line x1="379" y1="140" x2="379" y2="176"/><line x1="459" y1="140" x2="459" y2="176"/>
+      <line x1="539" y1="140" x2="539" y2="176"/><line x1="619" y1="140" x2="619" y2="176"/>
+      <line x1="699" y1="140" x2="699" y2="176"/><line x1="779" y1="140" x2="779" y2="176"/>
+      <line x1="859" y1="140" x2="859" y2="176"/>
+    </g>
+    <text x="900" y="195" font-size="13" fill="#1f2328">…</text>
+    <text x="150" y="218" font-size="12" fill="#57606a">Niebieskie = małe kernele warstwy (kilkanaście na warstwę); wywołanie z Pythona trwa dłużej niż kernel na GPU.</text>
+
+    <!-- Panel 2: after -->
+    <rect x="24" y="240" width="912" height="166" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="264" font-size="15" font-weight="600" fill="#1a7f37">Z: obiekt C++ modułu (wagi, dzieci, scratch) i CUDA graph z łataniem parametrów</text>
+    <text x="40" y="302" font-size="13" font-weight="600" fill="#1f2328">Host</text>
+    <text x="40" y="318" font-size="12" fill="#57606a">C++, bez GIL</text>
+    <text x="40" y="372" font-size="13" font-weight="600" fill="#1f2328">GPU</text>
+
+    <rect x="150" y="284" width="70" height="36" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="185" y="306" font-size="12" fill="#1f2328" text-anchor="middle">wyw. C++</text>
+    <rect x="220" y="284" width="90" height="36" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="265" y="306" font-size="12" fill="#1f2328" text-anchor="middle">łatanie</text>
+    <rect x="310" y="284" width="122" height="36" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="371" y="306" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">cudaGraphLaunch</text>
+    <line x1="431" y1="320" x2="431" y2="356" stroke="#57606a" stroke-width="1" stroke-dasharray="2 2"/>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.5">
+      <rect x="432" y="356" width="28" height="28"/><rect x="460" y="356" width="28" height="28"/>
+      <rect x="488" y="356" width="28" height="28"/><rect x="516" y="356" width="28" height="28"/>
+      <rect x="544" y="356" width="28" height="28"/><rect x="572" y="356" width="28" height="28"/>
+      <rect x="600" y="356" width="28" height="28"/><rect x="628" y="356" width="28" height="28"/>
+      <rect x="656" y="356" width="28" height="28"/>
+    </g>
+    <text x="696" y="375" font-size="13" fill="#1f2328">…</text>
+    <text x="716" y="375" font-size="12" fill="#1a7f37">kernele bez przerw</text>
+
+    <text x="452" y="292" font-size="12" fill="#1f2328">Graf przechwycony raz na kształt (bsz, q_len). Przy replay <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">launch()</tspan></text>
+    <text x="452" y="308" font-size="12" fill="#1f2328">podmienia zmienione wskaźniki w <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">kernelParams</tspan> i woła</text>
+    <text x="452" y="324" font-size="12" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cudaGraphExecKernelNodeSetParams</tspan> tylko dla zmienionych węzłów.</text>
+    <text x="150" y="398" font-size="12" fill="#57606a">Wrappery <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">*_gr</tspan> rejestrują przy przechwyceniu, które argumenty zmieniają się między wywołaniami.</text>
+
+    <!-- Panel 3: scope and costs -->
+    <rect x="24" y="420" width="912" height="124" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="444" font-size="14" font-weight="600" fill="#1f2328">Zasięg, efekt i koszty</text>
+    <text x="40" y="466" font-size="12" fill="#1f2328">Grafy: blok attention (projekcje, RoPE z normą, zapis do cache, flash-decoding, o_proj), MLA, DSA, GDN, MLP i MoE; limit z 8 do 32 sekwencji.</text>
+    <text x="40" y="486" font-size="12" fill="#1f2328"><tspan font-weight="600" fill="#1a7f37">CUDA:</tspan> replay „a few percent faster at decode”; EXL3_BC_ATTN „Removes effectively all Python host time from the attention block”.</text>
+    <text x="40" y="506" font-size="12" fill="#1f2328"><tspan font-weight="600" fill="#9a6700">ROCm:</tspan> grafy domyślnie wyłączone: różnica „within noise”, a każdy graf „reserves a 2 MB device-side kernel-argument pool”.</text>
+    <text x="40" y="526" font-size="12" fill="#57606a">TP i projekcje nie-EXL3 wracają do ścieżki Pythona; liczba grafów rośnie z kombinacjami bsz i q_len.</text>
+  </g>
+</svg>

@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 636" width="960" height="636" role="img" aria-labelledby="title desc">
+  <title id="title">T1. Format EXL3: trellis na kafelkach 16×16 z proceduralnym codebookiem i rotacjami Hadamarda</title>
+  <desc id="desc">Przy konwersji wagi dostają losowe znaki, skale RMS i rotację Hadamarda 128 na obu osiach, a koder Viterbiego zapisuje każdy kafelek 16×16 jako pierścień 256 pozycji, w którym 16-bitowy stan przesuwa się o K bitów. Przy mnożeniu codebook MUL1 zamienia stan w wagę FP16 kilkoma instrukcjami całkowitymi, bez tablicy w pamięci.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+    <pattern id="grid6" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M6,0V6H0" fill="none" stroke="#d0d7de" stroke-width="0.8"/></pattern>
+  </defs>
+  <rect width="960" height="636" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Waga to wynik kilku instrukcji, nie odczyt z tablicy</text>
+
+    <rect x="24" y="62" width="912" height="146" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="86" font-size="15" font-weight="600" fill="#1f2328">Konwersja (raz, na GPU)</text>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <rect x="40" y="98" width="100" height="66" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="90" y="119" font-size="13" font-weight="600">W (bf16)</text>
+      <text x="90" y="137">wartości</text>
+      <text x="90" y="155">odstające</text>
+      <rect x="156" y="98" width="128" height="66" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="220" y="119" font-size="13" font-weight="600">× losowe znaki</text>
+      <text x="220" y="137">i skale RMS</text>
+      <text x="220" y="155">wierszy i kolumn</text>
+      <rect x="300" y="98" width="158" height="66" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="379" y="119" font-size="13" font-weight="600">Hadamard 128×128</text>
+      <text x="379" y="137">wejście: suh (k)</text>
+      <text x="379" y="155">wyjście: svh (n)</text>
+      <rect x="474" y="98" width="124" height="66" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="536" y="119" font-size="13" font-weight="600">wagi ≈ N(0, 1)</text>
+      <text x="536" y="137">bez wartości</text>
+      <text x="536" y="155">odstających</text>
+      <rect x="614" y="98" width="160" height="66" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="694" y="119" font-size="13" font-weight="600">koder Viterbiego</text>
+      <text x="694" y="137">2 przejścia</text>
+      <text x="694" y="155">(tail-biting)</text>
+      <rect x="790" y="98" width="130" height="66" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="855" y="119" font-size="13" font-weight="600">trellis: 16·K</text>
+      <text x="855" y="137">słów uint16</text>
+      <text x="855" y="155">na kafelek 16×16</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="140" y1="131" x2="154" y2="131"/>
+      <line x1="284" y1="131" x2="298" y2="131"/>
+      <line x1="458" y1="131" x2="472" y2="131"/>
+      <line x1="598" y1="131" x2="612" y2="131"/>
+      <line x1="774" y1="131" x2="788" y2="131"/>
+    </g>
+    <text x="40" y="190" font-size="12" fill="#57606a">Wymiary: k % 16 == 0 i n % 128 == 0. Viterbi ma 65536 &gt;&gt; K krawędzi na pozycję, więc konwersja wymaga GPU (jeden blok CUDA na kafelek).</text>
+
+    <rect x="24" y="222" width="912" height="268" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="246" font-size="15" font-weight="600" fill="#1f2328">Dekodowanie w kernelu przy każdym mnożeniu: waga powstaje w rejestrach tuż przed mma.sync</text>
+
+    <rect x="48" y="276" width="96" height="96" fill="url(#grid6)" stroke="#57606a" stroke-width="1.5"/>
+    <rect x="48" y="276" width="6" height="6" fill="#0969da"/>
+    <text x="96" y="392" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">kafelek 16×16</text>
+    <text x="96" y="410" font-size="12" fill="#57606a" text-anchor="middle">256 wag</text>
+    <line x1="150" y1="324" x2="184" y2="324" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <circle cx="236" cy="324" r="44" fill="none" stroke="#0969da" stroke-width="7" stroke-dasharray="3 1.6"/>
+    <text x="236" y="322" font-size="15" font-weight="600" fill="#1f2328" text-anchor="middle">256</text>
+    <text x="236" y="338" font-size="12" fill="#1f2328" text-anchor="middle">pozycji</text>
+    <text x="236" y="392" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">pierścień</text>
+    <text x="236" y="410" font-size="12" fill="#57606a" text-anchor="middle">ostatni stan łączy się</text>
+    <text x="236" y="426" font-size="12" fill="#57606a" text-anchor="middle">z pierwszym (tail-biting)</text>
+
+    <text x="330" y="276" font-size="13" font-weight="600" fill="#1f2328">strumień bitów kafelka (przykład: K = 2)</text>
+    <g stroke="#d0d7de" stroke-width="1" fill="#f6f8fa">
+      <rect x="330" y="312" width="288" height="22"/>
+    </g>
+    <path d="M346,312V334M362,312V334M378,312V334M394,312V334M410,312V334M426,312V334M442,312V334M458,312V334M474,312V334M490,312V334M506,312V334M522,312V334M538,312V334M554,312V334M570,312V334M586,312V334M602,312V334" stroke="#d0d7de" stroke-width="1"/>
+    <text font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" y="328">
+      <tspan x="334">1</tspan><tspan x="350">0</tspan><tspan x="366">1</tspan><tspan x="382">1</tspan><tspan x="398">0</tspan><tspan x="414">0</tspan><tspan x="430">1</tspan><tspan x="446">0</tspan><tspan x="462">1</tspan><tspan x="478">1</tspan><tspan x="494">1</tspan><tspan x="510">0</tspan><tspan x="526">0</tspan><tspan x="542">1</tspan><tspan x="558">0</tspan><tspan x="574">0</tspan><tspan x="590">1</tspan><tspan x="606">1</tspan>
+    </text>
+    <path d="M330,308V300H586V308" fill="none" stroke="#0969da" stroke-width="2"/>
+    <text x="458" y="294" font-size="12" fill="#0969da" text-anchor="middle">stan pozycji i: 16 bitów</text>
+    <path d="M362,338V346H618V338" fill="none" stroke="#9a6700" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="490" y="362" font-size="12" fill="#9a6700" text-anchor="middle">stan pozycji i+1: przesunięty o K = 2 bity</text>
+    <text x="330" y="390" font-size="12" fill="#1f2328">kafelek zajmuje 16·K słów uint16, czyli K bitów na wagę</text>
+    <text x="330" y="408" font-size="12" fill="#1f2328">K = 2: 32 słowa uint16 = 512 bitów = 256 pozycji × 2</text>
+    <text x="330" y="430" font-size="12" fill="#57606a">wartość wagi = codebook(stan); Viterbi wybrał bity tak,</text>
+    <text x="330" y="446" font-size="12" fill="#57606a">żeby błąd ścieżki był najmniejszy</text>
+
+    <line x1="588" y1="302" x2="688" y2="302" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+    <text x="690" y="276" font-size="13" font-weight="600" fill="#1f2328">codebook MUL1 (domyślny)</text>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <rect x="690" y="288" width="226" height="28" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="803" y="307">stan x (16 bitów)</text>
+      <rect x="690" y="330" width="226" height="28" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="803" y="349"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">x · 0x83DCD12D</tspan> (mnożenie)</text>
+      <rect x="690" y="372" width="226" height="28" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="803" y="391">suma 4 bajtów (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">dp4a</tspan>)</text>
+      <rect x="690" y="414" width="226" height="28" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="803" y="433"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">hfma</tspan> → waga FP16</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="803" y1="316" x2="803" y2="328"/>
+      <line x1="803" y1="358" x2="803" y2="370"/>
+      <line x1="803" y1="400" x2="803" y2="412"/>
+    </g>
+    <text x="690" y="462" font-size="13" font-weight="600" fill="#1a7f37">bez tablicy w pamięci</text>
+    <text x="690" y="478" font-size="12" fill="#57606a">wynik idzie prosto do mma.sync</text>
+
+    <rect x="24" y="504" width="912" height="118" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="528" font-size="14" font-weight="600" fill="#1f2328">Stawki połówkowe (tylko MUL1): KA bitów na pozycje parzyste, KB na nieparzyste</text>
+    <g stroke-width="1.5" font-size="12" fill="#1f2328" text-anchor="middle">
+      <rect x="40" y="542" width="20" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="60" y="542" width="40" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="100" y="542" width="20" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="120" y="542" width="40" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="160" y="542" width="20" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="180" y="542" width="40" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="220" y="542" width="20" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="240" y="542" width="40" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="50" y="559" stroke="none">1</text><text x="80" y="559" stroke="none">2</text>
+      <text x="110" y="559" stroke="none">1</text><text x="140" y="559" stroke="none">2</text>
+      <text x="170" y="559" stroke="none">1</text><text x="200" y="559" stroke="none">2</text>
+      <text x="230" y="559" stroke="none">1</text><text x="260" y="559" stroke="none">2</text>
+    </g>
+    <text x="300" y="552" font-size="13" fill="#1f2328">(KA, KB) = (1, 2): pozycja parzysta 1 bit, nieparzysta 2 bity, czyli 1,5 bitu na wagę</text>
+    <text x="300" y="572" font-size="12" fill="#57606a">analogicznie 2,5 i 3,5 bpw; kafelek nadal zajmuje całe słowa 32-bitowe (szerokie odczyty)</text>
+    <text x="40" y="604" font-size="12" fill="#57606a">Inne codebooki: 3INST (QTIP) <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">x·89226354 + 64248484</tspan>, maska i XOR jednym lop3; MCG <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">x·0xCBAC1FED</tspan>.</text>
+  </g>
+</svg>

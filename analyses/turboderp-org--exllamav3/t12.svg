@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T12. Okno przesuwne jako pierścień stanu zamiast stron cache</title>
+  <desc id="desc">Górny panel: warstwa z oknem w paged cache trzyma strony całej historii, choć czyta tylko okno. Środkowy panel: SlidingAttention trzyma pierścień okna i dwóch stron zapasu, dopisuje tokeny w miejscu i przesuwa się o całą stronę; dolny panel: w #399 KV cache MiMoV2 spadł z 261 do 27 KiB na token.</desc>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Warstwa z oknem trzyma pierścień okna + 2 strony, nie całą historię</text>
+
+    <rect x="24" y="60" width="912" height="152" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#1f2328"><tspan fill="#cf222e">Przed</tspan>: warstwa z oknem w paged cache trzyma pełną historię sekwencji</text>
+    <g fill="#ffebe9" stroke="#cf222e" stroke-width="1.5">
+      <rect x="40" y="100" width="54" height="36"/><rect x="98" y="100" width="54" height="36"/><rect x="156" y="100" width="54" height="36"/><rect x="214" y="100" width="54" height="36"/><rect x="272" y="100" width="54" height="36"/>
+      <rect x="330" y="100" width="54" height="36"/><rect x="388" y="100" width="54" height="36"/><rect x="446" y="100" width="54" height="36"/><rect x="504" y="100" width="54" height="36"/><rect x="562" y="100" width="54" height="36"/>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.5">
+      <rect x="620" y="100" width="54" height="36"/><rect x="678" y="100" width="54" height="36"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="67" y="123">256</text><text x="125" y="123">256</text><text x="183" y="123">256</text><text x="241" y="123">256</text><text x="299" y="123">256</text>
+      <text x="357" y="123">256</text><text x="415" y="123">256</text><text x="473" y="123">256</text><text x="531" y="123">256</text><text x="589" y="123">256</text>
+      <text x="647" y="123">256</text><text x="705" y="123">256</text>
+    </g>
+    <path d="M40,142 V148 H616 V142" fill="none" stroke="#cf222e" stroke-width="1.5"/>
+    <path d="M620,142 V148 H732 V142" fill="none" stroke="#0969da" stroke-width="1.5"/>
+    <text x="328" y="166" font-size="12" font-weight="600" fill="#cf222e" text-anchor="middle">martwe KV: poza oknem, warstwa ich nie czyta</text>
+    <text x="676" y="166" font-size="12" font-weight="600" fill="#0969da" text-anchor="middle">okno</text>
+    <text x="752" y="114" font-size="12" fill="#1f2328">nowa strona co</text>
+    <text x="752" y="130" font-size="12" fill="#1f2328">256 tokenów kontekstu</text>
+    <text x="40" y="196" font-size="12" fill="#57606a">Liczby w stronach to tokeny; okno np. 512 tokenów = 2 strony, schematycznie.</text>
+
+    <rect x="24" y="228" width="912" height="178" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="252" font-size="15" font-weight="600" fill="#1f2328"><tspan fill="#1a7f37">Po</tspan>: SlidingAttention trzyma na sekwencję pierścień wierszy FP16 (471a6c7ead5f)</text>
+    <text x="40" y="274" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#1f2328">wiersze = ceil((window + 2·256) / 256) · 256</text>
+    <text x="420" y="274" font-size="12" fill="#57606a">dla okna 512: 4 strony po 256 wierszy, schematycznie</text>
+    <g stroke-width="1.5">
+      <rect x="40" y="288" width="120" height="40" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="160" y="288" width="120" height="40" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="280" y="288" width="120" height="40" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="400" y="288" width="120" height="40" fill="#ffffff" stroke="#57606a"/>
+      <rect x="220" y="288" width="240" height="40" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="460" y="288" width="60" height="40" fill="#dafbe1" stroke="#1a7f37" stroke-dasharray="4 3"/>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5"><line x1="280" y1="288" x2="280" y2="328"/><line x1="400" y1="288" x2="400" y2="328"/><line x1="520" y1="288" x2="520" y2="328"/></g>
+    <line x1="460" y1="284" x2="460" y2="332" stroke="#1f2328" stroke-width="2"/>
+    <text x="490" y="313" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="middle">wolne</text>
+    <path d="M40,334 V340 H218 V334" fill="none" stroke="#57606a" stroke-width="1.5"/>
+    <path d="M222,334 V340 H458 V334" fill="none" stroke="#0969da" stroke-width="1.5"/>
+    <text x="129" y="356" font-size="12" fill="#1f2328" text-anchor="middle">starsze tokeny:</text>
+    <text x="129" y="372" font-size="12" fill="#1f2328" text-anchor="middle">zapas na cofnięcie</text>
+    <text x="129" y="388" font-size="12" fill="#1f2328" text-anchor="middle">po odrzuceniu draftów</text>
+    <text x="340" y="356" font-size="12" font-weight="600" fill="#0969da" text-anchor="middle">okno: ostatnie 512 tokenów</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="552" y="298">• nowe tokeny dopisywane w miejscu (czarna kreska)</text>
+      <text x="552" y="318">• po zapełnieniu przesunięcie o całą stronę,</text>
+      <text x="564" y="334">przy decode raz na 256 tokenów</text>
+      <text x="552" y="354">• zapas 2 stron pozwala cofnąć stan w miejscu</text>
+      <text x="552" y="374">• checkpoint zapisuje tylko aktywne okno</text>
+      <text x="564" y="390">(ee028f0b0bbe); prefiks przez T19</text>
+    </g>
+
+    <rect x="24" y="422" width="912" height="122" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="446" font-size="15" font-weight="600" fill="#1f2328">#399, MiMoV2 (39 z 48 warstw z oknem 128): KV cache na token, paski w skali</text>
+    <text x="40" y="477" font-size="13" font-weight="600" fill="#cf222e">przed</text>
+    <rect x="110" y="462" width="418" height="20" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="538" y="477" font-size="13" fill="#1f2328">261 KiB na token</text>
+    <text x="40" y="511" font-size="13" font-weight="600" fill="#1a7f37">po</text>
+    <rect x="110" y="496" width="43" height="20" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="163" y="511" font-size="13" fill="#1f2328">27 KiB na token</text>
+    <text x="40" y="534" font-size="12" fill="#57606a">„cuts the KV cache from 261 to 27 KiB per token”; skala: 1,6 px = 1 KiB.</text>
+    <text x="700" y="474" font-size="12" font-weight="600" fill="#1f2328">#377, Spark2.5</text>
+    <text x="700" y="490" font-size="12" fill="#1f2328">(27 warstw z oknem 512):</text>
+    <text x="700" y="506" font-size="12" fill="#cf222e">„≈ 1.6 GiB of dead KV</text>
+    <text x="700" y="522" font-size="12" fill="#cf222e">at 50k ctx”</text>
+  </g>
+</svg>

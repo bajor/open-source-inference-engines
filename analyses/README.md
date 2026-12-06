@@ -17,7 +17,7 @@ silniki z katalogu dopisują się na końcu swojej kategorii.
 - [x] [dotLLM](kkokosa--dotllm.md) — `kkokosa/dotLLM` — 2026-12-05, HEAD `90ef5ad`
 - [x] [eLLM](lucienhuangfu--ellm.md) — `lucienhuangfu/eLLM` — 2026-12-05, HEAD `5df8de2`
 - [x] [ExLlamaV2](turboderp-org--exllamav2.md) — `turboderp-org/exllamav2` — 2026-12-05, HEAD `7dc12af`
-- [ ] ExLlamaV3 — `turboderp-org/exllamav3`
+- [x] [ExLlamaV3](turboderp-org--exllamav3.md) — `turboderp-org/exllamav3` — 2026-12-06, HEAD `1a57275`
 - [ ] FastLLM — `ztxz16/fastllm`
 - [ ] ik_llama.cpp — `ikawrakow/ik_llama.cpp`
 - [ ] Inferflow — `inferflow/inferflow`

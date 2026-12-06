@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 572" width="960" height="572" role="img" aria-labelledby="title desc">
+  <title id="title">T16. Stan rekurencyjny GDN w FP16 z jednym zaokrągleniem na przebieg</title>
+  <desc id="desc">Górny panel: ExLlamaV3 trzyma stan GDN w pamięci w FP16, ładuje go raz do rejestrów FP32, liczy cały przebieg w FP32 i zapisuje raz, więc zaokrągla raz na przebieg, a nie na token. Dolny panel: w unpolar na iOS stan rekurencyjny zajmuje 40,4 MB, a FP16 dla stanu reguły delta zdjęłoby ok. 18,9 MB, więcej niż margines 11,1 MB (interpretacja z ledgera).</desc>
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="572" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Stan w FP16 w pamięci, FP32 w rejestrach: jedno zaokrąglenie na przebieg</text>
+
+    <rect x="24" y="60" width="912" height="232" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#1f2328">ExLlamaV3 (02446529b9c1): <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Cache(recurrent_dtype=torch.half)</tspan> domyślnie</text>
+
+    <text x="40" y="124" font-size="13" font-weight="600" fill="#1f2328">pamięć</text>
+    <text x="40" y="140" font-size="12" fill="#57606a">(VRAM)</text>
+    <text x="40" y="196" font-size="13" font-weight="600" fill="#1f2328">rejestry</text>
+    <text x="40" y="212" font-size="12" fill="#57606a">wątku</text>
+
+    <rect x="130" y="106" width="150" height="40" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="205" y="124" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">stan FP16</text>
+    <text x="205" y="140" font-size="12" fill="#1f2328" text-anchor="middle">slot w puli</text>
+    <rect x="770" y="106" width="150" height="40" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="845" y="124" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">stan FP16</text>
+    <text x="845" y="140" font-size="12" fill="#1f2328" text-anchor="middle">po przebiegu</text>
+
+    <rect x="330" y="178" width="390" height="40" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <g stroke="#0969da" stroke-width="1" stroke-dasharray="2 3">
+      <line x1="378.75" y1="178" x2="378.75" y2="218"/><line x1="427.5" y1="178" x2="427.5" y2="218"/><line x1="476.25" y1="178" x2="476.25" y2="218"/>
+      <line x1="573.75" y1="178" x2="573.75" y2="218"/><line x1="622.5" y1="178" x2="622.5" y2="218"/><line x1="671.25" y1="178" x2="671.25" y2="218"/>
+    </g>
+    <rect x="440" y="186" width="170" height="24" fill="#ddf4ff"/>
+    <text x="525" y="196" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">cały przebieg w FP32</text>
+    <text x="525" y="211" font-size="12" fill="#1f2328" text-anchor="middle">token 1, 2, …, T</text>
+
+    <path d="M282,126 H306 V198 H328" fill="none" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+    <text x="298" y="166" font-size="12" fill="#0969da" text-anchor="end">state_ld: raz do FP32</text>
+    <path d="M722,198 H746 V126 H768" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <text x="756" y="168" font-size="12" fill="#1a7f37">state_st: raz do FP16</text>
+    <text x="756" y="184" font-size="12" font-weight="600" fill="#1a7f37">= jedno zaokrąglenie</text>
+
+    <g stroke="#cf222e" stroke-width="2">
+      <line x1="378.75" y1="226" x2="378.75" y2="238"/><line x1="427.5" y1="226" x2="427.5" y2="238"/><line x1="476.25" y1="226" x2="476.25" y2="238"/><line x1="525" y1="226" x2="525" y2="238"/>
+      <line x1="573.75" y1="226" x2="573.75" y2="238"/><line x1="622.5" y1="226" x2="622.5" y2="238"/><line x1="671.25" y1="226" x2="671.25" y2="238"/><line x1="720" y1="226" x2="720" y2="238"/>
+    </g>
+    <text x="330" y="254" font-size="12" fill="#cf222e">dla porównania: zapis FP16 po każdym tokenie = zaokrąglenie na token</text>
+    <text x="40" y="278" font-size="12" fill="#57606a">„fp16 storage rounds once per pass, not once per token”. BF16 odrzucone: 8-bitowa mantysa. Mamba2 zostaje w FP32.</text>
+
+    <rect x="24" y="308" width="912" height="248" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="332" font-size="15" font-weight="600" fill="#0969da">unpolar (iOS, llama.cpp b12110): stan rekurencyjny w F32, interpretacja z ledgera</text>
+    <text x="40" y="352" font-size="12" fill="#1f2328">40,4 MB = 2 sekwencje × 18 warstw × (16 głów × 128 × 128 × 4 B stanu reguły delta + 3 × 6144 × 4 B stanu konwolucji)</text>
+
+    <text x="40" y="383" font-size="13" font-weight="600" fill="#cf222e">dziś: F32</text>
+    <rect x="170" y="366" width="604" height="24" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="472" y="383" font-size="12" fill="#1f2328" text-anchor="middle">stan reguły delta, F32</text>
+    <rect x="774" y="366" width="42" height="24" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="795" y="382" font-size="12" fill="#1f2328" text-anchor="middle">konw.</text>
+    <text x="826" y="383" font-size="13" font-weight="600" fill="#1f2328">40,4 MB</text>
+
+    <text x="40" y="419" font-size="13" font-weight="600" fill="#1a7f37">FP16 delta</text>
+    <rect x="170" y="402" width="302" height="24" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="321" y="419" font-size="12" fill="#1f2328" text-anchor="middle">stan reguły delta, FP16</text>
+    <rect x="472" y="402" width="42" height="24" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="493" y="418" font-size="12" fill="#1f2328" text-anchor="middle">konw.</text>
+    <rect x="514" y="402" width="302" height="24" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="665" y="419" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="middle">zdjęte: ok. 18,9 MB</text>
+    <text x="826" y="419" font-size="13" font-weight="600" fill="#1f2328">ok. 21,5 MB</text>
+
+    <text x="40" y="455" font-size="13" font-weight="600" fill="#9a6700">margines iOS</text>
+    <rect x="170" y="438" width="178" height="24" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="259" y="455" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">11,1 MB</text>
+    <text x="358" y="455" font-size="12" fill="#1f2328">mniej niż 18,9 MB oszczędności</text>
+
+    <text x="40" y="486" font-size="12" fill="#1f2328">Kernel CPU w b12110 przyjmuje tylko F32. Wzorzec ExLlamaV3: FP16 → FP32 przy kopiowaniu stanu do dst na początku ubatcha,</text>
+    <text x="40" y="502" font-size="12" fill="#1f2328">FP32 → FP16 przy zapisie po ubatchu. Przy n_ubatch 64 prompt 1000 tokenów to ok. 16 zaokrągleń.</text>
+    <text x="40" y="524" font-size="12" fill="#9a6700">Ryzyko: dryf odczytów; budżet 0,01 jest prawie wyczerpany (9,675e-03). Do zmierzenia na iPhone Air: pik phys_footprint i odczyty.</text>
+    <text x="40" y="542" font-size="12" fill="#57606a">Paski w skali: 16 px = 1 MB; 21,5 MB = 40,4 − 18,9 MB.</text>
+  </g>
+</svg>

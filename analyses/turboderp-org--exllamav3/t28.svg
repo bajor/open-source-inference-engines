@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 636" width="960" height="636" role="img" aria-labelledby="title desc">
+  <title id="title">T28. Ładowanie i start: wielowątkowy loader safetensors z podwójnym buforowaniem i warmup</title>
+  <desc id="desc">Zamiast czytać i kopiować tensor po tensorze, każdy wątek C++ czyta przez pread do pierścienia czterech pinned slotów po 4 MB i kopiuje asynchronicznie, więc odczyt dysku nakłada się na kopie H2D, a sąsiednie zakresy pliku są łączone. Dolny panel pokazuje skrócony start: leniwe importy, wbudowane FLA i warmup, który przed pierwszym zapytaniem płaci za kompilację i autotune.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="636" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Odczyt dysku nakłada się na kopie H2D, a kompilacja idzie do warmupu</text>
+
+    <!-- Panel A: loader -->
+    <rect x="24" y="60" width="912" height="318" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#1f2328">Loader safetensors: wątki C++ bez GIL i pierścień pinned slotów <tspan font-weight="400" font-size="13" fill="#57606a">(czas schematycznie)</tspan></text>
+
+    <text x="40" y="108" font-size="13" font-weight="600" fill="#cf222e">Przed: tensor po tensorze z Pythona</text>
+    <g font-size="12" fill="#57606a" text-anchor="end">
+      <text x="188" y="131">dysk</text>
+      <text x="188" y="157">PCIe (H2D)</text>
+      <text x="188" y="215">dysk: pread</text>
+      <text x="188" y="241">PCIe: cudaMemcpyAsync</text>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <rect x="200" y="116" width="76" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/><text x="238" y="131">odczyt</text>
+      <rect x="276" y="142" width="56" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="304" y="157">kopia</text>
+      <rect x="332" y="116" width="76" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/><text x="370" y="131">odczyt</text>
+      <rect x="408" y="142" width="56" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="436" y="157">kopia</text>
+      <rect x="464" y="116" width="76" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/><text x="502" y="131">odczyt</text>
+      <rect x="540" y="142" width="56" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="568" y="157">kopia</text>
+      <rect x="596" y="116" width="76" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/><text x="634" y="131">odczyt</text>
+      <rect x="672" y="142" width="56" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="700" y="157">kopia</text>
+      <rect x="728" y="116" width="76" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/><text x="766" y="131">odczyt</text>
+      <rect x="804" y="142" width="56" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="832" y="157">kopia</text>
+
+      <rect x="200" y="200" width="74" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/><text x="237" y="215">slot 0</text>
+      <rect x="276" y="226" width="56" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="304" y="241">kopia</text>
+      <rect x="276" y="200" width="74" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/><text x="313" y="215">slot 1</text>
+      <rect x="352" y="226" width="56" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="380" y="241">kopia</text>
+      <rect x="352" y="200" width="74" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/><text x="389" y="215">slot 2</text>
+      <rect x="428" y="226" width="56" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="456" y="241">kopia</text>
+      <rect x="428" y="200" width="74" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/><text x="465" y="215">slot 3</text>
+      <rect x="504" y="226" width="56" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="532" y="241">kopia</text>
+      <rect x="504" y="200" width="74" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/><text x="541" y="215">slot 0</text>
+      <rect x="580" y="226" width="56" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="608" y="241">kopia</text>
+    </g>
+    <line x1="860" y1="112" x2="860" y2="168" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="866" y="144" font-size="12" fill="#cf222e">koniec</text>
+    <line x1="636" y1="196" x2="636" y2="252" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="642" y="215" font-size="12" fill="#1a7f37">koniec</text>
+
+    <text x="40" y="192" font-size="13" font-weight="600" fill="#1a7f37">Po: każdy wątek osobno (a18bb59c0a7e)</text>
+
+    <text x="702" y="200" font-size="12" font-weight="600" fill="#1f2328">pierścień: 4 pinned sloty</text>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <rect x="702" y="208" width="48" height="22" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/><text x="726" y="223">4 MB</text>
+      <rect x="756" y="208" width="48" height="22" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/><text x="780" y="223">4 MB</text>
+      <rect x="810" y="208" width="48" height="22" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/><text x="834" y="223">4 MB</text>
+      <rect x="864" y="208" width="48" height="22" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/><text x="888" y="223">4 MB</text>
+    </g>
+    <path d="M888,230V244H726V233" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="807" y="260" font-size="12" fill="#57606a" text-anchor="middle">na wątek; slot wraca po kopii</text>
+
+    <text x="40" y="276" font-size="13" font-weight="600" fill="#1f2328">Łączenie zakresów: zadania posortowane po offsecie w pliku</text>
+    <text x="40" y="313" font-size="12" fill="#57606a">plik .safetensors</text>
+    <g font-size="12" text-anchor="middle">
+      <text x="405" y="292" fill="#9a6700">luka ≤ 512 KB</text>
+      <text x="620" y="292" fill="#57606a">luka &gt; 512 KB</text>
+      <rect x="200" y="298" width="100" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/><text x="250" y="313" fill="#1f2328">tensor A</text>
+      <rect x="300" y="298" width="90" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/><text x="345" y="313" fill="#1f2328">tensor B</text>
+      <rect x="390" y="298" width="30" height="22" fill="#fff8c5" stroke="#9a6700" stroke-width="1.2"/>
+      <rect x="420" y="298" width="120" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/><text x="480" y="313" fill="#1f2328">tensor C</text>
+      <rect x="540" y="298" width="160" height="22" fill="#ffffff" stroke="#d0d7de" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <rect x="700" y="298" width="100" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/><text x="750" y="313" fill="#1f2328">tensor D</text>
+    </g>
+    <path d="M200,326V332H540V326M700,326V332H800V326" fill="none" stroke="#0969da" stroke-width="1.5"/>
+    <text x="370" y="348" font-size="12" fill="#0969da" text-anchor="middle">jeden pread; luka czytana i odrzucana</text>
+    <text x="750" y="348" font-size="12" fill="#0969da" text-anchor="middle">osobny pread</text>
+    <text x="200" y="368" font-size="12" fill="#57606a">„a few KB of dead read is much cheaper than losing sequential access”</text>
+
+    <!-- Panel B: start -->
+    <rect x="24" y="390" width="912" height="232" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="414" font-size="15" font-weight="600" fill="#1f2328">Start: co zostało usunięte z drogi do pierwszego tokenu</text>
+
+    <rect x="40" y="426" width="262" height="164" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="52" y="448" font-size="13" font-weight="600">Importy i tokenizer</text>
+      <text x="52" y="468">leniwe importy xformers i</text>
+      <text x="52" y="486"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">causal_lower_right</tspan>: „~1s” mniej</text>
+      <text x="52" y="504" fill="#57606a">(<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">torch._dynamo</tspan> ~0.5 s,</text>
+      <text x="52" y="522" fill="#57606a">xformers ~0.4 s)</text>
+      <text x="52" y="540">FLA wbudowane: „2.6s” mniej</text>
+      <text x="52" y="558">słownik tokenizera z jednego</text>
+      <text x="52" y="576" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">decode_batch</text>
+    </g>
+    <line x1="302" y1="508" x2="318" y2="508" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="320" y="426" width="284" height="164" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="332" y="448" font-size="13" font-weight="600">Wagi do VRAM (panel wyżej)</text>
+      <text x="332" y="468">w bloku odroczonym <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">get_tensor</tspan></text>
+      <text x="332" y="486">tylko alokuje i kolejkuje zadanie</text>
+      <text x="332" y="504">pread → pinned → cudaMemcpyAsync</text>
+      <text x="332" y="530" fill="#9a6700">brak pomiarów czasu ładowania wag</text>
+      <text x="332" y="556" fill="#57606a">pierścienie: ok. 128 MB hosta</text>
+      <text x="332" y="574" fill="#57606a">(8 wątków × 4 × 4 MB, Interpretacja)</text>
+    </g>
+    <line x1="604" y1="508" x2="620" y2="508" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="622" y="426" width="298" height="164" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="634" y="448" font-size="13" font-weight="600">Warmup przed pierwszym zapytaniem</text>
+      <text x="634" y="468">forward przy 1, 2, 4, 8 i 16 wierszach,</text>
+      <text x="634" y="486">pełny chunk, decode z batchem</text>
+      <text x="634" y="504">→ kompilacja Triton, autotune GEMM</text>
+      <text x="634" y="522">(T4) i statyki grafów z góry</text>
+      <text x="634" y="540">logity tylko dla ostatniego tokenu;</text>
+      <text x="634" y="558" fill="#57606a">pełne logity chunka: 1.9 GiB FP16</text>
+      <text x="634" y="576" fill="#57606a">(4096 wierszy, słownik 248k)</text>
+    </g>
+    <text x="40" y="610" font-size="12" fill="#57606a">Warmup wydłuża start, ale skraca pierwsze zapytania: nie płacą już za kompilację ani strojenie kerneli.</text>
+  </g>
+</svg>

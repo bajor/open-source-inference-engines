@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T6. Rekonstrukcja wag powyżej 144 wierszy w plastrach po 32 768 kolumn</title>
+  <desc id="desc">Górny panel: ExLlamaV3 powyżej 144 wierszy odtwarza wagi plastrami po 32 768 kolumn do jednego bufora FP16 i wywołuje hgemm, który zapisuje wprost do plastra kolumn wyniku; bez plastrów bufor miałby rozmiar całej macierzy. Dolny panel: llama.cpp b12110 w unpolar dekwantyzuje całą macierz Q8_0 do work_data F32, a propozycja liczy panelami w stałym buforze z ldc = ne01.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Bufor dekwantyzacji ograniczony plastrami</text>
+
+    <rect x="24" y="62" width="912" height="318" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="86" font-size="15" font-weight="600" fill="#1f2328">ExLlamaV3: LinearEXL3 wybiera ścieżkę według liczby wierszy aktywacji M</text>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <rect x="40" y="98" width="160" height="40" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="120" y="115">M wierszy aktywacji</text>
+      <text x="120" y="131">× W (EXL3)</text>
+      <rect x="220" y="98" width="220" height="40" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+      <text x="330" y="115" font-size="13" font-weight="600">M &gt; 144?</text>
+      <text x="330" y="131" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">AUTO_RECONSTRUCT_THRESHOLD</text>
+      <rect x="490" y="98" width="430" height="40" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="705" y="115">kernele z dekodowaniem trellisa w locie (T4, T5)</text>
+      <text x="705" y="131" fill="#57606a">bez bufora rekonstrukcji</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="200" y1="118" x2="218" y2="118"/>
+      <line x1="440" y1="118" x2="488" y2="118"/>
+      <line x1="330" y1="138" x2="330" y2="166"/>
+    </g>
+    <text x="464" y="112" font-size="12" fill="#57606a" text-anchor="middle">nie</text>
+    <text x="338" y="157" font-size="12" fill="#57606a">tak: reconstruct_hgemm</text>
+
+    <text x="40" y="182" font-size="13" font-weight="600" fill="#1f2328">W (EXL3)</text>
+    <text x="40" y="198" font-size="12" fill="#57606a">lm_head: 248 tys.</text>
+    <g stroke="#57606a" stroke-width="1.5">
+      <rect x="180" y="170" width="520" height="26" fill="#f6f8fa"/>
+      <rect x="316" y="170" width="68" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <path d="M248,170V196M316,170V196M384,170V196M452,170V196M520,170V196M588,170V196M656,170V196" fill="none"/>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="214" y="188">32 768</text><text x="282" y="188">32 768</text>
+      <text x="350" y="188" fill="#0969da">plaster j</text>
+      <text x="418" y="188">32 768</text><text x="486" y="188">32 768</text>
+      <text x="554" y="188">32 768</text><text x="622" y="188">32 768</text>
+    </g>
+    <text x="712" y="182" font-size="12" font-weight="600" fill="#1f2328">pętla po plastrach</text>
+    <text x="712" y="198" font-size="12" fill="#57606a">gdy out_features &gt; 32 768</text>
+
+    <line x1="350" y1="196" x2="350" y2="222" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="360" y="214" font-size="12" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">reconstruct_slice</tspan> (ziarno 128 kolumn)</text>
+    <rect x="316" y="224" width="68" height="26" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="350" y="242" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">FP16</text>
+    <text x="396" y="242" font-size="12" fill="#1f2328"><tspan font-weight="600" fill="#1a7f37">jeden bufor</tspan> in_features × 32 768 × 2 B, używany przez każdy plaster</text>
+    <text x="40" y="242" font-size="13" font-weight="600" fill="#1f2328">bufor</text>
+
+    <line x1="350" y1="250" x2="350" y2="276" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <text x="360" y="268" font-size="12" fill="#1f2328">hgemm z krokiem wiersza: zapis wprost do plastra kolumn y, bez kopiowania</text>
+    <text x="40" y="290" font-size="13" font-weight="600" fill="#1f2328">y (wynik)</text>
+    <text x="40" y="306" font-size="12" fill="#57606a">M × out_features</text>
+    <g stroke="#57606a" stroke-width="1.5">
+      <rect x="180" y="278" width="520" height="26" fill="#f6f8fa"/>
+      <rect x="316" y="278" width="68" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <path d="M248,278V304M316,278V304M384,278V304M452,278V304M520,278V304M588,278V304M656,278V304" fill="none"/>
+    </g>
+    <text x="712" y="290" font-size="12" fill="#57606a">każda kolumna sumuje pełne K,</text>
+    <text x="712" y="306" font-size="12" fill="#57606a">więc wynik się nie zmienia</text>
+
+    <text x="40" y="335" font-size="13" font-weight="600" fill="#cf222e">bez plastrów</text>
+    <rect x="180" y="320" width="520" height="22" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="440" y="336" font-size="12" fill="#1f2328" text-anchor="middle">bufor całej macierzy: in_features × out_features × 2 B</text>
+    <text x="712" y="336" font-size="12" fill="#cf222e">setki MB do gigabajtów</text>
+    <text x="40" y="366" font-size="12" fill="#57606a">Interpretacja: bufor ≤ in_features × 32 768 × 2 B = 128 MiB przy in_features 2048. Długości schematycznie, bez pomiarów w commitach.</text>
+
+    <rect x="24" y="394" width="912" height="232" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="418" font-size="15" font-weight="600" fill="#0969da">unpolar: ggml_backend_blas_mul_mat w llama.cpp b12110 (ubatch 64 albo 128)</text>
+    <text x="920" y="418" font-size="12" fill="#57606a" text-anchor="end">schematycznie</text>
+
+    <text x="40" y="456" font-size="14" font-weight="600" fill="#cf222e">Dziś</text>
+    <text x="40" y="474" font-size="12" fill="#57606a">(b12110)</text>
+    <rect x="130" y="432" width="124" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="192" y="452" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Q8_0 W</text>
+    <text x="192" y="470" font-size="12" fill="#1f2328" text-anchor="middle">cała macierz</text>
+    <line x1="254" y1="456" x2="278" y2="456" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="280" y="432" width="380" height="48" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="470" y="452" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">work_data F32: rozmiar całej macierzy wag</text>
+    <text x="470" y="470" font-size="12" fill="#1f2328" text-anchor="middle">trzymany w kontekście backendu przez cały czas jego życia</text>
+    <line x1="660" y1="456" x2="698" y2="456" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="700" y="432" width="220" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="810" y="452" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">jedno cblas_sgemm</text>
+    <text x="810" y="470" font-size="12" fill="#1f2328" text-anchor="middle">na całą macierz</text>
+
+    <text x="40" y="522" font-size="14" font-weight="600" fill="#1a7f37">Propozycja</text>
+    <text x="40" y="540" font-size="12" fill="#57606a">(panelami)</text>
+    <rect x="130" y="498" width="124" height="60" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="130" y="498" width="124" height="16" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <path d="M130,529H254M130,544H254" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="192" y="510" font-size="12" fill="#1f2328" text-anchor="middle">np. 256 wierszy</text>
+    <text x="192" y="541" font-size="12" fill="#57606a" text-anchor="middle">Q8_0 W</text>
+    <line x1="254" y1="506" x2="278" y2="506" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <rect x="280" y="498" width="34" height="40" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="324" y="512" font-size="13" font-weight="600" fill="#1f2328">stały bufor F32 na panel</text>
+    <line x1="314" y1="520" x2="698" y2="520" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <text x="324" y="536" font-size="12" fill="#57606a">rozmiar nie zależy od ne01</text>
+    <rect x="700" y="494" width="220" height="48" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="810" y="514" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">cblas_sgemm na panel</text>
+    <text x="810" y="532" font-size="12" fill="#1f2328" text-anchor="middle">ldc = ne01 (pełna szerokość C)</text>
+    <path d="M810,542V570H192V560" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <text x="500" y="565" font-size="12" fill="#1a7f37" text-anchor="middle">następny panel</text>
+
+    <text x="40" y="594" font-size="12" fill="#1f2328">BLAS przejmuje MUL_MAT, gdy ne0, ne1 i ne10 ≥ min_batch = 32. Wagi zostają w Q8_0; każda kolumna wyniku sumuje pełne K.</text>
+    <text x="40" y="612" font-size="12" fill="#57606a">Interpretacja: przy hidden 1024 to 4 MiB na każde 1024 kolumny, rząd wielkości „Accelerate scratch 26,9 MB” (iOS); niezmierzone.</text>
+  </g>
+</svg>

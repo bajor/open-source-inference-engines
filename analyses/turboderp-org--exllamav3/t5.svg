@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 572" width="960" height="572" role="img" aria-labelledby="title desc">
+  <title id="title">T5. GEMV dla 1–8 wierszy: wariant QTIP bez synchronizacji, int8 przez dp4a i dokładny FP32</title>
+  <desc id="desc">Drzewo decyzji exl3_gemm_gr dla 1–8 wierszy: najpierw dokładny GEMV FP32 dla M = 1, potem GEMV int8 przez dp4a dla MUL1, potem GEMV w stylu QTIP bez synchronizacji warpów, a kernel kooperacyjny dopiero na końcu. Pasek z PR #590 pokazuje spadek z 68.5 do 52.1 µs dla macierzy 17408 × 5120 przy m = 4.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="572" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Dla 1–8 wierszy GEMV, kernel kooperacyjny dopiero na końcu</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Przy decode liczy się tylko, jak szybko wagi przepłyną z DRAM; ścieżki sprawdzane są po kolei.</text>
+
+    <rect x="40" y="82" width="250" height="32" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="165" y="103" font-size="13" fill="#1f2328" text-anchor="middle"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">exl3_gemm_gr</tspan>, M = 1..8</text>
+
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <rect x="40" y="132" width="250" height="48" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+      <text x="165" y="152">M == 1 i preferowany</text>
+      <text x="165" y="169">dokładny FP32?</text>
+      <rect x="40" y="216" width="250" height="48" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+      <text x="165" y="236">codebook MUL1</text>
+      <text x="165" y="253">i int8 akceptowany?</text>
+      <rect x="40" y="308" width="250" height="48" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+      <text x="165" y="328">heurystyka per</text>
+      <text x="165" y="345">architektura i K wybiera GEMV?</text>
+      <rect x="40" y="398" width="250" height="34" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="165" y="420" font-size="13" font-weight="600">4. kernel kooperacyjny (T4)</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="165" y1="114" x2="165" y2="130"/>
+      <line x1="165" y1="180" x2="165" y2="214"/>
+      <line x1="165" y1="264" x2="165" y2="306"/>
+      <line x1="165" y1="356" x2="165" y2="396"/>
+      <line x1="290" y1="156" x2="368" y2="156"/>
+      <line x1="290" y1="240" x2="368" y2="240"/>
+      <line x1="290" y1="332" x2="368" y2="332"/>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="173" y="202">nie</text>
+      <text x="173" y="290">nie</text>
+      <text x="173" y="381">nie</text>
+      <text x="329" y="149" text-anchor="middle">tak</text>
+      <text x="329" y="233" text-anchor="middle">tak</text>
+      <text x="329" y="325" text-anchor="middle">tak</text>
+    </g>
+
+    <g font-size="12" fill="#1f2328">
+      <rect x="370" y="122" width="550" height="68" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="386" y="142" font-size="13" font-weight="600">1. dokładny GEMV FP32 (K = 1..8, MUL1)</text>
+      <text x="386" y="160" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">dp4a.u32.u32(w·0x83DCD12D, 0x01010101, 0x4B000000)</text>
+      <text x="386" y="178">→ float 8388608 + suma bajtów, bez I2F; jedno odejmowanie daje suma − 510</text>
+
+      <rect x="370" y="200" width="550" height="80" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="386" y="220" font-size="13" font-weight="600">2. GEMV int8 przez dp4a</text>
+      <text x="386" y="238"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">dp4a(x·M, splat(a_int8), acc)</tspan> (M: mnożnik MUL1)</text>
+      <text x="386" y="255">akumulacja int32, epilog afiniczny; odchylenie ~0.9% RMS wyjścia</text>
+      <text x="386" y="272" fill="#57606a">3090: −29..−6% (K = 2..5); H200, K = 6: +26/+57%; 5090, K = 6: +7..+19%</text>
+
+      <rect x="370" y="290" width="550" height="84" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="386" y="310" font-size="13" font-weight="600">3. GEMV w stylu QTIP</text>
+      <text x="386" y="328">warpy dzielą k i nie synchronizują się w pętli głównej</text>
+      <text x="386" y="346">wagi: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ld.global.cs</tspan> + pierścień prefetchu; redukcja po k na końcu</text>
+      <text x="386" y="364"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">__launch_bounds__(512, 2)</tspan>, gdy siatka przekracza jedną falę</text>
+    </g>
+    <text x="306" y="420" font-size="12" fill="#57606a">← ostatnia opcja: synchronizuje siatkę, a tensor cores przy M = 1 pracują w 1/16</text>
+
+    <rect x="24" y="448" width="912" height="110" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="472" font-size="14" font-weight="600" fill="#1f2328">PR #590 (RTX 4090, µs na wywołanie) <tspan font-size="12" font-weight="400" fill="#57606a">paski w skali</tspan></text>
+    <text x="40" y="494" font-size="12" font-weight="600" fill="#1f2328">3 bpw, 17408 × 5120, m = 4</text>
+    <text x="40" y="515" font-size="12" fill="#1f2328">przed</text>
+    <rect x="92" y="503" width="342" height="17" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="442" y="516" font-size="13" font-weight="600" fill="#cf222e">68.5 µs</text>
+    <text x="40" y="541" font-size="12" fill="#1f2328">po</text>
+    <rect x="92" y="529" width="260" height="17" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="360" y="542" font-size="13" font-weight="600" fill="#1a7f37">52.1 µs (−24%)</text>
+    <g font-size="13" fill="#1f2328">
+      <text x="560" y="496">kształty mieszczące się w jednej fali: ±0.5%</text>
+      <text x="560" y="518" font-weight="600" fill="#1a7f37">ponad jedną falę: 2–26% szybciej</text>
+      <text x="560" y="542" font-size="12" fill="#57606a">koszt: 44 instancje kernela więcej</text>
+    </g>
+  </g>
+</svg>

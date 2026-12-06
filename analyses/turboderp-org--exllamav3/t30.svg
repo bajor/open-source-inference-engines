@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T30. Backendy: port ROCm/HIP z emulacją MMA, prefill na Turingu i budowanie na aarch64</title>
+  <desc id="desc">Tabela pokazuje, czym ExLlamaV3 zastępuje elementy CUDA na ROCm (emulacja mma.sync i ldmatrix, WMMA gfx11/gfx12, wyłączone ścieżki), na Turingu (dekwantyzacja okna i kernel fa75) oraz na aarch64 (strażniki AVX i skalarny fallback). Dolny panel pokazuje prefill tok/s z PR #439 na RTX 2080 Ti.</desc>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Kernele PTX na AMD bez przepisywania dzięki emulacji MMA</text>
+
+    <!-- Nagłówek tabeli -->
+    <rect x="24" y="60" width="912" height="30" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="13" font-weight="600" fill="#1f2328">
+      <text x="40" y="80">Backend</text>
+      <text x="184" y="80">Na CUDA (PTX)</text>
+      <text x="412" y="80">Zamiennik w ExLlamaV3</text>
+      <text x="708" y="80">Koszt albo wynik</text>
+    </g>
+
+    <!-- ROCm -->
+    <rect x="24" y="94" width="912" height="226" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="118" font-size="14" font-weight="600" fill="#1f2328">ROCm / HIP</text>
+    <text x="40" y="136" font-size="12" fill="#57606a">AMD RDNA,</text>
+    <text x="40" y="152" font-size="12" fill="#57606a">wavefront 32/64</text>
+    <text x="40" y="170" font-size="12" fill="#57606a">źródła hipifikowane</text>
+    <text x="40" y="186" font-size="12" fill="#57606a">z <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">rocm/compat.h</tspan></text>
+    <path d="M176,138H936M176,226H936M176,270H936" stroke="#d0d7de" stroke-width="1"/>
+    <path d="M176,182H936" stroke="#d0d7de" stroke-width="1" stroke-dasharray="3 3"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="184" y="113" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mma.sync m16n8k16,</text>
+      <text x="184" y="129" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ldmatrix.x4</text>
+      <text x="412" y="113"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">rocm/ptx_rocm.cuh</tspan>: shuffle + FMA</text>
+      <text x="412" y="129">w układzie fragmentów NVIDIA</text>
+      <text x="708" y="113" fill="#1a7f37">kernele EXL3 działają bez zmian;</text>
+      <text x="708" y="129" fill="#cf222e">emulacja kosztuje instrukcje</text>
+
+      <text x="184" y="157">instrukcje macierzowe</text>
+      <text x="184" y="173">w kernelach (także int8)</text>
+      <text x="412" y="157"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">rdna_wmma.cuh</tspan>: WMMA</text>
+      <text x="412" y="173">na gfx11 i gfx12, także int8</text>
+      <text x="708" y="165" fill="#1a7f37">sprzętowe WMMA</text>
+      <text x="412" y="208">przed gfx11: WMMA emulowane</text>
+      <text x="708" y="208" fill="#9a6700">„Slow, but functional”</text>
+
+      <text x="184" y="245">kwantyzator K=2</text>
+      <text x="412" y="245">wersja w 64 KB LDS (#519)</text>
+      <text x="708" y="245" fill="#1a7f37">5.2 → 9.5 Mweights/s (~1.8x),</text>
+      <text x="708" y="261" fill="#1a7f37">„bit-identical”</text>
+
+      <text x="184" y="290">CUDA graphs, INT8 prefill,</text>
+      <text x="184" y="306">plastry MultiLinear</text>
+      <text x="412" y="290">wyłączone na ROCm; przełączniki</text>
+      <text x="412" y="306">w jednej tabeli <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">util/backend.py</tspan></text>
+      <text x="708" y="290" fill="#9a6700">mniej przyspieszeń niż</text>
+      <text x="708" y="306" fill="#9a6700">na CUDA</text>
+    </g>
+
+    <!-- Turing -->
+    <rect x="24" y="326" width="912" height="62" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="350" font-size="14" font-weight="600">Turing (sm_75)</text>
+      <text x="40" y="368" fill="#57606a">#439, fa75</text>
+      <text x="184" y="346">prefill nad kwantyzowanym</text>
+      <text x="184" y="362">cache; brak <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cp.async</tspan>,</text>
+      <text x="184" y="378">64 KB pamięci współdzielonej</text>
+      <text x="412" y="346">dekwantyzacja tylko okna do FP16,</text>
+      <text x="412" y="362">potem SDPA albo własny <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">fa75</tspan></text>
+      <text x="412" y="378">(HMMA m16n8k8, head_dim 256)</text>
+      <text x="708" y="346" fill="#cf222e">SDPA: 10–14 TFLOPS</text>
+      <text x="708" y="362" fill="#1a7f37">fa75: 45–47 TFLOPS</text>
+      <text x="708" y="378" fill="#57606a">(RTX 2080 Ti, 1650 MHz)</text>
+    </g>
+
+    <!-- aarch64 -->
+    <rect x="24" y="394" width="912" height="62" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="418" font-size="14" font-weight="600">aarch64</text>
+      <text x="40" y="436" fill="#57606a">GB10, #393</text>
+      <text x="184" y="414">intrynsyki AVX (x86)</text>
+      <text x="184" y="430">w kodzie hosta</text>
+      <text x="412" y="414">za strażnikami <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">__aarch64__</tspan>;</text>
+      <text x="412" y="430">skalarny fallback dla CPU MoE,</text>
+      <text x="412" y="446"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">yield</tspan> w pętlach spin</text>
+      <text x="708" y="414">testowane na GB10</text>
+      <text x="708" y="430">(sm_121, CUDA 13.0)</text>
+      <text x="708" y="446" fill="#9a6700">bez ścieżek NEON</text>
+    </g>
+
+    <!-- Wynik #439 -->
+    <rect x="24" y="468" width="912" height="118" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="490" font-size="13" fill="#1f2328"><tspan font-weight="600">PR #439:</tspan> prefill tok/s na Turingu (RTX 2080 Ti, Qwen3.8-27B 4.0 bpw, cache Q4; paski w skali)</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="512" font-weight="600">kontekst 2K</text>
+      <text x="40" y="532">dev (przed)</text>
+      <rect x="130" y="521" width="254" height="14" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="392" y="532">635</text>
+      <text x="40" y="552">SDPA</text>
+      <rect x="130" y="541" width="306.4" height="14" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="444" y="552">766</text>
+      <text x="40" y="572">fa75</text>
+      <rect x="130" y="561" width="311.6" height="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="449" y="572">779</text>
+
+      <text x="500" y="512" font-weight="600">kontekst 64K</text>
+      <text x="500" y="532">dev (przed)</text>
+      <rect x="590" y="521" width="37.2" height="14" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="635" y="532">93</text>
+      <text x="500" y="552">SDPA</text>
+      <rect x="590" y="541" width="184" height="14" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="782" y="552">460</text>
+      <text x="500" y="572">fa75</text>
+      <rect x="590" y="561" width="249.2" height="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="847" y="572" font-weight="600">623</text>
+    </g>
+  </g>
+</svg>

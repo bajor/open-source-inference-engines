@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 584" width="960" height="584" role="img" aria-labelledby="title desc">
+  <title id="title">T29. Sampling na GPU: maska ograniczeń jako bitmapa, kernel DRY i odcięcie ogona top-K</title>
+  <desc id="desc">Wcześniej maska gramatyki z LLGuidance była rozwijana na hoście do pełnej szerokości słownika i wysyłana przez PCIe; teraz jedzie do fused samplera jako bitmapa int32, czyli według interpretacji 16 razy mniej danych. Niżej kernel kary DRY, odcięcie ogona 32 nat w samplerze histogramowym i argmax Gumbela bez normalizacji.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="584" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Maska gramatyki jedzie do samplera jako bitmapa, 1 bit na token</text>
+
+    <!-- Przed -->
+    <rect x="24" y="60" width="912" height="138" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#cf222e">Przed: maska rozwijana na hoście</text>
+    <rect x="40" y="96" width="176" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="52" y="116" font-size="13" font-weight="600" fill="#1f2328">LLGuidance (host)</text>
+    <text x="52" y="134" font-size="12" fill="#1f2328">dozwolone tokeny</text>
+    <line x1="216" y1="120" x2="238" y2="120" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="240" y="96" width="280" height="48" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="252" y="116" font-size="13" font-weight="600" fill="#1f2328">rozwinięcie na hoście</text>
+    <text x="252" y="134" font-size="12" fill="#1f2328">maska addytywna 16 bit, pełna szerokość</text>
+    <line x1="520" y1="120" x2="542" y2="120" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="544" y="96" width="376" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="556" y="116" font-size="13" font-weight="600" fill="#1f2328">GPU: logity + maska → sampler</text>
+    <text x="556" y="134" font-size="12" fill="#1f2328">przesył i przejście po pełnym wektorze w każdym kroku</text>
+
+    <text x="40" y="175" font-size="12" fill="#57606a">przesył przez PCIe</text>
+    <rect x="240" y="160" width="640" height="24" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="252" y="177" font-size="12" fill="#1f2328">16 bitów na token × cały słownik (150–250 tys. tokenów)</text>
+
+    <!-- Po -->
+    <rect x="24" y="210" width="912" height="156" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="234" font-size="15" font-weight="600" fill="#1a7f37">Po (3b5b08a502c1): bitmapa aż do fused samplera</text>
+    <rect x="40" y="246" width="176" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="52" y="266" font-size="13" font-weight="600" fill="#1f2328">LLGuidance (host)</text>
+    <text x="52" y="284" font-size="12" fill="#1f2328">maska jako bitmapa</text>
+    <line x1="216" y1="270" x2="238" y2="270" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="240" y="246" width="280" height="48" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="252" y="266" font-size="13" font-weight="600" fill="#1f2328">bitmapa int32, bez rozwijania</text>
+    <text x="252" y="284" font-size="12" fill="#1f2328">bit wyczyszczony = token zabroniony</text>
+    <line x1="520" y1="270" x2="542" y2="270" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="544" y="246" width="376" height="48" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="556" y="266" font-size="13" font-weight="600" fill="#1f2328">fused sampler na GPU</text>
+    <text x="556" y="284" font-size="12" fill="#1f2328">czyta bity maski bezpośrednio, bez pełnej maski</text>
+
+    <text x="40" y="325" font-size="12" fill="#57606a">przesył przez PCIe</text>
+    <rect x="240" y="310" width="40" height="24" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="292" y="327" font-size="12" fill="#1f2328"><tspan font-weight="600">1 bit na token: 16× mniej danych</tspan> (Interpretacja; paski w tej proporcji)</text>
+    <text x="40" y="354" font-size="12" fill="#57606a">„without expanding the mask on the host or sending a full-width tensor over PCIe”</text>
+
+    <!-- Drobne kernele -->
+    <rect x="40" y="378" width="296" height="166" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="52" y="400" font-size="13" font-weight="600">Kernel DRY <tspan font-weight="400" font-size="12" fill="#57606a">(d4fe74ddb2ad)</tspan></text>
+      <text x="52" y="420">jeden kernel na krok szuka separatora</text>
+      <text x="52" y="438">i dopasowań sufiksu; <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">atomicMax</tspan></text>
+      <text x="52" y="456">zapisuje długość dopasowania</text>
+      <text x="52" y="478" fill="#cf222e">było: O(window · min(allowed_length</text>
+      <text x="52" y="496" fill="#cf222e">+ clamp, 2048)) porównań na token</text>
+      <text x="52" y="518" fill="#1a7f37">jest: O(window) dla zwykłego tekstu</text>
+      <text x="52" y="536" fill="#57606a">bez tensorów pośrednich ~8 mln elem.</text>
+    </g>
+
+    <rect x="350" y="378" width="296" height="166" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="362" y="400" font-size="13" font-weight="600">Ogon top-K <tspan font-weight="400" font-size="12" fill="#57606a">(8048567a688d)</tspan></text>
+      <text x="362" y="420">sampler histogramowy odrzuca tokeny</text>
+      <text x="362" y="438">ponad 32 nat poniżej maksimum</text>
+      <text x="362" y="456">(<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">FS_HIST_RANGE</tspan> = 32): ich waga</text>
+      <text x="362" y="474">względna jest poniżej e⁻³², więc</text>
+      <text x="362" y="492">nie trzeba ich sortować kolejnym</text>
+      <text x="362" y="510">przejściem</text>
+      <text x="362" y="534" fill="#9a6700">koszt: czasem mniej niż k tokenów</text>
+    </g>
+
+    <rect x="660" y="378" width="260" height="166" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="672" y="400" font-size="13" font-weight="600">Gumbel bez normalizacji</text>
+      <text x="672" y="418" fill="#57606a">(3423357bc67a)</text>
+      <text x="672" y="440">argmax z szumem Gumbela</text>
+      <text x="672" y="458">nie zależy od skali, więc</text>
+      <text x="672" y="476">prawdopodobieństwa nie są</text>
+      <text x="672" y="494">normalizowane przed argmaxem</text>
+    </g>
+
+    <text x="40" y="568" font-size="12" fill="#57606a">Brak pomiarów czasu dla tych zmian; koszt DRY według docstringu kernela.</text>
+  </g>
+</svg>

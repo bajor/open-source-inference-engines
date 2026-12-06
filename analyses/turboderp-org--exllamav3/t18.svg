@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T18. Fuzje wokół scanu GDN: bramki beta i g w jednym kernelu i gated RMSNorm w jednym przejściu</title>
+  <desc id="desc">W llama.cpp b12110 bramki GDN to 4 osobne węzły, z czego sigmoid i softplus liczą się na jednym wątku, a gated RMSNorm to 3 przejścia; ExLlamaV3 liczy bramki jednym kernelem i normę jednym kernelem. Dolny pasek pokazuje czasy projekcji b/a z PR #541 na RX 7900 XTX przed i po liczeniu wielu wierszy w jednym przejściu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Bramki beta i g w jednym kernelu, gated RMSNorm w jednym przejściu</text>
+    <text x="40" y="76" font-size="15" font-weight="600" fill="#cf222e">Bez: llama.cpp b12110 (unpolar), na warstwę GDN</text>
+    <text x="590" y="76" font-size="15" font-weight="600" fill="#1a7f37">Z: ExLlamaV3</text>
+    <text x="920" y="76" font-size="12" fill="#57606a" text-anchor="end">schematycznie</text>
+
+    <!-- Row 1: gates -->
+    <rect x="24" y="88" width="912" height="184" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <line x1="572" y1="96" x2="572" y2="264" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="40" y="112" font-size="14" font-weight="600" fill="#1f2328">Bramki beta i g: 4 węzły → 1 kernel</text>
+
+    <g font-size="13" fill="#1f2328" text-anchor="middle">
+      <rect x="40" y="126" width="80" height="36" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="80" y="149">b (matmul)</text>
+      <rect x="136" y="126" width="96" height="36" rx="6" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="184" y="149" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">sigmoid</text>
+      <rect x="248" y="126" width="56" height="36" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="276" y="149">beta</text>
+
+      <rect x="40" y="196" width="80" height="36" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="80" y="219">a (matmul)</text>
+      <rect x="136" y="196" width="96" height="36" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="184" y="219" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">add dt_bias</text>
+      <rect x="248" y="196" width="96" height="36" rx="6" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="296" y="219" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">softplus</text>
+      <rect x="360" y="196" width="96" height="36" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="408" y="219" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">mul ssm_a</text>
+      <rect x="472" y="196" width="40" height="36" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="492" y="219">g</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="120" y1="144" x2="134" y2="144"/>
+      <line x1="232" y1="144" x2="246" y2="144"/>
+      <line x1="120" y1="214" x2="134" y2="214"/>
+      <line x1="232" y1="214" x2="246" y2="214"/>
+      <line x1="344" y1="214" x2="358" y2="214"/>
+      <line x1="456" y1="214" x2="470" y2="214"/>
+    </g>
+    <g font-size="12" fill="#9a6700" text-anchor="middle">
+      <text x="184" y="178">1 wątek</text>
+      <text x="296" y="248">1 wątek</text>
+    </g>
+    <text x="408" y="248" font-size="12" fill="#57606a" text-anchor="middle">ssm_a = −exp(A_log)</text>
+    <text x="40" y="264" font-size="12" fill="#57606a">Żółta przerywana ramka: n_tasks = 1 (jeden wątek, reszta czeka na barierze)</text>
+
+    <g text-anchor="middle">
+      <text x="750" y="118" font-size="13" fill="#1f2328">b, a: dwie małe projekcje [Hv × T]</text>
+      <line x1="750" y1="124" x2="750" y2="142" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+      <rect x="590" y="144" width="320" height="86" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328">
+        <text x="750" y="166" font-size="13" font-weight="600">gated_delta_net_fused_op_2</text>
+        <text x="750" y="188">beta = sigmoid(b)</text>
+        <text x="750" y="208">g = −softplus(a + dt_bias)·exp(A_log)</text>
+      </g>
+      <text x="750" y="250" font-size="13" font-weight="600" fill="#1a7f37">1 uruchomienie, 1 przejście przez pamięć</text>
+    </g>
+
+    <!-- Row 2: gated RMSNorm -->
+    <rect x="24" y="282" width="912" height="160" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <line x1="572" y1="290" x2="572" y2="434" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="40" y="306" font-size="14" font-weight="600" fill="#1f2328">Gated RMSNorm: x · w · rsqrt(mean(x²) + eps) · silu(z)</text>
+
+    <g font-size="13" fill="#1f2328" text-anchor="middle">
+      <rect x="40" y="322" width="40" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="60" y="349">x</text>
+      <rect x="96" y="322" width="160" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="176" y="340" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">rms_norm + mul</text>
+      <text x="176" y="357" font-size="12" fill="#57606a">sfuzowane na CPU</text>
+      <rect x="40" y="380" width="40" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="60" y="407">z</text>
+      <rect x="96" y="380" width="160" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="176" y="398" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">silu(z)</text>
+      <text x="176" y="415" font-size="12" fill="#57606a">osobny węzeł</text>
+      <rect x="300" y="351" width="80" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="340" y="378" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">mul</text>
+      <rect x="396" y="355" width="36" height="36" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="414" y="378">y</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+      <line x1="80" y1="344" x2="94" y2="344"/>
+      <line x1="80" y1="402" x2="94" y2="402"/>
+      <path d="M256,344H276V364H298"/>
+      <path d="M256,402H276V382H298"/>
+      <line x1="380" y1="373" x2="394" y2="373"/>
+    </g>
+    <text x="452" y="370" font-size="14" font-weight="600" fill="#cf222e">3 przejścia</text>
+    <text x="452" y="388" font-size="12" fill="#57606a">3 węzły ggml</text>
+
+    <g text-anchor="middle">
+      <text x="750" y="312" font-size="13" fill="#1f2328">x, w, z</text>
+      <line x1="750" y1="318" x2="750" y2="336" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+      <rect x="590" y="338" width="320" height="70" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="750" y="360" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#1f2328">gated_rms_norm</text>
+      <text x="750" y="380" font-size="12" fill="#1f2328">jeden warp na (token, głowa),</text>
+      <text x="750" y="397" font-size="12" fill="#1f2328">redukcja przez shuffle dla głów do 256</text>
+      <text x="750" y="428" font-size="13" font-weight="600" fill="#1a7f37">1 przejście</text>
+    </g>
+
+    <!-- Row 3: b/a GEMV numbers -->
+    <rect x="24" y="452" width="912" height="174" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="474" font-size="14" font-weight="600" fill="#1f2328">Projekcja b/a (k × n = 5120 × 96) dla do 16 wierszy w jednym przejściu po wagach, PR #541</text>
+    <text x="40" y="492" font-size="12" fill="#57606a">µs na wywołanie, RX 7900 XTX; czerwony = osobne przejście na wiersz, zielony = jedno przejście; w skali 8 px = 1 µs</text>
+
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="524">1 wiersz</text>
+      <rect x="120" y="504" width="275" height="12" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="401" y="515">34.4</text>
+      <rect x="120" y="520" width="38" height="12" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="164" y="531">4.7</text>
+
+      <text x="40" y="562">4 wiersze</text>
+      <rect x="120" y="542" width="272" height="12" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="398" y="553">34.0</text>
+      <rect x="120" y="558" width="38" height="12" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="164" y="569">4.7</text>
+
+      <text x="500" y="524">9 wierszy</text>
+      <rect x="580" y="504" width="274" height="12" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="860" y="515">34.2</text>
+      <rect x="580" y="520" width="43" height="12" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="629" y="531">5.4</text>
+
+      <text x="500" y="562">16 wierszy</text>
+      <rect x="580" y="542" width="274" height="12" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="860" y="553">34.3</text>
+      <rect x="580" y="558" width="50" height="12" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="636" y="569">6.2</text>
+    </g>
+    <text x="40" y="596" font-size="12" fill="#1f2328">End-to-end Qwen3.8-27B z DFlash2 na RX 7900 XTX: „39.6 -&gt; 39.0 ms at short context”. Fuzje bramek i normy nie mają pomiarów.</text>
+    <text x="40" y="614" font-size="12" fill="#57606a">Projekcje q/k/v prefillu w FP16 zamiast FP32: „1.5 GB less transient per 16k rows on GLM-5.3”.</text>
+  </g>
+</svg>

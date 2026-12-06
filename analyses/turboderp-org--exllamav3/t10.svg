@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 632" width="960" height="632" role="img" aria-labelledby="title desc">
+  <title id="title">T10. Kwantyzowany KV cache 2–8 bit z rotacją w grupach po 32 i stagingiem FP16 w prefillu</title>
+  <desc id="desc">Górny panel: grupa 32 wartości K albo V przechodzi 32-punktowy Hadamard, dzielenie przez absmax i kwantyzację do 2–8 bitów, więc przy 4 bitach zajmuje 18 B zamiast 64 B. Dolny panel: w prefillu dekwantyzacja w każdym kafelku kernela była o 6–26% wolniejsza od FP16, a jednorazowa dekwantyzacja okna do bufora FP16 daje wynik w granicach ok. 1–3% od FP16.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="632" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">KV w 2–8 bitach; w prefillu okno dekwantyzowane raz, nie w każdym kafelku</text>
+
+    <rect x="24" y="60" width="912" height="214" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#1f2328">Kwantyzacja grupy 32 wartości (cf8481148522): jedna skala FP16 na grupę, bity K i V od 2 do 8</text>
+
+    <rect x="40" y="100" width="170" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="240" y="100" width="200" height="52" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="470" y="100" width="180" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="680" y="100" width="240" height="52" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <g font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">
+      <text x="125" y="122">grupa 32 wartości</text>
+      <text x="340" y="122">Hadamard 32-punktowy</text>
+      <text x="560" y="122">÷ absmax grupy</text>
+      <text x="800" y="122">kwantyzacja 2–8 bit</text>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="125" y="141">K albo V, FP16</text>
+      <text x="340" y="141">motylek: shuffle w warpie</text>
+      <text x="560" y="141">skala FP16 → sk / sv</text>
+      <text x="800" y="141">K i V osobno → qk / qv (int32)</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="210" y1="126" x2="238" y2="126"/>
+      <line x1="440" y1="126" x2="468" y2="126"/>
+      <line x1="650" y1="126" x2="678" y2="126"/>
+    </g>
+    <text x="40" y="176" font-size="12" fill="#57606a">Dekodowanie: kernele attention czytają upakowane strony wprost („online dequant; no temp allocation”).</text>
+
+    <text x="40" y="215" font-size="13" font-weight="600" fill="#1f2328">FP16</text>
+    <rect x="130" y="200" width="384" height="22" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="524" y="216" font-size="13" fill="#1f2328">32 × 2 B = 64 B</text>
+    <text x="40" y="251" font-size="13" font-weight="600" fill="#1f2328">4 bity</text>
+    <rect x="130" y="236" width="96" height="22" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="178" y="252" font-size="12" fill="#1f2328" text-anchor="middle">16 B bitów</text>
+    <rect x="226" y="236" width="12" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="248" y="252" font-size="13" fill="#1f2328">+ 2 B skali = 18 B zamiast 64 B (interpretacja; w skali, 1 B = 6 px)</text>
+
+    <rect x="24" y="290" width="912" height="326" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="314" font-size="15" font-weight="600" fill="#1f2328">Prefill z q_len ≥ 256: staging FP16 (7858de8678af, EXL3_QC_STAGING=1)</text>
+
+    <text x="40" y="342" font-size="13" fill="#1f2328"><tspan font-size="14" font-weight="600" fill="#cf222e">Przed</tspan> — dekwantyzacja w każdym kafelku kernela attention</text>
+    <g font-size="12" fill="#1f2328" text-anchor="end">
+      <text x="190" y="365">blok zapytań 1</text>
+      <text x="190" y="389">blok zapytań 2</text>
+      <text x="190" y="413">blok zapytań 3</text>
+    </g>
+    <g fill="#ffebe9" stroke="#cf222e" stroke-width="1.2">
+      <rect x="200" y="352" width="12" height="18"/><rect x="287" y="352" width="12" height="18"/><rect x="374" y="352" width="12" height="18"/><rect x="461" y="352" width="12" height="18"/>
+      <rect x="200" y="376" width="12" height="18"/><rect x="287" y="376" width="12" height="18"/><rect x="374" y="376" width="12" height="18"/><rect x="461" y="376" width="12" height="18"/>
+      <rect x="200" y="400" width="12" height="18"/><rect x="287" y="400" width="12" height="18"/><rect x="374" y="400" width="12" height="18"/><rect x="461" y="400" width="12" height="18"/>
+    </g>
+    <g fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.2">
+      <rect x="212" y="352" width="75" height="18"/><rect x="299" y="352" width="75" height="18"/><rect x="386" y="352" width="75" height="18"/><rect x="473" y="352" width="75" height="18"/>
+      <rect x="212" y="376" width="75" height="18"/><rect x="299" y="376" width="75" height="18"/><rect x="386" y="376" width="75" height="18"/><rect x="473" y="376" width="75" height="18"/>
+      <rect x="212" y="400" width="75" height="18"/><rect x="299" y="400" width="75" height="18"/><rect x="386" y="400" width="75" height="18"/><rect x="473" y="400" width="75" height="18"/>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="249" y="365">attn</text><text x="336" y="365">attn</text><text x="423" y="365">attn</text><text x="510" y="365">attn</text>
+      <text x="249" y="389">attn</text><text x="336" y="389">attn</text><text x="423" y="389">attn</text><text x="510" y="389">attn</text>
+      <text x="249" y="413">attn</text><text x="336" y="413">attn</text><text x="423" y="413">attn</text><text x="510" y="413">attn</text>
+    </g>
+    <text x="590" y="376" font-size="14" font-weight="600" fill="#cf222e">6–26% wolniej niż FP16</text>
+    <text x="590" y="394" font-size="12" fill="#1f2328">zależnie od bitów; strojenie kafelków</text>
+    <text x="590" y="410" font-size="12" fill="#1f2328">tego nie odzyskuje</text>
+
+    <text x="40" y="446" font-size="13" fill="#1f2328"><tspan font-size="14" font-weight="600" fill="#1a7f37">Po</tspan> — okno dekwantyzowane raz do bufora FP16, potem zwykły kernel FP16</text>
+    <g font-size="12" fill="#1f2328" text-anchor="end">
+      <text x="190" y="469">staging</text>
+      <text x="190" y="493">blok zapytań 1</text>
+      <text x="190" y="517">blok zapytań 2</text>
+      <text x="190" y="541">blok zapytań 3</text>
+    </g>
+    <rect x="200" y="456" width="8" height="18" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+    <text x="216" y="469" font-size="12" fill="#1f2328">dekwantyzacja okna z block_table raz → bufor FP16 (ok. 2% czasu kernela)</text>
+    <g fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.2">
+      <rect x="208" y="480" width="300" height="18"/>
+      <rect x="208" y="504" width="300" height="18"/>
+      <rect x="208" y="528" width="300" height="18"/>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="358" y="493">attention FP16</text>
+      <text x="358" y="517">attention FP16</text>
+      <text x="358" y="541">attention FP16</text>
+    </g>
+    <text x="590" y="510" font-size="14" font-weight="600" fill="#1a7f37">~1–3% od FP16</text>
+    <text x="590" y="528" font-size="12" fill="#1f2328">(doc/env_vars.md)</text>
+
+    <text x="40" y="570" font-size="12" fill="#1f2328">Bufor stały: 256 stron na sekwencję („to avoid fragmentation and allocator churn”); dłuższe okno idzie plastrami</text>
+    <text x="40" y="586" font-size="12" fill="#1f2328">ze stanem softmax w akumulatorze FP32. Krótsze chunki zostają przy dekwantyzacji w kernelu, bo czytają mniej.</text>
+    <text x="40" y="604" font-size="12" fill="#57606a">Czerwony: dekwantyzacja w kafelku, zielony: jednorazowa dekwantyzacja okna, szary: attention; długości schematycznie.</text>
+  </g>
+</svg>

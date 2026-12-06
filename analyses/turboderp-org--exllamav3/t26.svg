@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T26. Tensor parallelism: all-reduce przez pamięć hosta, kolektywy na flagach i deterministyczny GEMM</title>
+  <desc id="desc">GPU zapisują sumy częściowe kawałkami do współdzielonej pinned pamięci hosta, wątki hosta dodają je instrukcjami SIMD, a GPU czytają wynik; synchronizacja idzie przez flagi w tej samej pamięci, a moduł z jednym właścicielem dostaje broadcast zamiast sumy. Dolny panel pokazuje deterministyczny GEMM int8 i wyniki z PR #447 na sześciu RTX 3090.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">All-reduce bez NVLinka i P2P: GPU sumują przez pinned pamięć hosta</text>
+
+    <!-- Panel A -->
+    <rect x="24" y="60" width="912" height="312" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#1f2328">All-reduce przez CPU po każdej warstwie (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="400" font-size="14">parallel/all_reduce_cpu*.cpp</tspan>)</text>
+
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <rect x="40" y="96" width="170" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="125" y="114" font-size="14" font-weight="600">GPU 0</text>
+      <text x="125" y="131" fill="#57606a">suma częściowa</text>
+      <rect x="236" y="96" width="170" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="321" y="114" font-size="14" font-weight="600">GPU 1</text>
+      <text x="321" y="131" fill="#57606a">suma częściowa</text>
+      <rect x="432" y="96" width="170" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="517" y="114" font-size="14" font-weight="600">GPU 2</text>
+      <text x="517" y="131" fill="#57606a">suma częściowa</text>
+    </g>
+    <g stroke-width="1.5">
+      <line x1="85" y1="140" x2="85" y2="186" stroke="#57606a" marker-end="url(#arrow)"/>
+      <line x1="165" y1="188" x2="165" y2="142" stroke="#0969da" marker-end="url(#arrow-blue)"/>
+      <line x1="281" y1="140" x2="281" y2="186" stroke="#57606a" marker-end="url(#arrow)"/>
+      <line x1="361" y1="188" x2="361" y2="142" stroke="#0969da" marker-end="url(#arrow-blue)"/>
+      <line x1="477" y1="140" x2="477" y2="186" stroke="#57606a" marker-end="url(#arrow)"/>
+      <line x1="557" y1="188" x2="557" y2="142" stroke="#0969da" marker-end="url(#arrow-blue)"/>
+    </g>
+    <g font-size="12">
+      <text x="79" y="168" text-anchor="end" fill="#1f2328">zapis</text>
+      <text x="171" y="168" fill="#0969da">wynik</text>
+      <text x="275" y="168" text-anchor="end" fill="#1f2328">zapis</text>
+      <text x="367" y="168" fill="#0969da">wynik</text>
+      <text x="471" y="168" text-anchor="end" fill="#1f2328">zapis</text>
+      <text x="563" y="168" fill="#0969da">wynik</text>
+    </g>
+
+    <rect x="40" y="188" width="620" height="76" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="52" y="206" font-size="13" font-weight="600" fill="#1f2328">pinned pamięć hosta, współdzielona przez rangi</text>
+    <g fill="#ffffff" stroke="#0969da" stroke-width="1.2">
+      <rect x="51" y="214" width="34" height="24"/><rect x="89" y="214" width="34" height="24"/><rect x="127" y="214" width="34" height="24"/><rect x="165" y="214" width="34" height="24"/>
+      <rect x="247" y="214" width="34" height="24"/><rect x="285" y="214" width="34" height="24"/><rect x="323" y="214" width="34" height="24"/><rect x="361" y="214" width="34" height="24"/>
+      <rect x="443" y="214" width="34" height="24"/><rect x="481" y="214" width="34" height="24"/><rect x="519" y="214" width="34" height="24"/><rect x="557" y="214" width="34" height="24"/>
+    </g>
+    <rect x="608" y="214" width="46" height="24" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="631" y="231" font-size="12" fill="#1f2328" text-anchor="middle">flagi</text>
+    <text x="52" y="256" font-size="12" fill="#1f2328">kawałki sum częściowych (BF16 albo FP16 na kablu); GPU czytają stąd wynik</text>
+
+    <line x1="250" y1="264" x2="250" y2="298" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="258" y="286" font-size="12" fill="#1f2328">kawałki</text>
+    <line x1="420" y1="300" x2="420" y2="266" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+    <text x="428" y="286" font-size="12" fill="#0969da">suma</text>
+
+    <rect x="40" y="300" width="620" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="52" y="321" font-size="13" font-weight="600" fill="#1f2328">wątki hosta: dodawanie SIMD (AVX2 albo AVX-512)</text>
+    <text x="52" y="341" font-size="12" fill="#1f2328">rozszerzenie do FP32 → suma w kolejności przybycia → zwężenie; duże zadania na kilka wątków</text>
+
+    <line x1="654" y1="226" x2="678" y2="226" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <rect x="680" y="96" width="240" height="168" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="692" y="116" font-size="13" font-weight="600">Kolektywy na flagach</text>
+      <text x="692" y="136">jednoblokowe kernele kooperacyjne</text>
+      <text x="692" y="152">odpytują flagi w pinned pamięci</text>
+      <text x="692" y="168">(acquire/release, zasięg systemu)</text>
+      <text x="692" y="192">broadcast niskiej latencji:</text>
+      <text x="692" y="208">licznik sekwencji, odbiorcy</text>
+      <text x="692" y="224">potwierdzają i kończą</text>
+      <text x="692" y="240">bez końcowej bariery</text>
+    </g>
+
+    <rect x="680" y="276" width="240" height="80" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="692" y="296" font-size="13" font-weight="600">Jeden właściciel modułu</text>
+      <text x="692" y="314">bajtowo dokładny broadcast</text>
+      <text x="692" y="330">zamiast sumy, która na kablu</text>
+      <text x="692" y="346">zaokrągla FP32 do BF16</text>
+    </g>
+
+    <!-- Panel B -->
+    <rect x="24" y="384" width="912" height="224" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="408" font-size="13" font-weight="600" fill="#1f2328">Deterministyczny GEMM int8 routera i residuów</text>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <rect x="40" y="422" width="130" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="105" y="441" font-weight="600">operand int8</text>
+      <text x="105" y="458">= hi·128 + lo</text>
+      <rect x="186" y="422" width="130" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="251" y="441" font-weight="600">3 przebiegi MMA</text>
+      <text x="251" y="458">s8×s8 → s32</text>
+      <rect x="332" y="422" width="130" height="46" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="397" y="441" font-weight="600">kombinacja FP32</text>
+      <text x="397" y="458">stała kolejność</text>
+    </g>
+    <line x1="170" y1="445" x2="184" y2="445" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="316" y1="445" x2="330" y2="445" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="492">Rangi różnych architektur dają te same bity, więc każdy</text>
+      <text x="40" y="508">rank sam wybiera ekspertów (replikowany routing MoE):</text>
+      <text x="40" y="526" fill="#57606a">„saves two broadcasts per MoE layer per token” (doc/env_vars.md)</text>
+      <text x="40" y="556">GDN w TP: rank bierze zakres głów k z odpowiadającymi</text>
+      <text x="40" y="572">głowami v i ma własną pulę stanu.</text>
+    </g>
+
+    <line x1="478" y1="398" x2="478" y2="594" stroke="#d0d7de" stroke-width="1.5"/>
+
+    <text x="494" y="408" font-size="13" fill="#1f2328"><tspan font-weight="600">PR #447</tspan> (6× RTX 3090, PCIe Gen3; paski w skali)</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="494" y="430" fill="#57606a">dodawanie FP16 na hoście, GB/s</text>
+      <text x="494" y="448">1 wątek</text>
+      <rect x="580" y="437" width="156.8" height="14" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="744" y="448">9.8</text>
+      <text x="494" y="466">2 wątki</text>
+      <rect x="580" y="455" width="216" height="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="804" y="466">13.5</text>
+      <text x="494" y="484">3 wątki</text>
+      <rect x="580" y="473" width="238.4" height="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="826" y="484">14.9</text>
+      <text x="494" y="502">4 wątki</text>
+      <rect x="580" y="491" width="251.2" height="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="839" y="502">15.7</text>
+
+      <text x="494" y="528" fill="#57606a">cold prefill, tok/s (Qwen3.8-Flash-Next 6.05 bpw)</text>
+      <text x="494" y="546">przed</text>
+      <rect x="580" y="535" width="247.6" height="14" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="835" y="546">1238</text>
+      <text x="494" y="564">po</text>
+      <rect x="580" y="553" width="291.6" height="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="879" y="564" font-weight="600">1458</text>
+      <text x="494" y="590">+18%; decode 76.1 → 76.2 tok/s; 33 620 tokenów: 30.8 → 26.8 s</text>
+    </g>
+  </g>
+</svg>

@@ -179,3 +179,59 @@ technique = "T26. Leniwa inicjalizacja i krótszy start"
 fit = "partial"
 reason = "llama.cpp przy każdym ładowaniu buduje cache_token_to_piece dla 40 000 tokenów pico-t, ok. 1 MB, a unpolar nie detokenizuje. Leniwe budowanie, jak w tokenizerze ExLlamaV2, da mały margines pamięci i krótszy start."
 commits = ["55f70504fb5389a1cc3cc70485acd1e2c2b4d5ee", "31f31e1b08eeccf4a5ab31fd202ef3100dce8d22"]
+
+[[optimization]]
+engine = "turboderp-org/exllamav3"
+technique = "T6. Rekonstrukcja wag powyżej 144 wierszy w plastrach po 32 768 kolumn"
+fit = "high"
+reason = "ggml-blas w b12110 dekwantyzuje całą macierz Q8_0 do F32 w buforze trzymanym przez cały kontekst. Dekwantyzacja plastrami do stałego bufora z GEMM w plaster wyniku, jak MAX_RECONSTRUCT_SLICE_N, zmniejszy szczyt na iOS bez zmiany wag i może zmieścić n_ubatch 128, o 13% szybszy."
+commits = ["8438123261dabf1d52a829e893f36c5c863c9210", "f290adcbb6a29b366eb7645ff4fecd231c773cd8", "d33be5cec7bd3ac0550a98a3a5ebcb86c48261f5"]
+
+[[optimization]]
+engine = "turboderp-org/exllamav3"
+technique = "T7. Prefill INT8 na tensor cores: wagi odtwarzane do int8 zamiast FP16"
+fit = "partial"
+reason = "Odpowiednik to ścieżka Q8_0 x Q8_0 przez i8mm w ggml-cpu, którą GGML_BLAS przejmuje od ubatcha 32. Usunęłaby bufor dekwantyzacji F32 i część scratch Accelerate 26,9 MB, ale nie wiadomo, czy wygra z Accelerate na A19, a kwantyzacja aktywacji dodaje dryf wobec budżetu 0,01."
+commits = ["7ffedbd74e271e9a0f4002fca72bc33cba0450af", "ba4019097d2b117145d1830500af6686980c48e5", "ed6cade94ce2f84b9c8e184cf7ba975cc51eb0fd"]
+
+[[optimization]]
+engine = "turboderp-org/exllamav3"
+technique = "T10. Kwantyzowany KV cache 2–8 bit z rotacją w grupach po 32 i stagingiem FP16 w prefillu"
+fit = "partial"
+reason = "KV cache unpolar to 12,6 MB w 6 warstwach attention, a llama.cpp b12110 ma już kwantyzowany KV z rotacją Hadamarda. q8_0 zdjęłoby ok. 6 MB przy n_ctx 1024, ale dryf odczytów musi zmieścić się w budżecie 0,01, który różnica między platformami prawie wyczerpuje."
+commits = ["cf848114852240a51fb6b9e77c686051c39302b2", "9f7024e6be20ec5c9fe60b2290810433ea5f99ff", "7858de8678af6e79b27378762a3c87f27024e781"]
+
+[[optimization]]
+engine = "turboderp-org/exllamav3"
+technique = "T15. Gated DeltaNet: własny scan rekurencyjny i chunked prefill FLA od num_v_heads tokenów"
+fit = "partial"
+reason = "Dotyczy prefillu 18 z 24 warstw qwen35. llama.cpp b12110 na sztywno wybiera sekwencyjny op gated_delta_net (fused_gdn_ch = true), a ExLlamaV3 liczy prefill formą chunked od num_v_heads tokenów, ale tylko na GPU. Wariant dla CPU iPhone'a trzeba zmierzyć jedną zmianą flagi."
+commits = ["f1d9c1816b73a8d25db58539a2341ae2c51b3c5e", "eb1686a84074e0d0ef9c72831fa641ee8ad31a5d", "421f5904e57598091be1dc1c3cf25cae6244d97a", "e86433b43b2ae90b7b02a9cdf8b151b6f2f14830"]
+
+[[optimization]]
+engine = "turboderp-org/exllamav3"
+technique = "T16. Stan rekurencyjny GDN w FP16 z jednym zaokrągleniem na przebieg"
+fit = "partial"
+reason = "Stan rekurencyjny to 40,4 MB budżetu iOS; FP16 dla stanu reguły delta zdjęłoby ok. 18,9 MB przy marginesie 11,1 MB. ExLlamaV3 zaokrągla raz na przebieg i odrzuca BF16. Kernel CPU w b12110 przyjmuje tylko F32, a dryf odczytów trzeba zmieścić w 0,01."
+commits = ["0f685aa9fda3a98a864149b367b7ef570257572e", "02446529b9c1bd57032b857b7d7dd78649c03cb3"]
+
+[[optimization]]
+engine = "turboderp-org/exllamav3"
+technique = "T17. Konwolucja GDN token-major i strumieniowy kernel z oknem w rejestrach"
+fit = "partial"
+reason = "llama.cpp b12110 w każdej z 18 warstw GDN transponuje i skleja wejście konwolucji w kopię F32 (ok. 1,6 MB przy n_ubatch 64) i liczy ssm_conv skalarnie, a SiLU osobno. Konwolucja token-major z oknem w rejestrach i SiLU przy zapisie da się przenieść na NEON, ale zysk będzie mały."
+commits = ["421f5904e57598091be1dc1c3cf25cae6244d97a", "ef142904265e542e796e830d5db770a9d567bbc5"]
+
+[[optimization]]
+engine = "turboderp-org/exllamav3"
+technique = "T18. Fuzje wokół scanu GDN: bramki beta i g w jednym kernelu i gated RMSNorm w jednym przejściu"
+fit = "partial"
+reason = "W b12110 bramki GDN to 4 osobne węzły, z czego sigmoid i softplus liczą się na jednym wątku, a gated RMSNorm to 3 przejścia. Jeden op bramek i jeden op normy w 18 warstwach GDN skróci prefill o bariery i przejścia, ale zysk to raczej ułamek procenta z 1339 ms."
+commits = ["8c71b0aa57da248a13fac22f6ab4a654a356dde1", "d3d76d38f8b54e1ae9558f57a7c602cca31d2f3c", "2547c63b28c66a5187fb2fee33c5ca6737129b06"]
+
+[[optimization]]
+engine = "turboderp-org/exllamav3"
+technique = "T19. Checkpointy stanu rekurencyjnego na granicach stron dla reużycia prefiksu"
+fit = "partial"
+reason = "Elementy zaczynają się tymi samymi 37 tokenami. Checkpoint stanu po prefiksie to trzecia sekwencja z ok. 20 MB stanu rekurencyjnego (10,8 MB przy stanie FP16): mieści się na Macu, ale nie w marginesie 11,1 MB na iOS, a zapis na dysk wyklucza PERF-08."
+commits = ["63ba4d005c11a5e6710c89e9b13b202584429353", "2f663dab39d9cf5894ac34afeff83557e0e8524c", "2dffb5bb8903b82547bf09fee434170050db946f"]

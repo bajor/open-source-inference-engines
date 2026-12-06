@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 576" width="960" height="576" role="img" aria-labelledby="title desc">
+  <title id="title">T31. Drobne fuzje: residual w następnej RMSNorm, RoPE z normą głowic i fuzje dla nowych architektur</title>
+  <desc id="desc">Zamiast osobnego kernela dodawania residual i osobnej RMSNorm blok kończy bez dodawania, a robi je rms_norm_res_in następnego bloku; RoPE i norma q/k idą w jednym kernelu. Dolny panel podaje wynik PR #550 na 7900 XTX i fuzje dla hyperconnections i PLE.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="576" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Mniej uruchomień: residual w następnej RMSNorm, RoPE z normą q/k</text>
+
+    <!-- Panel A: residual -->
+    <rect x="24" y="60" width="912" height="202" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#1f2328">Residual w następnej RMSNorm (0f572382d8f5, PR #550)</text>
+
+    <text x="40" y="120" font-size="13" font-weight="600" fill="#cf222e">Przed</text>
+    <text x="40" y="138" font-size="12" fill="#57606a">2 uruchomienia</text>
+    <rect x="160" y="100" width="160" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="172" y="120" font-size="13" font-weight="600" fill="#1f2328">blok N: MLP</text>
+    <text x="172" y="138" font-size="12" fill="#1f2328">daje <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mlp_out</tspan></text>
+    <line x1="320" y1="124" x2="344" y2="124" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="346" y="100" width="180" height="48" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="358" y="120" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#1f2328">x += mlp_out</text>
+    <text x="358" y="138" font-size="12" fill="#1f2328">osobny kernel add</text>
+    <line x1="526" y1="124" x2="550" y2="124" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="552" y="100" width="180" height="48" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="564" y="120" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#1f2328">rms_norm(x)</text>
+    <text x="564" y="138" font-size="12" fill="#1f2328">kernel normy czyta x</text>
+    <line x1="732" y1="124" x2="756" y2="124" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="758" y="100" width="162" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="770" y="120" font-size="13" font-weight="600" fill="#1f2328">blok N+1</text>
+    <text x="770" y="138" font-size="12" fill="#1f2328">attention</text>
+
+    <text x="40" y="198" font-size="13" font-weight="600" fill="#1a7f37">Po</text>
+    <text x="40" y="216" font-size="12" fill="#57606a">1 uruchomienie</text>
+    <rect x="160" y="178" width="160" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="172" y="198" font-size="13" font-weight="600" fill="#1f2328">blok N: MLP</text>
+    <text x="172" y="216" font-size="12" fill="#1f2328">bez <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">x += mlp_out</tspan></text>
+    <line x1="320" y1="202" x2="344" y2="202" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="346" y="178" width="386" height="48" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="358" y="198" font-size="13" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#1f2328">rms_norm_res_in</text>
+    <text x="358" y="216" font-size="12" fill="#1f2328">dodaje <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mlp_out</tspan> do x i normalizuje w jednym przejściu</text>
+    <line x1="732" y1="202" x2="756" y2="202" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="758" y="178" width="162" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="770" y="198" font-size="13" font-weight="600" fill="#1f2328">blok N+1</text>
+    <text x="770" y="216" font-size="12" fill="#1f2328">attention</text>
+
+    <text x="40" y="248" font-size="12" fill="#57606a">Warunek: następny moduł to blok transformera na tym samym urządzeniu (bez eksportu stanu, ten sam typ normy).</text>
+
+    <!-- Panel B: RoPE -->
+    <rect x="24" y="274" width="912" height="130" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="298" font-size="15" font-weight="600" fill="#1f2328">RoPE z normą q/k w jednym kernelu (c82af98d57c4)</text>
+
+    <text x="40" y="322" font-size="13" font-weight="600" fill="#cf222e">Osobno <tspan font-weight="400" font-size="12" fill="#57606a">(schematycznie)</tspan></text>
+    <rect x="40" y="334" width="150" height="40" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="115" y="358" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#1f2328" text-anchor="middle">q_norm, k_norm</text>
+    <line x1="190" y1="354" x2="286" y2="354" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="238" y="347" font-size="12" fill="#57606a" text-anchor="middle">przez VRAM</text>
+    <rect x="288" y="334" width="150" height="40" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="363" y="358" font-size="12" fill="#1f2328" text-anchor="middle">obrót RoPE</text>
+    <text x="40" y="392" font-size="12" fill="#57606a">osobne uruchomienia i zapis q, k między nimi</text>
+
+    <line x1="462" y1="312" x2="462" y2="394" stroke="#d0d7de" stroke-width="1.5"/>
+
+    <text x="480" y="322" font-size="13" font-weight="600" fill="#1a7f37">Razem: jeden blok wątków na token</text>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <rect x="480" y="334" width="102" height="40" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="531" y="358">głowa → smem</text>
+      <rect x="590" y="334" width="102" height="40" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="641" y="350" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">q_norm,</text>
+      <text x="641" y="366" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">k_norm</text>
+      <rect x="700" y="334" width="102" height="40" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="751" y="358">obrót RoPE</text>
+      <rect x="810" y="334" width="102" height="40" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="861" y="358">zapis raz</text>
+    </g>
+    <path d="M582,354H590M692,354H700M802,354H810" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="480" y="392" font-size="12" fill="#57606a">głowa ładowana raz do pamięci współdzielonej, wynik zapisany raz</text>
+
+    <!-- Panel C: efekt i inne fuzje -->
+    <rect x="24" y="416" width="912" height="146" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="440" font-size="13"><tspan font-weight="600">PR #550</tspan> (7900 XTX, Qwen3.8-27B 3.5 bpw, DFlash2)</text>
+      <text x="40" y="462">runda spekulacji, krótki kontekst: 39.6 → 39.4 ms</text>
+      <text x="40" y="480">runda przy 8k: 42.7 → 42.4 ms</text>
+      <text x="40" y="504" font-size="13" font-weight="600" fill="#1a7f37">−0.5 do −0.8% na rundę;</text>
+      <text x="40" y="522" font-size="13" font-weight="600" fill="#1a7f37">uruchomień kerneli −4%</text>
+      <text x="40" y="546" fill="#57606a">„Not measured on CUDA.”</text>
+
+      <line x1="462" y1="430" x2="462" y2="550" stroke="#d0d7de" stroke-width="1.5"/>
+
+      <text x="480" y="440" font-size="13" font-weight="600">Fuzje dla nowych architektur</text>
+      <text x="480" y="460">Hyperconnections (DeepSeek V4, GLM 5.3): aktualizacja</text>
+      <text x="480" y="477">residuum i RMSNorm w kernelu mieszania następnego</text>
+      <text x="480" y="494">miejsca: „two launches fewer per site”, bitowo ten sam wynik;</text>
+      <text x="480" y="511">CUDA: +6–11% przy R = 1, powyżej R = 8 neutralnie lub wolniej</text>
+      <text x="480" y="532">PLE: embeddingi n-gramów pobierane w tle; zimne ~90 ms</text>
+      <text x="480" y="549">na chunk 4096 tokenów vs ~5 ms z page cache, w cieniu bloku 0</text>
+    </g>
+  </g>
+</svg>

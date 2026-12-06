@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 616" width="960" height="616" role="img" aria-labelledby="title desc">
+  <title id="title">T22. Pipelined prefill między GPU i sprawiedliwe przeplatanie prefillu z decode</title>
+  <desc id="desc">Bez pipeline chunk promptu przechodzi przez GPU 0, 1 i 2 po kolei, więc w danej chwili pracuje jedno GPU; z pipeline każde GPU ma wątek i kolejkę FIFO, a chunk k liczy się na GPU 1, gdy chunk k+1 jest na GPU 0. Dolny pasek pokazuje schematycznie przeplatanie: chunk prefillu o połowie rozmiaru co 5. iterację, bez wstrzymywania decode innych jobów.</desc>
+  <defs>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="616" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Pipeline prefillu: chunk k na GPU 1, gdy chunk k+1 jest już na GPU 0</text>
+
+    <!-- Panel 1: without pipeline -->
+    <rect x="24" y="60" width="912" height="134" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#cf222e">Bez pipeline (layer split): w danej chwili pracuje jedno GPU</text>
+    <text x="920" y="84" font-size="12" fill="#57606a" text-anchor="end">czas schematycznie →</text>
+    <g font-size="13" font-weight="600" fill="#1f2328">
+      <text x="40" y="113">GPU 0</text>
+      <text x="40" y="143">GPU 1</text>
+      <text x="40" y="173">GPU 2</text>
+    </g>
+    <g stroke="#d0d7de" stroke-width="1">
+      <line x1="150" y1="122" x2="920" y2="122"/><line x1="150" y1="152" x2="920" y2="152"/><line x1="150" y1="182" x2="920" y2="182"/>
+    </g>
+    <g stroke-width="1.5">
+      <rect x="150" y="97" width="74" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="226" y="127" width="74" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="302" y="157" width="74" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="378" y="97" width="74" height="24" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="454" y="127" width="74" height="24" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="530" y="157" width="74" height="24" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="606" y="97" width="74" height="24" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="682" y="127" width="74" height="24" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="758" y="157" width="74" height="24" fill="#fff8c5" stroke="#9a6700"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="187" y="114">chunk 1</text><text x="263" y="144">chunk 1</text><text x="339" y="174">chunk 1</text>
+      <text x="415" y="114">chunk 2</text><text x="491" y="144">chunk 2</text><text x="567" y="174">chunk 2</text>
+      <text x="643" y="114">chunk 3</text><text x="719" y="144">chunk 3</text><text x="795" y="174">chunk 3</text>
+    </g>
+    <line x1="833" y1="92" x2="833" y2="186" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="840" y="114" font-size="12" fill="#cf222e">koniec</text>
+
+    <!-- Panel 2: with pipeline -->
+    <rect x="24" y="206" width="912" height="194" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="230" font-size="15" font-weight="600" fill="#1a7f37">Z pipeline: wątek roboczy na urządzenie i kolejka FIFO etapów</text>
+    <g font-size="13" font-weight="600" fill="#1f2328">
+      <text x="40" y="259">GPU 0</text>
+      <text x="40" y="289">GPU 1</text>
+      <text x="40" y="319">GPU 2</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="88" y="259">wątek</text><text x="88" y="289">wątek</text><text x="88" y="319">wątek</text>
+    </g>
+    <g stroke="#d0d7de" stroke-width="1">
+      <line x1="150" y1="268" x2="920" y2="268"/><line x1="150" y1="298" x2="920" y2="298"/><line x1="150" y1="328" x2="920" y2="328"/>
+    </g>
+    <g stroke-width="1.5">
+      <rect x="150" y="243" width="74" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="226" y="273" width="74" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="302" y="303" width="74" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="226" y="243" width="74" height="24" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="302" y="273" width="74" height="24" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="378" y="303" width="74" height="24" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="302" y="243" width="74" height="24" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="378" y="273" width="74" height="24" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="454" y="303" width="74" height="24" fill="#fff8c5" stroke="#9a6700"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="187" y="260">chunk 1</text><text x="263" y="290">chunk 1</text><text x="339" y="320">chunk 1</text>
+      <text x="263" y="260">chunk 2</text><text x="339" y="290">chunk 2</text><text x="415" y="320">chunk 2</text>
+      <text x="339" y="260">chunk 3</text><text x="415" y="290">chunk 3</text><text x="491" y="320">chunk 3</text>
+    </g>
+    <line x1="529" y1="238" x2="529" y2="332" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="536" y="260" font-size="12" fill="#1a7f37">koniec</text>
+    <line x1="833" y1="238" x2="833" y2="332" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="826" y="260" font-size="12" fill="#cf222e" text-anchor="end">koniec bez pipeline</text>
+    <line x1="531" y1="290" x2="829" y2="290" stroke="#1a7f37" stroke-width="1.5" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+    <text x="680" y="284" font-size="12" fill="#1a7f37" text-anchor="middle">krócej (schematycznie)</text>
+    <text x="40" y="352" font-size="12" fill="#1f2328">W locie najwyżej len(route) + 1 przebiegów. Commity nie podają pomiarów (eval/perf.py dostał --no_pipeline do porównań).</text>
+    <text x="40" y="370" font-size="12" fill="#1f2328">Wątki są potrzebne, bo „expert routing reads counts back to plan its dispatch, which holds the launching thread until</text>
+    <text x="40" y="386" font-size="12" fill="#1f2328">the layer's device has caught up”. Przed generacją bariera, żeby checkpointy stanu widziały spójny stan.</text>
+
+    <!-- Panel 3: interleaving -->
+    <rect x="24" y="412" width="912" height="190" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="436" font-size="15" font-weight="600" fill="#1f2328">Przeplatanie prefillu nowego joba z decode innych jobów (schematycznie)</text>
+
+    <text x="40" y="464" font-size="13" font-weight="600" fill="#cf222e">Bez</text>
+    <g stroke-width="1.5">
+      <rect x="150" y="448" width="36" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="190" y="448" width="36" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="230" y="448" width="80" height="24" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="314" y="448" width="80" height="24" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="398" y="448" width="80" height="24" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="482" y="448" width="36" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="522" y="448" width="36" height="24" fill="#ddf4ff" stroke="#0969da"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="168" y="465">D</text><text x="208" y="465">D</text>
+      <text x="270" y="465">P</text><text x="354" y="465">P</text><text x="438" y="465">P</text>
+      <text x="500" y="465">D</text><text x="540" y="465">D</text>
+    </g>
+    <text x="574" y="465" font-size="12" fill="#cf222e">decode innych jobów stoi podczas długiego prefillu</text>
+
+    <text x="40" y="504" font-size="13" font-weight="600" fill="#1a7f37">Z</text>
+    <g stroke-width="1.5">
+      <rect x="150" y="488" width="36" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="190" y="488" width="36" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="230" y="488" width="36" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="270" y="488" width="36" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="310" y="488" width="36" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="346" y="488" width="40" height="24" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="390" y="488" width="36" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="430" y="488" width="36" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="470" y="488" width="36" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="510" y="488" width="36" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="550" y="488" width="36" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="586" y="488" width="40" height="24" fill="#fff8c5" stroke="#9a6700"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="168" y="505">D</text><text x="208" y="505">D</text><text x="248" y="505">D</text><text x="288" y="505">D</text><text x="328" y="505">D</text>
+      <text x="366" y="505">P/2</text>
+      <text x="408" y="505">D</text><text x="448" y="505">D</text><text x="488" y="505">D</text><text x="528" y="505">D</text><text x="568" y="505">D</text>
+      <text x="606" y="505">P/2</text>
+    </g>
+    <text x="640" y="505" font-size="12" fill="#1a7f37">decode idzie w każdej iteracji</text>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="168" y="528">1</text><text x="208" y="528">2</text><text x="248" y="528">3</text><text x="288" y="528">4</text><text x="346" y="528">5</text>
+      <text x="408" y="528">6</text><text x="448" y="528">7</text><text x="488" y="528">8</text><text x="528" y="528">9</text><text x="586" y="528">10</text>
+    </g>
+    <text x="640" y="528" font-size="12" fill="#57606a">numer iteracji</text>
+
+    <text x="40" y="552" font-size="12" fill="#1f2328">D = krok decode jobów w generacji; P = zwykły chunk prefillu; P/2 = chunk o połowie rozmiaru, tylko co 5. iterację (cooldown 4),</text>
+    <text x="40" y="568" font-size="12" fill="#1f2328">dla jednego joba w prefillu naraz (round robin).</text>
+    <text x="40" y="590" font-size="12" fill="#9a6700">Pipeline nie działa z TP, offloadem MoE na CPU, warstwami podzielonymi między urządzenia ani draftem na kilku urządzeniach.</text>
+  </g>
+</svg>

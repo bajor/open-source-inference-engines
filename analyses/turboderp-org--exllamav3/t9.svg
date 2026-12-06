@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T9. Paged attention w Tritonie: lista backendów, flash-decoding po oknie i konfiguracje per GPU</title>
+  <desc id="desc">Górny panel: attn_dispatch() przechodzi listę backendów od kerneli Triton do SDPA, każdy może odmówić, zwracając None, a pick_config() wybiera kafelki z drabiny przez próbną kompilację. Dolny panel: w warstwie z oknem splity flash-decoding obejmują tylko okno zamiast całej sekwencji, co w #421 skróciło wywołanie przy 128K z 4876 do 150 µs.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Backend z listy, który nie odmówi; flash-decoding dzieli tylko okno</text>
+
+    <rect x="24" y="60" width="912" height="204" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">attn_dispatch()</tspan>: lista funkcji w kolejności preferencji (35b66649fbfb)</text>
+
+    <rect x="40" y="100" width="184" height="62" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <g font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">
+      <text x="132" y="121">Triton decode /</text>
+      <text x="132" y="137">prefill / varlen</text>
+    </g>
+    <text x="132" y="154" font-size="12" fill="#1f2328" text-anchor="middle">strony przez block_table</text>
+
+    <rect x="268" y="100" width="152" height="62" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">
+      <text x="344" y="121">starsze kernele</text>
+      <text x="344" y="137">Triton</text>
+    </g>
+    <text x="344" y="154" font-size="12" fill="#1f2328" text-anchor="middle">nocache, paged, longq</text>
+
+    <rect x="464" y="100" width="124" height="62" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="526" y="127" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">bighead_scalar</text>
+    <text x="526" y="146" font-size="12" fill="#1f2328" text-anchor="middle">head_dim ≥ 512</text>
+
+    <rect x="632" y="100" width="124" height="62" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="694" y="127" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">xformers</text>
+    <text x="694" y="146" font-size="12" fill="#1f2328" text-anchor="middle">cutlass</text>
+
+    <rect x="800" y="100" width="124" height="62" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="862" y="127" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">SDPA (torch)</text>
+    <text x="862" y="146" font-size="12" fill="#1f2328" text-anchor="middle">na końcu listy</text>
+
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="224" y1="131" x2="266" y2="131"/>
+      <line x1="420" y1="131" x2="462" y2="131"/>
+      <line x1="588" y1="131" x2="630" y2="131"/>
+      <line x1="756" y1="131" x2="798" y2="131"/>
+    </g>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="245" y="123">None</text>
+      <text x="441" y="123">None</text>
+      <text x="609" y="123">None</text>
+      <text x="777" y="123">None</text>
+    </g>
+    <text x="40" y="184" font-size="12" fill="#57606a">Pierwsza funkcja, która nie zwróci None, liczy wynik. flash-attn-2 usunięty po dodaniu HD_PAD = next_power_of_2(head_dim).</text>
+
+    <text x="40" y="226" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#1f2328">pick_config()</text>
+    <rect x="160" y="204" width="96" height="36" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="286" y="204" width="150" height="36" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="466" y="204" width="156" height="36" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="13" fill="#1f2328" text-anchor="middle">
+      <text x="208" y="227">stock</text>
+      <text x="361" y="227">mniejszy kafelek q</text>
+      <text x="544" y="227">mniejszy kafelek kv</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="256" y1="222" x2="284" y2="222"/>
+      <line x1="436" y1="222" x2="464" y2="222"/>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="640" y="214">próbna kompilacja każdego szczebla;</text>
+      <text x="640" y="230">wybór zapamiętany per (architektura,</text>
+      <text x="640" y="246">limit, kernel) (f4db6980e6a7)</text>
+    </g>
+
+    <rect x="24" y="280" width="912" height="304" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="304" font-size="15" font-weight="600" fill="#1f2328">Flash-decoding w warstwie z oknem (656b3f7c0d98, #421): splity tylko w zakresie okna</text>
+    <text x="320" y="328" font-size="12" fill="#57606a" text-anchor="middle">historia przed oknem</text>
+    <text x="560" y="328" font-size="12" font-weight="600" fill="#0969da" text-anchor="middle">okno 2048</text>
+    <text x="660" y="328" font-size="12" fill="#57606a">długości splitów schematycznie</text>
+
+    <text x="40" y="357" font-size="14" font-weight="600" fill="#cf222e">Przed</text>
+    <g fill="#ffebe9" stroke="#cf222e" stroke-width="1.5">
+      <rect x="140" y="336" width="60" height="32"/>
+      <rect x="200" y="336" width="60" height="32"/>
+      <rect x="260" y="336" width="60" height="32"/>
+      <rect x="320" y="336" width="60" height="32"/>
+      <rect x="380" y="336" width="60" height="32"/>
+      <rect x="440" y="336" width="60" height="32"/>
+      <rect x="500" y="336" width="60" height="32"/>
+      <rect x="560" y="336" width="60" height="32"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="170" y="356">split</text>
+      <text x="230" y="356">split</text>
+      <text x="290" y="356">split</text>
+      <text x="350" y="356">split</text>
+      <text x="410" y="356">split</text>
+      <text x="470" y="356">split</text>
+      <text x="530" y="356">split</text>
+      <text x="590" y="356">split</text>
+    </g>
+    <rect x="500" y="333" width="120" height="38" fill="none" stroke="#0969da" stroke-width="2.5"/>
+    <line x1="620" y1="352" x2="658" y2="352" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+    <rect x="660" y="336" width="110" height="32" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="715" y="357" font-size="13" fill="#1f2328" text-anchor="middle">combine</text>
+    <text x="140" y="388" font-size="12" fill="#1f2328">splity dzielą całą sekwencję, więc czytany i dekwantyzowany jest cały kontekst, choć maska dopuszcza tylko okno</text>
+
+    <text x="40" y="421" font-size="14" font-weight="600" fill="#1a7f37">Po</text>
+    <rect x="140" y="400" width="360" height="32" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="320" y="420" font-size="12" fill="#57606a" text-anchor="middle">przed oknem: nieczytane</text>
+    <g fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5">
+      <rect x="500" y="400" width="30" height="32"/>
+      <rect x="530" y="400" width="30" height="32"/>
+      <rect x="560" y="400" width="30" height="32"/>
+      <rect x="590" y="400" width="30" height="32"/>
+    </g>
+    <line x1="620" y1="416" x2="658" y2="416" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <rect x="660" y="400" width="110" height="32" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="715" y="421" font-size="13" fill="#1f2328" text-anchor="middle">combine</text>
+    <text x="140" y="452" font-size="12" fill="#1f2328">splity dzielą tylko zakres okna; czas prawie nie zależy od długości kontekstu (148 i 150 µs przy 64K i 128K)</text>
+
+    <text x="40" y="480" font-size="13" font-weight="600" fill="#1f2328">#421 (RTX 2080 Ti, okno 2048, head_dim 128): µs na wywołanie, paski w skali</text>
+    <text x="40" y="506" font-size="13" font-weight="600" fill="#1f2328">128K</text>
+    <rect x="140" y="492" width="390" height="16" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="538" y="505" font-size="12" fill="#1f2328">4876 µs przed</text>
+    <rect x="140" y="512" width="12" height="16" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="160" y="525" font-size="12" fill="#1f2328">150 µs po</text>
+    <text x="40" y="554" font-size="13" font-weight="600" fill="#1f2328">64K</text>
+    <rect x="140" y="540" width="211" height="16" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="359" y="553" font-size="12" fill="#1f2328">2635 µs przed</text>
+    <rect x="140" y="560" width="12" height="16" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="160" y="573" font-size="12" fill="#1f2328">148 µs po</text>
+    <text x="680" y="506" font-size="12" fill="#1f2328">end-to-end decode (fork Turing):</text>
+    <text x="680" y="526" font-size="14" font-weight="600" fill="#1a7f37">+24% / +29% / +81%</text>
+    <text x="680" y="544" font-size="12" fill="#1f2328">przy 64K / 128K / 188K kontekstu</text>
+  </g>
+</svg>

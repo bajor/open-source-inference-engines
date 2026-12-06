@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 612" width="960" height="612" role="img" aria-labelledby="title desc">
+  <title id="title">T4. Kooperacyjny GEMM EXL3: Hadamardy w tym samym uruchomieniu, stream-K i autotuner online</title>
+  <desc id="desc">Bez fuzji warstwa liniowa EXL3 to trzy kernele i dwa przejścia aktywacji przez pamięć globalną; kernel kooperacyjny robi Hadamard wejścia, GEMM i Hadamard wyjścia w jednym uruchomieniu z fazami rozdzielonymi grid.sync(). Na dole podział pracy stream-K między bloki oraz autotuner, który zawęża kandydatów 6, 3, 1 i zapisuje wynik na dysku.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+  </defs>
+  <rect width="960" height="612" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Trzy kroki warstwy liniowej w jednym uruchomieniu</text>
+
+    <rect x="24" y="62" width="912" height="140" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="86" font-size="15" font-weight="600" fill="#cf222e">Osobne kernele: 3 uruchomienia na warstwę liniową</text>
+    <text x="920" y="86" font-size="12" fill="#57606a" text-anchor="end">czas →, długości schematycznie</text>
+    <text x="40" y="121" font-size="13" fill="#1f2328">GPU</text>
+    <text x="40" y="166" font-size="13" fill="#1f2328">pamięć globalna</text>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <rect x="170" y="100" width="170" height="30" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="255" y="120"><tspan font-weight="600" fill="#cf222e">1.</tspan> <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">had_r_128(x·suh)</tspan></text>
+      <rect x="372" y="100" width="290" height="30" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="517" y="120"><tspan font-weight="600" fill="#cf222e">2.</tspan> GEMM: dekodowanie trellisa</text>
+      <rect x="694" y="100" width="170" height="30" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="779" y="120"><tspan font-weight="600" fill="#cf222e">3.</tspan> <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">had(y)·svh</tspan></text>
+      <rect x="314" y="150" width="84" height="24" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="356" y="166">x obrócone</text>
+      <rect x="648" y="150" width="60" height="24" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="678" y="166" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">y</text>
+    </g>
+    <g stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow-red)">
+      <line x1="334" y1="130" x2="334" y2="148"/>
+      <line x1="380" y1="150" x2="380" y2="132"/>
+      <line x1="656" y1="130" x2="656" y2="148"/>
+      <line x1="702" y1="150" x2="702" y2="132"/>
+    </g>
+    <text x="40" y="192" font-size="12" fill="#cf222e">2 przejścia aktywacji przez pamięć globalną i 3 starty kerneli; przy decode (M = 1..8) koszt startów jest porównywalny z mnożeniem</text>
+
+    <rect x="24" y="216" width="912" height="138" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="240" font-size="15" font-weight="600" fill="#1a7f37">Kernel kooperacyjny: jedno cudaLaunchCooperativeKernel na warstwę</text>
+    <text x="40" y="285" font-size="13" fill="#1f2328">GPU</text>
+    <text x="40" y="336" font-size="13" fill="#1f2328">pamięć globalna</text>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <rect x="170" y="262" width="610" height="40" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+      <rect x="174" y="266" width="164" height="32" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+      <text x="256" y="279">faza 1: Hadamard</text>
+      <text x="256" y="294">wejścia → A_had</text>
+      <rect x="350" y="266" width="290" height="32" rx="3" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+      <text x="495" y="279">faza 2: GEMM stream-K</text>
+      <text x="495" y="294">dekodowanie trellisa w rejestrach</text>
+      <rect x="642" y="266" width="134" height="32" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1"/>
+      <text x="709" y="279">faza 3 (epilog):</text>
+      <text x="709" y="294">Hadamard y · svh</text>
+      <rect x="314" y="318" width="60" height="24" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="344" y="334" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A_had</text>
+    </g>
+    <line x1="344" y1="254" x2="344" y2="306" stroke="#1f2328" stroke-width="3"/>
+    <text x="352" y="258" font-size="12" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">grid.sync()</text>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="322" y1="298" x2="322" y2="316"/>
+      <line x1="366" y1="318" x2="366" y2="300"/>
+    </g>
+    <text x="796" y="287" font-size="13" font-weight="600" fill="#1a7f37">1 uruchomienie</text>
+    <text x="392" y="334" font-size="12" fill="#1a7f37">wyjście: Hadamard w epilogu, bez drugiego przejścia i bez końcowej grid.sync()</text>
+
+    <rect x="24" y="368" width="444" height="208" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="392" font-size="14" font-weight="600" fill="#1f2328">Stream-K: równy podział pracy między bloki</text>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="88" y="414">n0</text><text x="124" y="414">n1</text><text x="160" y="414">n2</text><text x="196" y="414">n3</text>
+    </g>
+    <text x="40" y="484" font-size="12" fill="#1f2328">k ↓</text>
+    <g stroke="#ffffff" stroke-width="1.5">
+      <rect x="70" y="420" width="36" height="120" fill="#ddf4ff"/>
+      <rect x="106" y="420" width="36" height="40" fill="#ddf4ff"/>
+      <rect x="106" y="460" width="36" height="80" fill="#fff8c5"/>
+      <rect x="142" y="420" width="36" height="80" fill="#fff8c5"/>
+      <rect x="142" y="500" width="36" height="40" fill="#dafbe1"/>
+      <rect x="178" y="420" width="36" height="120" fill="#dafbe1"/>
+    </g>
+    <path d="M70,440H214M70,460H214M70,480H214M70,500H214M70,520H214M106,420V540M142,420V540M178,420V540" stroke="#8c959f" stroke-width="0.8"/>
+    <rect x="70" y="420" width="144" height="120" fill="none" stroke="#57606a" stroke-width="1.5"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="88" y="484">B0</text>
+      <text x="124" y="444">B0</text>
+      <text x="124" y="504">B1</text>
+      <text x="160" y="464">B1</text>
+      <text x="160" y="524">B2</text>
+      <text x="196" y="484">B2</text>
+    </g>
+    <path d="M108,548V554H176V548" fill="none" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="142" y="568" font-size="12" fill="#9a6700" text-anchor="middle">blokady kolumn</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="232" y="432">3 bloki po 8 kafelków (k, n)</text>
+      <text x="232" y="448" fill="#57606a">(schematycznie)</text>
+      <text x="232" y="472">n1 i n2 dzielą dwa bloki:</text>
+      <text x="232" y="488">redukcja przez pamięć globalną</text>
+      <text x="232" y="504">z blokadą na kolumnę</text>
+      <text x="232" y="528">sm_90+: sumy częściowe w slotach,</text>
+      <text x="232" y="544">dodawane w stałej kolejności</text>
+    </g>
+
+    <rect x="484" y="368" width="452" height="208" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="500" y="392" font-size="14" font-weight="600" fill="#1f2328">Autotuner online: pierwsze wywołanie klucza</text>
+    <text x="500" y="412" font-size="12" fill="#57606a">klucz: (m-bucket, k, n, K, codebook, urządzenie)</text>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <rect x="500" y="424" width="84" height="46" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="542" y="444" font-size="15" font-weight="600">6</text>
+      <text x="542" y="461">kandydatów</text>
+      <rect x="600" y="424" width="72" height="46" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="636" y="444" font-size="15" font-weight="600">3</text>
+      <text x="636" y="461">najlepsze</text>
+      <rect x="688" y="424" width="76" height="46" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="726" y="444" font-size="15" font-weight="600">1</text>
+      <text x="726" y="461">zwycięzca</text>
+      <rect x="780" y="424" width="140" height="46" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="850" y="443">cache na dysku</text>
+      <text x="850" y="460" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">coop_autotune_v1</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="584" y1="447" x2="598" y2="447"/>
+      <line x1="672" y1="447" x2="686" y2="447"/>
+      <line x1="764" y1="447" x2="778" y2="447"/>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="500" y="492">kandydat = kształt kafelka × rozmiar siatki</text>
+      <text x="500" y="510">successive halving na średnich obciętych z CUDA events</text>
+      <text x="500" y="528">przed każdą próbką memset bufora 2× L2, żeby kolejne</text>
+      <text x="500" y="544">starty nie grzały sobie operandów w L2</text>
+      <text x="500" y="564" fill="#57606a">Model.warmup przenosi koszt pomiarów na start</text>
+    </g>
+    <text x="40" y="598" font-size="12" fill="#57606a">Fuzja Hadamardów, stream-K i autotuner nie mają pomiarów w commitach.</text>
+  </g>
+</svg>

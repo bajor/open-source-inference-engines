@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 616" width="960" height="616" role="img" aria-labelledby="title desc">
+  <title id="title">T21. Narzut hosta w pętli generatora: pinned staging, jedna arena na krok i zbiorczy odczyt próbek</title>
+  <desc id="desc">Górny panel: zamiast osobnych kopii ID tokenów, tablic stron i pozycji generator wypełnia jedną pinned arenę int32 i wysyła ją jedną kopią. Środkowy panel: zamiast samplera, synchronizacji i odczytu dla każdego joba wszystkie samplery piszą do jednego pinned bufora, a host synchronizuje się raz; dolny panel podaje pomiary z PR #560.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="616" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Jedna kopia parametrów i jedna synchronizacja na krok zamiast jednej na job</text>
+
+    <!-- Panel A: staging -->
+    <rect x="24" y="60" width="912" height="176" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#1f2328">Parametry kroku decode: host → GPU</text>
+    <line x1="480" y1="96" x2="480" y2="228" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+    <text x="48" y="108" font-size="13" font-weight="600" fill="#cf222e">Bez: osobne kopie</text>
+    <g fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5">
+      <rect x="48" y="118" width="124" height="30" rx="4"/>
+      <rect x="180" y="118" width="124" height="30" rx="4"/>
+      <rect x="312" y="118" width="124" height="30" rx="4"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="110" y="138">ID tokenów</text>
+      <text x="242" y="138">tablice stron</text>
+      <text x="374" y="138">pozycje</text>
+    </g>
+    <g stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="110" y1="148" x2="110" y2="176"/>
+      <line x1="242" y1="148" x2="242" y2="176"/>
+      <line x1="374" y1="148" x2="374" y2="176"/>
+    </g>
+    <rect x="48" y="178" width="388" height="24" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="242" y="195" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">GPU</text>
+    <text x="48" y="222" font-size="12" fill="#57606a">3 kopie; <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">copy_</tspan> z cudaHostRegister bywa synchroniczne</text>
+
+    <text x="500" y="108" font-size="13" font-weight="600" fill="#1a7f37">Z: jedna pinned arena int32</text>
+    <g fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5">
+      <rect x="500" y="118" width="104" height="30"/>
+      <rect x="604" y="118" width="104" height="30"/>
+      <rect x="708" y="118" width="104" height="30"/>
+      <rect x="812" y="118" width="104" height="30"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="552" y="138">indeksy stron</text>
+      <text x="656" y="138">długości</text>
+      <text x="760" y="138">pozycje</text>
+      <text x="864" y="138">następne ID</text>
+    </g>
+    <line x1="708" y1="148" x2="708" y2="176" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <text x="716" y="168" font-size="12" fill="#1a7f37">1 × cudaMemcpyAsync</text>
+    <rect x="500" y="178" width="416" height="24" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="708" y="195" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">GPU</text>
+    <text x="500" y="222" font-size="12" fill="#57606a">arenę wypełnia <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">generator_stage_decode</tspan> w C++</text>
+
+    <!-- Panel B: sampling readback -->
+    <rect x="24" y="248" width="912" height="206" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="272" font-size="15" font-weight="600" fill="#1f2328">Odczyt próbek w oknie spekulacji</text>
+    <text x="920" y="272" font-size="12" fill="#57606a" text-anchor="end">czas schematycznie →</text>
+
+    <text x="40" y="302" font-size="13" font-weight="600" fill="#cf222e">Bez</text>
+    <text x="40" y="318" font-size="12" fill="#57606a">job po jobie</text>
+    <g font-size="12" fill="#57606a" text-anchor="end">
+      <text x="142" y="299">Host</text>
+      <text x="142" y="329">GPU</text>
+      <text x="142" y="375">Host</text>
+      <text x="142" y="405">GPU</text>
+    </g>
+    <!-- before host lane: 3 groups -->
+    <g stroke-width="1.5">
+      <rect x="150" y="284" width="72" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="222" y="284" width="60" height="22" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="282" y="284" width="54" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="340" y="284" width="72" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="412" y="284" width="60" height="22" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="472" y="284" width="54" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="530" y="284" width="72" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="602" y="284" width="60" height="22" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="662" y="284" width="54" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+    </g>
+    <g font-size="12" text-anchor="middle" fill="#1f2328">
+      <text x="186" y="300">sampler 1</text><text x="252" y="300" fill="#cf222e">sync</text><text x="309" y="300">odczyt</text>
+      <text x="376" y="300">sampler 2</text><text x="442" y="300" fill="#cf222e">sync</text><text x="499" y="300">odczyt</text>
+      <text x="566" y="300">sampler 3</text><text x="632" y="300" fill="#cf222e">sync</text><text x="689" y="300">odczyt</text>
+    </g>
+    <text x="728" y="300" font-size="12" fill="#1f2328">… dla każdego joba</text>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.5">
+      <rect x="222" y="314" width="44" height="22"/>
+      <rect x="412" y="314" width="44" height="22"/>
+      <rect x="602" y="314" width="44" height="22"/>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="270" y="330">pusto</text><text x="460" y="330">pusto</text><text x="650" y="330">pusto</text>
+    </g>
+
+    <text x="40" y="378" font-size="13" font-weight="600" fill="#1a7f37">Z</text>
+    <text x="40" y="394" font-size="12" fill="#57606a">zbiorczo</text>
+    <g stroke-width="1.5">
+      <rect x="150" y="360" width="190" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="340" y="360" width="70" height="22" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="410" y="360" width="250" height="22" fill="#dafbe1" stroke="#1a7f37"/>
+    </g>
+    <g font-size="12" text-anchor="middle" fill="#1f2328">
+      <text x="245" y="376">samplery wszystkich jobów</text>
+      <text x="375" y="376" fill="#cf222e">1 × sync</text>
+      <text x="535" y="376">akceptacja i odrzucenie na hoście</text>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.5">
+      <rect x="200" y="390" width="44" height="22"/>
+      <rect x="244" y="390" width="44" height="22"/>
+      <rect x="288" y="390" width="44" height="22"/>
+    </g>
+    <rect x="332" y="390" width="124" height="22" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="394" y="405" font-size="12" fill="#1f2328" text-anchor="middle">pinned (bsz, W)</text>
+    <text x="690" y="376" font-size="12" fill="#9a6700">nie działa z filtrami, karami</text>
+    <text x="690" y="392" font-size="12" fill="#9a6700">powtórzeń ani zakazanymi ciągami</text>
+    <text x="40" y="440" font-size="12" fill="#57606a">Niebieskie = kernele samplera. Commit 16c695e55393: „A per-job synchronize would drain the GPU sixty times a round at large batch sizes”.</text>
+
+    <!-- Panel C: PR #560 numbers -->
+    <rect x="24" y="466" width="912" height="136" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="490" font-size="14" font-weight="600" fill="#1f2328">PR #560: Qwen3.8 27B EXL3, MTP 7 tokenów + hybrydowy draft 15, temp 1</text>
+    <text x="40" y="508" font-size="12" fill="#57606a">ms na iterację, w skali 10 px = 1 ms; czerwony = przed, zielony = po</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="534">odczyt tokenów</text>
+      <rect x="160" y="518" width="110" height="12" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="276" y="529">11 ms</text>
+      <rect x="160" y="534" width="1" height="12" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="168" y="545">0.1 ms</text>
+      <text x="40" y="576">łańcuch hosta</text>
+      <rect x="160" y="560" width="284" height="12" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="450" y="571">28.4 ms</text>
+      <rect x="160" y="576" width="181" height="12" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="347" y="587">18.1 ms</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="540" y="544">code_edit: 365.2 ± 13.2 → 380.3 ± 10.2 tok/s</text>
+      <text x="540" y="560">(+4.14%, p&lt;1e-7)</text>
+      <text x="540" y="580">Qwen3.6 35B A3B MoE: prose +14.88%, code_edit +6.53%</text>
+    </g>
+  </g>
+</svg>

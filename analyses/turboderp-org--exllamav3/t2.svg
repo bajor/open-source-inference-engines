@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 486" width="960" height="486" role="img" aria-labelledby="title desc">
+  <title id="title">T2. Kwantyzator LDLQ z Hessianami liczonymi w locie, skalowanymi Hessianami i refitem skal</title>
+  <desc id="desc">Konwerter przechodzi przez model moduł po module: hook zbiera Hessian H, rozkład LDL i LDLQ kwantyzują wagi, refit poprawia skale suh i svh, a stan kalibracyjny idzie dalej przez już skwantyzowany moduł, więc kolejna warstwa widzi błąd poprzednich. Pod spodem trzy warianty: skalowane Hessiany, wybór skali globalnej i eksperymentalne YAQA.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="486" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Błąd poprzednich warstw widzi kolejna warstwa</text>
+
+    <rect x="24" y="62" width="912" height="160" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="86" font-size="15" font-weight="600" fill="#1f2328">Warstwa i w convert_model.py <tspan font-weight="400" font-size="13" fill="#57606a">(stan kalibracyjny: 250 wierszy × 2048 tokenów)</tspan></text>
+
+    <path d="M835,132V112H115V130" fill="none" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrow-green)"/>
+    <text x="475" y="106" font-size="12" fill="#1a7f37" text-anchor="middle">stan wyjściowy warstwy i, już z jej błędem kwantyzacji → hook warstwy i+1</text>
+
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <rect x="40" y="132" width="150" height="78" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="115" y="152" font-size="13" font-weight="600">1. hook w forward</text>
+      <text x="115" y="170">H = Σ x xᵀ</text>
+      <text x="115" y="186">H per klucz qmap</text>
+      <text x="115" y="202">(q/k/v: jeden H)</text>
+      <rect x="205" y="132" width="150" height="78" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="280" y="152" font-size="13" font-weight="600">2. rozkład LDL</text>
+      <text x="280" y="170">blok 16</text>
+      <text x="280" y="186">tłumienie 0,025</text>
+      <text x="280" y="202">średniej przekątnej</text>
+      <rect x="370" y="132" width="180" height="78" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="460" y="152" font-size="13" font-weight="600">3. LDLQ</text>
+      <text x="460" y="170">pasy po 16 wierszy</text>
+      <text x="460" y="186">od dołu macierzy,</text>
+      <text x="460" y="202">sprzężenie Lᵀ (W − Q)</text>
+      <rect x="565" y="132" width="170" height="78" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="650" y="152" font-size="13" font-weight="600">4. refit suh i svh</text>
+      <text x="650" y="170">trellis już ustalony,</text>
+      <text x="650" y="186">2 rundy w metryce H,</text>
+      <text x="650" y="202">bez kosztu inferencji</text>
+      <rect x="750" y="132" width="170" height="78" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="835" y="152" font-size="13" font-weight="600">5. forward przez</text>
+      <text x="835" y="170">skwantyzowany moduł</text>
+      <text x="835" y="186">stan niesie błąd</text>
+      <text x="835" y="202">warstw 1..i</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="190" y1="171" x2="203" y2="171"/>
+      <line x1="355" y1="171" x2="368" y2="171"/>
+      <line x1="550" y1="171" x2="563" y2="171"/>
+      <line x1="735" y1="171" x2="748" y2="171"/>
+    </g>
+
+    <g stroke="#57606a" stroke-width="1.5" stroke-dasharray="4 3" fill="none">
+      <line x1="170" y1="254" x2="115" y2="212"/>
+      <line x1="466" y1="254" x2="280" y2="212"/>
+      <line x1="776" y1="254" x2="460" y2="212"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <rect x="40" y="254" width="260" height="124" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="170" y="276" font-size="13" font-weight="600">YAQA (eksperymentalne)</text>
+      <text x="170" y="296">Hessian Kroneckera Hout ⊗ Hin</text>
+      <text x="170" y="314">z gradientów (Fisher)</text>
+      <text x="170" y="332">LDLQ koryguje błąd</text>
+      <text x="170" y="350">wzdłuż obu osi</text>
+      <text x="170" y="368" fill="#57606a">bez fused tensorów MoE</text>
+
+      <rect x="316" y="254" width="300" height="124" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="466" y="276" font-size="13" font-weight="600">Skalowane Hessiany (domyślnie)</text>
+      <text x="466" y="296">osobny rozkład LDL na tensor:</text>
+      <text x="466" y="314" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">P diag(su) H diag(su) P</text>
+      <text x="466" y="332">błąd w mocno skalowanym wierszu</text>
+      <text x="466" y="350">wraca do wyjścia w pełnym rozmiarze</text>
+      <text x="466" y="368" fill="#57606a">podłoga przekątnej: 1e-3 średniej</text>
+
+      <rect x="632" y="254" width="288" height="124" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+      <text x="776" y="276" font-size="13" font-weight="600">Skala globalna</text>
+      <text x="776" y="296">siatka 10 punktów, potem 5 punktów</text>
+      <text x="776" y="314">i interpolacja paraboliczna</text>
+      <text x="776" y="332">golden-section wycofany: krzywa</text>
+      <text x="776" y="350">błędu płaska, nie unimodalna</text>
+      <text x="776" y="368" fill="#57606a">kafelki próbne × oczekiwany dryf LDLQ</text>
+    </g>
+
+    <rect x="24" y="396" width="912" height="54" rx="10" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="40" y="418" font-size="13" fill="#1f2328"><tspan font-weight="600" fill="#cf222e">Bez tego:</tspan> osobny przebieg na oryginalnym modelu i Hessiany całego modelu w pamięci,</text>
+    <text x="40" y="438" font-size="13" fill="#1f2328">a kolejne warstwy kalibrują się na stanie bez błędu kwantyzacji poprzednich.</text>
+    <text x="40" y="472" font-size="12" fill="#57606a">Commity nie podają, ile jakości dają skalowane Hessiany ani refit skal.</text>
+  </g>
+</svg>

@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T17. Konwolucja GDN token-major i strumieniowy kernel z oknem w rejestrach</title>
+  <desc id="desc">Górny panel: llama.cpp b12110 transponuje wyjście projekcji qkv i skleja je ze stanem w kanał-majorową kopię F32, liczy ssm_conv skalarnie i SiLU osobnym węzłem. Dolny panel: ExLlamaV3 czyta qkv w układzie token-major w miejscu, trzyma 3 poprzednie wejścia w rejestrach, przesuwa okno o token i liczy bias z SiLU przy zapisie.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Bez kopii kanał-major: okno 3 wejść w rejestrach, każdy element czytany raz</text>
+
+    <!-- Panel 1: before -->
+    <rect x="24" y="60" width="912" height="226" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#cf222e">Bez: llama.cpp b12110 (unpolar), w każdej z 18 warstw GDN i każdym ubatchu</text>
+
+    <rect x="40" y="102" width="140" height="72" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="13" fill="#1f2328" text-anchor="middle">
+      <text x="110" y="126" font-weight="600">qkv z projekcji</text>
+      <text x="110" y="144">[n_t × 6144]</text>
+      <text x="110" y="162">token-major</text>
+    </g>
+    <line x1="180" y1="138" x2="198" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="200" y="102" width="176" height="72" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="13" fill="#1f2328" text-anchor="middle">
+      <text x="288" y="126" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">ggml_transpose</text>
+      <text x="288" y="144" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">+ ggml_concat</text>
+      <text x="288" y="162">ze stanem (3 wejścia)</text>
+    </g>
+    <line x1="376" y1="138" x2="394" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="396" y="102" width="166" height="72" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <g font-size="13" fill="#1f2328" text-anchor="middle">
+      <text x="479" y="126" font-weight="600">kopia F32</text>
+      <text x="479" y="144">[n_t + 3] × 6144</text>
+      <text x="479" y="162">kanał-major</text>
+    </g>
+    <line x1="562" y1="138" x2="580" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="582" y="102" width="176" height="72" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="13" fill="#1f2328" text-anchor="middle">
+      <text x="670" y="126" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">ssm_conv</text>
+      <text x="670" y="144">pętla token → kanał</text>
+      <text x="670" y="162">→ 4 wagi, skalarnie</text>
+    </g>
+    <line x1="758" y1="138" x2="776" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="778" y="102" width="142" height="72" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="13" fill="#1f2328" text-anchor="middle">
+      <text x="849" y="126" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">ggml_silu</text>
+      <text x="849" y="144">osobny węzeł,</text>
+      <text x="849" y="162">kolejne przejście</text>
+    </g>
+
+    <g font-size="12" text-anchor="middle">
+      <text x="479" y="194" fill="#cf222e">ok. 1,6 MB przy n_ubatch 64</text>
+      <text x="479" y="210" fill="#57606a">(3,2 MB przy 128; interpretacja)</text>
+      <text x="670" y="194" fill="#57606a">krok n_t + 3 floatów</text>
+      <text x="670" y="210" fill="#57606a">między kanałami</text>
+    </g>
+    <text x="40" y="242" font-size="13" fill="#1f2328">Trzy przejścia przez pamięć na warstwę: transpozycja ze sklejeniem, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">ssm_conv</tspan>, SiLU.</text>
+    <text x="40" y="264" font-size="12" fill="#57606a">Komentarz w ggml-cpu/ops.cpp: „TODO: transpose the output for smaller strides for big batches?”</text>
+
+    <!-- Panel 2: after -->
+    <rect x="24" y="300" width="912" height="284" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="324" font-size="15" font-weight="600" fill="#1a7f37">Z: ExLlamaV3 <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">_causal_conv1d_tm_stream_k4_kernel</tspan> (jądro 4)</text>
+
+    <!-- input grid -->
+    <text x="40" y="350" font-size="13" font-weight="600" fill="#1f2328">x = qkv, token-major, w miejscu</text>
+    <g stroke="#d0d7de" stroke-width="1">
+      <rect x="80" y="362" width="224" height="20" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <rect x="80" y="384" width="224" height="20" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <rect x="80" y="406" width="224" height="20" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <rect x="80" y="428" width="224" height="20" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <rect x="80" y="450" width="224" height="20" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <rect x="80" y="472" width="224" height="20" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <path d="M108,362V492M136,362V492M164,362V492M192,362V492M220,362V492M248,362V492M276,362V492" fill="none"/>
+    </g>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="end">
+      <text x="72" y="376">t−3</text>
+      <text x="72" y="398">t−2</text>
+      <text x="72" y="420">t−1</text>
+      <text x="72" y="442" fill="#0969da" font-weight="600">t</text>
+      <text x="72" y="464">t+1</text>
+      <text x="72" y="486">t+2</text>
+    </g>
+
+    <!-- register window -->
+    <text x="340" y="356" font-size="13" font-weight="600" fill="#1f2328">okno w rejestrach</text>
+    <rect x="340" y="366" width="58" height="32" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <rect x="402" y="366" width="58" height="32" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <rect x="464" y="366" width="58" height="32" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <rect x="530" y="366" width="58" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="369" y="386">x[t−3]</text>
+      <text x="431" y="386">x[t−2]</text>
+      <text x="493" y="386">x[t−1]</text>
+      <text x="559" y="386">x[t]</text>
+    </g>
+        <path d="M304,438H559V400" fill="none" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+    <text x="340" y="458" font-size="12" fill="#0969da">jeden odczyt wiersza t: 256 kanałów naraz (coalesced)</text>
+    <text x="340" y="476" font-size="12" fill="#57606a">potem okno przesuwa się o 1 token (x[t−3] wypada)</text>
+
+    <!-- compute -->
+    <line x1="588" y1="382" x2="618" y2="382" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <rect x="620" y="354" width="150" height="58" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="695" y="378" font-size="13" fill="#1f2328" text-anchor="middle">Σ 4 wagi · x + bias</text>
+    <text x="695" y="398" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">→ SiLU</text>
+    <line x1="770" y1="382" x2="796" y2="382" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+    <rect x="798" y="354" width="122" height="58" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="859" y="378" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">zapis y[t]</text>
+    <text x="859" y="398" font-size="12" fill="#1f2328" text-anchor="middle">token-major</text>
+    <rect x="730" y="436" width="190" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="825" y="458" font-size="13" fill="#1f2328" text-anchor="middle">nowy stan konwolucji</text>
+    <text x="825" y="476" font-size="12" fill="#57606a" text-anchor="middle">gdy 1 program na sekwencję</text>
+    <line x1="859" y1="412" x2="859" y2="434" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="40" y="512" font-size="12" fill="#57606a">wiersz = token, kolumny = kanały (ciągłe w pamięci); jeden program obejmuje 256 kanałów × 64 tokeny</text>
+    <text x="40" y="530" font-size="12" fill="#57606a">Dla pierwszych pozycji okno bierze wartości ze stanu konwolucji zamiast z x. Adres: (b·seq + t)·dim + d.</text>
+
+    <text x="40" y="554" font-size="13" fill="#1f2328">Docstring: „reads each element of x exactly once … (4x less global memory traffic)”; bf16: „bit-identical to the copy”.</text>
+    <text x="40" y="572" font-size="12" fill="#57606a">Tylko jądro 4 i sekwencje dłuższe niż 256 tokenów; krótsze i decode idą starszymi kernelami. Brak pomiarów czasu.</text>
+  </g>
+</svg>

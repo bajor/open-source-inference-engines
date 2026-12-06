@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T13. MLA: prefill w postaci MHA na kafelkach latentów i dekodowanie z absorbcją</title>
+  <desc id="desc">Cache MLA trzyma latent 576 wartości na token zamiast 81 920 wartości rozwiniętego K/V. Prefill rozwija latenty kafelkami po 4096 tokenów przez w_uk_flat i w_uv_flat i liczy zwykłą attention ze stanem softmax w pamięci globalnej, a dekodowanie wchłania W_UK w zapytanie i liczy attention bezpośrednio po latentach.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Prefill rozwija latenty do MHA, decode wchłania W_UK w zapytanie</text>
+
+    <rect x="24" y="60" width="912" height="86" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#1f2328">Cache MLA na token (doc/env_vars.md), paski w skali</text>
+    <text x="40" y="109" font-size="12" font-weight="600" fill="#1a7f37">latent</text>
+    <rect x="160" y="97" width="5" height="16" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="174" y="109" font-size="12" fill="#1f2328">576 wartości</text>
+    <text x="40" y="133" font-size="12" font-weight="600" fill="#cf222e">rozwinięte K/V</text>
+    <rect x="160" y="121" width="700" height="16" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="510" y="133" font-size="12" fill="#1f2328" text-anchor="middle">81 920 wartości (odpowiednik dla modelu 128 głów)</text>
+
+    <rect x="24" y="162" width="912" height="180" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="186" font-size="15" font-weight="600" fill="#1f2328">Prefill (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">EXL3_MLA_PREFILL=mha</tspan>): forma MHA na kafelkach po 4096 tokenów (6325b7b6d975)</text>
+
+    <rect x="40" y="202" width="150" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="220" y="202" width="140" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="390" y="202" width="200" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="620" y="202" width="140" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="782" y="202" width="140" height="56" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <g font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">
+      <text x="115" y="225">latenty z cache</text>
+      <text x="290" y="225">zbierz +</text>
+      <text x="290" y="243">dekwantyzuj</text>
+      <text x="490" y="221">2 GEMM-y rozwinięcia</text>
+      <text x="690" y="225">zwykła attention</text>
+      <text x="852" y="223">stan softmax</text>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="115" y="243">kafelek 4096 tokenów</text>
+      <text x="690" y="243">per głowa</text>
+      <text x="852" y="240">w pamięci globalnej</text>
+    </g>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="490" y="237">× w_uk_flat → K</text>
+      <text x="490" y="252">× w_uv_flat → V</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="190" y1="230" x2="218" y2="230"/>
+      <line x1="360" y1="230" x2="388" y2="230"/>
+      <line x1="590" y1="230" x2="618" y2="230"/>
+      <line x1="760" y1="230" x2="780" y2="230"/>
+    </g>
+    <path d="M852,258 V286 H115 V260" fill="none" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+    <text x="485" y="280" font-size="12" fill="#0969da" text-anchor="middle">następny kafelek czyta stan z pamięci, bez osobnego kernela combine</text>
+    <text x="40" y="312" font-size="13" font-weight="600" fill="#1a7f37">~2.8× mniej FLOP-ów na parę (zapytanie, przeszły token) niż forma absorbowana</text>
+    <text x="40" y="330" font-size="12" fill="#57606a">Koszt: bufor na 4096 tokenów rozwiniętych K/V naraz.</text>
+
+    <rect x="24" y="358" width="912" height="166" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="382" font-size="15" font-weight="600" fill="#1f2328">Dekodowanie: forma absorbowana, attention bezpośrednio po latentach</text>
+
+    <rect x="40" y="398" width="130" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="200" y="398" width="170" height="56" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="400" y="398" width="240" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <rect x="670" y="398" width="130" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="830" y="398" width="90" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">
+      <text x="105" y="421">zapytanie q</text>
+      <text x="520" y="417">attention po latentach</text>
+      <text x="875" y="431">wynik</text>
+    </g>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">
+      <text x="285" y="421">q · W_UK</text>
+      <text x="735" y="421">× W_UV</text>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="105" y="439">nowy token</text>
+      <text x="285" y="439">W_UK wchłonięte w q</text>
+      <text x="520" y="433">576 wartości na token,</text>
+      <text x="520" y="448">K/V nie są rozwijane</text>
+      <text x="735" y="439">rzut na wynik</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="170" y1="426" x2="198" y2="426"/>
+      <line x1="370" y1="426" x2="398" y2="426"/>
+      <line x1="640" y1="426" x2="668" y2="426"/>
+      <line x1="800" y1="426" x2="828" y2="426"/>
+    </g>
+    <text x="40" y="476" font-size="12" fill="#1f2328">kv_b przechowywane raz jako (kv_lora_rank, H·dim); własne kernele Triton zamiast cuBLAS strided-batched GEMM,</text>
+    <text x="40" y="492" font-size="12" fill="#1f2328">bo na SM120 cuBLAS wybierał kernel nvjet TMA z przerywanymi błędami MMU; cały krok w jednym grafie (d4201707352f, T20).</text>
+    <text x="40" y="512" font-size="12" fill="#57606a">Decode: mniej odczytów pamięci; prefill: mniej FLOP-ów przy wielu zapytaniach. Każda faza ma swoją formę.</text>
+  </g>
+</svg>

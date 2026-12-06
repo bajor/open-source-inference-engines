@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T19. Checkpointy stanu rekurencyjnego na granicach stron dla reużycia prefiksu</title>
+  <desc id="desc">Górny panel: ExLlamaV3 wczytuje prompt stronami po 256 tokenów, zapisuje stan rekurencyjny co 2048 tokenów i przed ostatnią stroną, a kolejny prompt z tym samym prefiksem przywraca najnowszy checkpoint i liczy najwyżej 255 tokenów prefiksu od nowa. Dolny panel: w unpolar checkpoint po wspólnym prefiksie 37 tokenów to trzecia sekwencja z ok. 20,2 MB stanu, która mieści się na Macu, ale nie w marginesie 11,1 MB na iOS.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Stan rekurencyjny zapisany na granicach stron: najwyżej 255 tokenów od nowa</text>
+
+    <!-- Panel 1 -->
+    <rect x="24" y="60" width="912" height="290" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#1f2328">ExLlamaV3: prompt wczytywany stronami po 256 tokenów</text>
+    <text x="920" y="84" font-size="12" fill="#57606a" text-anchor="end">długości schematycznie</text>
+
+    <!-- lane A: prompt 1 -->
+    <text x="40" y="132" font-size="13" font-weight="600" fill="#1f2328">Prompt 1</text>
+    <text x="40" y="148" font-size="12" fill="#57606a">wczytywanie</text>
+    <g fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5">
+      <rect x="150" y="120" width="40" height="30"/><rect x="192" y="120" width="40" height="30"/><rect x="234" y="120" width="40" height="30"/>
+      <rect x="276" y="120" width="40" height="30"/><rect x="318" y="120" width="40" height="30"/><rect x="360" y="120" width="40" height="30"/>
+      <rect x="402" y="120" width="40" height="30"/><rect x="444" y="120" width="40" height="30"/><rect x="486" y="120" width="40" height="30"/>
+      <rect x="528" y="120" width="40" height="30"/><rect x="570" y="120" width="40" height="30"/><rect x="612" y="120" width="40" height="30"/>
+      <rect x="654" y="120" width="40" height="30"/><rect x="696" y="120" width="40" height="30"/><rect x="738" y="120" width="40" height="30"/>
+    </g>
+    <rect x="780" y="120" width="18" height="30" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="806" y="132" font-size="12" fill="#1f2328">ostatnia strona:</text>
+    <text x="806" y="148" font-size="12" fill="#1f2328">osobny forward</text>
+    <text x="150" y="166" font-size="12" fill="#57606a" text-anchor="middle">0</text>
+    <text x="490" y="166" font-size="12" fill="#57606a">2048</text>
+    <text x="214" y="166" font-size="12" fill="#57606a">strona = 256 tokenów</text>
+
+    <!-- checkpoint markers -->
+    <line x1="485" y1="112" x2="485" y2="176" stroke="#0969da" stroke-width="2" marker-end="url(#arrow-blue)"/>
+    <circle cx="485" cy="112" r="4" fill="#0969da"/>
+    <text x="485" y="106" font-size="12" fill="#0969da" text-anchor="middle">checkpoint co 2048 tokenów</text>
+    <line x1="779" y1="112" x2="779" y2="176" stroke="#0969da" stroke-width="2" marker-end="url(#arrow-blue)"/>
+    <circle cx="779" cy="112" r="4" fill="#0969da"/>
+    <text x="779" y="106" font-size="12" fill="#0969da" text-anchor="middle">checkpoint przed ostatnią stroną</text>
+
+    <!-- storage -->
+    <text x="40" y="198" font-size="12" fill="#57606a">HostPool: bufory hosta</text>
+    <text x="40" y="214" font-size="12" fill="#57606a">używane wielokrotnie</text>
+    <text x="40" y="230" font-size="12" fill="#57606a">zamiast .cpu()</text>
+    <rect x="300" y="178" width="620" height="48" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="610" y="198" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">RecurrentCache w RAM hosta (LRU, domyślnie 4 GiB), klucz = hash strony</text>
+    <text x="610" y="216" font-size="12" fill="#1f2328" text-anchor="middle">checkpoint = stan konwolucji + stan rekurencyjny jednej sekwencji we wszystkich warstwach</text>
+
+    <!-- lane B: prompt 2 -->
+    <line x1="779" y1="226" x2="779" y2="252" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrow-green)"/>
+    <text x="771" y="245" font-size="12" fill="#1a7f37" text-anchor="end">przywraca najnowszy checkpoint ≤ wspólny prefiks</text>
+    <text x="40" y="266" font-size="13" font-weight="600" fill="#1f2328">Prompt 2</text>
+    <text x="40" y="282" font-size="12" fill="#57606a">ten sam prefiks</text>
+    <rect x="150" y="254" width="628" height="30" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="464" y="274" font-size="12" fill="#1f2328" text-anchor="middle">stan z checkpointu, bez liczenia (strony KV z prefix cache, T11)</text>
+    <rect x="780" y="254" width="18" height="30" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="800" y="254" width="120" height="30" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="860" y="274" font-size="12" fill="#1f2328" text-anchor="middle">nowe tokeny</text>
+    <text x="789" y="300" font-size="12" fill="#0969da" text-anchor="middle">najwyżej 255 tokenów prefiksu od nowa</text>
+
+    <text x="40" y="324" font-size="12" fill="#1f2328">Kroczący checkpoint: każdy job trzyma jedną kopię stanu, podmienianą co stronę i przejmowaną przez cache po zakończeniu,</text>
+    <text x="40" y="340" font-size="12" fill="#1f2328">więc kolejna tura rozmowy przelicza mniej niż stronę. Przy bardzo długich promptach interwał rośnie do 32768 tokenów.</text>
+
+    <!-- Panel 2: unpolar -->
+    <rect x="24" y="362" width="912" height="222" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="386" font-size="15" font-weight="600" fill="#0969da">unpolar: każdy element zaczyna się tymi samymi 37 tokenami (interpretacja z ledgera)</text>
+
+    <text x="40" y="410" font-size="13" fill="#1f2328">Element</text>
+    <rect x="150" y="398" width="19" height="16" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="169" y="398" width="481" height="16" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="662" y="410" font-size="12" fill="#1f2328">37 z ok. 1000 tokenów</text>
+
+    <text x="40" y="438" font-size="13" fill="#1f2328">Checkpoint po prefiksie = trzecia sekwencja: 18 warstw × 1,12 MB ≈ 20,2 MB stanu (ze stanem FP16 z T16 ok. 10,8 MB)</text>
+
+    <text x="40" y="468" font-size="13" font-weight="600" fill="#1f2328">Mac</text>
+    <rect x="150" y="456" width="600" height="18" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="150" y="456" width="272" height="18" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <rect x="422" y="456" width="17" height="18" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="286" y="470" font-size="12" fill="#1f2328" text-anchor="middle">dziś 330,6 MB</text>
+    <text x="448" y="470" font-size="12" fill="#1a7f37">+ 20,2 MB</text>
+    <text x="745" y="470" font-size="12" fill="#57606a" text-anchor="end">730 MB</text>
+    <text x="762" y="470" font-size="13" font-weight="600" fill="#1a7f37">mieści się</text>
+
+    <text x="40" y="508" font-size="13" font-weight="600" fill="#1f2328">iOS</text>
+    <rect x="150" y="490" width="202" height="16" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="362" y="503" font-size="12" fill="#cf222e">20,2 MB: nie mieści się</text>
+    <rect x="150" y="512" width="108" height="16" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="362" y="525" font-size="12" fill="#9a6700">10,8 MB (FP16): wciąż za blisko marginesu</text>
+    <line x1="261" y1="484" x2="261" y2="534" stroke="#1f2328" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="261" y="548" font-size="12" fill="#1f2328" text-anchor="middle">margines 11,1 MB</text>
+
+    <text x="40" y="572" font-size="12" fill="#57606a">Zapis na dysk wyklucza PERF-08, więc zostaje trzecia sekwencja w pamięci, tylko na Macu. Skale: Mac 600 px = 730 MB, iOS 10 px = 1 MB.</text>
+  </g>
+</svg>

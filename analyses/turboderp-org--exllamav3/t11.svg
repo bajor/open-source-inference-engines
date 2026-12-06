@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T11. Prefix cache: drzewo stron z eviction od liści, defragmentacja oraz warstwy w RAM i na dysku</title>
+  <desc id="desc">Lewy panel: stara polityka zwalniała najpierw korzeń drzewa stron i unieważniała cały prefiks, nowa zdejmuje najpierw najstarszy liść, a korzeń na końcu. Prawy panel: wyrzucona strona trafia do slotu w pinned RAM i dalej na dysk, a trafienie wraca jedną kopią H2D zamiast prefillu; dolny panel pokazuje defragmentację łańcucha stron przy pustej kolejce.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0969da"/></marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Eviction zdejmuje najstarszy liść, a wyrzucona strona trafia do RAM</text>
+
+    <rect x="24" y="60" width="456" height="348" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#1f2328">Kolejność eviction w drzewie prefiksów</text>
+    <text x="40" y="104" font-size="12" fill="#57606a">węzeł = strona 256 tokenów z łańcuchowym hashem;</text>
+    <text x="40" y="120" font-size="12" fill="#57606a">liczba w węźle = kolejność zwalniania (przykład)</text>
+    <text x="130" y="146" font-size="13" font-weight="600" fill="#cf222e" text-anchor="middle">Stara polityka</text>
+    <text x="350" y="146" font-size="13" font-weight="600" fill="#1a7f37" text-anchor="middle">Nowa (2c25e5808579)</text>
+
+    <g stroke="#d0d7de" stroke-width="1.5">
+      <line x1="145" y1="182" x2="95" y2="212"/><line x1="145" y1="182" x2="195" y2="212"/>
+      <line x1="95" y1="238" x2="65" y2="268"/><line x1="95" y1="238" x2="125" y2="268"/><line x1="195" y1="238" x2="195" y2="268"/>
+      <line x1="365" y1="182" x2="315" y2="212"/><line x1="365" y1="182" x2="415" y2="212"/>
+      <line x1="315" y1="238" x2="285" y2="268"/><line x1="315" y1="238" x2="345" y2="268"/><line x1="415" y1="238" x2="415" y2="268"/>
+    </g>
+    <rect x="120" y="156" width="50" height="26" rx="6" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <g fill="#ffffff" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="4 3">
+      <rect x="70" y="212" width="50" height="26" rx="6"/>
+      <rect x="170" y="212" width="50" height="26" rx="6"/>
+      <rect x="40" y="268" width="50" height="26" rx="6"/>
+      <rect x="100" y="268" width="50" height="26" rx="6"/>
+      <rect x="170" y="268" width="50" height="26" rx="6"/>
+    </g>
+    <text x="145" y="174" font-size="13" font-weight="600" fill="#cf222e" text-anchor="middle">1</text>
+    <g font-size="13" fill="#57606a" text-anchor="middle">
+      <text x="95" y="230">–</text><text x="195" y="230">–</text>
+      <text x="65" y="286">–</text><text x="125" y="286">–</text><text x="195" y="286">–</text>
+    </g>
+    <text x="176" y="174" font-size="12" fill="#57606a">korzeń</text>
+
+    <rect x="340" y="156" width="50" height="26" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <g fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5">
+      <rect x="290" y="212" width="50" height="26" rx="6"/>
+      <rect x="390" y="212" width="50" height="26" rx="6"/>
+      <rect x="260" y="268" width="50" height="26" rx="6"/>
+      <rect x="320" y="268" width="50" height="26" rx="6"/>
+      <rect x="390" y="268" width="50" height="26" rx="6"/>
+    </g>
+    <g font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">
+      <text x="365" y="174">6</text>
+      <text x="315" y="230">5</text><text x="415" y="230">3</text>
+      <text x="285" y="286">1</text><text x="345" y="286">4</text><text x="415" y="286">2</text>
+    </g>
+    <text x="396" y="174" font-size="12" fill="#57606a">korzeń</text>
+
+    <text x="40" y="322" font-size="12" font-weight="600" fill="#cf222e">korzeń zwalniany pierwszy:</text>
+    <text x="40" y="338" font-size="12" fill="#1f2328">cały łańcuch nieodzyskiwalny,</text>
+    <text x="40" y="354" font-size="12" fill="#1f2328">pełny prefill przy wznowieniu</text>
+    <text x="260" y="322" font-size="12" font-weight="600" fill="#1a7f37">najpierw najstarszy liść</text>
+    <text x="260" y="338" font-size="12" fill="#1f2328">(kopiec liści w drzewie);</text>
+    <text x="260" y="354" font-size="12" fill="#1f2328">korzeń zwalniany na końcu</text>
+    <text x="40" y="380" font-size="12" fill="#57606a">Między drzewami: puste strony → drzewa bez korzenia →</text>
+    <text x="40" y="396" font-size="12" fill="#57606a">drzewa od najdawniej używanego korzenia.</text>
+
+    <rect x="496" y="60" width="440" height="348" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="512" y="84" font-size="15" font-weight="600" fill="#1f2328">Warstwy cache poza VRAM</text>
+    <text x="512" y="104" font-size="12" fill="#57606a">7eca0eb9dd57 (RAM), bea81f48c80a (dysk)</text>
+
+    <rect x="512" y="116" width="200" height="48" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="612" y="137" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">VRAM: paged KV cache</text>
+    <text x="612" y="155" font-size="12" fill="#1f2328" text-anchor="middle">strony aktywne i prefiksy</text>
+    <rect x="512" y="216" width="200" height="72" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="612" y="238" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">RAM: pinned arena</text>
+    <text x="612" y="256" font-size="12" fill="#1f2328" text-anchor="middle">slot = strona wszystkich</text>
+    <text x="612" y="272" font-size="12" fill="#1f2328" text-anchor="middle">warstw modelu i draftu</text>
+    <rect x="512" y="340" width="200" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="612" y="361" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Dysk (eksperymentalny)</text>
+    <text x="612" y="379" font-size="12" fill="#1f2328" text-anchor="middle">wymaga warstwy RAM</text>
+
+    <line x1="562" y1="164" x2="562" y2="214" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="662" y1="216" x2="662" y2="166" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrow-green)"/>
+    <line x1="562" y1="288" x2="562" y2="338" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="662" y1="340" x2="662" y2="290" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+
+    <g font-size="12">
+      <text x="728" y="178" fill="#1f2328">↓ eviction: strona z hashem</text>
+      <text x="728" y="194" fill="#1f2328">kopiowana async do slotu</text>
+      <text x="728" y="212" fill="#1a7f37" font-weight="600">↑ trafienie: jedna kopia H2D</text>
+      <text x="728" y="228" fill="#1a7f37" font-weight="600">na tensor zamiast prefillu</text>
+      <text x="728" y="254" fill="#1f2328">jedna arena mmap +</text>
+      <text x="728" y="270" fill="#1f2328">cudaHostRegister; pinning</text>
+      <text x="728" y="286" fill="#1f2328">per tensor: „~2.5 GB/s”</text>
+      <text x="728" y="306" fill="#1f2328">↓ write-through (wątek)</text>
+      <text x="728" y="322" fill="#0969da">↑ prefetch hashy z dysku</text>
+      <text x="728" y="338" fill="#0969da">w Generator.enqueue</text>
+      <text x="728" y="360" fill="#1f2328">odcisk: próbki wag, typy</text>
+      <text x="728" y="376" fill="#1f2328">warstw cache, bity, wersja</text>
+      <text x="728" y="392" fill="#1f2328">formatu + CRC (2caf27750f0d)</text>
+    </g>
+
+    <rect x="24" y="424" width="912" height="140" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="448" font-size="15" font-weight="600" fill="#1f2328">Defragmentacja przy pustej kolejce (965f5b2f0aa6, 9be91d644d82)</text>
+    <g stroke-width="1.5">
+      <rect x="40" y="466" width="40" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="80" y="466" width="40" height="30" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+      <rect x="120" y="466" width="40" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="160" y="466" width="40" height="30" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="200" y="466" width="40" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="240" y="466" width="40" height="30" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+      <rect x="360" y="466" width="40" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="400" y="466" width="40" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="440" y="466" width="40" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="480" y="466" width="40" height="30" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="520" y="466" width="40" height="30" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+      <rect x="560" y="466" width="40" height="30" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    </g>
+    <g font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">
+      <text x="60" y="486">A2</text><text x="140" y="486">A1</text><text x="180" y="486">B1</text><text x="220" y="486">A3</text>
+      <text x="380" y="486">A1</text><text x="420" y="486">A2</text><text x="460" y="486">A3</text><text x="500" y="486">B1</text>
+    </g>
+    <line x1="288" y1="481" x2="352" y2="481" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="320" y="512" font-size="12" fill="#57606a" text-anchor="middle">cykle</text>
+    <text x="160" y="516" font-size="12" fill="#57606a" text-anchor="middle">przed</text>
+    <text x="480" y="516" font-size="12" fill="#57606a" text-anchor="middle">po</text>
+    <text x="40" y="544" font-size="12" fill="#57606a">Przykład: A1 → A2 → A3 to najdłuższy łańcuch drzewa A; B1 należy do innego drzewa.</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="624" y="472"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">PageTable.defrag()</tspan>: najdłuższy łańcuch</text>
+      <text x="624" y="488">każdego drzewa w ciągłe strony;</text>
+      <text x="624" y="504">permutacja rozłożona na cykle,</text>
+      <text x="624" y="520">kernel cache_rotate: kopie bajtowe,</text>
+      <text x="624" y="536">jedna strona tymczasowa;</text>
+      <text x="624" y="552">pominięte, gdy &lt; 10% cache pofragmentowane.</text>
+    </g>
+  </g>
+</svg>
