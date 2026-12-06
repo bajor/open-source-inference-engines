@@ -6,6 +6,33 @@ pozycję, zapisuje raport `<owner>--<repo>.md` z rysunkami w katalogu
 `<owner>--<repo>/` i zaznacza pozycję. Kolejność można zmieniać ręcznie; nowe
 silniki z katalogu dopisują się na końcu swojej kategorii.
 
+## Najpierw: silniki najbliżej ścieżki unpolar
+
+Od 2026-12-06 kolejka służy programowi optymalizacji inferencji unpolar
+([sekcja 34 architektury](https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md),
+karty O01–O15), dlatego te silniki idą przed resztą: llama.cpp, który unpolar
+uruchamia (`b12110`), i ik_llama.cpp z szybszymi ścieżkami CPU na ARM; MNN, mllm,
+ExecuTorch, Cactus, LiteRT-LM, uzu, MLC LLM i PowerServe, które liczą na
+telefonach; InferLLM, quant.cpp i TinyChatEngine, małe silniki w C i C++, jako
+wzór dla własnego silnika z bramki G1; MLX Swift LM i ANEMLL po stronie Apple.
+Pozostałe silniki zostają w swoich kategoriach w dawnej kolejności.
+
+- [ ] llama.cpp — `ggml-org/llama.cpp`
+- [ ] ik_llama.cpp — `ikawrakow/ik_llama.cpp`
+- [ ] MNN — `alibaba/MNN`
+- [ ] mllm — `UbiquitousLearning/mllm`
+- [ ] ExecuTorch — `pytorch/executorch`
+- [ ] Cactus — `cactus-compute/cactus`
+- [ ] LiteRT-LM — `google-ai-edge/LiteRT-LM`
+- [ ] uzu — `trymirai/uzu`
+- [ ] MLC LLM — `mlc-ai/mlc-llm`
+- [ ] PowerServe — `powerserve-project/PowerServe`
+- [ ] InferLLM — `MegEngine/InferLLM`
+- [ ] quant.cpp — `quantumaikr/quant.cpp`
+- [ ] TinyChatEngine — `mit-han-lab/TinyChatEngine`
+- [ ] MLX Swift LM — `ml-explore/mlx-swift-lm`
+- [ ] ANEMLL — `Anemll/Anemll`
+
 ## Lokalne inference na CPU i GPU
 
 - [x] [Betelgeuse](betelgeuse-ai--betelgeuse.md) — `Betelgeuse-AI/Betelgeuse` — 2026-12-04, HEAD `163208c`
@@ -19,41 +46,33 @@ silniki z katalogu dopisują się na końcu swojej kategorii.
 - [x] [ExLlamaV2](turboderp-org--exllamav2.md) — `turboderp-org/exllamav2` — 2026-12-05, HEAD `7dc12af`
 - [x] [ExLlamaV3](turboderp-org--exllamav3.md) — `turboderp-org/exllamav3` — 2026-12-06, HEAD `1a57275`
 - [ ] FastLLM — `ztxz16/fastllm`
-- [ ] ik_llama.cpp — `ikawrakow/ik_llama.cpp`
 - [ ] Inferflow — `inferflow/inferflow`
-- [ ] InferLLM — `MegEngine/InferLLM`
 - [ ] Janas — `prabanta-dev/janas`
 - [ ] Jlama — `tjake/Jlama`
 - [ ] Kronk — `ardanlabs/kronk`
 - [ ] LARQL — `chrishayuk/larql`
 - [ ] llama-modchip — `synchopate/llama-modchip`
-- [ ] llama.cpp — `ggml-org/llama.cpp`
 - [ ] llama.go — `gotzmann/llama.go`
 - [ ] mistral.rs — `EricLBuehler/mistral.rs`
 - [ ] NightRun — `hardrave/NIGHTRUN`
 - [ ] NobodyWho — `nobodywho-ooo/nobodywho`
 - [ ] openset-llm — `opensetlabs/openset-llm`
-- [ ] quant.cpp — `quantumaikr/quant.cpp`
 - [ ] Shimmy — `Michael-A-Kuykendall/shimmy`
 - [ ] TabbyAPI — `theroyallab/tabbyAPI`
 - [ ] TensorFold — `ashhart/TensorFold`
 - [ ] TensorSharp — `zhongkaifu/TensorSharp`
-- [ ] TinyChatEngine — `mit-han-lab/TinyChatEngine`
 - [ ] torchchat — `pytorch/torchchat`
-- [ ] uzu — `trymirai/uzu`
 - [ ] xInfer — `guoqingbao/xinfer`
 - [ ] ZINC — `zolotukhin/zinc`
 
 ## Apple silicon
 
 - [ ] AFM — `scouzi1966/maclocal-api`
-- [ ] ANEMLL — `Anemll/Anemll`
 - [ ] Kapitsa — `nace-ai/kapitsa`
 - [ ] lithos-metal — `lithos-ai/lithos-metal`
 - [ ] LLM.swift — `eastriverlee/LLM.swift`
 - [ ] MLX LM — `ml-explore/mlx-lm`
 - [ ] MLX Omni Server — `madroidmaq/mlx-omni-server`
-- [ ] MLX Swift LM — `ml-explore/mlx-swift-lm`
 - [ ] mlx-engine — `lmstudio-ai/mlx-engine`
 - [ ] mlx-llm — `riccardomusmeci/mlx-llm`
 - [ ] mlx-openai-server — `cubist38/mlx-openai-server`
@@ -75,26 +94,19 @@ silniki z katalogu dopisują się na końcu swojej kategorii.
 
 - [ ] AubAI — `BrutalCoding/aub.ai`
 - [ ] BitNetMCU — `cpldcpu/BitNetMCU`
-- [ ] Cactus — `cactus-compute/cactus`
 - [ ] CosmoEdge — `cosmo-wander-ai/cosmo-edge`
 - [ ] dabnn — `JDAI-CV/dabnn`
 - [ ] deepC — `ai-techsystems/deepC`
 - [ ] emlearn — `emlearn/emlearn`
-- [ ] ExecuTorch — `pytorch/executorch`
 - [ ] libonnx — `xboot/libonnx`
-- [ ] LiteRT-LM — `google-ai-edge/LiteRT-LM`
 - [ ] llama.rn — `mybigday/llama.rn`
 - [ ] MACE — `XiaoMi/mace`
 - [ ] MediaPipe — `google-ai-edge/mediapipe`
-- [ ] MLC LLM — `mlc-ai/mlc-llm`
-- [ ] mllm — `UbiquitousLearning/mllm`
-- [ ] MNN — `alibaba/MNN`
 - [ ] OlliteRT — `NightMean/OlliteRT`
 - [ ] ONE — `Samsung/ONE`
 - [ ] OnnxStream — `vitoplantamura/OnnxStream`
 - [ ] Paddle Lite — `PaddlePaddle/Paddle-Lite`
 - [ ] PicoLM — `RightNow-AI/picolm`
-- [ ] PowerServe — `powerserve-project/PowerServe`
 - [ ] React Native ExecuTorch — `software-mansion/react-native-executorch`
 - [ ] react-native-fast-tflite — `margelo/react-native-fast-tflite`
 - [ ] Tengine — `OAID/Tengine`
