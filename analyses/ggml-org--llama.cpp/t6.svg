@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 530" width="960" height="530" role="img" aria-labelledby="title desc">
+  <title id="title">T6. Alokator grafu (ggml-alloc): jeden bufor obliczeń planowany według ostatniego użycia tensorów</title>
+  <desc id="desc">Po lewej schematyczny przebieg pomiarowy: blok tensora wraca do puli po jego ostatnim konsumencie i dostaje go kolejny tensor, więc bufor ma rozmiar szczytu zajętości (7 jednostek), a nie sumy tensorów (16). Po prawej rozmiary z PR #2411 i #16788, na dole wpływ n_ubatch na pik pamięci unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="530" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Bufor obliczeń ma rozmiar szczytu zajętości, nie sumy tensorów</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">ggml-alloc (#2411): przebieg pomiarowy zwalnia blok po ostatnim konsumencie tensora (n_children, n_views) i zapamiętuje szczyt</text>
+
+    <!-- Left: liveness chart -->
+    <rect x="24" y="84" width="520" height="300" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="108" font-size="15" font-weight="600" fill="#1f2328">Przebieg pomiarowy po grafie (schematycznie)</text>
+    <text x="40" y="127" font-size="12" fill="#57606a">kolumna = kolejny węzeł grafu, wysokość = przesunięcie w buforze</text>
+    <text x="40" y="149" font-size="13" font-weight="600" fill="#1a7f37">suma rozmiarów tensorów: 16 j., bufor: 7 j.</text>
+
+    <line x1="90" y1="190" x2="474" y2="190" stroke="#0969da" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="90" y="182" font-size="12" fill="#0969da">szczyt zajętości = rozmiar prawdziwego bufora (7 j.)</text>
+    <line x1="86" y1="190" x2="86" y2="330" stroke="#57606a" stroke-width="1"/>
+    <line x1="86" y1="330" x2="474" y2="330" stroke="#57606a" stroke-width="1"/>
+    <text x="80" y="334" font-size="12" fill="#57606a" text-anchor="end">0</text>
+    <text x="80" y="194" font-size="12" fill="#57606a" text-anchor="end">7 j.</text>
+
+    <g stroke-width="1.5" font-size="12" text-anchor="middle" fill="#1f2328">
+      <rect x="93" y="291.5" width="314" height="37" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="93" y="251.5" width="122" height="37" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="157" y="191.5" width="122" height="57" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="221" y="251.5" width="122" height="37" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="285" y="191.5" width="122" height="57" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="349" y="251.5" width="122" height="37" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="413" y="291.5" width="58" height="37" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    </g>
+    <g font-size="12" text-anchor="middle" fill="#1f2328">
+      <text x="250" y="314">x: wejście, żyje do n5</text>
+      <text x="154" y="274">a</text>
+      <text x="218" y="224">b</text>
+      <text x="282" y="274">c ← blok a</text>
+      <text x="346" y="224">d ← blok b</text>
+      <text x="410" y="274">y ← blok c</text>
+      <text x="442" y="314">e ← x</text>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="122" y="347">n1</text><text x="186" y="347">n2</text><text x="250" y="347">n3</text>
+      <text x="314" y="347">n4</text><text x="378" y="347">n5</text><text x="442" y="347">n6</text>
+    </g>
+    <rect x="40" y="361" width="14" height="12" rx="2" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="60" y="372" font-size="12" fill="#1f2328">nowy blok</text>
+    <rect x="140" y="361" width="14" height="12" rx="2" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="160" y="372" font-size="12" fill="#1f2328">blok zwolniony po ostatnim konsumencie i użyty ponownie</text>
+
+    <!-- Right: measured sizes -->
+    <rect x="560" y="84" width="376" height="300" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="576" y="108" font-size="15" font-weight="600" fill="#1f2328">Rozmiar bufora obliczeń</text>
+    <text x="576" y="127" font-size="12" fill="#57606a">PR #2411, 7B, n_ctx=2048, jedna skala</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="576" y="148">bufory scratch (przed), n_batch=512</text>
+      <rect x="576" y="154" width="300" height="18" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="870" y="167" text-anchor="end">398 MB</text>
+      <text x="576" y="190">ggml-alloc, n_batch=512</text>
+      <rect x="576" y="196" width="115.3" height="18" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="699" y="209">153 MB</text>
+      <text x="576" y="232">ggml-alloc, n_batch=128</text>
+      <rect x="576" y="238" width="28.6" height="18" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="612" y="251">38 MB</text>
+    </g>
+    <line x1="576" y1="270" x2="920" y2="270" stroke="#d0d7de" stroke-width="1"/>
+    <text x="576" y="290" font-size="12" fill="#57606a">PR #16788: blok według reuse_factor, osobna skala</text>
+    <text x="576" y="306" font-size="12" fill="#57606a">Vulkan, llama-2-7b Q4_0, ubatch 512, --n-prompt 12500</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="576" y="328">przed</text>
+      <rect x="640" y="315" width="270" height="18" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="904" y="328" text-anchor="end">1711.19 MiB</text>
+      <text x="576" y="356">po</text>
+      <rect x="640" y="343" width="162" height="18" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="796" y="356" text-anchor="end">1026.94 MiB</text>
+    </g>
+
+    <!-- Bottom: unpolar -->
+    <rect x="24" y="398" width="912" height="118" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="420" font-size="13" font-weight="600" fill="#1f2328">unpolar: ten bufor to „compute buffer 9,9 MB” w ledgerze iOS, planowany na graf n_ubatch tokenów</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="150" y="445" text-anchor="end">n_ubatch 64</text>
+      <rect x="160" y="432" width="465.8" height="20" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="170" y="446">pik phys_footprint 118,93 MB (M27i)</text>
+      <text x="150" y="471" text-anchor="end">n_ubatch 128</text>
+      <rect x="160" y="458" width="465.8" height="20" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <rect x="625.8" y="458" width="34.3" height="20" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="170" y="472">pik 127,68 MB</text>
+      <text x="668" y="472" fill="#cf222e">+8,75 MB</text>
+      <text x="742" y="446" fill="#57606a">128: +13% przy 10 pytaniach,</text>
+      <text x="742" y="462" fill="#57606a">ale tylko +5,4% przy jednym,</text>
+      <text x="742" y="478" fill="#57606a">które zadaje iOS (M27i)</text>
+    </g>
+    <text x="40" y="502" font-size="12" fill="#57606a">Interpretacja: w rezerwacji dominują wiersze logitów, nie aktywacje, więc najpierw n_outputs_max = 1, a nie mniejszy n_ubatch</text>
+  </g>
+</svg>

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 576" width="960" height="576" role="img" aria-labelledby="title desc">
+  <title id="title">T15. Repacking wag na CPU: przeplecione bloki i kernele GEMV/GEMM jako dodatkowy typ bufora</title>
+  <desc id="desc">Przy ładowaniu bufor repack przepisuje blok 0 czterech wierszy Q8_0 w jeden block_q8_0x4: cztery skale, a po nich kwanty czterech wierszy przeplatane po 8 bajtów, z których gemm liczy kafel 4 aktywacje × 4 wiersze wag. Przepleciona kopia leży w pamięci anonimowej, a GGUF pico-t ma 575 MB przy limicie piku 130 MB na iOS.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="576" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Przeplecione bloki 4 wierszy: szybszy prefill za cenę kopii wag w RAM</text>
+
+    <!-- 1: layout before and after repack -->
+    <text x="32" y="80" font-size="14" font-weight="600" fill="#1f2328">Przy ładowaniu bufor repack przepisuje każde 4 wiersze wag w przeplecione bloki</text>
+    <text x="32" y="104" font-size="12.5" fill="#1f2328">GGUF w mmap: wiersze r0–r3, bloki 0 i 1</text>
+    <g font-size="12" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="32" y="125">r0</text><text x="32" y="143">r1</text><text x="32" y="161">r2</text><text x="32" y="179">r3</text>
+    </g>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="56" y="114" width="196" height="14"/><rect x="56" y="132" width="196" height="14"/>
+      <rect x="56" y="150" width="196" height="14"/><rect x="56" y="168" width="196" height="14"/>
+    </g>
+    <path d="M56,114h10v14h-10zM154,114h10v14h-10zM56,132h10v14h-10zM154,132h10v14h-10zM56,150h10v14h-10zM154,150h10v14h-10zM56,168h10v14h-10zM154,168h10v14h-10z" fill="#57606a"/>
+    <path d="M88,114v14M110,114v14M132,114v14M186,114v14M208,114v14M230,114v14M88,132v14M110,132v14M132,132v14M186,132v14M208,132v14M230,132v14M88,150v14M110,150v14M132,150v14M186,150v14M208,150v14M230,150v14M88,168v14M110,168v14M132,168v14M186,168v14M208,168v14M230,168v14" stroke="#57606a" stroke-width="0.8"/>
+    <rect x="54" y="111" width="101" height="74" fill="none" stroke="#1f2328" stroke-width="2"/>
+    <line x1="258" y1="137" x2="308" y2="137" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="283" y="128" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">repack</text>
+
+    <text x="310" y="104" font-size="12.5" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">block_q8_0x4</tspan>, wariant 4×8 (i8mm): 4 skale, potem kwanty przeplatane po 8 B</text>
+    <rect x="310" y="122" width="72" height="30" fill="#57606a"/>
+    <path d="M328,122v30M346,122v30M364,122v30" stroke="#ffffff" stroke-width="1"/>
+    <g font-size="12" fill="#ffffff" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="319" y="141">d0</text><text x="337" y="141">d1</text><text x="355" y="141">d2</text><text x="373" y="141">d3</text>
+    </g>
+    <rect x="382" y="122" width="512" height="30" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <path d="M414,122v30M446,122v30M478,122v30M542,122v30M574,122v30M606,122v30M670,122v30M702,122v30M734,122v30M798,122v30M830,122v30M862,122v30" stroke="#57606a" stroke-width="0.8"/>
+    <path d="M510,118v38M638,118v38M766,118v38" stroke="#1f2328" stroke-width="2"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="398" y="141">r0</text><text x="430" y="141">r1</text><text x="462" y="141">r2</text><text x="494" y="141">r3</text><text x="526" y="141">r0</text><text x="558" y="141">r1</text><text x="590" y="141">r2</text><text x="622" y="141">r3</text><text x="654" y="141">r0</text><text x="686" y="141">r1</text><text x="718" y="141">r2</text><text x="750" y="141">r3</text><text x="782" y="141">r0</text><text x="814" y="141">r1</text><text x="846" y="141">r2</text><text x="878" y="141">r3</text>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="446" y="170">q0–7</text><text x="574" y="170">q8–15</text><text x="702" y="170">q16–23</text><text x="830" y="170">q24–31</text>
+    </g>
+    <text x="310" y="190" font-size="12" fill="#57606a">wariant 4×4 (dotprod): przeplot po 4 B</text>
+
+    <!-- 2: compute -->
+    <text x="32" y="226" font-size="14" font-weight="600" fill="#1f2328">Mnożenie: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">forward_mul_mat</tspan> w repack.cpp (b12110)</text>
+    <text x="32" y="250" font-size="12.5" fill="#1f2328">aktywacje F32 (ne11 wierszy)</text>
+    <rect x="32" y="258" width="160" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <line x1="194" y1="269" x2="222" y2="269" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="224" y="244" width="216" height="50" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="332" y="265" font-size="12.5" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_quantize_mat_t</text>
+    <text x="332" y="283" font-size="12" fill="#57606a" text-anchor="middle">po 4 wiersze, przeplecione Q8</text>
+    <line x1="440" y1="269" x2="466" y2="269" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="468" y="250" font-size="12.5" fill="#1f2328">4 wiersze aktywacji int8</text>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1">
+      <rect x="468" y="256" width="144" height="7"/><rect x="468" y="265" width="144" height="7"/>
+      <rect x="468" y="274" width="144" height="7"/><rect x="468" y="283" width="144" height="7"/>
+    </g>
+    <path d="M468,256h5v34h-5zM504,256h5v34h-5zM540,256h5v34h-5zM576,256h5v34h-5z" fill="#0969da"/>
+    <line x1="614" y1="273" x2="640" y2="273" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="780" y1="152" x2="780" y2="234" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="790" y="212" font-size="12" fill="#57606a">wagi z kopii repack</text>
+    <rect x="642" y="236" width="286" height="88" rx="6" fill="#f6f8fa" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="654" y="256" font-size="12.5" font-weight="600" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">gemm&lt;&gt;</tspan>: kafel 4 aktywacje × 4 wiersze</text>
+    <text x="654" y="275" font-size="12" fill="#1a7f37">SDOT dla 4×4, SMMLA dla 4×8</text>
+    <text x="654" y="294" font-size="12" fill="#57606a">reszta <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ne11 % 4</tspan>: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">gemv&lt;&gt;</tspan></text>
+    <text x="654" y="313" font-size="12" fill="#57606a">chunki wierszy wag: licznik atomowy</text>
+    <text x="32" y="322" font-size="12" fill="#57606a">wybór wariantu: 4×8 przy i8mm, 4×4 przy dotprod, tylko gdy ne[1] % 4 == 0;</text>
+    <text x="32" y="339" font-size="12" fill="#57606a">oba sprawdzenia działają przy kompilacji</text>
+
+    <!-- 3: memory cost and measurements -->
+    <text x="32" y="378" font-size="14" font-weight="600" fill="#1f2328">Koszt: kopia to brudna pamięć anonimowa, nie mmap (MB, ta sama skala)</text>
+    <rect x="32" y="390" width="575" height="20" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="619" y="405" font-size="12.5" fill="#1f2328">GGUF pico-t: 575 619 136 B</text>
+    <rect x="32" y="416" width="130" height="20" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="174" y="431" font-size="12.5" fill="#cf222e">limit piku na iOS: 130 MB</text>
+    <g font-size="12.5">
+      <text x="32" y="466" fill="#1f2328">PR #18096 (M4 Max z i8mm, Q8_0), repack wobec ścieżki CPU bez repacku:</text>
+      <text x="32" y="485" fill="#1a7f37">lfm2 1.2B pp256 1085.44 wobec 303.67 t/s (3,57×), qwen3 8B 160.03 wobec 43.03 t/s (3,72×)</text>
+      <text x="32" y="504" fill="#57606a">tg128 1,07× i 1,00×; Accelerate w tym porównaniu nie było</text>
+      <text x="32" y="527" fill="#1f2328">PR #32142 (Cortex-A53, Qwen3.5-0.8B Q8_0): prompt 11.84 → 23.98 t/s; ta wersja bez dotprod jest na Apple wyłączona</text>
+    </g>
+    <text x="32" y="556" font-size="13" font-weight="600" fill="#cf222e">unpolar: brak. PERF-08 wyklucza repacking, unpolar ustawia use_extra_bufts = false</text>
+  </g>
+</svg>

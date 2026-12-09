@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T68. Backend ET dla Esperanto ET-SoC-1: uberkernel po stronie urządzenia</title>
+  <desc id="desc">U góry dwie osie czasu z lane'ami host CPU i ET-SoC-1: bez uberkernela host uruchamia osobny kernel na każdy op i każdy płaci opóźnienie startu, a z uberkernelem host wgrywa plan wielu op i uruchamia jeden kernel, który sam rozdziela kolejne op na urządzeniu. Na dole wybór kernela mnożenia w ggml-et i zastrzeżenia z PR #24179, który nie podaje pomiarów.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Uberkernel: jedno uruchomienie z hosta wykonuje cały plan op</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Esperanto ET-SoC-1: wielordzeniowy akcelerator RISC-V o niskim poborze mocy; backend ggml-et z #24179.</text>
+
+    <!-- Panel A: timelines -->
+    <rect x="24" y="80" width="912" height="240" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="102" font-size="15" font-weight="600" fill="#1f2328">Uruchamianie op: z hosta po kolei albo plan w uberkernelu (schematycznie)</text>
+    <text x="40" y="124" font-size="13" font-weight="600" fill="#cf222e">Bez uberkernela: osobne uruchomienie kernela z hosta na każdy op</text>
+    <text x="40" y="214" font-size="13" font-weight="600" fill="#1a7f37">Uberkernel (eksperymentalny): host wgrywa plan wielu op, jeden kernel sam rozdziela kolejne op</text>
+    <g font-size="13" font-weight="600" fill="#1f2328">
+      <text x="40" y="147">Host CPU</text><text x="40" y="175">ET-SoC-1</text>
+      <text x="40" y="237">Host CPU</text><text x="40" y="265">ET-SoC-1</text>
+    </g>
+    <!-- before: host launches -->
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="150" y="132" width="40" height="22" rx="4"/>
+      <rect x="192" y="132" width="40" height="22" rx="4"/>
+      <rect x="234" y="132" width="40" height="22" rx="4"/>
+      <rect x="276" y="132" width="40" height="22" rx="4"/>
+      <rect x="318" y="132" width="40" height="22" rx="4"/>
+      <rect x="360" y="132" width="40" height="22" rx="4"/>
+      <rect x="150" y="222" width="100" height="22" rx="4"/>
+      <rect x="252" y="222" width="60" height="22" rx="4"/>
+    </g>
+    <g fill="#ffebe9" stroke="#cf222e" stroke-width="1.2" stroke-dasharray="3 2">
+      <rect x="402" y="132" width="304" height="22" rx="4"/>
+      <rect x="192" y="160" width="36" height="22" rx="4"/>
+      <rect x="278" y="160" width="36" height="22" rx="4"/>
+      <rect x="364" y="160" width="36" height="22" rx="4"/>
+      <rect x="450" y="160" width="36" height="22" rx="4"/>
+      <rect x="536" y="160" width="36" height="22" rx="4"/>
+      <rect x="622" y="160" width="36" height="22" rx="4"/>
+      <rect x="314" y="222" width="341" height="22" rx="4"/>
+      <rect x="314" y="250" width="36" height="22" rx="4"/>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="230" y="160" width="46" height="22" rx="4"/>
+      <rect x="316" y="160" width="46" height="22" rx="4"/>
+      <rect x="402" y="160" width="46" height="22" rx="4"/>
+      <rect x="488" y="160" width="46" height="22" rx="4"/>
+      <rect x="574" y="160" width="46" height="22" rx="4"/>
+      <rect x="660" y="160" width="46" height="22" rx="4"/>
+      <rect x="356" y="250" width="46" height="22" rx="4"/>
+      <rect x="406" y="250" width="46" height="22" rx="4"/>
+      <rect x="456" y="250" width="46" height="22" rx="4"/>
+      <rect x="506" y="250" width="46" height="22" rx="4"/>
+      <rect x="556" y="250" width="46" height="22" rx="4"/>
+      <rect x="606" y="250" width="46" height="22" rx="4"/>
+    </g>
+    <rect x="353" y="247" width="302" height="28" rx="6" fill="none" stroke="#1a7f37" stroke-width="2"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="170" y="148">op1</text><text x="212" y="148">op2</text><text x="254" y="148">op3</text>
+      <text x="296" y="148">op4</text><text x="338" y="148">op5</text><text x="380" y="148">op6</text>
+      <text x="253" y="176">op1</text><text x="339" y="176">op2</text><text x="425" y="176">op3</text>
+      <text x="511" y="176">op4</text><text x="597" y="176">op5</text><text x="683" y="176">op6</text>
+      <text x="200" y="238">plan op1–op6</text>
+      <text x="282" y="238">uruchom</text>
+      <text x="379" y="266">op1</text><text x="429" y="266">op2</text><text x="479" y="266">op3</text>
+      <text x="529" y="266">op4</text><text x="579" y="266">op5</text><text x="629" y="266">op6</text>
+    </g>
+    <g font-size="12" fill="#cf222e" text-anchor="middle">
+      <text x="554" y="148">host czeka na wynik</text>
+      <text x="210" y="176">start</text><text x="296" y="176">start</text><text x="382" y="176">start</text>
+      <text x="468" y="176">start</text><text x="554" y="176">start</text><text x="640" y="176">start</text>
+      <text x="484" y="238">host czeka na wynik</text>
+      <text x="332" y="266">start</text>
+    </g>
+    <path d="M708,156V186M708,246V276" stroke="#57606a" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="658" y1="261" x2="706" y2="261" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrowg)"/>
+    <text x="716" y="266" font-size="12" fill="#1a7f37">krócej o starty kerneli</text>
+    <text x="504" y="292" font-size="12" fill="#1a7f37" text-anchor="middle">jeden kernel: „the in-kernel version of device side dispatch”</text>
+    <text x="40" y="312" font-size="12" fill="#57606a">PR nie podaje pomiarów; długości ilustrują tylko, gdzie znika opóźnienie startu kernela z hosta.</text>
+
+    <!-- Panel B: kernels -->
+    <rect x="24" y="332" width="446" height="228" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="354" font-size="15" font-weight="600" fill="#1f2328">Kernele ggml-et (b12110)</text>
+    <g fill="#ffffff" stroke="#57606a" stroke-width="1.2">
+      <rect x="40" y="368" width="160" height="36" rx="6"/>
+      <rect x="40" y="414" width="160" height="36" rx="6"/>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="224" y="368" width="230" height="36" rx="6"/>
+      <rect x="224" y="414" width="230" height="36" rx="6"/>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="200" y1="386" x2="222" y2="386"/>
+      <line x1="200" y1="432" x2="222" y2="432"/>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="50" y="383">MUL_MAT Q4_0</text>
+      <text x="50" y="398">przy N &lt; 53</text>
+      <text x="50" y="429">MUL_MAT f32, f16,</text>
+      <text x="50" y="444">Q4_0 (reszta)</text>
+      <text x="234" y="383">vecdot</text>
+      <text x="234" y="398">„for better prefill latency”</text>
+      <text x="234" y="429">TensorFMA</text>
+      <text x="234" y="444">(silnik macierzowy)</text>
+      <text x="40" y="476">FlashAttention f16 i fuzja RMS_NORM+MUL.</text>
+      <text x="40" y="494">Op dzielone między rdzenie</text>
+      <text x="40" y="510">„across cacheline instead of row”.</text>
+      <text x="40" y="530">Kernele RISC-V wbudowane w bibliotekę przy budowaniu</text>
+      <text x="40" y="546">(zapasowo z plików), uruchamiane asynchronicznie.</text>
+    </g>
+
+    <!-- Panel C: effect and limits -->
+    <rect x="482" y="332" width="454" height="228" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="498" y="354" font-size="15" font-weight="600" fill="#1f2328">Efekt i ograniczenia</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="498" y="376">Commity i PR nie podają pomiarów; tabela wyników jest</text>
+      <text x="498" y="392">w PR tylko jako obraz. Tekst PR:</text>
+      <text x="498" y="412" fill="#9a6700">„the absolute performance is not impressive compared</text>
+      <text x="498" y="428" fill="#9a6700">to even CPUs. But it still provides better performance</text>
+      <text x="498" y="444" fill="#9a6700">per watt”</text>
+      <text x="498" y="468">Uberkernel: „good-to-have if the model supports it”,</text>
+      <text x="498" y="484">obsługuje tylko część modeli.</text>
+      <text x="498" y="508">Poprawność sprawdzana bisekcją op po op:</text>
+      <text x="498" y="524" fill="#57606a">„bisect gemma4: disable rms_norm_mul_f32 -- BREAKS OUTPUT”</text>
+      <text x="498" y="546">Testy: „with minimal modification to loosen bounds a bit”</text>
+    </g>
+
+    <!-- Legend -->
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="574" width="14" height="14" rx="3" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="52" y="586">praca hosta (CPU)</text>
+      <rect x="186" y="574" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="206" y="586">op / kernel na urządzeniu</text>
+      <rect x="386" y="574" width="14" height="14" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <text x="406" y="586">opóźnienie startu / czekanie</text>
+      <rect x="610" y="574" width="14" height="14" rx="3" fill="none" stroke="#1a7f37" stroke-width="2"/>
+      <text x="630" y="586">jeden uberkernel</text>
+      <rect x="760" y="574" width="14" height="14" rx="3" fill="#ffffff" stroke="#57606a" stroke-width="1.2"/>
+      <text x="780" y="586">warunek</text>
+    </g>
+  </g>
+</svg>

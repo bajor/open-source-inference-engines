@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 624" width="960" height="624" role="img" aria-labelledby="title desc">
+  <title id="title">T45. SSM_CONV i SSM_SCAN: rekurencja Mamby w jednym opie, równe podziały ubatcha i konwolucja na CPU</title>
+  <desc id="desc">Górne panele: ssm_scan liczy wszystkie tokeny ubatcha jednym opem i zapisuje tylko wyjście i stan końcowy, co zmniejszyło bufor obliczeń Mamby 3B z 290.37 do 103.20 MiB; split_equal daje każdej sekwencji tyle samo tokenów i ciągłe sloty stanu, a wątki dzielą głowy, nie tokeny. Dolny panel: w qwen35 każda warstwa GDN na CPU materializuje transponowany concat [3+T, 6144], a SSM_CONV i SiLU liczą się osobno i skalarnie.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="624" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Rekurencja SSM w jednym opie; konwolucja qwen35 na CPU nadal skalarna</text>
+
+    <!-- Panel A: ssm_scan -->
+    <rect x="24" y="64" width="450" height="266" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="88" font-size="15" font-weight="600">Mamba: jeden op ssm_scan (#5328)</text>
+    <text x="40" y="108" font-size="12" fill="#57606a">przed: węzły i stan pośredni dla każdego tokenu</text>
+    <g font-size="12" text-anchor="middle" stroke-width="1.2">
+      <rect x="40" y="116" width="18" height="18" fill="#ffebe9" stroke="#cf222e"/><text x="49" y="130">S</text>
+      <rect x="62" y="116" width="18" height="18" fill="#ffebe9" stroke="#cf222e"/><text x="71" y="130">S</text>
+      <rect x="84" y="116" width="18" height="18" fill="#ffebe9" stroke="#cf222e"/><text x="93" y="130">S</text>
+      <rect x="106" y="116" width="18" height="18" fill="#ffebe9" stroke="#cf222e"/><text x="115" y="130">S</text>
+      <rect x="128" y="116" width="18" height="18" fill="#ffebe9" stroke="#cf222e"/><text x="137" y="130">S</text>
+      <rect x="150" y="116" width="18" height="18" fill="#ffebe9" stroke="#cf222e"/><text x="159" y="130">S</text>
+      <rect x="172" y="116" width="18" height="18" fill="#ffebe9" stroke="#cf222e"/><text x="181" y="130">S</text>
+      <rect x="194" y="116" width="18" height="18" fill="#ffebe9" stroke="#cf222e"/><text x="203" y="130">S</text>
+      <rect x="216" y="116" width="18" height="18" fill="#ffebe9" stroke="#cf222e"/><text x="225" y="130">S</text>
+      <rect x="238" y="116" width="18" height="18" fill="#ffebe9" stroke="#cf222e"/><text x="247" y="130">S</text>
+      <rect x="260" y="116" width="18" height="18" fill="#ffebe9" stroke="#cf222e"/><text x="269" y="130">S</text>
+      <rect x="282" y="116" width="18" height="18" fill="#ffebe9" stroke="#cf222e"/><text x="291" y="130">S</text>
+    </g>
+    <text x="310" y="130" font-size="12" fill="#cf222e">… stan po każdym tokenie</text>
+    <text x="40" y="154" font-size="12" fill="#cf222e">„at least 24*512=12288 nodes” (Mamba-130M, batch 512)</text>
+    <text x="40" y="180" font-size="12" fill="#57606a">po: jeden op po wszystkich tokenach ubatcha</text>
+    <rect x="40" y="188" width="80" height="26" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="80" y="206" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">ssm_scan</text>
+    <line x1="120" y1="201" x2="138" y2="201" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="140" y="188" width="84" height="26" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="182" y="206" font-size="12" text-anchor="middle">wyjście</text>
+    <rect x="224" y="188" width="234" height="26" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="341" y="206" font-size="12" text-anchor="middle">tylko stan końcowy → komórka cache</text>
+    <text x="40" y="236" font-size="12" font-weight="600">bufor obliczeń CPU, Mamba 3B, batch 512:</text>
+    <g font-size="12">
+      <text x="40" y="255" fill="#57606a">przed</text>
+      <rect x="128" y="244" width="240" height="14" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+      <text x="374" y="255">290.37 MiB</text>
+      <text x="40" y="275" fill="#57606a">ssm_scan</text>
+      <rect x="128" y="264" width="116" height="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="250" y="275">140.68 MiB</text>
+      <text x="40" y="295" fill="#57606a">+ ssm_conv</text>
+      <rect x="128" y="284" width="85" height="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="219" y="295" font-weight="600" fill="#1a7f37">103.20 MiB</text>
+      <text x="40" y="318">CPU: prefill ok. +30%, generacja ok. +20% (laptop autora)</text>
+    </g>
+
+    <!-- Panel B: split_equal and per-head threads -->
+    <rect x="486" y="64" width="450" height="266" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="502" y="88" font-size="15" font-weight="600">Równy podział ubatcha (#8526, #16442)</text>
+    <text x="502" y="108" font-size="12" fill="#57606a">split_equal: tyle samo nowych tokenów na sekwencję</text>
+    <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="502" y="134">seq 0</text>
+      <text x="502" y="162">seq 1</text>
+      <text x="502" y="190">seq 2</text>
+    </g>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="556" y="118" width="30" height="22"/><rect x="590" y="118" width="30" height="22"/><rect x="624" y="118" width="30" height="22"/><rect x="658" y="118" width="30" height="22"/>
+      <rect x="556" y="146" width="30" height="22"/><rect x="590" y="146" width="30" height="22"/><rect x="624" y="146" width="30" height="22"/><rect x="658" y="146" width="30" height="22"/>
+      <rect x="556" y="174" width="30" height="22"/><rect x="590" y="174" width="30" height="22"/><rect x="624" y="174" width="30" height="22"/><rect x="658" y="174" width="30" height="22"/>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="690" y1="129" x2="712" y2="129"/>
+      <line x1="690" y1="157" x2="712" y2="157"/>
+      <line x1="690" y1="185" x2="712" y2="185"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <rect x="714" y="118" width="62" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="745" y="134">stan 0</text>
+      <rect x="714" y="146" width="62" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="745" y="162">stan 1</text>
+      <rect x="714" y="174" width="62" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="745" y="190">stan 2</text>
+    </g>
+    <g font-size="12">
+      <text x="790" y="142">ciągłe sloty stanu,</text>
+      <text x="790" y="158">kolejne id</text>
+      <text x="790" y="174">sekwencji (#16442)</text>
+      <text x="556" y="214" fill="#57606a">kratka = nowy token; liczby kratek i głów schematycznie</text>
+      <text x="502" y="240" font-weight="600">Wątki dzielą głowy lub kanały, nigdy tokeny</text>
+      <text x="502" y="265" fill="#57606a">głowy</text>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <rect x="556" y="250" width="40" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="576" y="266">0</text>
+      <rect x="600" y="250" width="40" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="620" y="266">1</text>
+      <rect x="644" y="250" width="40" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="664" y="266">2</text>
+      <rect x="688" y="250" width="40" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="708" y="266">3</text>
+      <rect x="732" y="250" width="40" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="752" y="266">4</text>
+      <rect x="776" y="250" width="40" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="796" y="266">5</text>
+      <rect x="820" y="250" width="40" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="840" y="266">6</text>
+      <rect x="864" y="250" width="40" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="884" y="266">7</text>
+    </g>
+    <g fill="none" stroke="#57606a" stroke-width="1.2">
+      <path d="M556,278 v5 h84 v-5"/>
+      <path d="M644,278 v5 h84 v-5"/>
+      <path d="M732,278 v5 h84 v-5"/>
+      <path d="M820,278 v5 h84 v-5"/>
+    </g>
+    <g font-size="12" text-anchor="middle" fill="#57606a">
+      <text x="598" y="298">wątek 0</text>
+      <text x="686" y="298">wątek 1</text>
+      <text x="774" y="298">wątek 2</text>
+      <text x="862" y="298">wątek 3</text>
+    </g>
+    <text x="502" y="318" font-size="12">#21226 (RWKV, GLA): <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">n_tasks = MIN(n_threads, n_heads)</tspan></text>
+
+    <!-- Panel C: qwen35 conv path on CPU -->
+    <rect x="24" y="342" width="912" height="270" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="366" font-size="15" font-weight="600">qwen35 w b12110: wejście konwolucji w każdej z 18 warstw GDN, na CPU</text>
+    <g font-size="12">
+      <rect x="40" y="378" width="200" height="38" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="52" y="394">stan konwolucji z cache</text>
+      <text x="52" y="410" fill="#57606a">3 kolumny × 6144, F32</text>
+      <rect x="40" y="426" width="200" height="38" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="52" y="442" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">transpose(qkv_mixed)</text>
+      <text x="52" y="458" fill="#57606a">T tokenów → T kolumn</text>
+    </g>
+    <rect x="268" y="406" width="80" height="30" rx="4" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="308" y="425" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">concat</text>
+    <rect x="374" y="378" width="176" height="86" rx="4" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="462" y="400" font-size="13" font-weight="600" text-anchor="middle">[3+T, 6144] F32</text>
+    <g font-size="12" text-anchor="middle">
+      <text x="462" y="418">materializowany</text>
+      <text x="462" y="435">ok. 1,6 MB przy T = 64</text>
+      <text x="462" y="451">ok. 3,2 MB przy T = 128</text>
+    </g>
+    <text x="374" y="482" font-size="12" fill="#57606a">na warstwę (interpretacja)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="590" y="374" width="200" height="26" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="690" y="392">ostatnie 3 kolumny → cache</text>
+      <rect x="590" y="412" width="104" height="28" rx="4" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+      <text x="642" y="431" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">SSM_CONV</text>
+      <rect x="718" y="412" width="72" height="28" rx="4" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+      <text x="754" y="431" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">SILU</text>
+      <rect x="814" y="412" width="106" height="28" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="867" y="431">q, k, v → GDN</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="240" y1="397" x2="266" y2="414"/>
+      <line x1="240" y1="445" x2="266" y2="428"/>
+      <line x1="348" y1="421" x2="372" y2="421"/>
+      <line x1="550" y1="400" x2="588" y2="389"/>
+      <line x1="550" y1="426" x2="588" y2="426"/>
+      <line x1="694" y1="426" x2="716" y2="426"/>
+      <line x1="790" y1="426" x2="812" y2="426"/>
+    </g>
+    <g font-size="12">
+      <text x="590" y="460">SSM_CONV: tylko F32, statyczny podział kanałów,</text>
+      <text x="590" y="476">skalarny iloczyn 4 współczynników</text>
+      <text x="590" y="492">SILU: osobny przebieg po całym wyniku</text>
+    </g>
+
+    <rect x="40" y="510" width="404" height="88" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <g font-size="12">
+      <text x="52" y="528" font-weight="600">#31179 (już w b12110): szybki concat na CPU</text>
+      <text x="52" y="545">jeden kernel wierszowy na wszystkich wątkach,</text>
+      <text x="52" y="561">kafle po 32 wiersze: „22.4 ms to 0.14 ms”;</text>
+      <text x="52" y="577">Qwen3.6-35B-A3B Q8_0, CPU, 32 wątki:</text>
+      <text x="52" y="593">pp512 125 → 146 t/s</text>
+    </g>
+    <rect x="460" y="510" width="460" height="88" rx="6" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <g font-size="12">
+      <text x="472" y="528" font-weight="600">Na CPU nie ma, ani w b12110, ani w HEAD:</text>
+      <text x="472" y="545">• fuzji SSM_CONV z SiLU (mają ją CUDA, Metal, Vulkan, SYCL)</text>
+      <text x="472" y="561">• wersji NEON samej konwolucji</text>
+      <text x="472" y="577" fill="#57606a">Udziału CONCAT, SSM_CONV i SILU w czasie elementu</text>
+      <text x="472" y="593" fill="#57606a">nikt nie zmierzył (krok: profil per op).</text>
+    </g>
+  </g>
+</svg>

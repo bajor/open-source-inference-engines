@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T10. Rozmieszczanie tensorów między urządzeniami: override buforów, eksperci MoE w RAM i automatyczne dopasowanie parametrów</title>
+  <desc id="desc">U góry schematyczne porównanie: przy samym -ngl całe warstwy, razem z ekspertami, trafiają na GPU albo do RAM, a z -ngl 99 -ot exps=CPU attention każdej warstwy jest na GPU, a eksperci MoE w pamięci hosta. Niżej pętla llama_params_fit z PR #16653, która na atrapach bez przydziału zmniejsza kontekst albo przenosi wagi do RAM, aż każde urządzenie zachowa margines.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Wzorzec na nazwach tensorów wybiera urządzenie dla każdej wagi</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">#11397: tensor_buft_overrides (--override-tensor, &lt;wzorzec&gt;=&lt;typ bufora&gt;) sprawdzane przed domyślnym typem bufora warstwy</text>
+
+    <!-- Panel A left: -ngl only -->
+    <rect x="24" y="84" width="444" height="266" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="108" font-size="15" font-weight="600" fill="#1f2328">Bez nadpisań: całe warstwy (-ngl)</text>
+    <text x="40" y="126" font-size="12" fill="#57606a">schematycznie: 6 warstw MoE, attention + eksperci</text>
+    <rect x="40" y="138" width="202" height="180" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="141" y="157" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">GPU (VRAM)</text>
+    <rect x="250" y="138" width="202" height="180" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="351" y="157" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">CPU (RAM)</text>
+    <g font-size="12" fill="#57606a">
+      <text x="50" y="184">L0</text><text x="50" y="208">L1</text><text x="50" y="232">L2</text>
+      <text x="260" y="184">L3</text><text x="260" y="208">L4</text><text x="260" y="232">L5</text>
+    </g>
+    <g stroke-width="1.5">
+      <rect x="72" y="170" width="44" height="20" fill="#ddf4ff" stroke="#0969da"/><rect x="118" y="170" width="116" height="20" fill="#ffffff" stroke="#57606a"/>
+      <rect x="72" y="194" width="44" height="20" fill="#ddf4ff" stroke="#0969da"/><rect x="118" y="194" width="116" height="20" fill="#ffffff" stroke="#57606a"/>
+      <rect x="72" y="218" width="44" height="20" fill="#ddf4ff" stroke="#0969da"/><rect x="118" y="218" width="116" height="20" fill="#ffffff" stroke="#57606a"/>
+      <rect x="282" y="170" width="44" height="20" fill="#ddf4ff" stroke="#0969da"/><rect x="328" y="170" width="116" height="20" fill="#ffffff" stroke="#57606a"/>
+      <rect x="282" y="194" width="44" height="20" fill="#ddf4ff" stroke="#0969da"/><rect x="328" y="194" width="116" height="20" fill="#ffffff" stroke="#57606a"/>
+      <rect x="282" y="218" width="44" height="20" fill="#ddf4ff" stroke="#0969da"/><rect x="328" y="218" width="116" height="20" fill="#ffffff" stroke="#57606a"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="94" y="184" fill="#0969da">attn</text><text x="176" y="184" fill="#57606a">eksperci</text>
+      <text x="94" y="208" fill="#0969da">attn</text><text x="176" y="208" fill="#57606a">eksperci</text>
+      <text x="94" y="232" fill="#0969da">attn</text><text x="176" y="232" fill="#57606a">eksperci</text>
+      <text x="304" y="184" fill="#0969da">attn</text><text x="386" y="184" fill="#57606a">eksperci</text>
+      <text x="304" y="208" fill="#0969da">attn</text><text x="386" y="208" fill="#57606a">eksperci</text>
+      <text x="304" y="232" fill="#0969da">attn</text><text x="386" y="232" fill="#57606a">eksperci</text>
+    </g>
+    <text x="40" y="340" font-size="12" fill="#cf222e">attention warstw L3–L5 zostaje w RAM razem z ekspertami</text>
+
+    <!-- Panel A right: -ot exps=CPU -->
+    <rect x="492" y="84" width="444" height="266" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="508" y="108" font-size="15" font-weight="600" fill="#1f2328">Z nadpisaniem: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14">-ngl 99 -ot exps=CPU</tspan></text>
+    <text x="508" y="126" font-size="12" fill="#57606a">te same 6 warstw, wzorzec „exps” kieruje ekspertów do RAM</text>
+    <rect x="508" y="138" width="202" height="180" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="609" y="157" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">GPU (VRAM)</text>
+    <rect x="718" y="138" width="202" height="180" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="819" y="157" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">CPU (RAM)</text>
+    <g font-size="12" fill="#57606a">
+      <text x="518" y="184">L0</text><text x="518" y="208">L1</text><text x="518" y="232">L2</text>
+      <text x="518" y="256">L3</text><text x="518" y="280">L4</text><text x="518" y="304">L5</text>
+      <text x="728" y="184">L0</text><text x="728" y="208">L1</text><text x="728" y="232">L2</text>
+      <text x="728" y="256">L3</text><text x="728" y="280">L4</text><text x="728" y="304">L5</text>
+    </g>
+    <g stroke-width="1.5">
+      <rect x="540" y="170" width="44" height="20" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="540" y="194" width="44" height="20" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="540" y="218" width="44" height="20" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="540" y="242" width="44" height="20" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="540" y="266" width="44" height="20" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="540" y="290" width="44" height="20" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="750" y="170" width="116" height="20" fill="#ffffff" stroke="#57606a"/>
+      <rect x="750" y="194" width="116" height="20" fill="#ffffff" stroke="#57606a"/>
+      <rect x="750" y="218" width="116" height="20" fill="#ffffff" stroke="#57606a"/>
+      <rect x="750" y="242" width="116" height="20" fill="#ffffff" stroke="#57606a"/>
+      <rect x="750" y="266" width="116" height="20" fill="#ffffff" stroke="#57606a"/>
+      <rect x="750" y="290" width="116" height="20" fill="#ffffff" stroke="#57606a"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="562" y="184" fill="#0969da">attn</text><text x="562" y="208" fill="#0969da">attn</text><text x="562" y="232" fill="#0969da">attn</text>
+      <text x="562" y="256" fill="#0969da">attn</text><text x="562" y="280" fill="#0969da">attn</text><text x="562" y="304" fill="#0969da">attn</text>
+      <text x="808" y="184" fill="#57606a">eksperci</text><text x="808" y="208" fill="#57606a">eksperci</text><text x="808" y="232" fill="#57606a">eksperci</text>
+      <text x="808" y="256" fill="#57606a">eksperci</text><text x="808" y="280" fill="#57606a">eksperci</text><text x="808" y="304" fill="#57606a">eksperci</text>
+    </g>
+    <text x="508" y="340" font-size="12" fill="#1a7f37">attention każdej warstwy na GPU, eksperci MoE w pamięci hosta</text>
+
+    <!-- Panel B: fit loop -->
+    <rect x="24" y="364" width="912" height="160" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="388" font-size="15" font-weight="600" fill="#1f2328">llama_params_fit (#16653): dopasowanie przed ładowaniem <tspan font-size="12" font-weight="400" fill="#57606a">w b12110 common/fit.cpp, flaga --fit</tspan></text>
+    <g text-anchor="middle" fill="#1f2328">
+      <rect x="40" y="402" width="210" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="145" y="421" font-size="13" font-weight="600">atrapy bez przydziału</text>
+      <text x="145" y="439" font-size="12">no_alloc: tylko rozmiary</text>
+      <rect x="300" y="402" width="280" height="46" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="440" y="421" font-size="13" font-weight="600">margines na każdym urządzeniu?</text>
+      <text x="440" y="439" font-size="12">--fit-margin 1024 MiB</text>
+      <rect x="630" y="402" width="150" height="46" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="705" y="421" font-size="13" font-weight="600">ładowanie</text>
+      <text x="705" y="439" font-size="12">z tymi parametrami</text>
+      <rect x="300" y="466" width="280" height="46" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+      <text x="440" y="485" font-size="13" font-weight="600">mniejszy kontekst</text>
+      <text x="440" y="503" font-size="12">(do --fit-ctx 4096) albo wagi do RAM</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+      <line x1="250" y1="425" x2="298" y2="425"/>
+      <line x1="580" y1="425" x2="628" y2="425"/>
+      <line x1="440" y1="448" x2="440" y2="464"/>
+      <path d="M300,489 H145 V450"/>
+    </g>
+    <g font-size="12">
+      <text x="604" y="417" fill="#1a7f37" text-anchor="middle">tak</text>
+      <text x="450" y="460" fill="#9a6700">nie</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="796" y="416">„~0.1 s” narzutu,</text>
+      <text x="796" y="433">gdy parametry nie</text>
+      <text x="796" y="450">wymagają zmian</text>
+      <text x="796" y="467">(jedna atrapa)</text>
+    </g>
+
+    <text x="32" y="548" font-size="12" fill="#57606a">Na -ot zbudowano --cpu-moe, --n-cpu-moe, --no-repack i --n-cpu-ffn; #29887 dodał cache GPU dla ekspertów w RAM (sam tytuł commita).</text>
+    <text x="32" y="566" font-size="12" fill="#9a6700">Koszt: waga w buforze, którego backend jej operacji nie obsługuje, wymusza kopię wagi; PR #6210 nazywa to „very costly”.</text>
+    <text x="32" y="584" font-size="12" fill="#57606a">unpolar: brak (iOS ma jedno urządzenie, BLAS przyjmuje bufor hosta); przebieg no_alloc przyda się do wypisania rozmiarów buforów.</text>
+  </g>
+</svg>

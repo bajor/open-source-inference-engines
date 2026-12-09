@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 622" width="960" height="622" role="img" aria-labelledby="title desc">
+  <title id="title">T31. Jedno źródło CUDA dla HIP/ROCm i MUSA: makra producentów i strojenie per architektura</title>
+  <desc id="desc">Wspólny katalog ggml-cuda przechodzi przez nagłówki vendors/cuda.h, hip.h i musa.h, które mapują API CUDA na HIP i MUSA, i trafia na GPU NVIDIA, AMD i Moore Threads. Pod spodem jedna przestrzeń liczb cc dla wszystkich producentów, mapowanie kafelków mma.cuh na mma, MFMA i WMMA oraz przykłady strojenia per architektura.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="622" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Jeden kod ggml-cuda dla NVIDIA, AMD i Moore Threads przez makra</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Przepływ od wspólnego źródła do GPU i strojenie przez jedną liczbę cc. Commity i PR nie podają pomiarów do zacytowania.</text>
+
+    <!-- Panel A: build flow -->
+    <rect x="24" y="78" width="912" height="258" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="13" font-weight="600" fill="#57606a">
+      <text x="40" y="98">Wspólne źródło</text>
+      <text x="300" y="98">Nagłówki producenta: makra API</text>
+      <text x="716" y="98">GPU</text>
+    </g>
+    <rect x="40" y="108" width="224" height="180" rx="6" fill="#ddf4ff" stroke="#1a7f37" stroke-width="1.8"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="52" y="130" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="600">ggml/src/ggml-cuda/</text>
+      <text x="52" y="154"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">*.cu</tspan>: mmq, mmvq, fattn, …</text>
+      <text x="52" y="174"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mma.cuh</tspan>: kafelki macierzy</text>
+      <text x="52" y="194">konfiguracje MMQ per rodzina</text>
+      <text x="52" y="214">heurystyki: porównania cc</text>
+      <text x="52" y="242" fill="#1a7f37" font-weight="600">jedna kopia kerneli</text>
+      <text x="52" y="260" fill="#1a7f37" font-weight="600">dla trzech producentów</text>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="300" y="108" width="260" height="40" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="300" y="158" width="260" height="76" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="300" y="244" width="260" height="40" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="716" y="108" width="204" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="716" y="176" width="204" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="716" y="244" width="204" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="312" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="600">vendors/cuda.h</text>
+      <text x="312" y="140">natywne API CUDA i cuBLAS</text>
+      <text x="312" y="174" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="600">vendors/hip.h</text>
+      <text x="312" y="190"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cudaXxx</tspan> → <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">hipXxx</tspan>, cuBLAS → hipBLAS</text>
+      <text x="312" y="206"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">__dp4a</tspan> →</text>
+      <text x="312" y="222"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">__builtin_amdgcn_sdot4</tspan>, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">sudot4</tspan></text>
+      <text x="312" y="260" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="600">vendors/musa.h</text>
+      <text x="312" y="276"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cudaXxx</tspan> → <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">musaXxx</tspan></text>
+      <text x="728" y="124" font-weight="600">NVIDIA</text>
+      <text x="728" y="140" fill="#57606a">CUDA</text>
+      <text x="728" y="192" font-weight="600">AMD</text>
+      <text x="728" y="208" fill="#57606a">HIP/ROCm, PR #1087</text>
+      <text x="728" y="260" font-weight="600">Moore Threads</text>
+      <text x="728" y="276" fill="#57606a">MUSA, PR #8383</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" fill="none">
+      <line x1="264" y1="180" x2="300" y2="128" marker-end="url(#arrow)"/>
+      <line x1="264" y1="196" x2="300" y2="196" marker-end="url(#arrow)"/>
+      <line x1="264" y1="212" x2="300" y2="264" marker-end="url(#arrow)"/>
+      <line x1="560" y1="128" x2="716" y2="128" marker-end="url(#arrow)"/>
+      <line x1="560" y1="196" x2="716" y2="196" marker-end="url(#arrow)"/>
+      <line x1="560" y1="264" x2="716" y2="264" marker-end="url(#arrow)"/>
+    </g>
+    <text x="40" y="308" font-size="12" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml-hip/</tspan> i <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml-musa/</tspan> zawierają prawie tylko CMake i kompilują te same pliki <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml-cuda/*.cu</tspan>.</text>
+    <text x="40" y="324" font-size="12" fill="#57606a">Zasada z PR #1087: „I just define all the <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cudaXxx</tspan> functions to <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">hipXxx</tspan>”; MUSA przyjęła tę samą metodę.</text>
+
+    <g transform="translate(0,10)">
+    <!-- Panel B left: cc number space -->
+    <rect x="24" y="336" width="440" height="142" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="358" font-size="15" font-weight="600" fill="#1f2328">Jedna przestrzeń liczb cc</text>
+    <g stroke-width="1.2">
+      <rect x="40" y="370" width="120" height="28" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="160" y="370" width="132" height="28" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="292" y="370" width="140" height="28" fill="#f6f8fa" stroke="#57606a"/>
+    </g>
+    <line x1="432" y1="384" x2="452" y2="384" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="100" y="389">NVIDIA: cc</text><text x="226" y="389">Moore Threads</text><text x="362" y="389">AMD</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="40" y="420">Moore Threads: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_CUDA_CC_OFFSET_MTHREADS</tspan> + arch</text>
+      <text x="40" y="438">AMD: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_CUDA_CC_OFFSET_AMD</tspan> + arch (GCN, CDNA, RDNA)</text>
+      <text x="40" y="462" fill="#1f2328">Każda heurystyka to porównanie jednej liczby <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cc</tspan>.</text>
+    </g>
+
+    <!-- Panel B right: mma.cuh -->
+    <rect x="480" y="336" width="456" height="142" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="496" y="358" font-size="15" font-weight="600" fill="#1f2328">Jeden interfejs kafelków w <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mma.cuh</tspan></text>
+    <rect x="496" y="398" width="110" height="30" rx="6" fill="#ddf4ff" stroke="#1a7f37" stroke-width="1.8"/>
+    <text x="551" y="417" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mma.cuh</text>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="656" y="370" width="264" height="26" rx="4"/>
+      <rect x="656" y="400" width="264" height="26" rx="4"/>
+      <rect x="656" y="430" width="264" height="26" rx="4"/>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="666" y="388"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mma</tspan>: tensor cores NVIDIA</text>
+      <text x="666" y="418">MFMA: AMD CDNA</text>
+      <text x="666" y="448">WMMA: AMD RDNA3 i RDNA4</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" fill="none">
+      <line x1="606" y1="406" x2="656" y2="383" marker-end="url(#arrow)"/>
+      <line x1="606" y1="413" x2="656" y2="413" marker-end="url(#arrow)"/>
+      <line x1="606" y1="420" x2="656" y2="443" marker-end="url(#arrow)"/>
+    </g>
+    <text x="496" y="470" font-size="12" fill="#57606a">konfiguracje MMQ: osobne nagłówki dla każdej rodziny GPU</text>
+
+    <!-- Panel C: per-architecture tuning -->
+    <rect x="24" y="488" width="912" height="112" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="510" font-size="15" font-weight="600" fill="#1f2328">Strojenie per architektura: przykłady z historii</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="532">PR #14624 (zespół AMD): MMQ na MFMA tylko dla CDNA3, bo gdzie indziej „fails to outperform blas in all cases”.</text>
+      <text x="40" y="550">PR #12032 dodał FA przez rocWMMA, PR #26046 je usunął: „all relevant AMD hardware can use the better kernel in <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">fattn-mma-f16.cuh</tspan>”.</text>
+      <text x="40" y="568">AMD ma wavefront 64, więc PR #14624 usunął zaszyty <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">WARP_SIZE</tspan>. Na CDNA3 rocBLAS „performs very poorly”; gfx900 zostaje przy hipBLAS.</text>
+      <text x="40" y="586" fill="#9a6700">Koszt: każda stała strojona pod NVIDIA wymaga audytu na AMD; flagi fast-math na HIP włączano i wycofywano kilka razy.</text>
+    </g>
+    </g>
+  </g>
+</svg>

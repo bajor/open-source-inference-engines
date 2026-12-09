@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 632" width="960" height="632" role="img" aria-labelledby="title desc">
+  <title id="title">T29. Nakładanie kerneli na GPU: współbieżne streamy w grafie i Programmatic Dependent Launch</title>
+  <desc id="desc">Trzy osie czasu GPU przy decode: w jednym streamie małe kernele zajmują część SM-ów i czekają na siebie, współbieżne streamy liczą projekcje Q, K i V naraz między zdarzeniami fork i join, a PDL pozwala, by prolog następnego kernela ruszył przed końcem poprzedniego i czekał na barierze przed odczytem wejścia.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="632" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Małe kernele decode zaczynają się, zanim poprzednie skończą</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Decode jednej warstwy; ramka GPU to wszystkie SM-y, kernel zajmuje ich część; długości schematycznie.</text>
+
+    <!-- Panel 1: one stream -->
+    <rect x="24" y="78" width="912" height="122" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="100" font-size="15" font-weight="600" fill="#cf222e">Bez: jeden stream, każdy kernel czeka na koniec poprzedniego</text>
+    <text x="40" y="136" font-size="13" font-weight="600" fill="#1f2328">GPU</text>
+    <text x="40" y="152" font-size="12" fill="#57606a">SM-y</text>
+    <rect x="100" y="110" width="800" height="76" fill="none" stroke="#d0d7de" stroke-width="1"/>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="104" y="113" width="60" height="22" rx="3"/><rect x="168" y="113" width="80" height="22" rx="3"/><rect x="252" y="113" width="80" height="22" rx="3"/><rect x="336" y="113" width="80" height="22" rx="3"/><rect x="420" y="113" width="120" height="22" rx="3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="134" y="129">norma</text><text x="208" y="129">Q</text><text x="292" y="129">K</text><text x="376" y="129">V</text><text x="480" y="129">attention</text>
+    </g>
+    <rect x="104" y="139" width="436" height="44" fill="#ffebe9" stroke="#cf222e" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="322" y="166" font-size="12" fill="#cf222e" text-anchor="middle">bezczynne SM-y: kernel decode jest za mały, żeby zapełnić GPU</text>
+
+    <!-- Panel 2: concurrent streams -->
+    <rect x="24" y="210" width="912" height="170" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="232" font-size="15" font-weight="600" fill="#1a7f37">Współbieżne streamy (PR #16991): gałęzie Q, K i V naraz</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="259">stream 0</text><text x="40" y="285">stream 1</text><text x="40" y="311">stream 2</text>
+    </g>
+    <rect x="100" y="242" width="800" height="76" fill="none" stroke="#d0d7de" stroke-width="1"/>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="104" y="245" width="60" height="22" rx="3"/>
+      <rect x="188" y="245" width="80" height="22" rx="3"/><rect x="188" y="271" width="80" height="22" rx="3"/><rect x="188" y="297" width="80" height="22" rx="3"/>
+      <rect x="292" y="245" width="120" height="22" rx="3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="134" y="261">norma</text><text x="228" y="261">Q</text><text x="228" y="287">K</text><text x="228" y="313">V</text><text x="352" y="261">attention</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.2" fill="none">
+      <line x1="165" y1="258" x2="187" y2="280" marker-end="url(#arrow)"/>
+      <line x1="165" y1="262" x2="187" y2="306" marker-end="url(#arrow)"/>
+      <line x1="269" y1="280" x2="291" y2="258" marker-end="url(#arrow)"/>
+      <line x1="269" y1="306" x2="291" y2="262" marker-end="url(#arrow)"/>
+    </g>
+    <path d="M540,246V316" stroke="#cf222e" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="413" y1="282" x2="539" y2="282" stroke="#1a7f37" stroke-width="1.5" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+    <text x="476" y="276" font-size="12" fill="#1a7f37" text-anchor="middle">krócej</text>
+    <text x="548" y="286" font-size="12" fill="#cf222e">koniec w jednym streamie</text>
+    <g font-size="12" fill="#57606a">
+      <text x="40" y="340">Strzałki: zdarzenia <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cudaEvent</tspan> (fork i join, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_cuda_concurrent_event</tspan>). <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_backend_cuda_graph_optimize</tspan> szuka gałęzi,</text>
+      <text x="40" y="356">które nie zapisują nakładającej się pamięci, i przeplata węzły tak, żeby fuzje działały w obrębie streamu.</text>
+      <text x="40" y="372" fill="#9a6700">Opcjonalne (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_CUDA_GRAPH_OPT=1</tspan>) i tylko z CUDA graphs, także w HEAD.</text>
+    </g>
+
+    <!-- Panel 3: PDL -->
+    <rect x="24" y="390" width="912" height="162" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="412" font-size="15" font-weight="600" fill="#1a7f37">PDL (PR #22522): prolog następnego kernela nakłada się na koniec poprzedniego</text>
+    <text x="40" y="441" font-size="13" font-weight="600" fill="#1f2328">GPU</text>
+    <text x="40" y="457" font-size="12" fill="#57606a">1 stream</text>
+    <rect x="100" y="422" width="800" height="50" fill="none" stroke="#d0d7de" stroke-width="1"/>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="104" y="425" width="160" height="20" rx="3"/>
+      <rect x="264" y="449" width="120" height="20" rx="3"/>
+      <rect x="384" y="425" width="120" height="20" rx="3"/>
+      <rect x="504" y="449" width="120" height="20" rx="3"/>
+    </g>
+    <g fill="#ffffff" stroke="#0969da" stroke-width="1.2" stroke-dasharray="3 2">
+      <rect x="216" y="449" width="48" height="20" rx="3"/>
+      <rect x="336" y="425" width="48" height="20" rx="3"/>
+      <rect x="456" y="449" width="48" height="20" rx="3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="160" y="440">kernel A</text><text x="300" y="464">kernel B</text><text x="420" y="440">kernel C</text><text x="564" y="464">kernel D</text>
+      <text x="240" y="464" fill="#57606a">prolog</text><text x="360" y="440" fill="#57606a">prolog</text><text x="480" y="464" fill="#57606a">prolog</text>
+    </g>
+    <g stroke="#9a6700" stroke-width="2">
+      <path d="M216,423V447M336,447V471M456,423V447"/>
+    </g>
+    <g stroke="#cf222e" stroke-width="2">
+      <path d="M264,447V471M384,423V447M504,447V471"/>
+    </g>
+    <g font-size="12">
+      <text x="640" y="440" fill="#9a6700"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">PDL_LC</tspan>: może ruszyć następny</text>
+      <text x="640" y="464" fill="#cf222e"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">PDL_SYNC</tspan>: czekaj na wejście</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="40" y="494">Kernele startują przez <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_cuda_kernel_launch</tspan> z <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cudaLaunchAttributeProgrammaticStreamSerialization</tspan>; bariera</text>
+      <text x="40" y="510"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_CUDA_PDL_SYNC</tspan> stoi przed pierwszym odczytem wejścia, sygnał <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_CUDA_PDL_LC</tspan> pozwala ruszyć następnemu.</text>
+      <text x="40" y="528" fill="#9a6700">Domyślnie od compute capability 9.0 (Hopper i nowsze); Ada wypadła po regresji. Kernele FA wyjęte z PDL po race</text>
+      <text x="40" y="544" fill="#9a6700">condition na DGX Spark (PR #23825, „~0.2% perf loss”).</text>
+    </g>
+
+    <!-- Numbers -->
+    <g font-size="12" fill="#1f2328">
+      <text x="32" y="574">PR #16991, RTX 5090, tg128: qwen3moe 30B.A3B Q4_K_M 306.84 → 334.19 <tspan fill="#1a7f37" font-weight="600">(1.09×)</tspan>, gpt-oss 20B 1.06×, llama 8B Q8_0 1.05×; pp512 1.00.</text>
+      <text x="32" y="592">PR #22522, RTX PRO 6000, tg128: gpt-oss 20B 332.05 → 376.31 <tspan fill="#1a7f37" font-weight="600">(1.13×)</tspan>, llama 3B 1.08×, llama 70B 1.00×; „PDL + CG &gt; CG &gt; PDL”.</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="606" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="52" y="618">kernel na GPU</text>
+      <rect x="160" y="606" width="14" height="14" rx="3" fill="#ffffff" stroke="#0969da" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <text x="180" y="618">prolog przed barierą</text>
+      <rect x="320" y="606" width="14" height="14" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="340" y="618">bezczynne SM-y</text>
+    </g>
+  </g>
+</svg>

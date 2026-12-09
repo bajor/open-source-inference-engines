@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T34. API batch i komórki KV z seq_id: parallel decoding na wspólnym cache z maską KQ</title>
+  <desc id="desc">Wiersz komórek KV z pozycją i zbiorem seq_id: komórki wspólnego prefiksu należą do sekwencji 0 i 1, a pod nimi maska KQ dla trzech tokenów ubatcha ma −∞ dla komórek innej sekwencji i późniejszych pozycji. Dolne panele: seq_cp zmienia tylko metadane komórek, bez kopii K i V, oraz pomiary z PR #3228 i PR #32380.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jeden bufor KV dla wielu sekwencji: maska KQ zamiast kopii prefiksu</text>
+
+    <!-- Panel A: cells and mask -->
+    <rect x="24" y="64" width="912" height="284" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="88" font-size="15" font-weight="600">KV cache: każda komórka ma pozycję i zbiór seq_id (schematycznie)</text>
+    <g font-size="12">
+      <rect x="40" y="98" width="12" height="12" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="58" y="109">sekwencja 0</text>
+      <rect x="152" y="98" width="12" height="12" fill="#fff8c5" stroke="#9a6700" stroke-width="1.2"/>
+      <text x="170" y="109">sekwencja 1</text>
+      <rect x="264" y="98" width="6" height="12" fill="#ddf4ff"/>
+      <rect x="270" y="98" width="6" height="12" fill="#fff8c5"/>
+      <rect x="264" y="98" width="12" height="12" fill="none" stroke="#57606a" stroke-width="1.2"/>
+      <text x="282" y="109">wspólna {0,1}</text>
+      <rect x="390" y="98" width="12" height="12" fill="#ffffff" stroke="#d0d7de" stroke-width="1.2"/>
+      <text x="408" y="109">wolna</text>
+      <rect x="464" y="98" width="12" height="12" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+      <text x="482" y="109">maska −∞</text>
+    </g>
+
+    <!-- row labels -->
+    <g font-size="12">
+      <text x="40" y="136" fill="#57606a">komórka</text>
+      <text x="40" y="164">seq_id</text>
+      <text x="40" y="192" fill="#57606a">pos</text>
+    </g>
+    <!-- cell indices -->
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="296" y="136">0</text><text x="344" y="136">1</text><text x="392" y="136">2</text><text x="440" y="136">3</text><text x="488" y="136">4</text>
+      <text x="536" y="136">5</text><text x="584" y="136">6</text><text x="632" y="136">7</text><text x="680" y="136">8</text><text x="728" y="136">9</text>
+    </g>
+    <!-- cells -->
+    <g stroke-width="1.2">
+      <rect x="272" y="144" width="24" height="30" fill="#ddf4ff"/><rect x="296" y="144" width="24" height="30" fill="#fff8c5"/><rect x="272" y="144" width="48" height="30" fill="none" stroke="#57606a"/>
+      <rect x="320" y="144" width="24" height="30" fill="#ddf4ff"/><rect x="344" y="144" width="24" height="30" fill="#fff8c5"/><rect x="320" y="144" width="48" height="30" fill="none" stroke="#57606a"/>
+      <rect x="368" y="144" width="24" height="30" fill="#ddf4ff"/><rect x="392" y="144" width="24" height="30" fill="#fff8c5"/><rect x="368" y="144" width="48" height="30" fill="none" stroke="#57606a"/>
+      <rect x="416" y="144" width="48" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="464" y="144" width="48" height="30" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="512" y="144" width="48" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="560" y="144" width="48" height="30" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="608" y="144" width="48" height="30" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="656" y="144" width="48" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="704" y="144" width="48" height="30" fill="#ffffff" stroke="#d0d7de"/>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="296" y="164">0,1</text><text x="344" y="164">0,1</text><text x="392" y="164">0,1</text><text x="440" y="164">0</text><text x="488" y="164">1</text>
+      <text x="536" y="164">0</text><text x="584" y="164">1</text><text x="632" y="164">1</text>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="296" y="192">0</text><text x="344" y="192">1</text><text x="392" y="192">2</text><text x="440" y="192">3</text><text x="488" y="192">3</text>
+      <text x="536" y="192">4</text><text x="584" y="192">4</text><text x="632" y="192">5</text><text x="680" y="192" fill="#57606a">–</text><text x="728" y="192" fill="#57606a">–</text>
+    </g>
+    <path d="M274,200 v6 h140 v-6" fill="none" stroke="#57606a" stroke-width="1.5"/>
+    <text x="274" y="222" font-size="12" fill="#57606a">wspólny prefiks, zapisany raz</text>
+    <path d="M514,200 v6 h140 v-6" fill="none" stroke="#57606a" stroke-width="1.5"/>
+    <text x="514" y="222" font-size="12" fill="#57606a">zapisane przez ten ubatch</text>
+
+    <!-- ubatch table -->
+    <g font-size="12">
+      <text x="40" y="244" fill="#57606a">token</text>
+      <text x="112" y="244" fill="#57606a" text-anchor="middle">pos</text>
+      <text x="170" y="244" fill="#57606a" text-anchor="middle">seq_id</text>
+      <text x="228" y="244" fill="#57606a" text-anchor="middle">logits</text>
+      <text x="272" y="244" font-weight="600">maska KQ budowana na hoście</text>
+      <text x="40" y="271">t0</text><text x="112" y="271" text-anchor="middle">4</text><text x="228" y="271" text-anchor="middle">✓</text>
+      <text x="40" y="299">t1</text><text x="112" y="299" text-anchor="middle">4</text><text x="228" y="299" text-anchor="middle">–</text>
+      <text x="40" y="327">t2</text><text x="112" y="327" text-anchor="middle">5</text><text x="228" y="327" text-anchor="middle">✓</text>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="156" y="257" width="28" height="18" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="156" y="285" width="28" height="18" rx="3" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="156" y="313" width="28" height="18" rx="3" fill="#fff8c5" stroke="#9a6700"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="170" y="270">0</text><text x="170" y="298">1</text><text x="170" y="326">1</text>
+    </g>
+
+    <!-- mask grid: rows t0, t1, t2; columns = cells 0..9 -->
+    <g stroke-width="1.2" stroke="#d0d7de" fill="#ffffff">
+      <rect x="272" y="252" width="48" height="28"/><rect x="320" y="252" width="48" height="28"/><rect x="368" y="252" width="48" height="28"/><rect x="416" y="252" width="48" height="28"/>
+      <rect x="512" y="252" width="48" height="28"/>
+      <rect x="272" y="280" width="48" height="28"/><rect x="320" y="280" width="48" height="28"/><rect x="368" y="280" width="48" height="28"/>
+      <rect x="464" y="280" width="48" height="28"/><rect x="560" y="280" width="48" height="28"/>
+      <rect x="272" y="308" width="48" height="28"/><rect x="320" y="308" width="48" height="28"/><rect x="368" y="308" width="48" height="28"/>
+      <rect x="464" y="308" width="48" height="28"/><rect x="560" y="308" width="48" height="28"/><rect x="608" y="308" width="48" height="28"/>
+    </g>
+    <g stroke-width="1.2" stroke="#cf222e" fill="#ffebe9">
+      <rect x="464" y="252" width="48" height="28"/><rect x="560" y="252" width="48" height="28"/><rect x="608" y="252" width="48" height="28"/><rect x="656" y="252" width="48" height="28"/><rect x="704" y="252" width="48" height="28"/>
+      <rect x="416" y="280" width="48" height="28"/><rect x="512" y="280" width="48" height="28"/><rect x="608" y="280" width="48" height="28"/><rect x="656" y="280" width="48" height="28"/><rect x="704" y="280" width="48" height="28"/>
+      <rect x="416" y="308" width="48" height="28"/><rect x="512" y="308" width="48" height="28"/><rect x="656" y="308" width="48" height="28"/><rect x="704" y="308" width="48" height="28"/>
+    </g>
+    <rect x="465" y="253" width="46" height="26" fill="none" stroke="#1f2328" stroke-width="2.5"/>
+    <rect x="609" y="281" width="46" height="26" fill="none" stroke="#1f2328" stroke-width="2.5"/>
+    <g font-size="13" text-anchor="middle" fill="#57606a">
+      <text x="296" y="271">0</text><text x="344" y="271">0</text><text x="392" y="271">0</text><text x="440" y="271">0</text><text x="536" y="271">0</text>
+      <text x="296" y="299">0</text><text x="344" y="299">0</text><text x="392" y="299">0</text><text x="488" y="299">0</text><text x="584" y="299">0</text>
+      <text x="296" y="327">0</text><text x="344" y="327">0</text><text x="392" y="327">0</text><text x="488" y="327">0</text><text x="584" y="327">0</text><text x="632" y="327">0</text>
+    </g>
+    <g font-size="13" text-anchor="middle" fill="#cf222e">
+      <text x="488" y="271">−∞</text><text x="584" y="271">−∞</text><text x="632" y="271">−∞</text><text x="680" y="271">−∞</text><text x="728" y="271">−∞</text>
+      <text x="440" y="299">−∞</text><text x="536" y="299">−∞</text><text x="632" y="299">−∞</text><text x="680" y="299">−∞</text><text x="728" y="299">−∞</text>
+      <text x="440" y="327">−∞</text><text x="536" y="327">−∞</text><text x="680" y="327">−∞</text><text x="728" y="327">−∞</text>
+    </g>
+    <g font-size="12">
+      <text x="772" y="262">−∞, gdy komórka:</text>
+      <text x="772" y="280">• nie ma seq_id tokenu</text>
+      <text x="772" y="296" fill="#57606a">(np. t0 × komórka 4)</text>
+      <text x="772" y="316">• ma późniejszą pozycję</text>
+      <text x="772" y="332" fill="#57606a">(np. t1 × komórka 7)</text>
+    </g>
+
+    <!-- Panel B left: seq_cp -->
+    <rect x="24" y="364" width="448" height="220" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="388" font-size="15" font-weight="600">seq_cp(0 → 1) przy kv_unified: tylko metadane</text>
+    <g font-size="12" fill="#57606a">
+      <text x="96" y="410">przed</text>
+      <text x="312" y="410">po</text>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="96" y="418" width="48" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="144" y="418" width="48" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="192" y="418" width="48" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="312" y="418" width="24" height="30" fill="#ddf4ff"/><rect x="336" y="418" width="24" height="30" fill="#fff8c5"/><rect x="312" y="418" width="48" height="30" fill="none" stroke="#57606a"/>
+      <rect x="360" y="418" width="24" height="30" fill="#ddf4ff"/><rect x="384" y="418" width="24" height="30" fill="#fff8c5"/><rect x="360" y="418" width="48" height="30" fill="none" stroke="#57606a"/>
+      <rect x="408" y="418" width="24" height="30" fill="#ddf4ff"/><rect x="432" y="418" width="24" height="30" fill="#fff8c5"/><rect x="408" y="418" width="48" height="30" fill="none" stroke="#57606a"/>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="120" y="438">0</text><text x="168" y="438">0</text><text x="216" y="438">0</text>
+      <text x="336" y="438">0,1</text><text x="384" y="438">0,1</text><text x="432" y="438">0,1</text>
+    </g>
+    <line x1="252" y1="433" x2="300" y2="433" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="276" y="424" font-size="12" text-anchor="middle" fill="#57606a">seq_cp</text>
+    <g font-size="12">
+      <text x="40" y="476">każda komórka sekwencji 0: seq_add(i, 1)</text>
+      <text x="40" y="494">= bit w bitsecie + para w seq_pos[1] + bit w seq_bits[1]</text>
+      <text x="40" y="518" fill="#1a7f37" font-weight="600">żaden tensor K ani V nie jest kopiowany</text>
+      <text x="40" y="542" fill="#57606a">koszt: O(n_cells + P log P) pracy hosta dla prefiksu P</text>
+      <text x="40" y="562" fill="#57606a">komórka w b12110: pos, shift, bitset na 256 sekwencji</text>
+    </g>
+
+    <!-- Panel B right: effect -->
+    <rect x="488" y="364" width="448" height="220" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="504" y="388" font-size="15" font-weight="600">Efekt</text>
+    <g font-size="12">
+      <text x="504" y="414">PR #3228: 8 sekwencji z jednego promptu, llama-7b-v2 F16</text>
+      <text x="504" y="432">„decoded 216 tokens in 1.52 s, speed: 141.83 t/s”</text>
+      <text x="504" y="464">PR #32380 (po b12110): seq_rm po indeksie pozycji</text>
+      <text x="504" y="482" fill="#57606a">Ryzen 7 5800X, cofnięcie 4 pozycji, mediana z 2000 przebiegów</text>
+      <text x="504" y="506">32 768 komórek: <tspan fill="#cf222e">22,77 µs</tspan> → <tspan fill="#1a7f37" font-weight="600">0,70 µs</tspan></text>
+      <text x="504" y="526">262 144 komórek: <tspan fill="#cf222e">233,08 µs</tspan> → <tspan fill="#1a7f37" font-weight="600">0,60 µs</tspan></text>
+      <text x="504" y="542" fill="#57606a">(master → PR)</text>
+      <text x="504" y="566" fill="#cf222e">Koszt: maska KQ to O(n_tokens × n_kv) pracy hosta na ubatch</text>
+    </g>
+  </g>
+</svg>

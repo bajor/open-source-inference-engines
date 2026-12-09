@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T55. Residency sets i heartbeat: wagi utrzymywane w pamięci GPU między żądaniami</title>
+  <desc id="desc">Dwie osie czasu z lane'ami CPU, GPU i stanem pamięci. Bez działających residency sets macOS po ok. 1 s bezczynności odpina pamięć GPU, a następne żądanie płaci za ponowne przypięcie; w b12110 wątek w tle co 5 ms woła requestResidency, dopóki od ostatniego grafu nie minie 180 s, a dopiero żądanie po dłuższej przerwie znów płaci.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Heartbeat trzyma wagi przypięte w pamięci GPU między żądaniami</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Żądania z przerwami (np. elementy przy przewijaniu strony); oś czasu schematycznie, nie w skali.</text>
+
+    <!-- Panel 1: without working residency -->
+    <rect x="24" y="80" width="912" height="146" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="102" font-size="15" font-weight="600" fill="#cf222e">Bez działających residency sets: po ok. 1 s bezczynności macOS odpina pamięć GPU</text>
+    <g font-size="13" font-weight="600" fill="#1f2328"><text x="40" y="131">GPU</text><text x="40" y="163">pamięć</text></g>
+    <rect x="130" y="116" width="100" height="22" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="180" y="131" font-size="12" fill="#1f2328" text-anchor="middle">żądanie 1</text>
+    <rect x="560" y="116" width="220" height="22" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+    <text x="670" y="131" font-size="12" fill="#cf222e" text-anchor="middle">ponowne przypięcie pamięci</text>
+    <rect x="780" y="116" width="90" height="22" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="825" y="131" font-size="12" fill="#1f2328" text-anchor="middle">żądanie 2</text>
+    <rect x="130" y="148" width="260" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+    <text x="260" y="163" font-size="12" fill="#1f2328" text-anchor="middle">przypięta (wired)</text>
+    <rect x="390" y="148" width="170" height="22" rx="3" fill="#ffffff" stroke="#cf222e" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="475" y="163" font-size="12" fill="#cf222e" text-anchor="middle">odpięta (unwire)</text>
+    <rect x="560" y="148" width="220" height="22" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.2"/>
+    <text x="670" y="163" font-size="12" fill="#9a6700" text-anchor="middle">przypinanie</text>
+    <rect x="780" y="148" width="140" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+    <text x="850" y="163" font-size="12" fill="#1f2328" text-anchor="middle">przypięta</text>
+    <path d="M230,176V182H390V176" fill="none" stroke="#57606a" stroke-width="1.2"/>
+    <text x="310" y="196" font-size="12" fill="#57606a" text-anchor="middle">ok. 1 s bez obliczeń</text>
+    <text x="40" y="216" font-size="12" fill="#1f2328">PR #17766 (M2 Ultra, llama-3.1-70b F16, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">llama-idle</tspan> przed poprawką): pauza 800 ms → decode 192.01 ms, pauza 1400 ms → <tspan fill="#cf222e" font-weight="600">1115.37 ms</tspan></text>
+
+    <!-- Panel 2: b12110 residency sets + heartbeat -->
+    <rect x="24" y="236" width="912" height="194" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="258" font-size="15" font-weight="600" fill="#1a7f37">b12110: residency set dla każdego bufora, heartbeat co 5 ms, keep-alive 180 s</text>
+    <g font-size="13" font-weight="600" fill="#1f2328"><text x="40" y="293">CPU</text><text x="40" y="325">GPU</text><text x="40" y="357">pamięć</text></g>
+    <text x="134" y="283" font-size="12" fill="#57606a">wątek w tle: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">requestResidency</tspan> na wszystkich zbiorach co 5 ms</text>
+    <path d="M130,288V300M138,288V300M146,288V300M154,288V300M162,288V300M170,288V300M178,288V300M186,288V300M194,288V300M202,288V300M210,288V300M218,288V300M226,288V300M234,288V300M242,288V300M250,288V300M258,288V300M266,288V300M274,288V300M282,288V300M290,288V300M298,288V300M306,288V300M314,288V300M322,288V300M330,288V300M338,288V300M346,288V300M354,288V300M362,288V300M370,288V300M378,288V300M386,288V300M394,288V300M402,288V300M410,288V300M418,288V300M426,288V300M434,288V300M442,288V300M450,288V300M458,288V300M466,288V300M474,288V300M482,288V300M490,288V300M498,288V300M506,288V300M514,288V300M522,288V300M530,288V300M538,288V300M546,288V300M554,288V300M562,288V300M570,288V300M578,288V300M586,288V300M594,288V300M602,288V300M610,288V300M618,288V300M626,288V300M634,288V300M642,288V300M650,288V300M658,288V300M666,288V300M674,288V300M682,288V300M690,288V300" stroke="#57606a" stroke-width="1.2"/>
+    <text x="700" y="298" font-size="12" fill="#cf222e">heartbeat staje</text>
+    <rect x="130" y="310" width="80" height="22" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="170" y="325" font-size="12" fill="#1f2328" text-anchor="middle">żądanie 1</text>
+    <rect x="380" y="310" width="80" height="22" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="420" y="325" font-size="12" fill="#1f2328" text-anchor="middle">żądanie 2</text>
+    <rect x="760" y="310" width="80" height="22" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+    <text x="800" y="325" font-size="12" fill="#cf222e" text-anchor="middle">przypięcie</text>
+    <rect x="840" y="310" width="80" height="22" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="880" y="325" font-size="12" fill="#1f2328" text-anchor="middle">żądanie 3</text>
+    <rect x="130" y="342" width="560" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+    <text x="300" y="357" font-size="12" fill="#1f2328" text-anchor="middle">przypięta przez całą przerwę między żądaniami 1 i 2</text>
+    <rect x="690" y="342" width="70" height="22" rx="3" fill="#ffffff" stroke="#cf222e" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="725" y="357" font-size="12" fill="#cf222e" text-anchor="middle">odpięta</text>
+    <rect x="760" y="342" width="80" height="22" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.2"/>
+    <rect x="840" y="342" width="80" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+    <text x="800" y="357" font-size="12" fill="#9a6700" text-anchor="middle">przypinanie</text>
+    <!-- broken axis: 180 s not to scale -->
+    <rect x="536" y="286" width="16" height="82" fill="#ffffff"/>
+    <g stroke="#57606a" stroke-width="1.2"><path d="M532,286L540,368M548,286L556,368"/></g>
+    <path d="M460,372V378H690V372" fill="none" stroke="#57606a" stroke-width="1.2"/>
+    <text x="575" y="393" font-size="12" fill="#1f2328" text-anchor="middle">keep-alive: 180 s od ostatniego grafu</text>
+    <text x="40" y="414" font-size="12" fill="#57606a">Każdy graf odnawia licznik (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_metal_device_rsets_keep_alive</tspan>); żądanie po ponad 180 s znowu płaci za przypięcie.</text>
+
+    <!-- Cards -->
+    <rect x="24" y="440" width="452" height="126" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="462" font-size="13" font-weight="600" fill="#1f2328">Historia zmian</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="482">#11427: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">MTLResidencySet</tspan> dla każdego bufora (macOS 15+);</text>
+      <text x="40" y="499">M2 Ultra, 7B Q8_0: żądania „~250ms faster”, llama-bench 1.00</text>
+      <text x="40" y="516">#11648: także iOS i tvOS 18+ oraz visionOS 2+</text>
+      <text x="40" y="533">#17766 (macOS Tahoe): heartbeat co 500 ms, keep-alive 180 s</text>
+      <text x="40" y="550">#24074: heartbeat co 5 ms zamiast 500 ms</text>
+    </g>
+    <rect x="488" y="440" width="448" height="126" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="504" y="462" font-size="13" font-weight="600" fill="#9a6700">Koszty i wyłączniki</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="504" y="482">pamięć przypięta do 180 s po ostatnim grafie: system</text>
+      <text x="504" y="499">nie zwolni stron zmapowanych wag pod presją pamięci</text>
+      <text x="504" y="516">wątek budzi się co 5 ms, dopóki licznik nie spadnie do 0</text>
+      <text x="504" y="533"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_METAL_NO_RESIDENCY</tspan>: kara za bezczynność wraca</text>
+      <text x="504" y="550"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_METAL_RESIDENCY_KEEP_ALIVE_S</tspan> (domyślnie 180)</text>
+    </g>
+
+    <!-- Legend -->
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="576" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="52" y="588">graf na GPU</text>
+      <rect x="146" y="576" width="14" height="14" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/><text x="166" y="588">koszt: przypięcie od nowa</text>
+      <rect x="338" y="576" width="14" height="14" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/><text x="358" y="588">unified memory przypięta dla GPU</text>
+      <rect x="574" y="576" width="14" height="14" rx="3" fill="#ffffff" stroke="#cf222e" stroke-width="1.2" stroke-dasharray="4 3"/><text x="594" y="588">odpięta</text>
+      <rect x="660" y="576" width="14" height="14" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.2"/><text x="680" y="588">przypinanie</text>
+      <path d="M776,577V589M781,577V589M786,577V589" stroke="#57606a" stroke-width="1.2"/><text x="796" y="588">heartbeat</text>
+    </g>
+  </g>
+</svg>

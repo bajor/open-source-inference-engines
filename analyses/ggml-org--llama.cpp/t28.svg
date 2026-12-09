@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 552" width="960" height="552" role="img" aria-labelledby="title desc">
+  <title id="title">T28. Fuzje operacji w backendzie CUDA: RMSNorm z mnożeniem, router MoE, gate/up z GLU i shared experts</title>
+  <desc id="desc">Pięć wierszy, po jednym na fuzję: po lewej osobne kernele, między którymi pośredni tensor idzie przez VRAM, po prawej jeden kernel po fuzji i zmierzony efekt z PR. Pod tabelą mechanizm dopasowania wzorców ggml_cuda_try_fuse i historia redukcji ekspertów.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+  </defs>
+  <rect width="960" height="552" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Kilka węzłów w jednym kernelu: mniej uruchomień i zapisów do VRAM</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Każdy wiersz to jedna fuzja; szerokości schematycznie, efekty dosłownie z PR.</text>
+
+    <rect x="24" y="78" width="912" height="370" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="13" font-weight="600" fill="#57606a">
+      <text x="40" y="98">Fuzja i PR</text>
+      <text x="214" y="98">Przed: osobne kernele</text>
+      <text x="620" y="98">Po fuzji: jeden kernel</text>
+      <text x="824" y="98">Efekt</text>
+    </g>
+    <path d="M24,106H936M24,174H936M24,242H936M24,310H936M24,378H936" stroke="#d0d7de" stroke-width="1"/>
+    <g font-size="13" font-weight="600" fill="#1f2328">
+      <text x="40" y="132">RMSNorm + MUL</text>
+      <text x="40" y="200">router MoE</text>
+      <text x="40" y="268">gate/up + GLU</text>
+      <text x="40" y="336">shared expert</text>
+      <text x="40" y="404">gate/up + GLU w MMQ</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="40" y="150">PR #14800</text>
+      <text x="40" y="218">PR #16130</text>
+      <text x="40" y="286">PR #16715, decode</text>
+      <text x="40" y="354">PR #29184, decode</text>
+      <text x="40" y="422">PR #29948, prefill</text>
+    </g>
+
+    <!-- before: kernels -->
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="214" y="124" width="80" height="28" rx="4"/><rect x="342" y="124" width="56" height="28" rx="4"/>
+      <rect x="214" y="192" width="70" height="28" rx="4"/><rect x="332" y="192" width="60" height="28" rx="4"/><rect x="440" y="192" width="76" height="28" rx="4"/>
+      <rect x="214" y="250" width="110" height="24" rx="4"/><rect x="214" y="278" width="110" height="24" rx="4"/><rect x="382" y="264" width="56" height="24" rx="4"/>
+      <rect x="214" y="318" width="250" height="24" rx="4"/><rect x="214" y="346" width="250" height="24" rx="4"/>
+      <rect x="214" y="386" width="110" height="24" rx="4"/><rect x="214" y="414" width="110" height="24" rx="4"/><rect x="382" y="400" width="56" height="24" rx="4"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="254" y="142" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">RMS_NORM</text><text x="370" y="142" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">MUL</text>
+      <text x="249" y="210">softmax</text><text x="362" y="210">top-k</text><text x="478" y="210" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">get_rows</text>
+      <text x="269" y="266">mat-vec gate</text><text x="269" y="294">mat-vec up</text><text x="410" y="280">GLU</text>
+      <text x="339" y="334">eksperci routowani: gate, up, GLU</text><text x="339" y="362">shared expert: gate, up, GLU</text>
+      <text x="269" y="402">MMQ gate</text><text x="269" y="430">MMQ up</text><text x="410" y="416">GLU</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="528" y="204">5 lub 9</text><text x="528" y="220">węzłów</text>
+      <text x="476" y="348">6 węzłów</text>
+    </g>
+    <!-- before: VRAM round trips -->
+    <g stroke="#cf222e" stroke-width="1.5" fill="none">
+      <line x1="294" y1="140" x2="342" y2="140" marker-end="url(#arrow-red)"/>
+      <line x1="284" y1="208" x2="332" y2="208" marker-end="url(#arrow-red)"/>
+      <line x1="392" y1="208" x2="440" y2="208" marker-end="url(#arrow-red)"/>
+      <line x1="324" y1="262" x2="382" y2="272" marker-end="url(#arrow-red)"/>
+      <line x1="324" y1="290" x2="382" y2="280" marker-end="url(#arrow-red)"/>
+      <line x1="324" y1="398" x2="382" y2="408" marker-end="url(#arrow-red)"/>
+      <line x1="324" y1="426" x2="382" y2="416" marker-end="url(#arrow-red)"/>
+    </g>
+    <g font-size="12" fill="#cf222e" text-anchor="middle">
+      <text x="318" y="133">VRAM</text>
+      <text x="308" y="201">VRAM</text><text x="416" y="201">VRAM</text>
+      <text x="353" y="255">VRAM</text>
+      <text x="353" y="391">VRAM</text>
+    </g>
+
+    <!-- arrows to fused -->
+    <g stroke="#57606a" stroke-width="1.5" fill="none">
+      <line x1="586" y1="140" x2="616" y2="140" marker-end="url(#arrow)"/>
+      <line x1="586" y1="208" x2="616" y2="208" marker-end="url(#arrow)"/>
+      <line x1="586" y1="276" x2="616" y2="276" marker-end="url(#arrow)"/>
+      <line x1="586" y1="344" x2="616" y2="344" marker-end="url(#arrow)"/>
+      <line x1="586" y1="412" x2="616" y2="412" marker-end="url(#arrow)"/>
+    </g>
+
+    <!-- after: fused kernels -->
+    <g fill="#ddf4ff" stroke="#1a7f37" stroke-width="1.8">
+      <rect x="620" y="118" width="192" height="44" rx="6"/>
+      <rect x="620" y="186" width="192" height="44" rx="6"/>
+      <rect x="620" y="254" width="192" height="44" rx="6"/>
+      <rect x="620" y="322" width="192" height="44" rx="6"/>
+      <rect x="620" y="384" width="192" height="56" rx="6"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="716" y="136" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">rms_norm_f32</text>
+      <text x="716" y="152">z <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">do_multiply</tspan></text>
+      <text x="716" y="204" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">topk-moe.cu</text>
+      <text x="716" y="220">softmax, top-k, get_rows</text>
+      <text x="716" y="272">MMVQ albo MMVF z GLU</text>
+      <text x="716" y="288">aktywacja czytana raz</text>
+      <text x="716" y="340">jedno uruchomienie MMVQ</text>
+      <text x="716" y="356">dla obu grup ekspertów</text>
+      <text x="716" y="400">MMQ: wiersze up i gate</text>
+      <text x="716" y="415">przeplecione po 8, jeden</text>
+      <text x="716" y="430">akumulator, GLU przy zapisie</text>
+    </g>
+
+    <!-- effects -->
+    <g font-size="12" fill="#1f2328">
+      <text x="824" y="128"><tspan fill="#1a7f37" font-weight="600">pp512 1.12×</tspan></text>
+      <text x="824" y="144">tg128 1.02×</text>
+      <text x="824" y="160" fill="#57606a">RTX 3090</text>
+      <text x="824" y="196"><tspan fill="#1a7f37" font-weight="600">tg128 1.07×</tspan></text>
+      <text x="824" y="212" fill="#57606a">qwen3moe</text>
+      <text x="824" y="228" fill="#57606a">30B.A3B Q4_K_M</text>
+      <text x="824" y="264"><tspan fill="#1a7f37" font-weight="600">tg32 1.08×</tspan></text>
+      <text x="824" y="280" fill="#57606a">6× RTX 4090</text>
+      <text x="824" y="296" fill="#57606a">qwen3 0.6B F16</text>
+      <text x="824" y="332">mb 1: <tspan fill="#1a7f37" font-weight="600">+2.26%</tspan></text>
+      <text x="824" y="348">mb 5: <tspan fill="#1a7f37" font-weight="600">+5.06%</tspan></text>
+      <text x="824" y="364" fill="#57606a">RTX Pro 6000</text>
+      <text x="824" y="400">GB10: <tspan fill="#1a7f37" font-weight="600">+10.7%</tspan></text>
+      <text x="824" y="416">RTX 5090:</text>
+      <text x="824" y="432">+1.9% do +4.7%</text>
+    </g>
+
+    <!-- mechanism and history -->
+    <g font-size="12" fill="#57606a">
+      <text x="32" y="472"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_cuda_try_fuse</tspan> (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">fusion.cu</tspan>) dopasowuje wzorce kolejnych węzłów, sprawdza zakresy pamięci i zwraca liczbę zużytych węzłów.</text>
+      <text x="32" y="490">Dopasowanie nie zależy od batcha, więc topologia grafu jest ta sama dla każdego ubatcha (CUDA graphs). Wyłącznik: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_CUDA_DISABLE_FUSION</tspan>.</text>
+      <text x="32" y="508" fill="#9a6700">Redukcja ekspertów: PR #16857 dodana, #17100 wycofana („weird perplexity behavior”), #25952 wróciła w innej postaci.</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="524" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="52" y="536">osobny kernel</text>
+      <rect x="156" y="524" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#1a7f37" stroke-width="1.8"/>
+      <text x="176" y="536">kernel po fuzji</text>
+      <line x1="290" y1="531" x2="322" y2="531" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+      <text x="330" y="536">pośredni tensor zapisany do VRAM i odczytany przez następny kernel</text>
+    </g>
+  </g>
+</svg>

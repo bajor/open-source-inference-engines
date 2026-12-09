@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T27. CUDA graphs: graf tokenu nagrany raz i odtwarzany, potem dzielony na kawałki</title>
+  <desc id="desc">Trzy osie czasu jednego tokenu decode z lane'ami CPU i GPU: bez CUDA graphs każdy kernel jest uruchamiany osobno i GPU ma luki, z CUDA graphs CPU porównuje węzły, łata jeden parametr i wywołuje cudaGraphLaunch, a kernele idą jeden po drugim. Po podziale na kawałki po 512 węzłów GPU zaczyna pierwszy kawałek, zanim CPU wyśle kolejne.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Token nagrany raz jako CUDA graph, potem tylko łatka i odtworzenie</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Decode jednego tokenu, 10 kerneli zamiast setek; lane'y CPU i GPU na wspólnej osi czasu, długości schematycznie.</text>
+
+    <!-- Panel 1: no graphs -->
+    <rect x="24" y="78" width="912" height="128" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="100" font-size="15" font-weight="600" fill="#cf222e">Bez CUDA graphs: każdy kernel uruchamiany osobno</text>
+    <g font-size="13" font-weight="600" fill="#1f2328"><text x="40" y="129">CPU</text><text x="40" y="165">GPU</text></g>
+    <path d="M92,142H900" stroke="#d0d7de" stroke-width="1"/>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="92" y="112" width="20" height="24" rx="3"/><rect x="114" y="112" width="20" height="24" rx="3"/><rect x="136" y="112" width="20" height="24" rx="3"/><rect x="158" y="112" width="20" height="24" rx="3"/><rect x="180" y="112" width="20" height="24" rx="3"/>
+      <rect x="202" y="112" width="20" height="24" rx="3"/><rect x="224" y="112" width="20" height="24" rx="3"/><rect x="246" y="112" width="20" height="24" rx="3"/><rect x="268" y="112" width="20" height="24" rx="3"/><rect x="290" y="112" width="20" height="24" rx="3"/>
+    </g>
+    <text x="322" y="129" font-size="12" fill="#57606a">osobne uruchomienie każdego kernela; CPU jest przed GPU</text>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="114" y="148" width="40" height="24" rx="3"/><rect x="178" y="148" width="40" height="24" rx="3"/><rect x="242" y="148" width="40" height="24" rx="3"/><rect x="306" y="148" width="40" height="24" rx="3"/><rect x="370" y="148" width="40" height="24" rx="3"/>
+      <rect x="434" y="148" width="40" height="24" rx="3"/><rect x="498" y="148" width="40" height="24" rx="3"/><rect x="562" y="148" width="40" height="24" rx="3"/><rect x="626" y="148" width="40" height="24" rx="3"/><rect x="690" y="148" width="40" height="24" rx="3"/>
+    </g>
+    <g fill="#ffebe9" stroke="#cf222e" stroke-width="1" stroke-dasharray="3 2">
+      <rect x="154" y="152" width="24" height="16"/><rect x="218" y="152" width="24" height="16"/><rect x="282" y="152" width="24" height="16"/><rect x="346" y="152" width="24" height="16"/><rect x="410" y="152" width="24" height="16"/>
+      <rect x="474" y="152" width="24" height="16"/><rect x="538" y="152" width="24" height="16"/><rect x="602" y="152" width="24" height="16"/><rect x="666" y="152" width="24" height="16"/>
+    </g>
+    <text x="742" y="165" font-size="12" fill="#cf222e">luki między kernelami</text>
+    <text x="40" y="194" font-size="12" fill="#57606a">Zgłoszenie NVIDIA #6763: luki „are actually mostly due to GPU-side launch overheads rather than CPU API calls”.</text>
+
+    <!-- Panel 2: graphs -->
+    <rect x="24" y="216" width="912" height="146" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="238" font-size="15" font-weight="600" fill="#1a7f37">Z CUDA graphs (PR #6766): kolejny token to porównanie, łatka i jedno odtworzenie</text>
+    <g font-size="13" font-weight="600" fill="#1f2328"><text x="40" y="267">CPU</text><text x="40" y="303">GPU</text></g>
+    <path d="M92,280H900" stroke="#d0d7de" stroke-width="1"/>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="92" y="250" width="30" height="24" rx="3"/><rect x="124" y="250" width="22" height="24" rx="3"/><rect x="148" y="250" width="22" height="24" rx="3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle"><text x="107" y="267">1</text><text x="135" y="267">2</text><text x="159" y="267">3</text></g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="172" y="286" width="40" height="24" rx="3"/><rect x="212" y="286" width="40" height="24" rx="3"/><rect x="252" y="286" width="40" height="24" rx="3"/><rect x="292" y="286" width="40" height="24" rx="3"/><rect x="332" y="286" width="40" height="24" rx="3"/>
+      <rect x="372" y="286" width="40" height="24" rx="3"/><rect x="412" y="286" width="40" height="24" rx="3"/><rect x="452" y="286" width="40" height="24" rx="3"/><rect x="492" y="286" width="40" height="24" rx="3"/><rect x="532" y="286" width="40" height="24" rx="3"/>
+    </g>
+    <path d="M730,284V312" stroke="#cf222e" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="573" y1="298" x2="729" y2="298" stroke="#1a7f37" stroke-width="1.5" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+    <text x="651" y="292" font-size="12" fill="#1a7f37" text-anchor="middle">krócej o luki</text>
+    <text x="738" y="303" font-size="12" fill="#cf222e">koniec bez graphs</text>
+    <g font-size="12" fill="#57606a">
+      <text x="40" y="332"><tspan fill="#1f2328" font-weight="600">1</tspan> porównanie węzłów z poprzednim tokenem (op, wskaźniki, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ne</tspan>, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">nb</tspan>), <tspan fill="#1f2328" font-weight="600">2</tspan> łatka <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">kernelParams[1]</tspan>, czyli nowy cel kopii do KV,</text>
+      <text x="40" y="350"><tspan fill="#1f2328" font-weight="600">3</tspan> <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cudaGraphLaunch</tspan>. Token 1 raz nagrywa graf (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cudaStreamBeginCapture</tspan>, tryb relaxed) i tworzy instancję.</text>
+    </g>
+
+    <!-- Panel 3: chunks -->
+    <rect x="24" y="372" width="912" height="146" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="394" font-size="15" font-weight="600" fill="#1a7f37">Graf w kawałkach po 512 węzłów (PR #30804): GPU startuje po pierwszym kawałku</text>
+    <g font-size="13" font-weight="600" fill="#1f2328"><text x="40" y="423">CPU</text><text x="40" y="459">GPU</text></g>
+    <path d="M92,436H900" stroke="#d0d7de" stroke-width="1"/>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="92" y="406" width="24" height="24" rx="3"/><rect x="118" y="406" width="24" height="24" rx="3"/><rect x="144" y="406" width="24" height="24" rx="3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle"><text x="104" y="423">k1</text><text x="130" y="423">k2</text><text x="156" y="423">k3</text></g>
+    <text x="180" y="423" font-size="12" fill="#57606a">wysłanie kawałka k1, k2, k3: każdy osobno, od razu po przygotowaniu</text>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="118" y="442" width="40" height="24" rx="3"/><rect x="158" y="442" width="40" height="24" rx="3"/><rect x="198" y="442" width="40" height="24" rx="3"/><rect x="238" y="442" width="40" height="24" rx="3"/>
+      <rect x="278" y="442" width="40" height="24" rx="3"/><rect x="318" y="442" width="40" height="24" rx="3"/><rect x="358" y="442" width="40" height="24" rx="3"/>
+      <rect x="398" y="442" width="40" height="24" rx="3"/><rect x="438" y="442" width="40" height="24" rx="3"/><rect x="478" y="442" width="40" height="24" rx="3"/>
+    </g>
+    <path d="M118,470V476H278V470M282,470V476H398V470M402,470V476H518V470" fill="none" stroke="#57606a" stroke-width="1"/>
+    <g font-size="12" fill="#57606a" text-anchor="middle"><text x="198" y="490">kawałek k1</text><text x="340" y="490">kawałek k2</text><text x="460" y="490">kawałek k3</text></g>
+    <path d="M572,440V468" stroke="#57606a" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="519" y1="454" x2="571" y2="454" stroke="#1a7f37" stroke-width="1.5" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+    <text x="580" y="459" font-size="12" fill="#57606a">koniec w panelu wyżej; PR #30804: „1-2% TG speed-up”</text>
+    <text x="40" y="508" font-size="12" fill="#57606a">Cięcie nigdy nie rozdziela fuzji ani otwartego regionu współbieżnych streamów.</text>
+
+    <!-- Numbers and HEAD -->
+    <g font-size="13" fill="#1f2328">
+      <text x="32" y="544">Zgłoszenie #6763, H100-PCIe, llama-2-7b Q4_K_M: <tspan fill="#1a7f37" font-weight="600">143.35 → 163.83 t/s (14%)</tspan>; sam graf wykonuje się ok. 40% szybciej,</text>
+      <text x="32" y="562">ale część zysku zjada tworzenie i uruchamianie grafu.</text>
+      <text x="32" y="586" fill="#57606a">HEAD: grafy cache'owane per kontekst (klucz: wskaźnik pierwszego węzła), usuwane po 10 s bez użycia; limitu batcha nie ma,</text>
+      <text x="32" y="604" fill="#57606a">wyłączają je tylko GPU starsze niż Volta, zmienna środowiskowa albo MoE z synchronizacją z hostem.</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="616" width="14" height="14" rx="3" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="52" y="628">praca CPU</text>
+      <rect x="134" y="616" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="154" y="628">kernel na GPU</text>
+      <rect x="260" y="616" width="14" height="14" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <text x="280" y="628">luka: GPU czeka na start kernela</text>
+    </g>
+  </g>
+</svg>

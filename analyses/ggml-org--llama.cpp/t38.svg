@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T38. Cache okna przesuwnego: SWA i iSWA</title>
+  <desc id="desc">Górny panel: llama_kv_cache_iswa ma pełny cache dla warstw bez okna i mały cache dla warstw SWA, który trzyma tylko ostatnie n_swa pozycji i miejsce na ubatch, a komórki zamaskowane oknem nadpisuje. Dolne panele: komórki wspólne po seq_cp zablokowane przed PR #32309 oraz przyspieszenie tg32@d8192 z PR #13833.</desc>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Warstwy SWA trzymają tylko okno: n_swa·n_seq_max + n_ubatch komórek</text>
+
+    <!-- Panel A: two caches -->
+    <rect x="24" y="64" width="912" height="248" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="88" font-size="15" font-weight="600">llama_kv_cache_iswa: osobne cache dla warstw pełnych i SWA (schematycznie)</text>
+    <g font-size="12">
+      <rect x="40" y="97" width="12" height="12" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="58" y="108">sekwencja 0</text>
+      <rect x="150" y="97" width="12" height="12" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+      <text x="168" y="108">zamaskowana oknem (−∞)</text>
+      <text x="350" y="108" fill="#57606a">n_swa = 8, n_ubatch = 4, liczba = pos</text>
+    </g>
+    <g font-size="12">
+      <text x="40" y="136" font-weight="600">kv_base</text>
+      <text x="40" y="151" fill="#57606a">warstwy pełne: n_ctx</text>
+      <text x="40" y="196" font-weight="600">kv_swa</text>
+      <text x="40" y="211" fill="#57606a">warstwy SWA</text>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="200" y="124" width="28" height="28"/><rect x="228" y="124" width="28" height="28"/><rect x="256" y="124" width="28" height="28"/><rect x="284" y="124" width="28" height="28"/>
+      <rect x="312" y="124" width="28" height="28"/><rect x="340" y="124" width="28" height="28"/><rect x="368" y="124" width="28" height="28"/><rect x="396" y="124" width="28" height="28"/>
+      <rect x="424" y="124" width="28" height="28"/><rect x="452" y="124" width="28" height="28"/><rect x="480" y="124" width="28" height="28"/><rect x="508" y="124" width="28" height="28"/>
+      <rect x="536" y="124" width="28" height="28"/><rect x="564" y="124" width="28" height="28"/><rect x="592" y="124" width="28" height="28"/><rect x="620" y="124" width="28" height="28"/>
+      <rect x="648" y="124" width="28" height="28"/><rect x="676" y="124" width="28" height="28"/><rect x="704" y="124" width="28" height="28"/><rect x="732" y="124" width="28" height="28"/>
+      <rect x="760" y="124" width="28" height="28"/><rect x="788" y="124" width="28" height="28"/><rect x="816" y="124" width="28" height="28"/><rect x="844" y="124" width="28" height="28"/>
+      <rect x="648" y="184" width="28" height="28"/><rect x="676" y="184" width="28" height="28"/><rect x="704" y="184" width="28" height="28"/><rect x="732" y="184" width="28" height="28"/>
+      <rect x="760" y="184" width="28" height="28"/><rect x="788" y="184" width="28" height="28"/><rect x="816" y="184" width="28" height="28"/><rect x="844" y="184" width="28" height="28"/>
+    </g>
+    <g fill="#ffebe9" stroke="#cf222e" stroke-width="1.2">
+      <rect x="536" y="184" width="28" height="28"/><rect x="564" y="184" width="28" height="28"/><rect x="592" y="184" width="28" height="28"/><rect x="620" y="184" width="28" height="28"/>
+    </g>
+    <rect x="200" y="184" width="336" height="28" fill="none" stroke="#1a7f37" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <text x="368" y="203" font-size="12" text-anchor="middle" fill="#1a7f37" font-weight="600">SWA cache nie trzyma tych pozycji</text>
+    <g font-size="12" text-anchor="middle">
+      <text x="214" y="143">0</text><text x="242" y="143">1</text><text x="270" y="143">2</text><text x="298" y="143">3</text><text x="326" y="143">4</text><text x="354" y="143">5</text>
+      <text x="382" y="143">6</text><text x="410" y="143">7</text><text x="438" y="143">8</text><text x="466" y="143">9</text><text x="494" y="143">10</text><text x="522" y="143">11</text>
+      <text x="550" y="143">12</text><text x="578" y="143">13</text><text x="606" y="143">14</text><text x="634" y="143">15</text><text x="662" y="143">16</text><text x="690" y="143">17</text>
+      <text x="718" y="143">18</text><text x="746" y="143">19</text><text x="774" y="143">20</text><text x="802" y="143">21</text><text x="830" y="143">22</text><text x="858" y="143">23</text>
+      <g fill="#cf222e"><text x="550" y="203">12</text><text x="578" y="203">13</text><text x="606" y="203">14</text><text x="634" y="203">15</text></g>
+      <text x="662" y="203">16</text><text x="690" y="203">17</text><text x="718" y="203">18</text><text x="746" y="203">19</text>
+      <text x="774" y="203">20</text><text x="802" y="203">21</text><text x="830" y="203">22</text><text x="858" y="203">23</text>
+    </g>
+    <path d="M650,182 v-6 h220 v6" fill="none" stroke="#0969da" stroke-width="1.5"/>
+    <text x="760" y="171" font-size="12" text-anchor="middle" fill="#0969da">okno: ostatnie n_swa pozycji</text>
+    <path d="M538,218 v6 h108 v-6" fill="none" stroke="#cf222e" stroke-width="1.5"/>
+    <g font-size="12" fill="#cf222e">
+      <text x="538" y="240">poza oknem: find_slot je nadpisze</text>
+      <text x="538" y="256">(miejsce na n_ubatch)</text>
+    </g>
+    <text x="40" y="280" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">rozmiar kv_swa: GGML_PAD(min(size_base, n_swa*(unified ? n_seq_max : 1) + n_ubatch), 256)</text>
+    <text x="40" y="298" font-size="12" fill="#57606a">#13833: + n_ubatch zamiast + n_batch; swa_full przywraca pełny rozmiar</text>
+
+    <!-- Panel B: shared cells -->
+    <rect x="24" y="328" width="448" height="256" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="352" font-size="15" font-weight="600">Komórki wspólne po seq_cp: przed i po #32309</text>
+    <text x="40" y="372" font-size="12" fill="#57606a">#32309 jest po b12110; seq_cp i seq_rm idą do obu cache</text>
+    <g font-size="12">
+      <text x="40" y="408">przed</text>
+      <text x="40" y="472">po</text>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="96" y="388" width="20" height="30" fill="#ddf4ff"/><rect x="116" y="388" width="20" height="30" fill="#fff8c5"/>
+      <rect x="136" y="388" width="20" height="30" fill="#ddf4ff"/><rect x="156" y="388" width="20" height="30" fill="#fff8c5"/>
+      <rect x="96" y="388" width="80" height="30" fill="none" stroke="#cf222e" stroke-width="2.5"/>
+      <line x1="136" y1="388" x2="136" y2="418" stroke="#cf222e"/>
+      <rect x="96" y="452" width="20" height="30" fill="#ddf4ff"/><rect x="116" y="452" width="20" height="30" fill="#fff8c5"/>
+      <rect x="136" y="452" width="20" height="30" fill="#ddf4ff"/><rect x="156" y="452" width="20" height="30" fill="#fff8c5"/>
+      <rect x="96" y="452" width="80" height="30" fill="none" stroke="#1a7f37" stroke-width="2" stroke-dasharray="5 3"/>
+      <line x1="136" y1="452" x2="136" y2="482" stroke="#1a7f37" stroke-dasharray="5 3"/>
+      <rect x="176" y="388" width="40" height="30" fill="#ddf4ff" stroke="#0969da"/><rect x="216" y="388" width="40" height="30" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="256" y="388" width="40" height="30" fill="#ddf4ff" stroke="#0969da"/><rect x="296" y="388" width="40" height="30" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="336" y="388" width="40" height="30" fill="#ddf4ff" stroke="#0969da"/><rect x="376" y="388" width="40" height="30" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="176" y="452" width="40" height="30" fill="#ddf4ff" stroke="#0969da"/><rect x="216" y="452" width="40" height="30" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="256" y="452" width="40" height="30" fill="#ddf4ff" stroke="#0969da"/><rect x="296" y="452" width="40" height="30" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="336" y="452" width="40" height="30" fill="#ddf4ff" stroke="#0969da"/><rect x="376" y="452" width="40" height="30" fill="#fff8c5" stroke="#9a6700"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="116" y="408">0,1</text><text x="156" y="408">0,1</text>
+      <text x="116" y="472">0,1</text><text x="156" y="472">0,1</text>
+      <text x="196" y="408">0</text><text x="236" y="408">1</text><text x="276" y="408">0</text><text x="316" y="408">1</text><text x="356" y="408">0</text><text x="396" y="408">1</text>
+      <text x="196" y="472">0</text><text x="236" y="472">1</text><text x="276" y="472">0</text><text x="316" y="472">1</text><text x="356" y="472">0</text><text x="396" y="472">1</text>
+    </g>
+    <g font-size="12">
+      <text x="96" y="436" fill="#cf222e">poza oknem obu sekwencji, a zajęte na zawsze</text>
+      <text x="96" y="500" fill="#1a7f37">można nadpisać: okno maskuje je dla wszystkich właścicieli</text>
+      <text x="40" y="530" fill="#57606a">gemma-4-E2B, -kvu, przed poprawką:</text>
+      <text x="40" y="548" fill="#cf222e">„decode: failed to find a memory slot for batch of size 8”</text>
+      <text x="40" y="572" fill="#57606a">n_seq_max &gt; 1 bez swa_full: ostrzeżenie (#13833)</text>
+    </g>
+
+    <!-- Panel C: effect -->
+    <rect x="488" y="328" width="448" height="256" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="504" y="352" font-size="15" font-weight="600">PR #13833: gemma3 4B Q8_0, tg32@d8192</text>
+    <text x="504" y="372" font-size="12" fill="#57606a">sprzęt nienazwany; czerwony: master, zielony: PR</text>
+    <g stroke-width="1.2">
+      <rect x="630" y="388" width="143.1" height="14" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="630" y="406" width="200" height="14" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="630" y="436" width="164.3" height="14" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="630" y="454" width="199.8" height="14" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="630" y="484" width="192.8" height="14" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="630" y="502" width="197.7" height="14" fill="#dafbe1" stroke="#1a7f37"/>
+    </g>
+    <g font-size="12">
+      <text x="504" y="400">bez FA, batch 8192</text>
+      <text x="504" y="448">bez FA, batch 4096</text>
+      <text x="504" y="496">z FA, batch 8192</text>
+      <text x="779" y="400">54.37</text><text x="836" y="418">76.00</text>
+      <text x="800" y="448">62.43</text><text x="836" y="466">75.92</text>
+      <text x="829" y="496">73.25</text><text x="836" y="514">75.11</text>
+    </g>
+    <g font-size="12" font-weight="600" fill="#1a7f37" text-anchor="end">
+      <text x="918" y="418">1.40×</text>
+      <text x="918" y="466">1.22×</text>
+      <text x="918" y="514">1.03×</text>
+    </g>
+    <g font-size="12">
+      <text x="504" y="540" font-weight="600">Ograniczenie</text>
+      <text x="504" y="558">po przycięciu okna nie da się usunąć tokenów ani przesunąć</text>
+      <text x="504" y="574">pozycji: powrót wymaga checkpointu albo swa_full</text>
+    </g>
+  </g>
+</svg>

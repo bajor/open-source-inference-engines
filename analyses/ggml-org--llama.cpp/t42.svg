@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 604" width="960" height="604" role="img" aria-labelledby="title desc">
+  <title id="title">T42. Attention DeepSeek: MLA z KV cache z samego latentu i sparse attention z indekserem top-k</title>
+  <desc id="desc">Lewy panel: MLA przedstawione jako MQA trzyma w KV cache jeden latent na token (głowa K 576, głowa V 512) zamiast K i V każdej głowy, a projekcje wk_b i wv_b są wchłonięte w Q i wyjście. Prawy panel: indekser wybiera klucze, niewybrane dostają −INF w masce, a fused op LIGHTNING_INDEXER usuwa tensor pośredni i zmniejsza bufor obliczeń CPU z 168368.12 do 5808.12 MiB.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="604" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">MLA: w KV cache tylko latent; DSA maskuje niewybrane klucze</text>
+
+    <!-- Panel A: MLA -->
+    <rect x="24" y="64" width="450" height="480" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="88" font-size="15" font-weight="600">MLA jako MQA (#12801)</text>
+    <text x="40" y="110" font-size="12" fill="#57606a">KV cache dla jednego tokenu (schematycznie)</text>
+    <text x="40" y="139" font-size="12" font-weight="600">zwykła MHA</text>
+    <g font-size="12" text-anchor="middle" stroke-width="1.2">
+      <rect x="132" y="122" width="18" height="24" fill="#ffebe9" stroke="#cf222e"/><text x="141" y="139">K</text>
+      <rect x="150" y="122" width="18" height="24" fill="#ffebe9" stroke="#cf222e"/><text x="159" y="139">V</text>
+      <rect x="174" y="122" width="18" height="24" fill="#ffebe9" stroke="#cf222e"/><text x="183" y="139">K</text>
+      <rect x="192" y="122" width="18" height="24" fill="#ffebe9" stroke="#cf222e"/><text x="201" y="139">V</text>
+      <rect x="216" y="122" width="18" height="24" fill="#ffebe9" stroke="#cf222e"/><text x="225" y="139">K</text>
+      <rect x="234" y="122" width="18" height="24" fill="#ffebe9" stroke="#cf222e"/><text x="243" y="139">V</text>
+      <rect x="258" y="122" width="18" height="24" fill="#ffebe9" stroke="#cf222e"/><text x="267" y="139">K</text>
+      <rect x="276" y="122" width="18" height="24" fill="#ffebe9" stroke="#cf222e"/><text x="285" y="139">V</text>
+      <rect x="300" y="122" width="18" height="24" fill="#ffebe9" stroke="#cf222e"/><text x="309" y="139">K</text>
+      <rect x="318" y="122" width="18" height="24" fill="#ffebe9" stroke="#cf222e"/><text x="327" y="139">V</text>
+      <rect x="342" y="122" width="18" height="24" fill="#ffebe9" stroke="#cf222e"/><text x="351" y="139">K</text>
+      <rect x="360" y="122" width="18" height="24" fill="#ffebe9" stroke="#cf222e"/><text x="369" y="139">V</text>
+    </g>
+    <text x="388" y="139" font-size="12" fill="#cf222e">… głowy</text>
+    <text x="132" y="164" font-size="12" fill="#cf222e">pełne K i V każdej głowy</text>
+
+    <text x="40" y="199" font-size="12" font-weight="600">MLA</text>
+    <rect x="132" y="182" width="256" height="26" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="260" y="200" font-size="12" text-anchor="middle">latent <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">kv_lora_rank</tspan></text>
+    <rect x="388" y="182" width="32" height="26" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <g fill="none" stroke="#57606a" stroke-width="1.2">
+      <path d="M132,214 v5 h256 v-5"/>
+      <path d="M390,214 v5 h28 v-5"/>
+      <path d="M132,244 v-5 h288 v5"/>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="260" y="234">głowa V = 512</text>
+      <text x="404" y="234">RoPE</text>
+      <text x="276" y="258">głowa K = kv_lora_rank + RoPE = 576</text>
+    </g>
+    <text x="40" y="282" font-size="12" fill="#1a7f37" font-weight="600">KV cache trzyma tylko latent; n_head_kv = 1</text>
+
+    <g font-size="12" text-anchor="middle">
+      <rect x="60" y="302" width="360" height="30" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="240" y="322">Q × wk_b: waga wk_b wchłonięta do Q</text>
+      <rect x="60" y="350" width="360" height="30" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="240" y="370">attention MQA po latentach z cache</text>
+      <rect x="60" y="398" width="360" height="30" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="240" y="418">× wv_b („v_mla”): z MQA z powrotem do MHA</text>
+      <rect x="60" y="446" width="360" height="30" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="240" y="466">wyjście attention</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="240" y1="332" x2="240" y2="348"/>
+      <line x1="240" y1="380" x2="240" y2="396"/>
+      <line x1="240" y1="428" x2="240" y2="444"/>
+    </g>
+    <g font-size="12">
+      <text x="40" y="502" fill="#9a6700">FA było wtedy wyłączone dla DEEPSEEK2 („embedding too large”);</text>
+      <text x="40" y="518" fill="#9a6700">PR nie podaje pomiarów.</text>
+    </g>
+
+    <!-- Panel B: DSA -->
+    <rect x="486" y="64" width="450" height="480" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="502" y="88" font-size="15" font-weight="600">Sparse attention DSA (#23346, #24231)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="502" y="102" width="418" height="28" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="711" y="121"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">llama_kv_cache_dsa</tspan>: latent MLA + klucze indeksera</text>
+      <rect x="502" y="144" width="418" height="28" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="711" y="163">indekser („lightning indexer”) ocenia klucze w cache</text>
+      <rect x="502" y="186" width="418" height="28" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="711" y="205">niewybrane tokeny: −INF w masce KQ (bez nowego opu)</text>
+      <rect x="502" y="228" width="418" height="28" rx="6" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+      <text x="711" y="247">attention liczona gęsto po wszystkich kluczach z maską</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="711" y1="130" x2="711" y2="142"/>
+      <line x1="711" y1="172" x2="711" y2="184"/>
+      <line x1="711" y1="214" x2="711" y2="226"/>
+    </g>
+    <g font-size="12">
+      <text x="502" y="276" fill="#9a6700">oszczędza pamięć, nie obliczenia</text>
+      <text x="502" y="298" fill="#57606a">PPL (wiki.test.raw, chunki 4k, Q8_0): gęsto 2.9115 ± 0.0146,</text>
+      <text x="502" y="314" fill="#57606a">sparse 2.9126 ± 0.01466</text>
+      <text x="502" y="342" font-weight="600">#24231: fused op <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_OP_LIGHTNING_INDEXER</tspan></text>
+      <text x="502" y="369" fill="#57606a">przed</text>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <rect x="550" y="352" width="62" height="26" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="581" y="370" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">einsum</text>
+      <rect x="630" y="352" width="56" height="26" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="658" y="370">ReLU</text>
+      <rect x="704" y="352" width="216" height="26" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="812" y="370">ważona suma po głowach</text>
+      <rect x="550" y="388" width="370" height="24" rx="4" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="735" y="405">tensor pośredni [ubatch × kv × 64 głowy] w buforze</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="612" y1="365" x2="628" y2="365"/>
+      <line x1="686" y1="365" x2="702" y2="365"/>
+    </g>
+    <text x="502" y="439" font-size="12" fill="#57606a">po</text>
+    <rect x="550" y="422" width="190" height="26" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="645" y="440" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">LIGHTNING_INDEXER</text>
+    <text x="752" y="440" font-size="12" fill="#1a7f37">bez tensora pośredniego</text>
+    <g font-size="12">
+      <text x="502" y="470">bufor obliczeń CPU, DeepSeek-V3.2 Q8_0, -ub 2048:</text>
+      <text x="502" y="491" fill="#57606a">przed</text>
+      <rect x="550" y="480" width="370" height="16" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+      <text x="560" y="492">168368.12 MiB</text>
+      <text x="502" y="513" fill="#57606a">po</text>
+      <rect x="550" y="502" width="13" height="16" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="570" y="513" font-weight="600" fill="#1a7f37">5808.12 MiB</text>
+      <text x="502" y="534">CPU, 32 wątki: pp512 25.21 → 25.51, tg32 6.29 → 6.52</text>
+    </g>
+
+    <!-- Panel C: unpolar -->
+    <rect x="24" y="556" width="912" height="36" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="579" font-size="13"><tspan font-weight="600">unpolar: brak.</tspan> Warstwy attention qwen35 to zwykłe GQA, bez latentnego KV i bez wyboru kluczy.</text>
+  </g>
+</svg>

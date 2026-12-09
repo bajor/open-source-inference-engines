@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T52. Wysyłanie pracy na Metalu: asynchroniczne command buffery i współbieżne dispatche</title>
+  <desc id="desc">Trzy osie czasu z lane'ami CPU (kodowanie) i GPU (wykonanie) dla grafu z małą pracą na węzeł: w #1642 GPU czeka na zakodowanie całego grafu, a CPU na wynik; w b12110 GPU rusza po n_main węzłach i potem czeka na drugi command buffer; w HEAD (#32947) commit co 256 węzłów. Na dole współbieżne dispatche z barierą tylko przy konflikcie zakresów pamięci.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">GPU rusza przed końcem kodowania, niezależne węzły idą współbieżnie</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Graf z małą pracą na węzeł (decode, krótki batch); lane'y CPU i GPU na wspólnej osi czasu, długości schematycznie.</text>
+
+    <!-- Panel 1: #1642 -->
+    <rect x="24" y="78" width="912" height="92" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="99" font-size="15" font-weight="600" fill="#cf222e">#1642: kodowanie całego grafu, dispatche po kolei, CPU czeka na koniec</text>
+    <g font-size="13" font-weight="600" fill="#1f2328"><text x="40" y="125">CPU</text><text x="40" y="155">GPU</text></g>
+    <path d="M96,136H920" stroke="#d0d7de" stroke-width="1"/>
+    <rect x="96" y="110" width="300" height="22" rx="3" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <text x="246" y="125" font-size="12" fill="#1f2328" text-anchor="middle">kodowanie wszystkich węzłów</text>
+    <rect x="400" y="110" width="440" height="22" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1" stroke-dasharray="3 2"/>
+    <text x="620" y="125" font-size="12" fill="#cf222e" text-anchor="middle">czeka: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">waitUntilCompleted</tspan></text>
+    <rect x="96" y="140" width="300" height="22" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1" stroke-dasharray="3 2"/>
+    <text x="246" y="155" font-size="12" fill="#cf222e" text-anchor="middle">bezczynny: nic jeszcze nie wysłano</text>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="400" y="140" width="30" height="22" rx="3"/><rect x="434" y="140" width="30" height="22" rx="3"/><rect x="468" y="140" width="30" height="22" rx="3"/><rect x="502" y="140" width="30" height="22" rx="3"/><rect x="536" y="140" width="30" height="22" rx="3"/><rect x="570" y="140" width="30" height="22" rx="3"/><rect x="604" y="140" width="30" height="22" rx="3"/>
+      <rect x="638" y="140" width="30" height="22" rx="3"/><rect x="672" y="140" width="30" height="22" rx="3"/><rect x="706" y="140" width="30" height="22" rx="3"/><rect x="740" y="140" width="30" height="22" rx="3"/><rect x="774" y="140" width="30" height="22" rx="3"/><rect x="808" y="140" width="30" height="22" rx="3"/>
+    </g>
+    <text x="848" y="155" font-size="12" fill="#57606a">po kolei</text>
+
+    <!-- Panel 2: b12110 -->
+    <rect x="24" y="178" width="912" height="160" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="199" font-size="15" font-weight="600" fill="#1a7f37">b12110: commit po <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">n_main</tspan> węzłach, reszta w drugim command bufferze, CPU nie czeka</text>
+    <g font-size="13" font-weight="600" fill="#1f2328"><text x="40" y="223">CPU</text><text x="40" y="282">GPU</text></g>
+    <rect x="96" y="208" width="62" height="22" rx="3" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <text x="127" y="223" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">n_main</text>
+    <rect x="162" y="208" width="540" height="22" rx="3" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <text x="432" y="223" font-size="12" fill="#1f2328" text-anchor="middle"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">dispatch_apply</tspan>: kodowanie reszty, ok. 90% węzłów</text>
+    <text x="712" y="223" font-size="12" fill="#1a7f37">powrót bez czekania (#15906)</text>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="160" y1="231" x2="160" y2="245"/><line x1="704" y1="231" x2="704" y2="245"/>
+    </g>
+    <g fill="none" stroke="#57606a" stroke-width="1.2" stroke-dasharray="5 3">
+      <rect x="164" y="248" width="128" height="62" rx="5"/><rect x="706" y="248" width="198" height="62" rx="5"/>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="168" y="254" width="24" height="22" rx="3"/><rect x="198" y="254" width="28" height="22" rx="3"/><rect x="232" y="254" width="24" height="22" rx="3"/><rect x="262" y="254" width="26" height="22" rx="3"/>
+      <rect x="198" y="282" width="22" height="22" rx="3"/><rect x="262" y="282" width="20" height="22" rx="3"/>
+      <rect x="710" y="254" width="24" height="22" rx="3"/><rect x="740" y="254" width="28" height="22" rx="3"/><rect x="774" y="254" width="24" height="22" rx="3"/><rect x="804" y="254" width="28" height="22" rx="3"/><rect x="838" y="254" width="24" height="22" rx="3"/><rect x="868" y="254" width="30" height="22" rx="3"/>
+      <rect x="740" y="282" width="22" height="22" rx="3"/><rect x="804" y="282" width="22" height="22" rx="3"/><rect x="868" y="282" width="24" height="22" rx="3"/>
+    </g>
+    <g stroke="#9a6700" stroke-width="1.5" stroke-dasharray="3 2">
+      <path d="M195,250V308M229,250V308M259,250V308M737,250V308M771,250V308M801,250V308M835,250V308M865,250V308"/>
+    </g>
+    <rect x="298" y="265" width="402" height="28" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1" stroke-dasharray="3 2"/>
+    <text x="499" y="283" font-size="12" fill="#cf222e" text-anchor="middle">GPU czeka, aż CPU zakoduje resztę grafu</text>
+    <g font-size="12" fill="#57606a">
+      <text x="228" y="327" text-anchor="middle">command buffer 1</text>
+      <text x="300" y="327"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">n_main = MAX(64, 0.1·n_nodes)</tspan> (#19369)</text>
+      <text x="805" y="327" text-anchor="middle">command buffer 2</text>
+    </g>
+
+    <!-- Panel 3: HEAD chunks -->
+    <rect x="24" y="346" width="912" height="136" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="367" font-size="15" font-weight="600" fill="#1a7f37">HEAD (#32947, po b12110): commit co 256 węzłów, GPU liczy w trakcie kodowania</text>
+    <g font-size="13" font-weight="600" fill="#1f2328"><text x="40" y="393">CPU</text><text x="40" y="431">GPU</text></g>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="96" y="378" width="84" height="22" rx="3"/><rect x="183" y="378" width="84" height="22" rx="3"/><rect x="270" y="378" width="84" height="22" rx="3"/><rect x="357" y="378" width="84" height="22" rx="3"/><rect x="444" y="378" width="84" height="22" rx="3"/><rect x="531" y="378" width="84" height="22" rx="3"/><rect x="618" y="378" width="84" height="22" rx="3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="138" y="393">256</text><text x="225" y="393">256</text><text x="312" y="393">256</text><text x="399" y="393">256</text><text x="486" y="393">256</text><text x="573" y="393">256</text><text x="660" y="393">256</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="181" y1="401" x2="181" y2="414"/><line x1="268" y1="401" x2="268" y2="414"/><line x1="355" y1="401" x2="355" y2="414"/><line x1="442" y1="401" x2="442" y2="414"/><line x1="529" y1="401" x2="529" y2="414"/><line x1="616" y1="401" x2="616" y2="414"/><line x1="703" y1="401" x2="703" y2="414"/>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="184" y="416" width="60" height="22" rx="3"/><rect x="271" y="416" width="60" height="22" rx="3"/><rect x="358" y="416" width="60" height="22" rx="3"/><rect x="445" y="416" width="60" height="22" rx="3"/><rect x="532" y="416" width="60" height="22" rx="3"/><rect x="619" y="416" width="60" height="22" rx="3"/><rect x="706" y="416" width="60" height="22" rx="3"/>
+    </g>
+    <path d="M904,412V440" stroke="#57606a" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="770" y1="432" x2="902" y2="432" stroke="#1a7f37" stroke-width="1.5" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+    <text x="836" y="424" font-size="12" fill="#1a7f37" text-anchor="middle">koniec wcześniej</text>
+    <g font-size="12" fill="#57606a">
+      <text x="40" y="459">Kawałek kończy się na granicy grupy fuzji. W b12110 przestój GPU to według PR #32947 „several ms per token” (decode, ok. 7 tys. węzłów).</text>
+      <text x="40" y="475">Prefill bez zmian: PR #32947 (M3 Ultra, Qwen3.5-0.8B Q4_K_M, pp512) 9156, 9143 → 9278, 9177.</text>
+    </g>
+
+    <!-- Inset: concurrent dispatch -->
+    <rect x="24" y="490" width="912" height="124" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="511" font-size="15" font-weight="600" fill="#1f2328">Współbieżne dispatche (#15929) i przestawianie grafu (#19555), schematycznie</text>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="40" y="552" width="56" height="22" rx="3"/>
+      <rect x="122" y="522" width="64" height="22" rx="3"/><rect x="122" y="552" width="64" height="22" rx="3"/><rect x="122" y="582" width="64" height="22" rx="3"/>
+      <rect x="222" y="552" width="84" height="22" rx="3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="68" y="567">norm</text><text x="154" y="537">proj. Q</text><text x="154" y="567">proj. K</text><text x="154" y="597">proj. V</text><text x="264" y="567">attention</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)">
+      <line x1="97" y1="560" x2="120" y2="537"/><line x1="97" y1="563" x2="120" y2="563"/><line x1="97" y1="566" x2="120" y2="589"/>
+      <line x1="187" y1="537" x2="220" y2="557"/><line x1="187" y1="563" x2="220" y2="563"/><line x1="187" y1="589" x2="220" y2="569"/>
+    </g>
+    <path d="M204,516V608" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <text x="210" y="531" font-size="12" fill="#9a6700">bariera</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="322" y="531">Q, K, V: wspólny</text>
+      <text x="322" y="548">odczyt, rozłączne</text>
+      <text x="322" y="565">zapisy → naraz;</text>
+      <text x="322" y="584">attention czyta</text>
+      <text x="322" y="601">ich wyniki → bariera</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="476" y="531"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">MTLDispatchTypeConcurrent</tspan>: dispatche mogą iść naraz</text>
+      <text x="476" y="548"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_mem_ranges</tspan> zapisuje zakresy czytane i pisane</text>
+      <text x="476" y="565">konflikt zakresów → <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">memoryBarrierWithScope</tspan></text>
+      <text x="476" y="584"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_graph_optimize</tspan>: niezależne węzły razem, okno 64 (było 8)</text>
+      <text x="476" y="603" fill="#1a7f37">qwen3 0.6B Q8_0: #15929 pp512 1.04, tg128 1.12; #19555 pp512 1.02</text>
+    </g>
+
+    <!-- Legend -->
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="621" width="14" height="14" rx="3" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/><text x="52" y="633">kodowanie na CPU</text>
+      <rect x="176" y="621" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="196" y="633">kernel na GPU</text>
+      <rect x="300" y="621" width="14" height="14" rx="3" fill="none" stroke="#57606a" stroke-width="1.2" stroke-dasharray="4 2"/><text x="320" y="633">command buffer</text>
+      <rect x="434" y="621" width="14" height="14" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1" stroke-dasharray="3 2"/><text x="454" y="633">przestój</text>
+      <path d="M528,620V636" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="3 2"/><text x="538" y="633">bariera</text>
+      <line x1="608" y1="620" x2="608" y2="634" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/><text x="618" y="633">commit</text>
+    </g>
+  </g>
+</svg>

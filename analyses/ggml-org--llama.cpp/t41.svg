@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 556" width="960" height="556" role="img" aria-labelledby="title desc">
+  <title id="title">T41. flash_attn_ext_rows: lista wierszy KV dla zunifikowanego cache wielu sekwencji</title>
+  <desc id="desc">Górny panel: w zunifikowanym KV cache kernel FA z gęstą maską przechodzi przez komórki wszystkich sekwencji, a z listą kv_rows czyta tylko komórki sekwencji zapytania, dopełnione do 256. Dolne panele: przyspieszenie z PR #29510 przy 4 długich sekwencjach i przypadek unpolar, w którym po seq_cp lista obejmuje prawie cały zajęty cache.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="556" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">kv_rows: FA czyta tylko komórki swojej sekwencji ze wspólnego cache</text>
+
+    <!-- Panel A: mechanism -->
+    <rect x="24" y="64" width="912" height="236" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="88" font-size="15" font-weight="600">Zunifikowany KV cache: 4 sekwencje w jednym buforze, zapytanie z sekwencji 2 (schematycznie)</text>
+    <g font-size="12">
+      <rect x="40" y="96" width="12" height="12" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="58" y="107">sekwencja 2 (zapytanie)</text>
+      <rect x="230" y="96" width="12" height="12" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+      <text x="248" y="107">inna sekwencja: maska −INF</text>
+      <rect x="440" y="96" width="12" height="12" fill="#fff8c5" stroke="#9a6700" stroke-width="1.2"/>
+      <text x="458" y="107">dopełnienie: maska −INF</text>
+      <text x="640" y="107" fill="#57606a">cyfra w komórce = numer sekwencji</text>
+    </g>
+
+    <text x="40" y="136" font-size="13" font-weight="600">Bez kv_rows</text>
+    <text x="40" y="152" font-size="12" fill="#57606a">gęsta maska</text>
+    <g font-size="12" text-anchor="middle" stroke-width="1.2">
+      <rect x="152" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="164" y="143" stroke="none">0</text>
+      <rect x="176" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="188" y="143" stroke="none">0</text>
+      <rect x="200" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="212" y="143" stroke="none">0</text>
+      <rect x="224" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="236" y="143" stroke="none">1</text>
+      <rect x="248" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="260" y="143" stroke="none">1</text>
+      <rect x="272" y="124" width="24" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="284" y="143" stroke="none">2</text>
+      <rect x="296" y="124" width="24" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="308" y="143" stroke="none">2</text>
+      <rect x="320" y="124" width="24" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="332" y="143" stroke="none">2</text>
+      <rect x="344" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="356" y="143" stroke="none">3</text>
+      <rect x="368" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="380" y="143" stroke="none">3</text>
+      <rect x="392" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="404" y="143" stroke="none">0</text>
+      <rect x="416" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="428" y="143" stroke="none">0</text>
+      <rect x="440" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="452" y="143" stroke="none">1</text>
+      <rect x="464" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="476" y="143" stroke="none">1</text>
+      <rect x="488" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="500" y="143" stroke="none">1</text>
+      <rect x="512" y="124" width="24" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="524" y="143" stroke="none">2</text>
+      <rect x="536" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="548" y="143" stroke="none">3</text>
+      <rect x="560" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="572" y="143" stroke="none">3</text>
+      <rect x="584" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="596" y="143" stroke="none">3</text>
+      <rect x="608" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="620" y="143" stroke="none">0</text>
+      <rect x="632" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="644" y="143" stroke="none">0</text>
+      <rect x="656" y="124" width="24" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="668" y="143" stroke="none">2</text>
+      <rect x="680" y="124" width="24" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="692" y="143" stroke="none">2</text>
+      <rect x="704" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="716" y="143" stroke="none">1</text>
+      <rect x="728" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="740" y="143" stroke="none">3</text>
+      <rect x="752" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="764" y="143" stroke="none">3</text>
+      <rect x="776" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="788" y="143" stroke="none">0</text>
+      <rect x="800" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="812" y="143" stroke="none">1</text>
+      <rect x="824" y="124" width="24" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="836" y="143" stroke="none">2</text>
+      <rect x="848" y="124" width="24" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="860" y="143" stroke="none">2</text>
+      <rect x="872" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="884" y="143" stroke="none">3</text>
+      <rect x="896" y="124" width="24" height="28" fill="#ffebe9" stroke="#cf222e"/><text x="908" y="143" stroke="none">0</text>
+    </g>
+    <path d="M152,158 v6 h768 v-6" fill="none" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="152" y="180" font-size="12" fill="#cf222e">kernel przechodzi przez wszystkie n_kv komórek; większość pracy idzie na pozycje zamaskowane</text>
+
+    <text x="40" y="212" font-size="13" font-weight="600">Z kv_rows</text>
+    <text x="40" y="228" font-size="12" fill="#57606a">#29510</text>
+    <g font-size="12" text-anchor="middle" stroke-width="1.2">
+      <rect x="152" y="200" width="24" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="164" y="219" stroke="none">2</text>
+      <rect x="176" y="200" width="24" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="188" y="219" stroke="none">2</text>
+      <rect x="200" y="200" width="24" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="212" y="219" stroke="none">2</text>
+      <rect x="224" y="200" width="24" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="236" y="219" stroke="none">2</text>
+      <rect x="248" y="200" width="24" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="260" y="219" stroke="none">2</text>
+      <rect x="272" y="200" width="24" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="284" y="219" stroke="none">2</text>
+      <rect x="296" y="200" width="24" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="308" y="219" stroke="none">2</text>
+      <rect x="320" y="200" width="24" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="332" y="219" stroke="none">2</text>
+      <rect x="344" y="200" width="36" height="28" fill="#fff8c5" stroke="#9a6700"/><text x="362" y="219" stroke="none">pad</text>
+      <rect x="380" y="200" width="36" height="28" fill="#fff8c5" stroke="#9a6700"/><text x="398" y="219" stroke="none">pad</text>
+    </g>
+    <path d="M152,234 v6 h192 v-6" fill="none" stroke="#1a7f37" stroke-width="1.5"/>
+    <path d="M346,234 v6 h70 v-6" fill="none" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="152" y="256" font-size="12" fill="#1a7f37">wiersze sekwencji 2</text>
+    <text x="381" y="256" font-size="12" fill="#9a6700" text-anchor="middle">dopełnienie</text>
+    <text x="381" y="272" font-size="12" fill="#9a6700" text-anchor="middle">do 256</text>
+    <rect x="440" y="200" width="480" height="28" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="452" y="219" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">src[5] = kv_rows (I32): [5, 6, 7, 15, 21, 22, 28, 29, pad…]</text>
+    <g font-size="12">
+      <text x="440" y="250">maska KQ tylko dla wymienionych komórek:</text>
+      <text x="440" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[n_kv_rows, n_tokens/n_slices, 1, n_slices]</text>
+      <text x="440" y="286" fill="#57606a">dopełnienie zachowuje kształt grafu między ubatchami</text>
+    </g>
+
+    <!-- Panel B: effect -->
+    <rect x="24" y="312" width="496" height="230" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="336" font-size="15" font-weight="600">Efekt: PR #29510, S_PP (t/s)</text>
+    <text x="40" y="354" font-size="12" fill="#57606a">RTX Pro 6000, -kvu, 4 sekwencje po 99 936 tokenów, -ub 2048</text>
+    <g font-size="12">
+      <text x="40" y="380" font-weight="600">Gemma-4-26B-A4B Q8_0</text>
+      <text x="40" y="398" fill="#57606a">przed</text>
+      <rect x="88" y="387" width="104" height="14" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="198" y="398">2982.14</text>
+      <text x="40" y="416" fill="#57606a">po</text>
+      <rect x="88" y="405" width="300" height="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="394" y="416" font-weight="600" fill="#1a7f37">8625.75</text>
+      <text x="40" y="444" font-weight="600">Qwen3.8-27B Q8_0</text>
+      <text x="40" y="462" fill="#57606a">przed</text>
+      <rect x="88" y="451" width="38" height="14" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="132" y="462">1106.13</text>
+      <text x="40" y="480" fill="#57606a">po</text>
+      <rect x="88" y="469" width="97" height="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="191" y="480" font-weight="600" fill="#1a7f37">2778.22</text>
+      <text x="40" y="508">S_TG: 273.42 → 288.11 (Gemma), 90.29 → 102.08 (Qwen)</text>
+      <text x="40" y="526" fill="#57606a">„approximately on par with the non-unified kv cache (-nkvu)”</text>
+    </g>
+
+    <!-- Panel C: unpolar -->
+    <rect x="532" y="312" width="404" height="230" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="548" y="336" font-size="15" font-weight="600">unpolar w b12110: zysk mały</text>
+    <text x="548" y="354" font-size="12" fill="#57606a">po seq_cp komórki elementu należą do sekwencji 0 i 1</text>
+    <g font-size="12" text-anchor="middle" stroke-width="1.2">
+      <rect x="548" y="366" width="30" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="563" y="385" stroke="none">0,1</text>
+      <rect x="578" y="366" width="30" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="593" y="385" stroke="none">0,1</text>
+      <rect x="608" y="366" width="30" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="623" y="385" stroke="none">0,1</text>
+      <rect x="638" y="366" width="30" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="653" y="385" stroke="none">0,1</text>
+      <rect x="668" y="366" width="30" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="683" y="385" stroke="none">0,1</text>
+      <rect x="698" y="366" width="30" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="713" y="385" stroke="none">0,1</text>
+      <rect x="728" y="366" width="30" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="743" y="385" stroke="none">1</text>
+      <rect x="758" y="366" width="30" height="28" fill="#ddf4ff" stroke="#0969da"/><text x="773" y="385" stroke="none">1</text>
+      <rect x="788" y="366" width="40" height="28" fill="#fff8c5" stroke="#9a6700"/><text x="808" y="385" stroke="none">pad</text>
+      <rect x="828" y="366" width="40" height="28" fill="#fff8c5" stroke="#9a6700"/><text x="848" y="385" stroke="none">pad</text>
+      <text x="890" y="385" stroke="none">…</text>
+    </g>
+    <g font-size="12">
+      <text x="548" y="412" fill="#57606a">element (0,1), pytanie (1), dopełnienie</text>
+      <text x="548" y="438">Lista pytania pokrywa prawie cały zajęty cache,</text>
+      <text x="548" y="454">więc zysk wobec gęstej maski jest mały.</text>
+      <text x="548" y="478" fill="#9a6700">Dopełnienie do 256 może dodać nawet</text>
+      <text x="548" y="494" fill="#9a6700">255 zamaskowanych wierszy.</text>
+      <text x="548" y="518" fill="#57606a">Krok: na Macu czas elementu</text>
+      <text x="548" y="534" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">z LLAMA_KV_ROWS_DISABLE=1 i bez</text>
+    </g>
+  </g>
+</svg>

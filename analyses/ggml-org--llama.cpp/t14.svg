@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T14. Instrukcje int8 na ARM: SDOT, SMMLA (i8mm) i SVE w iloczynach skalarnych</title>
+  <desc id="desc">Ta sama suma 16 par int8 liczona na trzy sposoby: łańcuchem vmull_s8, vpaddlq_s16 i vaddq_s32 bez dotprod, jedną instrukcją vdotq_s32 (SDOT) albo instrukcją vmmlaq_s32 (SMMLA), która daje kafel 2×2 dla dwóch wierszy wag i dwóch wierszy aktywacji. Gałąź wybiera kompilator, a slice iOS bez -march prawdopodobnie dostaje emulację.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Iloczyn int8 jedną instrukcją SDOT lub SMMLA, o ile build ją włącza</text>
+
+    <!-- panel 1: emulation without dotprod -->
+    <rect x="32" y="64" width="280" height="344" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="48" y="88" font-size="15" font-weight="600" fill="#cf222e">Bez dotprod: emulacja</text>
+    <text x="48" y="107" font-size="12" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_vdotq_s32</tspan>, każdy ARMv8.0</text>
+    <text x="48" y="137" font-size="12.5" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">qx</text>
+    <text x="48" y="159" font-size="12.5" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">qy</text>
+    <rect x="76" y="124" width="208" height="16" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <rect x="76" y="146" width="208" height="16" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <path d="M89,124V140M102,124V140M115,124V140M128,124V140M141,124V140M154,124V140M167,124V140M180,124V140M193,124V140M206,124V140M219,124V140M232,124V140M245,124V140M258,124V140M271,124V140" stroke="#57606a" stroke-width="0.8"/>
+    <path d="M89,146V162M102,146V162M115,146V162M128,146V162M141,146V162M154,146V162M167,146V162M180,146V162M193,146V162M206,146V162M219,146V162M232,146V162M245,146V162M258,146V162M271,146V162" stroke="#0969da" stroke-width="0.8"/>
+    <text x="48" y="182" font-size="12" fill="#57606a">16 par int8 w rejestrach 128-bit</text>
+    <g fill="#f6f8fa" stroke="#cf222e" stroke-width="1.5">
+      <rect x="48" y="190" width="248" height="36" rx="5"/>
+      <rect x="48" y="240" width="248" height="36" rx="5"/>
+      <rect x="48" y="290" width="248" height="36" rx="5"/>
+    </g>
+    <g font-size="12.5" font-weight="600" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="60" y="205">vmull_s8 × 2</text>
+      <text x="60" y="255">vpaddlq_s16 × 2</text>
+      <text x="60" y="305">vaddq_s32 × 2</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="60" y="220">dolna i górna połowa → int16</text>
+      <text x="60" y="270">sumy sąsiednich par → int32</text>
+      <text x="60" y="320">dodanie do akumulatora</text>
+    </g>
+    <line x1="180" y1="226" x2="180" y2="238" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="180" y1="276" x2="180" y2="288" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="180" y1="326" x2="180" y2="338" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="48" y="353" font-size="12.5" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">acc</text>
+    <rect x="76" y="340" width="208" height="18" fill="#ffffff" stroke="#57606a" stroke-width="1.2"/>
+    <path d="M128,340V358M180,340V358M232,340V358" stroke="#57606a" stroke-width="1"/>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="102" y="353">int32</text><text x="154" y="353">int32</text><text x="206" y="353">int32</text><text x="258" y="353">int32</text>
+    </g>
+    <text x="48" y="382" font-size="12.5" fill="#9a6700">slice iOS: prawdopodobnie ta ścieżka</text>
+    <text x="48" y="399" font-size="12" fill="#57606a">bez SIGILL na żadnym rdzeniu ARMv8</text>
+
+    <!-- panel 2: SDOT -->
+    <rect x="328" y="64" width="288" height="344" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="344" y="88" font-size="15" font-weight="600" fill="#1a7f37">SDOT: ARMv8.2 dotprod</text>
+    <text x="344" y="107" font-size="12" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vdotq_s32</tspan>, PR #67</text>
+    <text x="344" y="137" font-size="12.5" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">qx</text>
+    <text x="344" y="159" font-size="12.5" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">qy</text>
+    <rect x="372" y="124" width="208" height="16" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <rect x="372" y="146" width="208" height="16" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <path d="M385,124V140M398,124V140M411,124V140M437,124V140M450,124V140M463,124V140M489,124V140M502,124V140M515,124V140M541,124V140M554,124V140M567,124V140" stroke="#57606a" stroke-width="0.8"/>
+    <path d="M385,146V162M398,146V162M411,146V162M437,146V162M450,146V162M463,146V162M489,146V162M502,146V162M515,146V162M541,146V162M554,146V162M567,146V162" stroke="#0969da" stroke-width="0.8"/>
+    <path d="M424,120V166M476,120V166M528,120V166" stroke="#1f2328" stroke-width="2"/>
+    <text x="344" y="182" font-size="12" fill="#57606a">4 grupy po 4 pary</text>
+    <rect x="344" y="190" width="256" height="36" rx="5" fill="#f6f8fa" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="356" y="205" font-size="12.5" font-weight="600" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vdotq_s32</text>
+    <text x="356" y="220" font-size="12" fill="#57606a">4 pary int8 → każda linia int32</text>
+    <line x1="476" y1="226" x2="476" y2="338" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="486" y="278" font-size="13" font-weight="600" fill="#1a7f37">1 instrukcja</text>
+    <text x="486" y="295" font-size="12" fill="#1a7f37">na 16 par</text>
+    <text x="344" y="353" font-size="12.5" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">acc</text>
+    <rect x="372" y="340" width="208" height="18" fill="#ffffff" stroke="#57606a" stroke-width="1.2"/>
+    <path d="M424,340V358M476,340V358M528,340V358" stroke="#57606a" stroke-width="1"/>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="398" y="353">int32</text><text x="450" y="353">int32</text><text x="502" y="353">int32</text><text x="554" y="353">int32</text>
+    </g>
+    <text x="344" y="382" font-size="12.5" fill="#1a7f37">PR #67: 10% szybciej (M1 Pro, 8 wątków)</text>
+    <text x="344" y="399" font-size="12" fill="#57606a">binarka z dotprod: SIGILL bez SDOT</text>
+
+    <!-- panel 3: SMMLA -->
+    <rect x="632" y="64" width="296" height="344" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="648" y="88" font-size="15" font-weight="600" fill="#1a7f37">SMMLA: ARMv8.6 i8mm</text>
+    <text x="648" y="107" font-size="12" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vmmlaq_s32</tspan>, PR #4966</text>
+    <rect x="652" y="124" width="104" height="16" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <rect x="652" y="142" width="104" height="16" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <rect x="796" y="124" width="104" height="16" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <rect x="796" y="142" width="104" height="16" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <path d="M665,124V158M678,124V158M691,124V158M704,124V158M717,124V158M730,124V158M743,124V158" stroke="#57606a" stroke-width="0.8"/>
+    <path d="M809,124V158M822,124V158M835,124V158M848,124V158M861,124V158M874,124V158M887,124V158" stroke="#0969da" stroke-width="0.8"/>
+    <text x="776" y="146" font-size="15" fill="#1f2328" text-anchor="middle">×</text>
+    <text x="652" y="176" font-size="12" fill="#1f2328">2 wiersze wag</text>
+    <text x="796" y="176" font-size="12" fill="#1f2328">2 wiersze aktywacji</text>
+    <rect x="648" y="190" width="264" height="36" rx="5" fill="#f6f8fa" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="660" y="205" font-size="12.5" font-weight="600" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vmmlaq_s32</text>
+    <text x="660" y="220" font-size="12" fill="#57606a">int8 2×8 · 8×2 → kafel 2×2 int32</text>
+    <line x1="780" y1="226" x2="780" y2="320" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="792" y="266" font-size="12" fill="#1a7f37">4 × vmmlaq_s32</text>
+    <text x="792" y="282" font-size="12" fill="#1a7f37">na blok 32 wartości</text>
+    <rect x="728" y="322" width="104" height="36" fill="#ffffff" stroke="#57606a" stroke-width="1.2"/>
+    <path d="M780,322V358M728,340H832" stroke="#57606a" stroke-width="1"/>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="754" y="335">int32</text><text x="806" y="335">int32</text><text x="754" y="353">int32</text><text x="806" y="353">int32</text>
+    </g>
+    <text x="844" y="337" font-size="12" fill="#1f2328">kafel 2×2</text>
+    <text x="844" y="354" font-size="12" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">nrows = 2</text>
+    <text x="648" y="382" font-size="12.5" fill="#1a7f37">PR #4966 (Graviton3): prompt eval do 1.5×</text>
+    <text x="648" y="399" font-size="12" fill="#57606a">decode jednego tokenu nic nie zyskuje</text>
+
+    <!-- compile-time selection and the iPhone -->
+    <rect x="32" y="424" width="432" height="160" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="48" y="447" font-size="14" font-weight="600" fill="#1f2328">Gałąź wybiera kompilator (b12110)</text>
+    <g font-size="12" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="48" y="472">__ARM_FEATURE_DOTPROD</text>
+      <text x="48" y="493">__ARM_FEATURE_MATMUL_INT8</text>
+      <text x="48" y="514">__ARM_FEATURE_SVE</text>
+    </g>
+    <g font-size="12.5" fill="#1f2328">
+      <text x="256" y="472">→ vdotq_s32, bez: emulacja</text>
+      <text x="256" y="493">→ vmmlaq_s32, nrows = 2</text>
+      <text x="256" y="514">→ svdot_s32, 128–512 bitów</text>
+    </g>
+    <text x="48" y="542" font-size="12" fill="#57606a">SVE, PR #7433 (Graviton3E, Q8_0, decode):</text>
+    <text x="48" y="560" font-size="12" fill="#57606a">2 wątki 3.14 → 4.60 t/s, 32 wątki 24.72 → 26.01 t/s</text>
+
+    <rect x="480" y="424" width="448" height="160" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="496" y="447" font-size="14" font-weight="600" fill="#1f2328">iPhone: A19 ma SDOT i i8mm</text>
+    <text x="496" y="472" font-size="12.5" fill="#1f2328">slice iOS: tylko <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">-DGGML_NATIVE=OFF</tspan>, bez <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">-march</tspan></text>
+    <text x="496" y="492" font-size="12.5" fill="#9a6700">→ prawdopodobnie emulacja i nrows = 1 (interpretacja)</text>
+    <text x="496" y="516" font-size="12.5" fill="#1a7f37">karta O06: dotprod dla wszystkich urządzeń</text>
+    <text x="496" y="536" font-size="12" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16</text>
+    <text x="496" y="556" font-size="12" fill="#57606a">i8mm wykluczyłby iPady z M1</text>
+    <text x="496" y="574" font-size="12" fill="#57606a">kernele SVE nie działają na A19 (interpretacja)</text>
+  </g>
+</svg>

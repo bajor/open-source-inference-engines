@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T1. Blokowe formaty Q4_0–Q8_0 i kwantyzacja aktywacji do Q8_0 w iloczynach skalarnych</title>
+  <desc id="desc">Blok block_q8_0 to skala d w F16 i 32 wartości int8, czyli 34 bajty na 32 wagi. Na CPU wiersz aktywacji F32 jest raz kwantyzowany do bloków Q8_0, a ggml_vec_dot_q8_0_q8_0 liczy z każdym wierszem wag sumy int8 × int8 → int32 mnożone przez d_x·d_y.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Aktywacje kwantyzowane raz na wiersz, iloczyn liczony na int8</text>
+
+    <!-- A: block layout, 14 px per byte -->
+    <text x="32" y="80" font-size="15" font-weight="600" fill="#1f2328">Blok <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">block_q8_0</tspan>: 34 B na 32 wagi, 8,5 bita na wagę</text>
+    <rect x="32" y="92" width="28" height="30" fill="#57606a"/>
+    <text x="46" y="112" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">d</text>
+    <rect x="60" y="92" width="448" height="30" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <path d="M74,93V121M88,93V121M102,93V121M116,93V121M130,93V121M144,93V121M158,93V121M172,93V121M186,93V121M200,93V121M214,93V121M228,93V121M242,93V121M256,93V121M270,93V121M284,93V121M298,93V121M312,93V121M326,93V121M340,93V121M354,93V121M368,93V121M382,93V121M396,93V121M410,93V121M424,93V121M438,93V121M452,93V121M466,93V121M480,93V121M494,93V121" stroke="#d0d7de" stroke-width="1"/>
+    <text x="32" y="140" font-size="12.5" fill="#57606a">d: F16, 2 B</text>
+    <text x="284" y="140" font-size="12.5" fill="#57606a" text-anchor="middle">qs[32]: int8, 32 B</text>
+    <text x="532" y="104" font-size="14" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">w = d · q,  d = amax / 127</text>
+    <text x="532" y="125" font-size="13" fill="#1f2328">PR #1508: skala d w F16 zamiast F32</text>
+    <text x="532" y="143" font-size="13" fill="#57606a">8.5 wobec 9.0 bita na wagę, plik 7B 6.7G wobec 7.1G</text>
+
+    <!-- B: data flow on the CPU -->
+    <text x="32" y="186" font-size="15" font-weight="600" fill="#1f2328">Mnożenie na CPU w b12110 (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_compute_forward_mul_mat</tspan>)</text>
+    <text x="928" y="186" font-size="12" fill="#57606a" text-anchor="end">bloki schematycznie</text>
+
+    <text x="32" y="214" font-size="13" fill="#1f2328">src1: aktywacje F32</text>
+    <rect x="32" y="222" width="160" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <line x1="194" y1="233" x2="222" y2="233" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="224" y="204" width="180" height="46" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="314" y="223" font-size="13" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">quantize_row_q8_0</text>
+    <text x="314" y="241" font-size="12" fill="#57606a" text-anchor="middle">raz na wiersz (from_float)</text>
+    <line x1="406" y1="233" x2="434" y2="233" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="436" y="214" font-size="13" fill="#1f2328">aktywacje int8 (Q8_0) w wdata</text>
+    <rect x="436" y="222" width="180" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <path d="M436,222h6v22h-6zM472,222h6v22h-6zM508,222h6v22h-6zM544,222h6v22h-6zM580,222h6v22h-6z" fill="#0969da"/>
+    <text x="436" y="263" font-size="12" fill="#0969da">te same granice bloków co wagi</text>
+
+    <text x="420" y="296" font-size="13" fill="#1f2328" text-anchor="end">src0: wiersze wag Q8_0</text>
+    <text x="420" y="314" font-size="12" fill="#57606a" text-anchor="end">(mmap, układ bez zmian)</text>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1">
+      <rect x="436" y="272" width="180" height="12"/>
+      <rect x="436" y="288" width="180" height="12"/>
+      <rect x="436" y="304" width="180" height="12"/>
+      <rect x="436" y="320" width="180" height="12"/>
+    </g>
+    <path d="M436,272h6v12h-6zM472,272h6v12h-6zM508,272h6v12h-6zM544,272h6v12h-6zM580,272h6v12h-6zM436,288h6v12h-6zM472,288h6v12h-6zM508,288h6v12h-6zM544,288h6v12h-6zM580,288h6v12h-6zM436,304h6v12h-6zM472,304h6v12h-6zM508,304h6v12h-6zM544,304h6v12h-6zM580,304h6v12h-6zM436,320h6v12h-6zM472,320h6v12h-6zM508,320h6v12h-6zM544,320h6v12h-6zM580,320h6v12h-6z" fill="#57606a"/>
+
+    <line x1="618" y1="233" x2="650" y2="233" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="618" y1="302" x2="650" y2="302" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="652" y="204" width="276" height="128" rx="6" fill="#f6f8fa" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="790" y="228" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_vec_dot_q8_0_q8_0</text>
+    <text x="668" y="254" font-size="13" fill="#1f2328">na blok 32 wartości:</text>
+    <text x="668" y="276" font-size="12.5" fill="#1a7f37" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Σ qx·qy: int8 × int8 → int32</text>
+    <text x="668" y="298" font-size="12.5" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">× d_x·d_y → suma F32</text>
+    <text x="668" y="320" font-size="12" fill="#57606a">każdy wiersz wag × ten sam wiersz</text>
+    <line x1="790" y1="332" x2="790" y2="358" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="710" y="360" width="160" height="24" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="790" y="377" font-size="13" fill="#1f2328" text-anchor="middle">dst: wynik F32</text>
+
+    <!-- C: vec_dot_type table and the change from #951 -->
+    <rect x="32" y="408" width="488" height="114" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="48" y="431" font-size="14" font-weight="600" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vec_dot_type</tspan>: do czego kwantyzować aktywacje</text>
+    <g font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="48" y="456" fill="#1f2328">Q8_0, Q4_0, Q5_0, MXFP4, NVFP4</text>
+      <text x="48" y="478" fill="#1f2328">Q4_1, Q5_1</text>
+      <text x="48" y="500" fill="#1f2328">F16</text>
+      <text x="290" y="456" fill="#57606a">→</text>
+      <text x="290" y="478" fill="#57606a">→</text>
+      <text x="290" y="500" fill="#57606a">→</text>
+      <text x="312" y="456" fill="#0969da">Q8_0</text>
+      <text x="312" y="478" fill="#0969da">Q8_1</text>
+      <text x="312" y="500" fill="#0969da">F32</text>
+    </g>
+    <text x="352" y="478" font-size="12.5" fill="#57606a">z gotową sumą bloku</text>
+    <text x="344" y="500" font-size="12.5" fill="#57606a">PR #31854, po b12110</text>
+
+    <rect x="536" y="408" width="392" height="114" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="552" y="431" font-size="14" font-weight="600" fill="#1f2328">Przed i po PR #951</text>
+    <text x="552" y="455" font-size="13" fill="#cf222e">przed: wagi Q4 × aktywacje F32, blok wag</text>
+    <text x="552" y="473" font-size="13" fill="#cf222e">dekwantyzowany do float w każdym iloczynie</text>
+    <text x="552" y="495" font-size="13" fill="#1a7f37">po: pętla int8, jedno mnożenie skal na blok</text>
+    <text x="552" y="514" font-size="12.5" fill="#57606a">koszt: perplexity 6.2838 (z BLAS) → 6.2895</text>
+
+    <text x="32" y="550" font-size="12.5" fill="#57606a">Na iPhonie (b12110) ta ścieżka liczy LM head (1 wiersz), ubatche poniżej 32 tokenów i projekcje GDN z 16 wyjściami;</text>
+    <text x="32" y="568" font-size="12.5" fill="#57606a">mnożenia od 32 wierszy bierze Accelerate z aktywacjami F32.</text>
+  </g>
+</svg>

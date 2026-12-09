@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T11. Rezydentna pamięć hosta: vm_allocate na Apple i metadane grafu bez zerowania</title>
+  <desc id="desc">Po lewej pomiar z PR #31437: po zwolnieniu bufora 256 MiB phys_footprint zostaje na 260.5 MiB z libmalloc, a z vm_deallocate spada do 4.4 MiB. Po prawej schemat z PR #32043: zerowanie przez std::vector::resize czyni rezydentnymi wszystkie strony bufora metadanych grafu, a new uint8_t[] tylko te, których graf dotyka.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">phys_footprint liczy strony rezydentne, nie rozmiar przydziałów</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Zbędne strony: libmalloc trzyma zwolnione duże bloki, a zerowanie przy przydziale dotyka stron, których nikt nie użyje</text>
+
+    <!-- Panel A: vm_allocate -->
+    <rect x="24" y="84" width="416" height="264" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="108" font-size="15" font-weight="600" fill="#1f2328">#31437: vm_allocate także na iOS</text>
+    <text x="40" y="127" font-size="12" fill="#57606a">w b12110 (wcześniej tylko macOS); Mac Catalyst, M3 Ultra,</text>
+    <text x="40" y="143" font-size="12" fill="#57606a">bufor 256 MiB, phys_footprint przed i po zwolnieniu</text>
+
+    <text x="40" y="170" font-size="13" font-weight="600" fill="#1f2328">master: posix_memalign i free</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="191">przed</text>
+      <rect x="84" y="179" width="260" height="16" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="352" y="191">260.5 MiB</text>
+      <text x="40" y="213">po</text>
+      <rect x="84" y="201" width="260" height="16" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="352" y="213" fill="#cf222e">260.5 MiB</text>
+    </g>
+    <text x="40" y="236" font-size="12" fill="#cf222e">libmalloc zatrzymuje zwolniony blok, strony nadal liczone</text>
+
+    <text x="40" y="264" font-size="13" font-weight="600" fill="#1f2328">#31437: vm_allocate i vm_deallocate</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="285">przed</text>
+      <rect x="84" y="273" width="260" height="16" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="352" y="285">260.5 MiB</text>
+      <text x="40" y="307">po</text>
+      <rect x="84" y="295" width="4.4" height="16" fill="#1a7f37"/>
+      <text x="96" y="307" fill="#1a7f37">4.4 MiB</text>
+    </g>
+    <text x="40" y="330" font-size="12" fill="#1a7f37">strony wracają do systemu przy zwolnieniu</text>
+
+    <!-- Panel B: no zeroing -->
+    <rect x="456" y="84" width="480" height="264" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="472" y="108" font-size="15" font-weight="600" fill="#1f2328">#32043: metadane grafu bez zerowania</text>
+    <text x="472" y="127" font-size="12" fill="#57606a">po b12110; jeden z 3 buforów kontekstu (gf_res_prev[2],</text>
+    <text x="472" y="143" font-size="12" fill="#57606a">gf_res_reserve), schematycznie 16 stron</text>
+
+    <text x="472" y="170" font-size="13" font-weight="600" fill="#cf222e">std::vector::resize: zeruje cały bufor</text>
+    <g fill="#ffebe9" stroke="#cf222e" stroke-width="1.5">
+      <rect x="472" y="179" width="20" height="20" rx="2"/><rect x="496" y="179" width="20" height="20" rx="2"/><rect x="520" y="179" width="20" height="20" rx="2"/><rect x="544" y="179" width="20" height="20" rx="2"/>
+      <rect x="568" y="179" width="20" height="20" rx="2"/><rect x="592" y="179" width="20" height="20" rx="2"/><rect x="616" y="179" width="20" height="20" rx="2"/><rect x="640" y="179" width="20" height="20" rx="2"/>
+      <rect x="664" y="179" width="20" height="20" rx="2"/><rect x="688" y="179" width="20" height="20" rx="2"/><rect x="712" y="179" width="20" height="20" rx="2"/><rect x="736" y="179" width="20" height="20" rx="2"/>
+      <rect x="760" y="179" width="20" height="20" rx="2"/><rect x="784" y="179" width="20" height="20" rx="2"/><rect x="808" y="179" width="20" height="20" rx="2"/><rect x="832" y="179" width="20" height="20" rx="2"/>
+    </g>
+    <text x="472" y="220" font-size="12" fill="#cf222e">każda strona rezydentna: „makes otherwise unused pages resident”</text>
+
+    <text x="472" y="250" font-size="13" font-weight="600" fill="#1a7f37">new uint8_t[meta_size]: bez zerowania</text>
+    <g fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5">
+      <rect x="472" y="259" width="20" height="20" rx="2"/><rect x="496" y="259" width="20" height="20" rx="2"/><rect x="520" y="259" width="20" height="20" rx="2"/><rect x="544" y="259" width="20" height="20" rx="2"/>
+    </g>
+    <g fill="#ffffff" stroke="#8c959f" stroke-width="1" stroke-dasharray="3 2">
+      <rect x="568" y="259" width="20" height="20" rx="2"/><rect x="592" y="259" width="20" height="20" rx="2"/><rect x="616" y="259" width="20" height="20" rx="2"/><rect x="640" y="259" width="20" height="20" rx="2"/>
+      <rect x="664" y="259" width="20" height="20" rx="2"/><rect x="688" y="259" width="20" height="20" rx="2"/><rect x="712" y="259" width="20" height="20" rx="2"/><rect x="736" y="259" width="20" height="20" rx="2"/>
+      <rect x="760" y="259" width="20" height="20" rx="2"/><rect x="784" y="259" width="20" height="20" rx="2"/><rect x="808" y="259" width="20" height="20" rx="2"/><rect x="832" y="259" width="20" height="20" rx="2"/>
+    </g>
+    <text x="472" y="300" font-size="12" fill="#1a7f37">rezydentne tylko strony, których dotyka graf</text>
+    <text x="472" y="322" font-size="12" fill="#57606a">Windows, RTX 5090, Qwen3.8-27B Q4_K_M, ubatch 2048:</text>
+    <text x="472" y="338" font-size="12" fill="#57606a">„peak working set drops about 52 MiB on plain master (0.3%)”</text>
+
+    <!-- Bottom -->
+    <rect x="24" y="362" width="416" height="118" rx="10" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="40" y="385" font-size="13" font-weight="600" fill="#9a6700">Poza ggml_aligned_malloc (libmalloc w b12110)</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="406">bufor roboczy BLAS-u: new char[]</text>
+      <text x="40" y="424">bufor roboczy backendu CPU: new uint8_t[]</text>
+      <text x="40" y="446">krok 2: bufor BLAS-u przez ggml_aligned_malloc,</text>
+      <text x="40" y="464">żeby też korzystał z vm_allocate</text>
+    </g>
+    <rect x="456" y="362" width="480" height="118" rx="10" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="472" y="385" font-size="13" font-weight="600" fill="#0969da">unpolar (interpretacja)</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="472" y="406">bufor metadanych: ok. 368 B na węzeł × max_nodes,</text>
+      <text x="472" y="424">max_nodes = max(n_tokens*40, 32*n_tensors) dla QWEN35</text>
+      <text x="472" y="446">kilka MB zerowanych stron: kandydat do pozycji</text>
+      <text x="472" y="464">„allocator 10,0 MB” w ledgerze iOS (karta O10)</text>
+    </g>
+    <text x="32" y="506" font-size="12" fill="#57606a">Rezerwacje schedulera: #18867 warmup bez ponownej rezerwacji („Fixes an increased compute buffer after the changes in #18547”),</text>
+    <text x="32" y="524" font-size="12" fill="#57606a">#32009 i #32089 (po b12110) zachowują scheduler i obiekty wyników grafu zamiast tworzyć je przy każdej rezerwacji</text>
+  </g>
+</svg>

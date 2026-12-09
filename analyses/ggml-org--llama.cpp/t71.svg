@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T71. Speculative decoding z modelem draft: od PoC przez serwer do probabilistycznego draftowania</title>
+  <desc id="desc">Dwie osie czasu jednego strumienia decode: bez draftu każdy token kosztuje pełny forward targetu, z modelem draft mały model proponuje cztery tokeny, a target sprawdza je jednym batchem, przyjmuje zgodny prefiks i dokłada jeden własny token. Niżej reguły przyjęcia greedy i probabilistyczna, zmiany w serwerze i pomiary z PR #2926 i #27694.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Mały model zgaduje kilka tokenów, duży sprawdza je jednym forwardem</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Jeden strumień decode, długości schematycznie; target czyta wagi raz na forward, także gdy liczy 5 pozycji.</text>
+
+    <!-- Panel 1: plain decode -->
+    <rect x="24" y="78" width="912" height="110" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="100" font-size="15" font-weight="600" fill="#cf222e">Bez draftu: każdy token to pełny forward targetu</text>
+    <text x="40" y="131" font-size="13" font-weight="600" fill="#1f2328">target</text>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="120" y="112" width="150" height="30" rx="4"/><rect x="278" y="112" width="150" height="30" rx="4"/><rect x="436" y="112" width="150" height="30" rx="4"/><rect x="594" y="112" width="150" height="30" rx="4"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="195" y="131">forward, 1 pozycja</text><text x="353" y="131">forward, 1 pozycja</text><text x="511" y="131">forward, 1 pozycja</text><text x="669" y="131">forward, 1 pozycja</text>
+    </g>
+    <g fill="#ffffff" stroke="#0969da" stroke-width="1.5">
+      <rect x="242" y="150" width="28" height="22" rx="4"/><rect x="400" y="150" width="28" height="22" rx="4"/><rect x="558" y="150" width="28" height="22" rx="4"/><rect x="716" y="150" width="28" height="22" rx="4"/>
+    </g>
+    <g font-size="12" fill="#0969da" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="256" y="166">t1</text><text x="414" y="166">t2</text><text x="572" y="166">t3</text><text x="730" y="166">t4</text>
+    </g>
+    <text x="764" y="131" font-size="12" fill="#57606a">4 forwardy = 4 tokeny</text>
+
+    <!-- Panel 2: with a draft model -->
+    <rect x="24" y="198" width="912" height="198" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="220" font-size="15" font-weight="600" fill="#1a7f37">Z modelem draft (#2926): draft proponuje 4 tokeny, target sprawdza je w 1 batchu</text>
+    <g font-size="13" font-weight="600" fill="#1f2328">
+      <text x="40" y="253">draft</text><text x="40" y="293">target</text>
+    </g>
+    <text x="40" y="331" font-size="13" fill="#57606a">wynik</text>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="120" y="236" width="34" height="26" rx="4"/><rect x="158" y="236" width="34" height="26" rx="4"/><rect x="196" y="236" width="34" height="26" rx="4"/><rect x="234" y="236" width="34" height="26" rx="4"/>
+      <rect x="434" y="236" width="34" height="26" rx="4"/><rect x="472" y="236" width="34" height="26" rx="4"/><rect x="510" y="236" width="34" height="26" rx="4"/><rect x="548" y="236" width="34" height="26" rx="4"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="137" y="253">d1</text><text x="175" y="253">d2</text><text x="213" y="253">d3</text><text x="251" y="253">d4</text>
+      <text x="451" y="253">d4</text><text x="489" y="253">d5</text><text x="527" y="253">d6</text><text x="565" y="253">d7</text>
+    </g>
+    <text x="276" y="253" font-size="12" fill="#57606a">4 kroki małego modelu</text>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="276" y="274" width="150" height="30" rx="4"/><rect x="590" y="274" width="150" height="30" rx="4"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="351" y="293">forward, 5 pozycji</text><text x="665" y="293">forward, 5 pozycji</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.2" fill="none">
+      <path d="M268,262L282,272" marker-end="url(#arrow)"/>
+      <path d="M582,262L596,272" marker-end="url(#arrow)"/>
+    </g>
+    <!-- results -->
+    <g fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5">
+      <rect x="276" y="316" width="28" height="22" rx="4"/><rect x="306" y="316" width="28" height="22" rx="4"/>
+      <rect x="590" y="316" width="28" height="22" rx="4"/><rect x="620" y="316" width="28" height="22" rx="4"/><rect x="650" y="316" width="28" height="22" rx="4"/><rect x="680" y="316" width="28" height="22" rx="4"/>
+    </g>
+    <g fill="#ffffff" stroke="#0969da" stroke-width="1.5">
+      <rect x="336" y="316" width="28" height="22" rx="4"/><rect x="710" y="316" width="28" height="22" rx="4"/>
+    </g>
+    <g font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <g fill="#1a7f37"><text x="290" y="332">d1</text><text x="320" y="332">d2</text><text x="604" y="332">d4</text><text x="634" y="332">d5</text><text x="664" y="332">d6</text><text x="694" y="332">d7</text></g>
+      <g fill="#0969da"><text x="350" y="332">t3</text><text x="724" y="332">t8</text></g>
+    </g>
+    <text x="374" y="332" font-size="12" fill="#cf222e">d3 ≠ t3: d3 i d4 odrzucone</text>
+    <text x="748" y="332" font-size="12" fill="#1a7f37">wszystkie przyjęte + t8</text>
+    <g font-size="12" fill="#57606a">
+      <text x="276" y="356">3 tokeny z jednego forwardu</text>
+      <text x="590" y="356">5 tokenów z jednego forwardu</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <rect x="40" y="370" width="16" height="14" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="62" y="382">token draftu przyjęty</text>
+      <rect x="210" y="370" width="16" height="14" rx="3" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="232" y="382">token targetu</text>
+      <rect x="340" y="370" width="16" height="14" rx="3" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="362" y="382">krok draftu</text>
+      <rect x="456" y="370" width="16" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="478" y="382">forward targetu</text>
+    </g>
+    <text x="752" y="382" font-size="12" fill="#57606a" text-anchor="end">czas</text>
+    <line x1="760" y1="377" x2="918" y2="377" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+    <!-- Panel 3: acceptance rule -->
+    <rect x="24" y="406" width="470" height="186" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="430" font-size="15" font-weight="600" fill="#1f2328">Reguła przyjęcia w b12110</text>
+    <g font-size="12.5" fill="#1f2328">
+      <text x="40" y="454"><tspan font-weight="600">greedy</tspan> (domyślnie): target próbkuje kolejne pozycje,</text>
+      <text x="40" y="471">kończy na pierwszej niezgodności, dokłada 1 swój token</text>
+      <text x="40" y="488" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">common_sampler_sample_and_accept_n</text>
+      <text x="40" y="514"><tspan font-weight="600">probabilistic</tspan> (#27694; w przykładzie od #5625): przyjmij</text>
+      <text x="40" y="531">z <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">min(1, p/q)</tspan>, po odrzuceniu losuj z <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">norm(max(0, p - q))</tspan></text>
+      <text x="40" y="548" fill="#57606a">rozkład wyjścia się nie zmienia (Leviathan et al.)</text>
+    </g>
+    <text x="40" y="570" font-size="12" fill="#1a7f37">#27694, temperatura 1.0: accepted length +15.34%,</text>
+    <text x="40" y="586" font-size="12" fill="#1a7f37">throughput +15.19%; <tspan fill="#57606a">przy temperaturze 0: +0.00%</tspan></text>
+
+    <!-- Panel 4: server and measurements -->
+    <rect x="506" y="406" width="430" height="186" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="522" y="430" font-size="15" font-weight="600" fill="#1f2328">Serwer i pomiar</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="522" y="454">#10455: kontekst draftu na slot, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">--draft-max</tspan>, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">--draft-min</tspan></text>
+      <text x="522" y="471">#17808: tokeny draftu we wspólnym batchu serwera</text>
+      <text x="522" y="488">#22838: drafty wielu sekwencji dekodowane razem</text>
+    </g>
+    <text x="522" y="514" font-size="12" fill="#1a7f37">#2926: 34B F16 + draft 7B Q4_1, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">--draft 16</tspan>, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">--top_k 1</tspan>:</text>
+    <text x="522" y="531" font-size="12" fill="#1a7f37">„x2 speed-up”, ~25 t/s na M2 Ultra, accept = 82.744%</text>
+    <text x="522" y="556" font-size="12" fill="#cf222e">Koszt: wagi i KV cache drugiego modelu; zgodny słownik</text>
+    <text x="522" y="573" font-size="12" fill="#cf222e">albo universal assisted decoding</text>
+  </g>
+</svg>

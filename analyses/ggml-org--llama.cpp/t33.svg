@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 612" width="960" height="612" role="img" aria-labelledby="title desc">
+  <title id="title">T33. FlashAttention jako op ggml i jego implementacja na CPU: online softmax, kafelki i podział KV</title>
+  <desc id="desc">Górne panele: bez FA łańcuch pięciu opów zapisuje macierz KQ w buforze obliczeń i czyta ją kilka razy, a jeden op FLASH_ATTN_EXT liczy online softmax po kaflach KV bez tej macierzy. Dolne panele: wybór kernela CPU w b12110 (podział KV przy decode, kernel kafelkowy, one_chunk dla kwantyzowanego KV) i zysk z PR #19012 rosnący z długością kontekstu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+  </defs>
+  <rect width="960" height="612" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">FA: jeden op bez macierzy KQ; na CPU kafle dla prefillu i podział KV dla decode</text>
+
+    <!-- Panel A: before -->
+    <rect x="24" y="64" width="450" height="186" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="88" font-size="15" font-weight="600">Bez FA: 5 ogólnych opów (przed #5021)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="40" y="100" width="62" height="42" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="71" y="117" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mul_mat</text>
+      <text x="71" y="134" fill="#57606a">Q·Kᵀ</text>
+      <rect x="118" y="100" width="96" height="42" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="166" y="117" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">soft_max_ext</text>
+      <text x="166" y="134" fill="#57606a">z maską</text>
+      <rect x="230" y="100" width="62" height="42" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="261" y="117" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mul_mat</text>
+      <text x="261" y="134" fill="#57606a">× V</text>
+      <rect x="308" y="100" width="78" height="42" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="347" y="117" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">permute</text>
+      <text x="347" y="134" fill="#57606a">permutacja</text>
+      <rect x="402" y="100" width="56" height="42" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="430" y="117" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cont</text>
+      <text x="430" y="134" fill="#57606a">kopia</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="102" y1="121" x2="116" y2="121"/>
+      <line x1="214" y1="121" x2="228" y2="121"/>
+      <line x1="292" y1="121" x2="306" y2="121"/>
+      <line x1="386" y1="121" x2="400" y2="121"/>
+    </g>
+    <g stroke="#cf222e" stroke-width="1.5">
+      <line x1="71" y1="143" x2="71" y2="172" marker-end="url(#arrow-red)"/>
+      <line x1="166" y1="145" x2="166" y2="172" marker-start="url(#arrow-red)" marker-end="url(#arrow-red)"/>
+      <line x1="261" y1="174" x2="261" y2="145" marker-end="url(#arrow-red)"/>
+    </g>
+    <g font-size="12" fill="#cf222e">
+      <text x="78" y="163">zapis</text>
+      <text x="173" y="163">odczyt, zapis</text>
+      <text x="268" y="163">odczyt</text>
+    </g>
+    <rect x="40" y="174" width="290" height="58" rx="6" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="185" y="198" font-size="13" font-weight="600" text-anchor="middle">macierz KQ: n_kv × n_tokens × głowy</text>
+    <text x="185" y="218" font-size="12" text-anchor="middle">w buforze obliczeń</text>
+    <text x="342" y="198" font-size="12" fill="#cf222e">materializowana</text>
+    <text x="342" y="214" font-size="12" fill="#cf222e">i czytana kilka razy</text>
+
+    <!-- Panel B: after -->
+    <rect x="486" y="64" width="450" height="186" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="502" y="88" font-size="15" font-weight="600">Z FA: jeden op GGML_OP_FLASH_ATTN_EXT</text>
+    <g font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">
+      <rect x="502" y="106" width="36" height="26" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="520" y="124">Q</text>
+      <rect x="502" y="142" width="36" height="26" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="520" y="160">K</text>
+      <rect x="502" y="178" width="36" height="26" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="520" y="196">V</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="538" y1="119" x2="554" y2="119"/>
+      <line x1="538" y1="155" x2="554" y2="155"/>
+      <line x1="538" y1="191" x2="554" y2="191"/>
+      <line x1="826" y1="155" x2="844" y2="155"/>
+    </g>
+    <rect x="556" y="100" width="270" height="114" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="568" y="120" font-size="13" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">FLASH_ATTN_EXT</text>
+    <text x="700" y="120" font-size="12" fill="#57606a">online softmax</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="568" y="130" width="52" height="24" rx="4" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="594" y="147">KV 1</text>
+      <rect x="634" y="130" width="52" height="24" rx="4" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="660" y="147">KV 2</text>
+      <rect x="700" y="130" width="52" height="24" rx="4" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="726" y="147">KV 3</text>
+      <text x="787" y="147">…</text>
+    </g>
+    <g stroke="#0969da" stroke-width="1.5">
+      <line x1="620" y1="142" x2="632" y2="142"/>
+      <line x1="686" y1="142" x2="698" y2="142"/>
+      <line x1="752" y1="142" x2="772" y2="142"/>
+    </g>
+    <text x="568" y="174" font-size="12">kafle KV po kolei; na wiersz zapytania</text>
+    <text x="568" y="190" font-size="12">tylko max, suma i akumulator VKQ</text>
+    <text x="568" y="206" font-size="12" fill="#57606a">pozycje maski −INF pomijane</text>
+    <rect x="846" y="140" width="74" height="30" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="883" y="160" font-size="12" text-anchor="middle">wynik</text>
+    <text x="556" y="238" font-size="13" font-weight="600" fill="#1a7f37">macierz KQ nie powstaje w buforze obliczeń</text>
+
+    <!-- Panel C: CPU kernel choice -->
+    <rect x="24" y="262" width="620" height="336" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="286" font-size="15" font-weight="600">Wybór kernela FA na CPU w b12110</text>
+    <text x="40" y="304" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_compute_forward_flash_attn_ext_f16</text>
+    <g font-size="12">
+      <rect x="40" y="318" width="270" height="50" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="52" y="338">1 wiersz zapytania (decode),</text>
+      <text x="52" y="356">K/V w F32 lub F16, ≥ 512 wierszy KV?</text>
+
+      <rect x="356" y="318" width="272" height="90" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="368" y="336" font-weight="600">Podział KV na wątki (#19209)</text>
+      <rect x="368" y="344" width="62" height="22" fill="#ffffff" stroke="#1a7f37" stroke-width="1.2"/>
+      <rect x="430" y="344" width="62" height="22" fill="#ffffff" stroke="#1a7f37" stroke-width="1.2"/>
+      <rect x="492" y="344" width="62" height="22" fill="#ffffff" stroke="#1a7f37" stroke-width="1.2"/>
+      <rect x="554" y="344" width="62" height="22" fill="#ffffff" stroke="#1a7f37" stroke-width="1.2"/>
+      <g text-anchor="middle">
+        <text x="399" y="360">wątek 0</text>
+        <text x="461" y="360">wątek 1</text>
+        <text x="523" y="360">wątek 2</text>
+        <text x="585" y="360">wątek 3</text>
+      </g>
+      <text x="368" y="384">częściowe max, suma i VKQ na chunk,</text>
+      <text x="368" y="400">potem redukcja (flash-decoding)</text>
+
+      <rect x="40" y="388" width="270" height="42" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="52" y="405">chunki: n_threads × 4, pobierane</text>
+      <text x="52" y="421">dynamicznie (#16829)</text>
+
+      <rect x="40" y="450" width="270" height="66" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="52" y="469">Q w F32, K i V w F32 lub F16,</text>
+      <text x="52" y="486">≥ 64 zapytania (GGML_FA_TILE_Q),</text>
+      <text x="52" y="503">DV podzielne przez szerokość wektora?</text>
+
+      <rect x="356" y="440" width="272" height="80" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="368" y="458" font-weight="600">Kernel kafelkowy (#19012, #19422)</text>
+      <text x="368" y="476">kafle Q × KV 64×64, mikrokernel</text>
+      <text x="368" y="492">simd_gemm dla QKᵀ i PV, K/V → F32,</text>
+      <text x="368" y="508">pomija w pełni zamaskowane kafle</text>
+
+      <rect x="40" y="536" width="270" height="46" rx="6" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+      <text x="52" y="555" font-weight="600">Kernel wektorowy one_chunk</text>
+      <text x="52" y="572">wolniejsza ścieżka zapasowa</text>
+      <text x="356" y="555" fill="#9a6700" font-weight="600">Kwantyzowany KV cache trafia tutaj:</text>
+      <text x="356" y="572" fill="#9a6700">kafle i podział KV wymagają F32/F16</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="310" y1="343" x2="354" y2="343"/>
+      <line x1="175" y1="368" x2="175" y2="386"/>
+      <line x1="175" y1="430" x2="175" y2="448"/>
+      <line x1="310" y1="483" x2="354" y2="483"/>
+      <line x1="175" y1="516" x2="175" y2="534"/>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="322" y="337">tak</text>
+      <text x="181" y="382">nie</text>
+      <text x="322" y="477">tak</text>
+      <text x="181" y="530">nie</text>
+    </g>
+
+    <!-- Panel D: effect -->
+    <rect x="656" y="262" width="280" height="336" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="672" y="286" font-size="15" font-weight="600">Zysk rośnie z kontekstem</text>
+    <g font-size="12">
+      <text x="672" y="306" fill="#57606a">PR #19012, kernel kafelkowy:</text>
+      <text x="672" y="322" fill="#57606a">EPYC, 64 rdzenie, llama 8B Q4_K_M,</text>
+      <text x="672" y="338" fill="#57606a">t/s przed → po</text>
+      <text x="672" y="362">pp512: 201.83 → 199.66</text>
+      <rect x="672" y="368" width="44" height="18" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="722" y="382" font-weight="600">0,99×</text>
+      <text x="672" y="410">kontekst 4096: 57.76 → 130.85</text>
+      <rect x="672" y="416" width="100" height="18" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="778" y="430" font-weight="600" fill="#1a7f37">2,27×</text>
+      <text x="672" y="458">kontekst 16384: 14.24 → 62.50</text>
+      <rect x="672" y="464" width="193" height="18" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="871" y="478" font-weight="600" fill="#1a7f37">4,39×</text>
+      <text x="672" y="512">PR #19422 (simd_gemm, EPYC), pp512:</text>
+      <text x="672" y="528">kontekst 1024: 1,07×, 16384: 1,42×</text>
+      <text x="672" y="560" fill="#57606a">Krótki kontekst: zysk bliski zeru;</text>
+      <text x="672" y="576" fill="#57606a">bufor bez KQ przy każdej długości</text>
+    </g>
+  </g>
+</svg>

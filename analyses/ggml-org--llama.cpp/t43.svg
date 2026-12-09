@@ -1,0 +1,301 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T43. Fused GATED_DELTA_NET: jeden op na warstwę Gated DeltaNet zamiast podgrafu</title>
+  <desc id="desc">Po lewej dawny podgraf warstwy GDN z ogólnych opów: bloki po 64 tokeny z mnożeniami macierzy, kopiami i transpozycjami stanu, powtarzane z każdym blokiem ubatcha. Po prawej jeden op GATED_DELTA_NET zwracający wyjście i stan końcowy, a pod nim kernel CPU z b12110: 16 głów rozdzielonych na 4 wątki, a w każdej głowie tokeny liczone szeregowo, bo każdy potrzebuje stanu S po poprzednim.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">GDN: jeden op zamiast podgrafu; na CPU głowy równolegle, tokeny szeregowo</text>
+
+    <!-- Panel A: before, graph of nodes -->
+    <rect x="24" y="64" width="360" height="560" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="88" font-size="15" font-weight="600">Przed: podgraf z ogólnych opów</text>
+    <text x="40" y="106" font-size="12" fill="#57606a">jedna warstwa GDN, ścieżka chunked, schematycznie</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="40" y="118" width="160" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="120" y="133" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">q, k, v, g, beta</text>
+      <rect x="240" y="118" width="90" height="22" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="285" y="133">stan S</text>
+    </g>
+    <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">
+      <rect x="40" y="160" width="58" height="22" rx="4" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="69" y="175">repeat</text>
+      <rect x="106" y="160" width="58" height="22" rx="4" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="135" y="175">repeat</text>
+      <rect x="172" y="160" width="44" height="22" rx="4" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="194" y="175">cont</text>
+      <rect x="240" y="160" width="78" height="22" rx="4" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="279" y="175">transpose</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.2">
+      <line x1="69" y1="140" x2="69" y2="160"/>
+      <line x1="135" y1="140" x2="135" y2="160"/>
+      <line x1="194" y1="140" x2="194" y2="160"/>
+      <line x1="279" y1="140" x2="279" y2="160"/>
+      <line x1="69" y1="182" x2="69" y2="200"/>
+      <line x1="135" y1="182" x2="135" y2="200"/>
+      <line x1="194" y1="182" x2="194" y2="200"/>
+      <line x1="279" y1="182" x2="279" y2="200"/>
+    </g>
+
+    <!-- block 1 -->
+    <rect x="40" y="200" width="328" height="90" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.2" stroke-dasharray="5 3"/>
+    <text x="50" y="216" font-size="12" font-weight="600">blok 1: tokeny 1–64</text>
+    <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" stroke-width="1.5">
+      <rect x="50" y="226" width="60" height="20" rx="4" fill="#f6f8fa" stroke="#57606a"/><text x="80" y="240">mul_mat</text>
+      <rect x="118" y="226" width="60" height="20" rx="4" fill="#f6f8fa" stroke="#57606a"/><text x="148" y="240">mul_mat</text>
+      <rect x="186" y="226" width="60" height="20" rx="4" fill="#f6f8fa" stroke="#57606a"/><text x="216" y="240">mul_mat</text>
+      <rect x="254" y="226" width="28" height="20" rx="4" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="290" y="226" width="28" height="20" rx="4" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="326" y="226" width="28" height="20" rx="4" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="50" y="260" width="44" height="20" rx="4" fill="#ffebe9" stroke="#cf222e"/><text x="72" y="274">cont</text>
+      <rect x="102" y="260" width="76" height="20" rx="4" fill="#ffebe9" stroke="#cf222e"/><text x="140" y="274">transpose</text>
+      <rect x="186" y="260" width="58" height="20" rx="4" fill="#ffebe9" stroke="#cf222e"/><text x="215" y="274">concat</text>
+      <rect x="252" y="260" width="28" height="20" rx="4" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="288" y="260" width="60" height="20" rx="4" fill="#f6f8fa" stroke="#57606a"/><text x="318" y="274">mul_mat</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.2">
+      <line x1="80" y1="246" x2="72" y2="260"/>
+      <line x1="148" y1="246" x2="140" y2="260"/>
+      <line x1="216" y1="246" x2="215" y2="260"/>
+      <line x1="268" y1="246" x2="266" y2="260"/>
+      <line x1="304" y1="246" x2="318" y2="260"/>
+      <line x1="340" y1="246" x2="318" y2="260"/>
+    </g>
+
+    <!-- state link -->
+    <line x1="204" y1="290" x2="204" y2="300" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="180" y="300" width="48" height="20" rx="4" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="204" y="314" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">cont</text>
+    <line x1="204" y1="320" x2="204" y2="328" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="236" y="314" font-size="12" fill="#0969da">stan S do bloku 2</text>
+
+    <!-- block 2 -->
+    <rect x="40" y="330" width="328" height="90" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.2" stroke-dasharray="5 3"/>
+    <text x="50" y="346" font-size="12" font-weight="600">blok 2: tokeny 65–128</text>
+    <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" stroke-width="1.5">
+      <rect x="50" y="356" width="60" height="20" rx="4" fill="#f6f8fa" stroke="#57606a"/><text x="80" y="370">mul_mat</text>
+      <rect x="118" y="356" width="60" height="20" rx="4" fill="#f6f8fa" stroke="#57606a"/><text x="148" y="370">mul_mat</text>
+      <rect x="186" y="356" width="60" height="20" rx="4" fill="#f6f8fa" stroke="#57606a"/><text x="216" y="370">mul_mat</text>
+      <rect x="254" y="356" width="28" height="20" rx="4" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="290" y="356" width="28" height="20" rx="4" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="326" y="356" width="28" height="20" rx="4" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="50" y="390" width="44" height="20" rx="4" fill="#ffebe9" stroke="#cf222e"/><text x="72" y="404">cont</text>
+      <rect x="102" y="390" width="76" height="20" rx="4" fill="#ffebe9" stroke="#cf222e"/><text x="140" y="404">transpose</text>
+      <rect x="186" y="390" width="58" height="20" rx="4" fill="#ffebe9" stroke="#cf222e"/><text x="215" y="404">concat</text>
+      <rect x="252" y="390" width="28" height="20" rx="4" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="288" y="390" width="60" height="20" rx="4" fill="#f6f8fa" stroke="#57606a"/><text x="318" y="404">mul_mat</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.2">
+      <line x1="80" y1="376" x2="72" y2="390"/>
+      <line x1="148" y1="376" x2="140" y2="390"/>
+      <line x1="216" y1="376" x2="215" y2="390"/>
+      <line x1="268" y1="376" x2="266" y2="390"/>
+      <line x1="304" y1="376" x2="318" y2="390"/>
+      <line x1="340" y1="376" x2="318" y2="390"/>
+    </g>
+    <line x1="204" y1="420" x2="204" y2="448" stroke="#0969da" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="214" y="438" font-size="12" fill="#57606a">⋮ kolejne bloki</text>
+    <rect x="40" y="450" width="328" height="30" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.2" stroke-dasharray="5 3"/>
+    <text x="50" y="470" font-size="12" font-weight="600">blok n_tokens/64: <tspan font-weight="400">te same węzły jeszcze raz</tspan></text>
+    <line x1="70" y1="480" x2="70" y2="498" stroke="#57606a" stroke-width="1.2"/>
+    <rect x="40" y="498" width="60" height="22" rx="4" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="70" y="513" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">concat</text>
+    <text x="110" y="513" font-size="12" fill="#57606a">wyjścia bloków razem</text>
+
+    <text x="40" y="548" font-size="13" font-weight="600" fill="#cf222e">kopie (czerwone) i węzły rosną z n_tokens</text>
+    <text x="40" y="568" font-size="12">#19504, batch 1: graf 6242 → 5342 węzłów</text>
+    <text x="40" y="590" font-size="12" fill="#57606a">build_delta_net_chunking: w b12110</text>
+    <text x="40" y="606" font-size="12" fill="#57606a">martwy kod, usunięty w #32078</text>
+
+    <!-- Panel B: after, one op -->
+    <rect x="396" y="64" width="540" height="176" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="412" y="88" font-size="15" font-weight="600">Po: jeden op GGML_OP_GATED_DELTA_NET</text>
+    <rect x="412" y="104" width="72" height="44" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">
+      <text x="448" y="122">q, k, v</text>
+      <text x="448" y="140">g, beta</text>
+    </g>
+    <rect x="412" y="160" width="72" height="32" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="448" y="181" font-size="12" text-anchor="middle">stan S</text>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="484" y1="126" x2="504" y2="126"/>
+      <line x1="484" y1="176" x2="504" y2="176"/>
+      <line x1="700" y1="148" x2="720" y2="148"/>
+    </g>
+    <rect x="506" y="104" width="194" height="88" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="603" y="126" font-size="13" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">GATED_DELTA_NET</text>
+    <g font-size="12" text-anchor="middle">
+      <text x="603" y="146">1 węzeł na warstwę GDN</text>
+      <text x="603" y="164">#19504: kernel CPU i CUDA</text>
+      <text x="603" y="182">#20340: także prefill</text>
+    </g>
+    <text x="722" y="116" font-size="12" fill="#57606a">wynik: jeden tensor F32</text>
+    <rect x="722" y="124" width="198" height="34" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="821" y="146" font-size="12" text-anchor="middle">wyjście attention</text>
+    <rect x="722" y="158" width="198" height="34" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="821" y="180" font-size="12" text-anchor="middle">za nim stan końcowy S</text>
+    <g font-size="12">
+      <text x="412" y="212">Q i K bez kopii ggml_repeat: głowy rozgłaszane w opie (#20340)</text>
+      <text x="412" y="228" fill="#1a7f37">#32078: „the graph topology is independent of the ubatch size”</text>
+    </g>
+
+    <!-- Panel C: inside the op on CPU -->
+    <rect x="396" y="252" width="540" height="372" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="412" y="276" font-size="15" font-weight="600">Na CPU: głowy równolegle, tokeny szeregowo</text>
+    <text x="412" y="294" font-size="12" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_compute_forward_gated_delta_net_f32</tspan>, b12110, schematycznie</text>
+    <g font-size="12" text-anchor="middle" fill="#57606a">
+      <text x="484" y="318">t1</text>
+      <text x="505" y="318">t2</text>
+      <text x="526" y="318">t3</text>
+      <text x="547" y="318">…</text>
+      <text x="568" y="318">tT</text>
+    </g>
+    <text x="600" y="318" font-size="12" fill="#57606a">kwadrat = 1 token 1 głowy, kreska = stan S</text>
+
+    <g font-size="12">
+      <text x="412" y="355">wątek 0</text>
+      <text x="412" y="395">wątek 1</text>
+      <text x="412" y="435">wątek 2</text>
+      <text x="412" y="475">wątek 3</text>
+    </g>
+    <g font-size="12" text-anchor="middle" fill="#1f2328">
+      <text x="526" y="336">głowa 0</text><text x="636" y="336">głowa 4</text><text x="746" y="336">głowa 8</text><text x="856" y="336">głowa 12</text>
+      <text x="526" y="376">głowa 1</text><text x="636" y="376">głowa 5</text><text x="746" y="376">głowa 9</text><text x="856" y="376">głowa 13</text>
+      <text x="526" y="416">głowa 2</text><text x="636" y="416">głowa 6</text><text x="746" y="416">głowa 10</text><text x="856" y="416">głowa 14</text>
+      <text x="526" y="456">głowa 3</text><text x="636" y="456">głowa 7</text><text x="746" y="456">głowa 11</text><text x="856" y="456">głowa 15</text>
+    </g>
+    <!-- 16 heads: 4 lanes (threads) x 4 heads; squares t1, t2, t3, tT, dashed gap = more tokens -->
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="476" y="342" width="16" height="18"/>
+      <rect x="497" y="342" width="16" height="18"/>
+      <rect x="518" y="342" width="16" height="18"/>
+      <rect x="560" y="342" width="16" height="18"/>
+      <rect x="586" y="342" width="16" height="18"/>
+      <rect x="607" y="342" width="16" height="18"/>
+      <rect x="628" y="342" width="16" height="18"/>
+      <rect x="670" y="342" width="16" height="18"/>
+      <rect x="696" y="342" width="16" height="18"/>
+      <rect x="717" y="342" width="16" height="18"/>
+      <rect x="738" y="342" width="16" height="18"/>
+      <rect x="780" y="342" width="16" height="18"/>
+      <rect x="806" y="342" width="16" height="18"/>
+      <rect x="827" y="342" width="16" height="18"/>
+      <rect x="848" y="342" width="16" height="18"/>
+      <rect x="890" y="342" width="16" height="18"/>
+      <rect x="476" y="382" width="16" height="18"/>
+      <rect x="497" y="382" width="16" height="18"/>
+      <rect x="518" y="382" width="16" height="18"/>
+      <rect x="560" y="382" width="16" height="18"/>
+      <rect x="586" y="382" width="16" height="18"/>
+      <rect x="607" y="382" width="16" height="18"/>
+      <rect x="628" y="382" width="16" height="18"/>
+      <rect x="670" y="382" width="16" height="18"/>
+      <rect x="696" y="382" width="16" height="18"/>
+      <rect x="717" y="382" width="16" height="18"/>
+      <rect x="738" y="382" width="16" height="18"/>
+      <rect x="780" y="382" width="16" height="18"/>
+      <rect x="806" y="382" width="16" height="18"/>
+      <rect x="827" y="382" width="16" height="18"/>
+      <rect x="848" y="382" width="16" height="18"/>
+      <rect x="890" y="382" width="16" height="18"/>
+      <rect x="476" y="422" width="16" height="18"/>
+      <rect x="497" y="422" width="16" height="18"/>
+      <rect x="518" y="422" width="16" height="18"/>
+      <rect x="560" y="422" width="16" height="18"/>
+      <rect x="586" y="422" width="16" height="18"/>
+      <rect x="607" y="422" width="16" height="18"/>
+      <rect x="628" y="422" width="16" height="18"/>
+      <rect x="670" y="422" width="16" height="18"/>
+      <rect x="696" y="422" width="16" height="18"/>
+      <rect x="717" y="422" width="16" height="18"/>
+      <rect x="738" y="422" width="16" height="18"/>
+      <rect x="780" y="422" width="16" height="18"/>
+      <rect x="806" y="422" width="16" height="18"/>
+      <rect x="827" y="422" width="16" height="18"/>
+      <rect x="848" y="422" width="16" height="18"/>
+      <rect x="890" y="422" width="16" height="18"/>
+      <rect x="476" y="462" width="16" height="18"/>
+      <rect x="497" y="462" width="16" height="18"/>
+      <rect x="518" y="462" width="16" height="18"/>
+      <rect x="560" y="462" width="16" height="18"/>
+      <rect x="586" y="462" width="16" height="18"/>
+      <rect x="607" y="462" width="16" height="18"/>
+      <rect x="628" y="462" width="16" height="18"/>
+      <rect x="670" y="462" width="16" height="18"/>
+      <rect x="696" y="462" width="16" height="18"/>
+      <rect x="717" y="462" width="16" height="18"/>
+      <rect x="738" y="462" width="16" height="18"/>
+      <rect x="780" y="462" width="16" height="18"/>
+      <rect x="806" y="462" width="16" height="18"/>
+      <rect x="827" y="462" width="16" height="18"/>
+      <rect x="848" y="462" width="16" height="18"/>
+      <rect x="890" y="462" width="16" height="18"/>
+    </g>
+    <g stroke="#0969da" stroke-width="1.5">
+      <line x1="492" y1="351" x2="497" y2="351"/>
+      <line x1="513" y1="351" x2="518" y2="351"/>
+      <line x1="534" y1="351" x2="560" y2="351" stroke-dasharray="2 2"/>
+      <line x1="602" y1="351" x2="607" y2="351"/>
+      <line x1="623" y1="351" x2="628" y2="351"/>
+      <line x1="644" y1="351" x2="670" y2="351" stroke-dasharray="2 2"/>
+      <line x1="712" y1="351" x2="717" y2="351"/>
+      <line x1="733" y1="351" x2="738" y2="351"/>
+      <line x1="754" y1="351" x2="780" y2="351" stroke-dasharray="2 2"/>
+      <line x1="822" y1="351" x2="827" y2="351"/>
+      <line x1="843" y1="351" x2="848" y2="351"/>
+      <line x1="864" y1="351" x2="890" y2="351" stroke-dasharray="2 2"/>
+      <line x1="492" y1="391" x2="497" y2="391"/>
+      <line x1="513" y1="391" x2="518" y2="391"/>
+      <line x1="534" y1="391" x2="560" y2="391" stroke-dasharray="2 2"/>
+      <line x1="602" y1="391" x2="607" y2="391"/>
+      <line x1="623" y1="391" x2="628" y2="391"/>
+      <line x1="644" y1="391" x2="670" y2="391" stroke-dasharray="2 2"/>
+      <line x1="712" y1="391" x2="717" y2="391"/>
+      <line x1="733" y1="391" x2="738" y2="391"/>
+      <line x1="754" y1="391" x2="780" y2="391" stroke-dasharray="2 2"/>
+      <line x1="822" y1="391" x2="827" y2="391"/>
+      <line x1="843" y1="391" x2="848" y2="391"/>
+      <line x1="864" y1="391" x2="890" y2="391" stroke-dasharray="2 2"/>
+      <line x1="492" y1="431" x2="497" y2="431"/>
+      <line x1="513" y1="431" x2="518" y2="431"/>
+      <line x1="534" y1="431" x2="560" y2="431" stroke-dasharray="2 2"/>
+      <line x1="602" y1="431" x2="607" y2="431"/>
+      <line x1="623" y1="431" x2="628" y2="431"/>
+      <line x1="644" y1="431" x2="670" y2="431" stroke-dasharray="2 2"/>
+      <line x1="712" y1="431" x2="717" y2="431"/>
+      <line x1="733" y1="431" x2="738" y2="431"/>
+      <line x1="754" y1="431" x2="780" y2="431" stroke-dasharray="2 2"/>
+      <line x1="822" y1="431" x2="827" y2="431"/>
+      <line x1="843" y1="431" x2="848" y2="431"/>
+      <line x1="864" y1="431" x2="890" y2="431" stroke-dasharray="2 2"/>
+      <line x1="492" y1="471" x2="497" y2="471"/>
+      <line x1="513" y1="471" x2="518" y2="471"/>
+      <line x1="534" y1="471" x2="560" y2="471" stroke-dasharray="2 2"/>
+      <line x1="602" y1="471" x2="607" y2="471"/>
+      <line x1="623" y1="471" x2="628" y2="471"/>
+      <line x1="644" y1="471" x2="670" y2="471" stroke-dasharray="2 2"/>
+      <line x1="712" y1="471" x2="717" y2="471"/>
+      <line x1="733" y1="471" x2="738" y2="471"/>
+      <line x1="754" y1="471" x2="780" y2="471" stroke-dasharray="2 2"/>
+      <line x1="822" y1="471" x2="827" y2="471"/>
+      <line x1="843" y1="471" x2="848" y2="471"/>
+      <line x1="864" y1="471" x2="890" y2="471" stroke-dasharray="2 2"/>
+    </g>
+
+    <text x="906" y="497" font-size="12" fill="#57606a" text-anchor="end">czas →</text>
+    <g font-size="12">
+      <text x="412" y="506">↕ równolegle: 16 głów na 4 wątki (4 chunki na wątek, dynamicznie)</text>
+      <text x="412" y="522">→ szeregowo: token t potrzebuje stanu S po tokenie t−1</text>
+    </g>
+    <rect x="412" y="532" width="508" height="82" rx="6" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <g font-size="12">
+      <text x="424" y="549" font-weight="600">Jeden token jednej głowy (stan S: S_v × S_v, F32):</text>
+      <text x="424" y="564">1. S ← exp(g) · S  (vDSP_vsmul przy Accelerate)</text>
+      <text x="424" y="579">2. delta = v − Sᵀk: S_v iloczynów ggml_vec_dot_f32</text>
+      <text x="424" y="594">3. aktualizacja S: S_v × ggml_vec_mad_f32</text>
+      <text x="424" y="609">4. wyjście: S_v iloczynów; NEON, bez GEMM, BLAS i SME</text>
+    </g>
+  </g>
+</svg>

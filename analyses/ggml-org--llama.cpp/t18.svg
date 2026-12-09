@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 604" width="960" height="604" role="img" aria-labelledby="title desc">
+  <title id="title">T18. KleidiAI: mikrokernele Arm z wyborem w czasie działania (dotprod, i8mm, SME2)</title>
+  <desc id="desc">Przy ładowaniu KleidiAI dekwantyzuje każdy wiersz Q8_0, kwantyzuje go od nowa z jedną skalą na wiersz i pakuje do własnej kopii w pamięci anonimowej; kernel SME2, i8mm albo dotprod wybiera w czasie działania według cech procesora. Słupki w jednej skali pokazują pp512 z PR #16993 na MacBooku M4 bez BLAS-u.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="604" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Kernel wybierany przy starcie, a wagi przepakowane ze skalą na wiersz</text>
+
+    <!-- left: weight repacking -->
+    <rect x="32" y="64" width="488" height="268" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="48" y="86" font-size="14" font-weight="600" fill="#1f2328">Wagi Q8_0 pakowane od nowa przy ładowaniu (b12110)</text>
+    <text x="48" y="108" font-size="12.5" fill="#1f2328">Q8_0 w GGUF: skala d na każdy blok 32 wartości</text>
+    <rect x="48" y="116" width="440" height="20" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <path d="M48,116h6v20h-6zM103,116h6v20h-6zM158,116h6v20h-6zM213,116h6v20h-6zM268,116h6v20h-6zM323,116h6v20h-6zM378,116h6v20h-6zM433,116h6v20h-6z" fill="#57606a"/>
+    <line x1="276" y1="136" x2="276" y2="154" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="48" y="156" width="440" height="50" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="60" y="176" font-size="12.5" fill="#1f2328">dekwantyzacja wiersza (d · qs), maksimum |w| w wierszu</text>
+    <text x="60" y="195" font-size="12" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">scale = max_abs / 127, lround, obcięcie do ±127</text>
+    <line x1="276" y1="206" x2="276" y2="224" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="48" y="226" width="440" height="20" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <path d="M48,226h6v20h-6z" fill="#57606a"/>
+    <text x="66" y="241" font-size="12" fill="#1f2328">qsi8cx: jedna skala na cały wiersz</text>
+    <text x="48" y="266" font-size="12" fill="#cf222e">skale per blok 32 wartości znikają; #16993 nie podaje perplexity</text>
+    <text x="48" y="290" font-size="12" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">kai_run_rhs_pack_nxk_qsi8cxp_qsi8cx_neon</text>
+    <text x="48" y="309" font-size="12" fill="#cf222e">→ spakowana kopia wag w pamięci anonimowej, poza mmap</text>
+
+    <!-- right: runtime selection -->
+    <rect x="536" y="64" width="392" height="268" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="552" y="86" font-size="14" font-weight="600" fill="#1f2328">Kernel wybierany w czasie działania</text>
+    <rect x="552" y="98" width="360" height="62" rx="6" fill="#f6f8fa" stroke="#0969da" stroke-width="1.5"/>
+    <text x="564" y="117" font-size="12" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_feats_get_arch64_runtime()</text>
+    <text x="564" y="135" font-size="12" fill="#1f2328">Apple: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">sysctlbyname(hw.optional.arm.FEAT_*)</tspan></text>
+    <text x="564" y="152" font-size="12" fill="#1f2328">Linux: hwcaps</text>
+    <line x1="732" y1="160" x2="732" y2="176" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="742" y="172" font-size="12" fill="#57606a">warianty kernela dla Q8_0</text>
+    <g fill="#f6f8fa" stroke="#1a7f37" stroke-width="1.5">
+      <rect x="552" y="178" width="360" height="26" rx="6"/>
+      <rect x="552" y="210" width="360" height="26" rx="6"/>
+      <rect x="552" y="242" width="360" height="26" rx="6"/>
+    </g>
+    <g font-size="12.5" fill="#1f2328">
+      <text x="564" y="196"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">FEAT_SME2</tspan> → kernel SME2</text>
+      <text x="564" y="228"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">FEAT_I8MM</tspan> → i8mm, kafel 4×8</text>
+      <text x="564" y="260"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">FEAT_DotProd</tspan> → dotprod 1×4, 4×4, 1×8</text>
+    </g>
+    <text x="552" y="290" font-size="12" fill="#0969da">aktywacje: qai8dx, per wiersz, asymetrycznie</text>
+    <text x="552" y="309" font-size="12" fill="#57606a">#20070: kernele SME i NEON równolegle (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">sme_thread_cap</tspan>)</text>
+
+    <!-- bar chart, same scale: 692.11 t/s = 560 px -->
+    <text x="32" y="364" font-size="14" font-weight="600" fill="#1f2328">PR #16993: MacBook M4, Llama-3.2-1B Q8_0, -ngl 0, backend CPU bez BLAS-u, pp512 w t/s</text>
+    <g font-size="12.5" fill="#1f2328" text-anchor="end">
+      <text x="268" y="391">bez KleidiAI, 1 wątek</text>
+      <text x="268" y="415">bez KleidiAI, 4 wątki</text>
+      <text x="268" y="439">KleidiAI z SME, 1 wątek</text>
+      <text x="268" y="463">KleidiAI bez SME, 4 wątki</text>
+    </g>
+    <rect x="280" y="378" width="36" height="18" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+    <rect x="280" y="402" width="127" height="18" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+    <rect x="280" y="426" width="408" height="18" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+    <rect x="280" y="450" width="560" height="18" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+    <g font-size="12.5" font-weight="600">
+      <text x="324" y="391" fill="#cf222e">44.39</text>
+      <text x="415" y="415" fill="#cf222e">156.83</text>
+      <text x="696" y="439" fill="#1a7f37">504.01</text>
+      <text x="848" y="463" fill="#1a7f37">692.11</text>
+    </g>
+
+    <g font-size="12.5">
+      <text x="32" y="498" fill="#1f2328">PR #20070 (M4 Pro, Llama-3.2-1B Q4_0, pp512), bez i z podziałem SME + NEON:</text>
+      <text x="32" y="516" fill="#1a7f37">4 wątki 483.73 → 725.07 t/s, 8 wątków 556.80 → 1048.19 t/s</text>
+      <text x="32" y="540" fill="#9a6700">SME2 kontra Accelerate, który przy cblas_sgemm też używa jednostki macierzowej: nikt nie zmierzył</text>
+    </g>
+    <text x="32" y="566" font-size="13" font-weight="600" fill="#cf222e">unpolar: brak. Spakowana kopia to repack (PERF-08): 575 MB wag nie zmieści się w limicie 130 MB,</text>
+    <text x="32" y="585" font-size="13" font-weight="600" fill="#cf222e">a skala na wiersz zmienia liczby względem Q8_0.</text>
+  </g>
+</svg>

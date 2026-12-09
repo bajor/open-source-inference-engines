@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T75. Tokenizer i słownik: szybsze ładowanie słownika i tokenizacja</title>
+  <desc id="desc">U góry dwie ścieżki CPU: ładowanie słownika przy starcie procesu i tokenizacja każdego promptu, z zaznaczeniem, który PR zmienił który krok. Niżej czasy przed i po: ładowanie słownika z PR #30679 oraz tokenizacja z PR #32859 i #33164, każdy wykres we wspólnej skali milisekund.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Mniej tymczasowych napisów: krótsze ładowanie słownika i tokenizacja</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Narzut CPU bez zmiany wyniku: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">test-tokenizer-0</tspan> przechodzi, id tokenów są te same.</text>
+
+    <!-- Panel A: the two CPU paths -->
+    <rect x="24" y="78" width="912" height="210" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="100" font-size="15" font-weight="600" fill="#1f2328">Dwie ścieżki na CPU i kroki zmienione przez PR</text>
+    <rect x="700" y="90" width="12" height="12" rx="2" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="718" y="100" font-size="12" fill="#1a7f37">w b12110</text>
+    <rect x="800" y="90" width="12" height="12" rx="2" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="818" y="100" font-size="12" fill="#0969da">tylko HEAD</text>
+
+    <text x="40" y="129" font-size="12.5" font-weight="600" fill="#1f2328">start procesu</text>
+    <text x="40" y="145" font-size="12" fill="#57606a">raz na proces</text>
+    <g stroke-width="1.5">
+      <rect x="150" y="112" width="140" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="318" y="112" width="272" height="40" rx="6" fill="#f6f8fa" stroke="#1a7f37"/>
+      <rect x="618" y="112" width="302" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="290" y1="132" x2="316" y2="132" marker-end="url(#arrow)"/>
+      <line x1="590" y1="132" x2="616" y2="132" marker-end="url(#arrow)"/>
+    </g>
+    <g font-size="12.5" fill="#1f2328" text-anchor="middle">
+      <text x="220" y="129">GGUF</text>
+      <text x="454" y="129">ładowanie słownika</text>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="220" y="145" fill="#57606a">tokeny i merge'e</text>
+      <text x="454" y="145" fill="#1a7f37">#30679: mniej kopii napisów</text>
+      <text x="769" y="128" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">id_to_token, token_to_id</text>
+      <text x="769" y="145" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cache_token_to_piece, bpe_ranks</text>
+    </g>
+    <text x="150" y="170" font-size="12" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">gguf_kv_to_str</tspan> nie składa pełnych napisów metadanych („up to 2MB data”) tylko po to, by wypisać 40 znaków w logu;</text>
+    <text x="150" y="186" font-size="12" fill="#57606a">pętla merge'ów czyta C-stringi; <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">llama_decode_text</tspan> zamienia kod punktowy na bajty bezpośrednio.</text>
+
+    <text x="40" y="217" font-size="12.5" font-weight="600" fill="#1f2328">każdy prompt</text>
+    <text x="40" y="233" font-size="12" fill="#57606a">tokenizacja</text>
+    <g stroke-width="1.5">
+      <rect x="150" y="200" width="60" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="232" y="200" width="188" height="40" rx="6" fill="#f6f8fa" stroke="#1a7f37"/>
+      <rect x="442" y="200" width="200" height="40" rx="6" fill="#f6f8fa" stroke="#0969da"/>
+      <rect x="664" y="200" width="180" height="40" rx="6" fill="#f6f8fa" stroke="#0969da"/>
+      <rect x="866" y="200" width="54" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="210" y1="220" x2="230" y2="220" marker-end="url(#arrow)"/>
+      <line x1="420" y1="220" x2="440" y2="220" marker-end="url(#arrow)"/>
+      <line x1="642" y1="220" x2="662" y2="220" marker-end="url(#arrow)"/>
+      <line x1="844" y1="220" x2="864" y2="220" marker-end="url(#arrow)"/>
+    </g>
+    <g font-size="12.5" fill="#1f2328" text-anchor="middle">
+      <text x="180" y="225">tekst</text>
+      <text x="326" y="217">pre-tokenizer (regex)</text>
+      <text x="542" y="217">merge'e BPE</text>
+      <text x="754" y="217">bajty i UTF-8</text>
+      <text x="893" y="217">id</text>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="326" y="233" fill="#1a7f37">#2876: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">sregex_iterator</tspan></text>
+      <text x="542" y="233" fill="#0969da">#32859: klucze <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">string_view</tspan></text>
+      <text x="754" y="233" fill="#0969da">#33164: bajty od razu</text>
+      <text x="893" y="233" fill="#57606a">tokenów</text>
+    </g>
+    <text x="150" y="258" font-size="12" fill="#57606a">#2876: „tokenization now runs 10X faster”; w b12110 Qwen3.5 omija <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">std::regex</tspan> (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">unicode_regex_split_custom_qwen35</tspan>).</text>
+    <text x="150" y="274" font-size="12" fill="#57606a">#32859 i #33164: bez tymczasowych <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">std::string</tspan> w pętli merge'ów i przy kodowaniu UTF-8.</text>
+
+    <!-- Panel B: vocab load times -->
+    <rect x="24" y="298" width="448" height="294" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="322" font-size="15" font-weight="600" fill="#1f2328">Ładowanie słownika, ms (#30679)</text>
+    <text x="40" y="340" font-size="12" fill="#57606a">w b12110; sprzęt niepodany; 1 ms = 0,32 px</text>
+    <g font-size="12" font-weight="600" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="40" y="366">qwen2</text><text x="40" y="418">deepseek-llm</text><text x="40" y="470">gemma-4</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="40" y="380">151 936 tokenów</text><text x="40" y="394">151 387 merge'ów</text>
+      <text x="40" y="432">102 400 tokenów</text>
+      <text x="40" y="484">262 144 tokenów</text><text x="40" y="498">514 906 merge'ów</text>
+    </g>
+    <g stroke-width="1">
+      <rect x="170" y="356" width="83.7" height="12" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="170" y="370" width="54.9" height="12" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="170" y="408" width="51.2" height="12" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="170" y="422" width="36.2" height="12" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="170" y="460" width="240" height="12" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="170" y="474" width="152.2" height="12" fill="#dafbe1" stroke="#1a7f37"/>
+    </g>
+    <g font-size="12">
+      <text x="260" y="366" fill="#57606a">265.1</text><text x="231" y="380" fill="#1a7f37">173.8 (−34%)</text>
+      <text x="227" y="418" fill="#57606a">162.3</text><text x="212" y="432" fill="#1a7f37">114.8 (−29%)</text>
+      <text x="416" y="470" fill="#57606a">760.5</text><text x="328" y="484" fill="#1a7f37">482.3 (−37%)</text>
+    </g>
+    <rect x="40" y="516" width="12" height="11" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="58" y="526" font-size="12" fill="#1f2328">przed</text>
+    <rect x="110" y="516" width="12" height="11" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="128" y="526" font-size="12" fill="#1f2328">po</text>
+    <text x="40" y="554" font-size="12" fill="#57606a">Skraca start świeżego procesu; żaden z tych PR</text>
+    <text x="40" y="571" font-size="12" fill="#57606a">nie mierzy pamięci słownika.</text>
+
+    <!-- Panel C: tokenization times -->
+    <rect x="484" y="298" width="452" height="294" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="500" y="322" font-size="15" font-weight="600" fill="#1f2328">Tokenizacja, ms (tylko HEAD)</text>
+    <text x="500" y="340" font-size="12" fill="#57606a">1 ms = 3,07 px; różne teksty w obu PR</text>
+    <text x="500" y="362" font-size="12" fill="#0969da">#32859, 145.8 KB tekstu syntetycznego</text>
+    <text x="500" y="452" font-size="12" fill="#0969da">#33164, ok. 180 KB tekstu</text>
+    <g font-size="12" font-weight="600" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="500" y="384">qwen2</text><text x="500" y="418">gemma-4</text><text x="500" y="474">qwen2</text><text x="500" y="508">llama-bpe</text>
+    </g>
+    <g stroke-width="1">
+      <rect x="600" y="372" width="108.8" height="12" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="600" y="386" width="55.9" height="12" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="600" y="406" width="220" height="12" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="600" y="420" width="105.7" height="12" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="600" y="462" width="61.5" height="12" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="600" y="476" width="50.4" height="12" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="600" y="496" width="30.7" height="12" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="600" y="510" width="18.4" height="12" fill="#dafbe1" stroke="#1a7f37"/>
+    </g>
+    <g font-size="12">
+      <text x="715" y="382" fill="#57606a">35.4</text><text x="662" y="396" fill="#1a7f37">18.2 (−49%)</text>
+      <text x="826" y="416" fill="#57606a">71.6</text><text x="712" y="430" fill="#1a7f37">34.4 (−52%)</text>
+      <text x="668" y="472" fill="#57606a">20.00</text><text x="656" y="486" fill="#1a7f37">16.39 (−18%)</text>
+      <text x="637" y="506" fill="#57606a">9.98</text><text x="625" y="520" fill="#1a7f37">5.99 (−40%)</text>
+    </g>
+    <text x="500" y="554" font-size="12" fill="#57606a">„Token id sequences are identical before and after</text>
+    <text x="500" y="571" font-size="12" fill="#57606a">on all vocabs” (#32859)</text>
+  </g>
+</svg>

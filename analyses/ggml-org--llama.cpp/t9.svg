@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 628" width="960" height="628" role="img" aria-labelledby="title desc">
+  <title id="title">T9. Ponowne użycie grafu obliczeń między ubatchami</title>
+  <desc id="desc">Oś czasu trzech kolejnych tokenów decode: bez ponownego użycia host przy każdym tokenie buduje graf i przydziela pamięć w schedulerze, a z PR #14482 po pierwszym tokenie sprawdza tylko can_reuse i wykonuje set_inputs. Niżej warunki ponownego użycia w b12110, pomiary z PR #14482 i #16490 oraz to, gdzie graf może się powtórzyć w wywołaniach unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="628" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Przy tym samym kształcie grafu host robi tylko set_inputs</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">#14482: llm_graph_result::can_reuse zatrzymuje poprzedni graf razem z przydziałem, a scheduler nie jest resetowany po batchu</text>
+
+    <!-- Panel A: timeline -->
+    <rect x="24" y="84" width="912" height="172" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="108" font-size="15" font-weight="600" fill="#1f2328">Trzy kolejne tokeny decode, jedna oś czasu <tspan font-size="12" font-weight="400" fill="#57606a">długości schematycznie</tspan></text>
+    <g font-size="13" fill="#1f2328">
+      <text x="40" y="143">bez ponownego użycia</text>
+      <text x="40" y="187">z #14482</text>
+    </g>
+    <g stroke-width="1.5">
+      <rect x="220" y="124" width="36" height="28" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="256" y="124" width="24" height="28" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="280" y="124" width="14" height="28" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="294" y="124" width="146" height="28" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="440" y="124" width="36" height="28" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="476" y="124" width="24" height="28" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="500" y="124" width="14" height="28" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="514" y="124" width="146" height="28" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="660" y="124" width="36" height="28" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="696" y="124" width="24" height="28" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="720" y="124" width="14" height="28" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="734" y="124" width="146" height="28" fill="#ddf4ff" stroke="#0969da"/>
+
+      <rect x="220" y="168" width="36" height="28" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="256" y="168" width="24" height="28" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="280" y="168" width="14" height="28" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="294" y="168" width="146" height="28" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="440" y="168" width="6" height="28" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="446" y="168" width="14" height="28" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="460" y="168" width="146" height="28" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="606" y="168" width="6" height="28" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="612" y="168" width="14" height="28" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="626" y="168" width="146" height="28" fill="#ddf4ff" stroke="#0969da"/>
+    </g>
+    <g font-size="12" fill="#0969da" text-anchor="middle">
+      <text x="367" y="143">obliczenia, token 1</text>
+      <text x="587" y="143">obliczenia, token 2</text>
+      <text x="807" y="143">obliczenia, token 3</text>
+      <text x="367" y="187">obliczenia, token 1</text>
+      <text x="533" y="187">obliczenia, token 2</text>
+      <text x="699" y="187">obliczenia, token 3</text>
+    </g>
+    <path d="M772,202 V208 H880 V202" fill="none" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="880" y="223" font-size="12" fill="#1a7f37" text-anchor="end">mniej pracy hosta</text>
+    <g font-size="12" fill="#1f2328">
+      <rect x="40" y="232" width="14" height="12" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="60" y="243">budowa grafu</text>
+      <rect x="160" y="232" width="14" height="12" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+      <text x="180" y="243">przydział w schedulerze</text>
+      <rect x="354" y="232" width="14" height="12" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="374" y="243">set_inputs</text>
+      <rect x="464" y="232" width="14" height="12" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="484" y="243">can_reuse: porównanie parametrów</text>
+    </g>
+
+    <!-- Panel B left: conditions -->
+    <rect x="24" y="270" width="500" height="190" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="294" font-size="15" font-weight="600" fill="#1f2328">Warunki w b12110 (llama-graph.h, allow_reuse)</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="316">• te same n_tokens, n_seq_tokens, n_seqs, n_seqs_unq</text>
+      <text x="40" y="335">• te same id sekwencji przy podziale równym</text>
+      <text x="40" y="354">• to samo n_outputs i te same samplery</text>
+      <text x="40" y="373">• can_reuse każdego wejścia, np. rozmiar widoku KV</text>
+      <text x="40" y="392">• #16490: wejścia pamięci rekurencyjnej i hybrydowej</text>
+      <text x="52" y="409" fill="#57606a">(n_rs, n_seqs, head, rs_z, rozmiar k_idxs, maska KQ)</text>
+      <text x="40" y="430">• dwa zapamiętane wyniki: gf_res_prev[n_outputs &gt; 0]</text>
+      <text x="40" y="449" fill="#57606a">LLAMA_GRAPH_REUSE_DISABLE wyłącza mechanizm</text>
+    </g>
+
+    <!-- Panel B right: measurements -->
+    <rect x="540" y="270" width="396" height="190" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="556" y="294" font-size="15" font-weight="600" fill="#1f2328">Pomiary, t/s</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="556" y="316" fill="#57606a">#14482, M2 Ultra, -t 1</text>
+      <text x="556" y="335">qwen2 1.5B Q8_0</text>
+      <text x="920" y="335" text-anchor="end" fill="#1a7f37">174.63 → 180.79 (1.04)</text>
+      <text x="556" y="354">gemma3 4B Q4_0</text>
+      <text x="920" y="354" text-anchor="end" fill="#1a7f37">113.56 → 116.19 (1.02)</text>
+      <text x="556" y="378" fill="#57606a">#16490, Metal, 1 wątek, -fa 1</text>
+      <text x="556" y="397">mamba 0.1B F16</text>
+      <text x="920" y="397" text-anchor="end" fill="#1a7f37">322.74 → 348.83</text>
+      <text x="556" y="416">granitehybrid Q8_0</text>
+      <text x="920" y="416" text-anchor="end" fill="#1a7f37">77.17 → 82.26</text>
+      <text x="556" y="440">pp512</text>
+      <text x="920" y="440" text-anchor="end" fill="#57606a">8415.73 → 8453.65, bez zmian</text>
+    </g>
+
+    <!-- Panel C: unpolar -->
+    <rect x="24" y="474" width="912" height="140" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="498" font-size="13" font-weight="600" fill="#1f2328">unpolar (interpretacja): kolejne wywołania llama_decode jednego elementu</text>
+    <g text-anchor="middle" font-size="12" fill="#1f2328">
+      <rect x="40" y="510" width="160" height="34" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="120" y="531">pełny ubatch promptu</text>
+      <rect x="260" y="510" width="160" height="34" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="340" y="531">pełny ubatch promptu</text>
+      <rect x="480" y="510" width="180" height="34" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="570" y="531">ostatni ubatch promptu</text>
+      <rect x="720" y="510" width="200" height="34" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="820" y="531">pytanie: 38–80 tokenów</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="200" y1="527" x2="258" y2="527"/>
+      <line x1="420" y1="527" x2="478" y2="527"/>
+      <line x1="660" y1="527" x2="718" y2="527"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="230" y="562" fill="#1a7f37">graf może się</text>
+      <text x="230" y="578" fill="#1a7f37">powtórzyć</text>
+      <text x="450" y="562" fill="#cf222e">inne n_tokens</text>
+      <text x="450" y="578" fill="#cf222e">i n_outputs</text>
+      <text x="690" y="562" fill="#cf222e">kopia sekwencji,</text>
+      <text x="690" y="578" fill="#cf222e">inne n_tokens i KV</text>
+    </g>
+    <text x="40" y="602" font-size="12" fill="#57606a">Do zmierzenia: udział budowy grafu w decode pytania, np. przez porównanie z LLAMA_GRAPH_REUSE_DISABLE.</text>
+  </g>
+</svg>

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T30. Wiele GPU: podział wierszy, podział warstw z pipeline parallelism i tensor parallelism</title>
+  <desc id="desc">Trzy osie czasu dla dwóch GPU połączonych przez PCIe: w -sm row GPU 0 liczy wszystko poza mnożeniami i synchronizuje się po każdej operacji, w -sm layer ubatche przechodzą przez GPU jak przez potok, a w -sm tensor oba GPU liczą części tych samych tensorów i spotykają się tylko przy AllReduce.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Trzy podziały modelu na GPU: wiersze, warstwy z ubatchami, tensory</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Dwa GPU na wspólnej osi czasu; lane PCIe pokazuje ruch między kartami, długości schematycznie.</text>
+
+    <!-- Panel 1: -sm row -->
+    <rect x="24" y="78" width="912" height="116" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="100" font-size="15" font-weight="600" fill="#cf222e"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">-sm row</tspan> (PR #1703): GPU 0 liczy wszystko poza mnożeniami, a te dzieli po wierszach</text>
+    <g font-size="13" font-weight="600" fill="#1f2328"><text x="40" y="124">GPU 0</text><text x="40" y="152">PCIe</text><text x="40" y="180">GPU 1</text></g>
+    <path d="M100,133H920M100,161H920" stroke="#d0d7de" stroke-width="1"/>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="100" y="108" width="50" height="22" rx="3"/><rect x="210" y="108" width="80" height="22" rx="3"/><rect x="350" y="108" width="110" height="22" rx="3"/><rect x="520" y="108" width="80" height="22" rx="3"/>
+      <rect x="210" y="164" width="80" height="22" rx="3"/><rect x="520" y="164" width="80" height="22" rx="3"/>
+    </g>
+    <g fill="#ffebe9" stroke="#cf222e" stroke-width="1" stroke-dasharray="3 2">
+      <rect x="152" y="110" width="56" height="18"/><rect x="292" y="110" width="56" height="18"/><rect x="462" y="110" width="56" height="18"/><rect x="602" y="110" width="56" height="18"/>
+    </g>
+    <g fill="#fff8c5" stroke="#9a6700" stroke-width="1.2">
+      <rect x="152" y="136" width="56" height="22" rx="3"/><rect x="292" y="136" width="56" height="22" rx="3"/><rect x="462" y="136" width="56" height="22" rx="3"/><rect x="602" y="136" width="56" height="22" rx="3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="125" y="124">norma</text><text x="250" y="124">mul_mat ½</text><text x="405" y="124">attention</text><text x="560" y="124">mul_mat ½</text>
+      <text x="250" y="180">mul_mat ½</text><text x="560" y="180">mul_mat ½</text>
+      <text x="180" y="152">wejście</text><text x="320" y="152">wynik</text><text x="490" y="152">wejście</text><text x="630" y="152">wynik</text>
+      <text x="180" y="123" fill="#cf222e">sync</text><text x="320" y="123" fill="#cf222e">sync</text><text x="490" y="123" fill="#cf222e">sync</text><text x="630" y="123" fill="#cf222e">sync</text>
+      <text x="405" y="180" fill="#cf222e">GPU 1 czeka</text>
+    </g>
+    <text x="680" y="124" font-size="12" fill="#cf222e">synchronizacja po każdej operacji</text>
+    <text x="680" y="180" font-size="12" fill="#57606a">PR #24216 usunął ten tryb z CUDA</text>
+
+    <!-- Panel 2: -sm layer + pipeline -->
+    <rect x="24" y="202" width="912" height="150" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="224" font-size="15" font-weight="600" fill="#1a7f37"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">-sm layer</tspan> z pipeline parallelism (PR #6017): ubatche płyną przez GPU jak przez potok</text>
+    <g font-size="13" font-weight="600" fill="#1f2328"><text x="40" y="248">GPU 0</text><text x="40" y="276">PCIe</text><text x="40" y="304">GPU 1</text></g>
+    <path d="M100,257H920M100,285H920" stroke="#d0d7de" stroke-width="1"/>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="100" y="232" width="100" height="22" rx="3"/><rect x="204" y="232" width="100" height="22" rx="3"/><rect x="308" y="232" width="100" height="22" rx="3"/><rect x="412" y="232" width="100" height="22" rx="3"/>
+      <rect x="236" y="288" width="100" height="22" rx="3"/><rect x="340" y="288" width="100" height="22" rx="3"/><rect x="444" y="288" width="100" height="22" rx="3"/><rect x="548" y="288" width="100" height="22" rx="3"/>
+    </g>
+    <g fill="#fff8c5" stroke="#9a6700" stroke-width="1.2">
+      <rect x="200" y="260" width="36" height="22" rx="3"/><rect x="304" y="260" width="36" height="22" rx="3"/><rect x="408" y="260" width="36" height="22" rx="3"/><rect x="512" y="260" width="36" height="22" rx="3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="150" y="248">ubatch 1</text><text x="254" y="248">ubatch 2</text><text x="358" y="248">ubatch 3</text><text x="462" y="248">ubatch 4</text>
+      <text x="218" y="276">ub1</text><text x="322" y="276">ub2</text><text x="426" y="276">ub3</text><text x="530" y="276">ub4</text>
+      <text x="286" y="304">ubatch 1</text><text x="390" y="304">ubatch 2</text><text x="494" y="304">ubatch 3</text><text x="598" y="304">ubatch 4</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="560" y="248">GPU 0: pierwsza połowa warstw</text>
+      <text x="566" y="276">aktywacje ubatcha do GPU 1</text>
+      <text x="660" y="304">GPU 1: druga połowa warstw</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="40" y="328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">llama_decode</tspan> dzieli batch na ubatche (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">n_ubatch</tspan>, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">-ub</tspan>, domyślnie 512) i działa asynchronicznie; GPU liczą różne ubatche naraz.</text>
+      <text x="40" y="344"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_backend_sched</tspan> trzyma <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_SCHED_MAX_COPIES</tspan> (4) kopie wejść każdego fragmentu grafu i synchronizuje je zdarzeniami.</text>
+    </g>
+
+    <!-- Panel 3: -sm tensor -->
+    <rect x="24" y="360" width="912" height="150" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="382" font-size="15" font-weight="600" fill="#1a7f37"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">-sm tensor</tspan> (PR #19378): oba GPU liczą części tych samych tensorów, spotkanie przy AllReduce</text>
+    <g font-size="13" font-weight="600" fill="#1f2328"><text x="40" y="406">GPU 0</text><text x="40" y="434">PCIe</text><text x="40" y="462">GPU 1</text></g>
+    <path d="M100,415H920M100,443H920" stroke="#d0d7de" stroke-width="1"/>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="100" y="390" width="136" height="22" rx="3"/><rect x="300" y="390" width="136" height="22" rx="3"/><rect x="500" y="390" width="136" height="22" rx="3"/><rect x="700" y="390" width="136" height="22" rx="3"/>
+      <rect x="100" y="446" width="136" height="22" rx="3"/><rect x="300" y="446" width="136" height="22" rx="3"/><rect x="500" y="446" width="136" height="22" rx="3"/><rect x="700" y="446" width="136" height="22" rx="3"/>
+    </g>
+    <g fill="#fff8c5" stroke="#9a6700" stroke-width="1.2">
+      <rect x="238" y="418" width="60" height="22" rx="3"/><rect x="438" y="418" width="60" height="22" rx="3"/><rect x="638" y="418" width="60" height="22" rx="3"/><rect x="838" y="418" width="60" height="22" rx="3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="168" y="406">część tensorów</text><text x="368" y="406">część tensorów</text><text x="568" y="406">część tensorów</text><text x="768" y="406">część tensorów</text>
+      <text x="168" y="462">część tensorów</text><text x="368" y="462">część tensorów</text><text x="568" y="462">część tensorów</text><text x="768" y="462">część tensorów</text>
+      <text x="268" y="434">AllReduce</text><text x="468" y="434">AllReduce</text><text x="668" y="434">AllReduce</text><text x="868" y="434">AllReduce</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="40" y="486">Meta backend (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml-backend-meta.cpp</tspan>) sam wyprowadza podział z grafu i „only schedules a synchronization at the necessary points”.</text>
+      <text x="40" y="502">AllReduce przez NCCL/RCCL albo własny kernel <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">allreduce.cu</tspan> (PR #22299); PR #28967: także między maszynami przez RPC.</text>
+    </g>
+
+    <!-- Numbers -->
+    <g font-size="12" fill="#1f2328">
+      <text x="32" y="530">PR #6017, 8× A100, 7B F16, pp 2048: <tspan fill="#1a7f37" font-weight="600">7113 → 22931 t/s</tspan> z 8 GPU.</text>
+      <text x="32" y="548">PR #19378, 2× RTX 4090, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">-sm layer</tspan> → <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">-sm tensor</tspan>: gemma4 31B Q8_0 tg128 <tspan fill="#1a7f37" font-weight="600">26.74 → 40.98 (1.53×)</tspan>,</text>
+      <text x="32" y="566">ale gemma4 26B A4B Q4_0 pp512 <tspan fill="#cf222e" font-weight="600">8682.29 → 3428.43 (0.39×)</tspan>: tensor parallelism przegrywa przy prefillu małych modeli i MoE.</text>
+      <text x="32" y="584">PR #22299, 2× RTX 5090: llama 70B Q4_K_M tg128 <tspan fill="#1a7f37" font-weight="600">34.85 → 55.94 (+60.5%)</tspan>, ale llama 3B Q8_0 pp512 <tspan fill="#cf222e" font-weight="600">−41.1%</tspan>.</text>
+      <text x="32" y="602">PR #28967, DGX Spark, Qwen3.8-27B Q4_K_M, dwa węzły zamiast jednego (NCCL): pp512 <tspan fill="#1a7f37" font-weight="600">1.59x</tspan>, tg128 <tspan fill="#1a7f37" font-weight="600">1.81x</tspan>.</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="614" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="52" y="626">kernel na GPU</text>
+      <rect x="160" y="614" width="14" height="14" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.2"/>
+      <text x="180" y="626">transfer lub AllReduce przez PCIe</text>
+      <rect x="400" y="614" width="14" height="14" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <text x="420" y="626">synchronizacja lub czekanie</text>
+    </g>
+  </g>
+</svg>

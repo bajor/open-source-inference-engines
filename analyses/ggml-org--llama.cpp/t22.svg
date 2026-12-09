@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 604" width="960" height="604" role="img" aria-labelledby="title desc">
+  <title id="title">T22. Ścieżki macierzowe x86: Intel AMX i kafelkowany mul_mat dla k-quants</title>
+  <desc id="desc">Intel AMX pakuje wagi do własnej kopii przy ładowaniu i liczy GEMM na kaflach AMX, a GEMV kernelem VNNI. Kafelkowany mul_mat rozpakowuje okno 256 wartości K do int8 raz na makrokafel 256×256 w buforze wątku i przechodzi po nim mikrokernelem 16×16, bez trwałej kopii; słupki w jednej skali porównują TFLOPS z PR #27851.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="604" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Kafelkowany mul_mat rozpakowuje wagi raz na kafel, bez trwałej kopii</text>
+
+    <!-- left: AMX -->
+    <rect x="32" y="64" width="408" height="272" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="48" y="86" font-size="14" font-weight="600" fill="#1f2328">Intel AMX (PR #8998): osobna kopia wag</text>
+    <rect x="48" y="98" width="376" height="42" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="60" y="116" font-size="12.5" fill="#1f2328">wagi Q4_0, Q4_1, Q8_0, Q4_K, Q5_K, Q6_K, IQ4_XS</text>
+    <text x="60" y="132" font-size="12" fill="#57606a">z pliku GGUF</text>
+    <line x1="236" y1="140" x2="236" y2="156" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="48" y="158" width="376" height="42" rx="6" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="60" y="176" font-size="12.5" font-weight="600" fill="#1f2328">prepacking w <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">set_tensor</tspan>: trwała kopia</text>
+    <text x="60" y="192" font-size="12" fill="#57606a">dodatkowy typ bufora CPU, to samo API co repack</text>
+    <line x1="140" y1="200" x2="140" y2="216" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="332" y1="200" x2="332" y2="216" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="48" y="218" width="184" height="30" rx="6" fill="#f6f8fa" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="140" y="238" font-size="12.5" fill="#1f2328" text-anchor="middle">GEMM: kafle AMX</text>
+    <rect x="240" y="218" width="184" height="30" rx="6" fill="#f6f8fa" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="332" y="238" font-size="12.5" fill="#1f2328" text-anchor="middle">GEMV: kernel VNNI</text>
+    <text x="48" y="272" font-size="12" fill="#1f2328">PR #24806: kwantyzacja aktywacji na wszystkich wątkach</text>
+    <text x="48" y="289" font-size="12" fill="#57606a">(Xeon Platinum 8488C, qwen35 0.8B, pp512)</text>
+    <text x="48" y="308" font-size="12.5" fill="#1a7f37">Q4_0: 820.51 → 924.05 t/s (1,13×)</text>
+    <text x="48" y="326" font-size="12.5" fill="#1a7f37">Q4_K_S: 732.29 → 1077.29 t/s (1,47×)</text>
+
+    <!-- right: tiled mul_mat -->
+    <rect x="456" y="64" width="472" height="272" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="472" y="86" font-size="14" font-weight="600" fill="#1f2328">Kafelkowany mul_mat (PR #27851, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml-cpu/tiled/</tspan>)</text>
+    <text x="472" y="108" font-size="12.5" fill="#1f2328">wagi k-quants, np. Q4_K</text>
+    <rect x="472" y="116" width="160" height="18" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <path d="M472,116h5v18h-5zM512,116h5v18h-5zM552,116h5v18h-5zM592,116h5v18h-5z" fill="#57606a"/>
+    <line x1="552" y1="134" x2="552" y2="184" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="562" y="156" font-size="12" fill="#1f2328">okno 256 wartości K → int8,</text>
+    <text x="562" y="172" font-size="12" font-weight="600" fill="#1a7f37">raz na makrokafel</text>
+    <rect x="488" y="186" width="128" height="128" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+    <path d="M496,186V314M504,186V314M512,186V314M520,186V314M528,186V314M536,186V314M544,186V314M552,186V314M560,186V314M568,186V314M576,186V314M584,186V314M592,186V314M600,186V314M608,186V314M488,194H616M488,202H616M488,210H616M488,218H616M488,226H616M488,234H616M488,242H616M488,250H616M488,258H616M488,266H616M488,274H616M488,282H616M488,290H616M488,298H616M488,306H616" stroke="#d0d7de" stroke-width="0.8"/>
+    <rect x="488" y="186" width="8" height="8" fill="#1a7f37"/>
+    <text x="552" y="328" font-size="12" fill="#57606a" text-anchor="middle">makrokafel 256×256</text>
+    <g font-size="12">
+      <text x="632" y="196" fill="#1a7f37">■ mikrokernel int8 16×16</text>
+      <text x="632" y="213" fill="#57606a">(AVX2 albo AVX512-VNNI)</text>
+      <text x="632" y="238" fill="#1f2328">bufor wątku wielkości L2</text>
+      <text x="632" y="255" fill="#1f2328">„amortizes the unpacking work 256x”</text>
+      <text x="632" y="280" fill="#1f2328">chunki 256 → 128 → 64, by każdy</text>
+      <text x="632" y="297" fill="#1f2328">wątek miał pracę</text>
+      <text x="632" y="322" fill="#57606a">siatka schematycznie</text>
+    </g>
+
+    <!-- bars: 4.973 TF = 600 px -->
+    <text x="32" y="368" font-size="14" font-weight="600" fill="#1f2328">PR #27851: mnożenie 8192³, q4_K, AMD 9950X3D, 8 wątków (TFLOPS, ta sama skala)</text>
+    <g font-size="12.5" fill="#1f2328" text-anchor="end">
+      <text x="188" y="395">zwykła ścieżka</text>
+      <text x="188" y="419">repack</text>
+      <text x="188" y="443">kafelki</text>
+    </g>
+    <rect x="200" y="382" width="128" height="18" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+    <rect x="200" y="406" width="298" height="18" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <rect x="200" y="430" width="600" height="18" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+    <g font-size="12.5" font-weight="600">
+      <text x="336" y="395" fill="#cf222e">1.064 TF</text>
+      <text x="506" y="419" fill="#57606a">2.474 TF</text>
+      <text x="808" y="443" fill="#1a7f37">4.973 TF</text>
+    </g>
+
+    <g font-size="12.5">
+      <text x="32" y="478" fill="#1f2328">„3-7x performance gain (2x compared to repack)”, „break-even at 32 rows”, „80% of stock performance at pure GEMV”</text>
+      <text x="32" y="497" fill="#57606a">błąd: „5e-04 for max single scalar error, 6e-05 for RMSE”; tylko k-quants i i-quants, od 8 wierszy aktywacji</text>
+      <text x="32" y="522" fill="#cf222e">koszt: AMX trzyma spakowaną kopię wag; kafelki: bufor wielkości L2 na wątek, opłacalne od kilkudziesięciu wierszy</text>
+    </g>
+    <text x="32" y="556" font-size="13" font-weight="600" fill="#cf222e">unpolar: brak. Obie ścieżki są tylko na x86, a kafelkowany mul_mat nie obsługuje Q8_0.</text>
+    <text x="32" y="577" font-size="12.5" fill="#57606a">Interpretacja: dla Q8_0 rozpakowanie jest trywialne, a kafelkowanie w rejestrach robi już tinyBLAS_Q0_ARM.</text>
+  </g>
+</svg>

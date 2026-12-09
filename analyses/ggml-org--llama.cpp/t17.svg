@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 604" width="960" height="604" role="img" aria-labelledby="title desc">
+  <title id="title">T17. Pula wątków CPU: OpenMP albo trwały threadpool ggml, hybrydowe odpytywanie, bariery i pauza</title>
+  <desc id="desc">Schematyczna oś czasu jednego llama_decode ubatcha od 32 tokenów na iOS, gdzie splity CPU przeplatają się z mnożeniami w Accelerate. Bez podpiętej puli każdy split CPU tworzy i łączy 3 wątki pthread, a każde mnożenie BLAS-em uruchamia 3 zadania std::async; trwała pula tworzy wątki raz, w przerwach odpytuje, a po decode jest pauzowana.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <pattern id="idle" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffebe9"/><line x1="0" y1="0" x2="0" y2="6" stroke="#cf222e" stroke-width="1.5"/></pattern>
+  </defs>
+  <rect width="960" height="604" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Bez podpiętej puli każdy split CPU tworzy i łączy 3 wątki od nowa</text>
+
+    <!-- legend -->
+    <rect x="32" y="62" width="8" height="14" fill="#cf222e"/>
+    <text x="46" y="74" font-size="12" fill="#1f2328">tworzenie lub łączenie wątków</text>
+    <rect x="252" y="62" width="14" height="14" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <text x="272" y="74" font-size="12" fill="#1f2328">praca na CPU</text>
+    <rect x="372" y="62" width="14" height="14" fill="#fff8c5" stroke="#9a6700" stroke-width="1"/>
+    <text x="392" y="74" font-size="12" fill="#1f2328">MUL_MAT w Accelerate</text>
+    <rect x="552" y="62" width="14" height="14" fill="url(#idle)" stroke="#cf222e" stroke-width="1"/>
+    <text x="572" y="74" font-size="12" fill="#1f2328">odpytywanie (spin)</text>
+    <rect x="702" y="62" width="14" height="14" fill="#ffffff" stroke="#57606a" stroke-width="1" stroke-dasharray="3 2"/>
+    <text x="722" y="74" font-size="12" fill="#1f2328">pauza</text>
+
+    <!-- A: disposable pool -->
+    <rect x="24" y="86" width="912" height="170" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="106" font-size="14" font-weight="600" fill="#cf222e">Bez podpiętej puli: jednorazowa pula na każdy split CPU</text>
+    <text x="40" y="124" font-size="12" fill="#57606a">build iOS bez OpenMP; czy BasalRuntime woła <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">llama_attach_threadpool</tspan>, trzeba sprawdzić (interpretacja)</text>
+    <g font-size="12.5" fill="#1f2328" text-anchor="end">
+      <text x="190" y="155">wątek główny</text>
+      <text x="190" y="183">wątki ggml (3)</text>
+      <text x="190" y="211"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">std::async</tspan> (3)</text>
+    </g>
+    <rect x="210" y="140" width="90" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="400" y="140" width="90" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="590" y="140" width="90" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="780" y="140" width="90" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="300" y="140" width="100" height="22" fill="#fff8c5" stroke="#9a6700" stroke-width="1"/>
+    <rect x="490" y="140" width="100" height="22" fill="#fff8c5" stroke="#9a6700" stroke-width="1"/>
+    <rect x="680" y="140" width="100" height="22" fill="#fff8c5" stroke="#9a6700" stroke-width="1"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle"><text x="255" y="155">split CPU</text><text x="445" y="155">split CPU</text><text x="635" y="155">split CPU</text><text x="825" y="155">split CPU</text><text x="350" y="155">Accelerate</text><text x="540" y="155">Accelerate</text><text x="730" y="155">Accelerate</text></g>
+    <rect x="210" y="168" width="8" height="22" fill="#cf222e"/>
+    <rect x="218" y="168" width="74" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="292" y="168" width="8" height="22" fill="#cf222e"/>
+    <rect x="400" y="168" width="8" height="22" fill="#cf222e"/>
+    <rect x="408" y="168" width="74" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="482" y="168" width="8" height="22" fill="#cf222e"/>
+    <rect x="590" y="168" width="8" height="22" fill="#cf222e"/>
+    <rect x="598" y="168" width="74" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="672" y="168" width="8" height="22" fill="#cf222e"/>
+    <rect x="780" y="168" width="8" height="22" fill="#cf222e"/>
+    <rect x="788" y="168" width="74" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="862" y="168" width="8" height="22" fill="#cf222e"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle"><text x="255" y="183">praca</text><text x="445" y="183">praca</text><text x="635" y="183">praca</text><text x="825" y="183">praca</text></g>
+    <rect x="300" y="196" width="6" height="22" fill="#cf222e"/>
+    <rect x="306" y="196" width="70" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="490" y="196" width="6" height="22" fill="#cf222e"/>
+    <rect x="496" y="196" width="70" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="680" y="196" width="6" height="22" fill="#cf222e"/>
+    <rect x="686" y="196" width="70" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"><text x="341" y="211">to_float</text><text x="531" y="211">to_float</text><text x="721" y="211">to_float</text></g>
+    <line x1="200" y1="230" x2="920" y2="230" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <text x="200" y="248" font-size="12" fill="#57606a">jeden <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">llama_decode</tspan> ubatcha od 32 tokenów, czas schematycznie; każdy split: 3 × pthread_create i pthread_join</text>
+
+    <!-- B: persistent pool -->
+    <rect x="24" y="266" width="912" height="170" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="286" font-size="14" font-weight="600" fill="#1a7f37">Trwała pula: wątki tworzone raz, pauza po decode (karta O05)</text>
+    <text x="40" y="304" font-size="12" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">llama_attach_threadpool</tspan> (PR #8672); pauza po grafie z wieloma splitami z PR #32378 (po b12110)</text>
+    <g font-size="12.5" fill="#1f2328" text-anchor="end">
+      <text x="190" y="335">wątek główny</text>
+      <text x="190" y="363">wątki ggml (3)</text>
+      <text x="190" y="391"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">std::async</tspan> (3)</text>
+    </g>
+    <rect x="210" y="320" width="90" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="400" y="320" width="90" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="590" y="320" width="90" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="780" y="320" width="90" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="300" y="320" width="100" height="22" fill="#fff8c5" stroke="#9a6700" stroke-width="1"/>
+    <rect x="490" y="320" width="100" height="22" fill="#fff8c5" stroke="#9a6700" stroke-width="1"/>
+    <rect x="680" y="320" width="100" height="22" fill="#fff8c5" stroke="#9a6700" stroke-width="1"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle"><text x="255" y="335">split CPU</text><text x="445" y="335">split CPU</text><text x="635" y="335">split CPU</text><text x="825" y="335">split CPU</text><text x="350" y="335">Accelerate</text><text x="540" y="335">Accelerate</text><text x="730" y="335">Accelerate</text></g>
+    <rect x="200" y="348" width="8" height="22" fill="#cf222e"/>
+    <rect x="210" y="348" width="90" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="400" y="348" width="90" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="590" y="348" width="90" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="780" y="348" width="90" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="300" y="348" width="100" height="22" fill="url(#idle)" stroke="#cf222e" stroke-width="1"/>
+    <rect x="490" y="348" width="100" height="22" fill="url(#idle)" stroke="#cf222e" stroke-width="1"/>
+    <rect x="680" y="348" width="100" height="22" fill="url(#idle)" stroke="#cf222e" stroke-width="1"/>
+    <rect x="870" y="348" width="50" height="22" fill="#ffffff" stroke="#57606a" stroke-width="1" stroke-dasharray="3 2"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle"><text x="255" y="363">praca</text><text x="445" y="363">praca</text><text x="635" y="363">praca</text><text x="825" y="363">praca</text><text x="895" y="363">pauza</text></g>
+    <rect x="300" y="376" width="6" height="22" fill="#cf222e"/>
+    <rect x="306" y="376" width="70" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="490" y="376" width="6" height="22" fill="#cf222e"/>
+    <rect x="496" y="376" width="70" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="680" y="376" width="6" height="22" fill="#cf222e"/>
+    <rect x="686" y="376" width="70" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"><text x="341" y="391">to_float</text><text x="531" y="391">to_float</text><text x="721" y="391">to_float</text></g>
+    <line x1="200" y1="410" x2="920" y2="410" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <text x="200" y="428" font-size="12" fill="#57606a">ten sam decode; spin w przerwach konkuruje z Accelerate o rdzenie, a <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">std::async</tspan> zostaje (karta O12)</text>
+
+    <g font-size="12.5" fill="#1f2328">
+      <text x="32" y="462">Bez puli <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_graph_compute</tspan> buduje jednorazową pulę (poll 50), tworzy n_threads−1 wątków i łączy je w <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_threadpool_free</tspan>.</text>
+      <text x="32" y="481">Czekanie hybrydowe: 1024·128·poll obrotów <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_thread_cpu_relax</tspan> (na aarch64 yield), potem zmienna warunkowa.</text>
+      <text x="32" y="500">Bariery: liczniki w osobnych liniach cache (PR #9598); węzły VIEW, RESHAPE, PERMUTE, TRANSPOSE i NONE bez bariery (PR #17133).</text>
+      <text x="32" y="526" fill="#1a7f37">PR #32378 (MacBook Pro M1, LFM3-1.7B Q8_0): 27.0 → 30.0 t/s, czas CPU 32.8 s → 1.48 s, moc CPU 6.1 W → 0.7 W</text>
+      <text x="32" y="545" fill="#cf222e">koszt pauzy: „macOS moved the almost idle main thread to E-core” (Qwen3-0.6B: 96.4 → 82.8 t/s)</text>
+    </g>
+    <text x="32" y="572" font-size="13" fill="#1f2328">unpolar (karta O05): jedna <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_threadpool</tspan> z 4 wątkami przy starcie rozszerzenia, pauza po każdym <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">llama_decode</tspan>;</text>
+    <text x="32" y="591" font-size="13" fill="#1f2328">porównać poll 0 i 50 oraz 2, 4 i 6 wątków; mierzyć ms na element, czas CPU i energię (dziś 30,8 punktu baterii na godzinę).</text>
+  </g>
+</svg>

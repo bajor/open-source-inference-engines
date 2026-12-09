@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T7. Scheduler backendów: podział grafu na splity, kopie wejść i synchronizacje</title>
+  <desc id="desc">U góry schematyczny fragment grafu: każdy węzeł trafia do pierwszego backendu, który go obsługuje, a każda zmiana między CPU i BLAS otwiera nowy split. Niżej granica splitu na GPU przed i po PR #17795 (kopie asynchroniczne w strumieniu zamiast synchronizacji po każdej kopii) oraz na iOS, gdzie przejście CPU i BLAS nie kopiuje danych, ale każdy split CPU to osobne ggml_graph_compute.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Graf tnie się na splity przy każdej zmianie backendu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">ggml_backend_sched: węzeł idzie do pierwszego backendu, który go obsługuje; wejście z innego backendu jest kopiowane</text>
+
+    <!-- Panel A: splits -->
+    <rect x="24" y="84" width="912" height="160" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="108" font-size="15" font-weight="600" fill="#1f2328">Fragment grafu przy ubatchu od 32 tokenów na iOS <tspan font-size="12" font-weight="400" fill="#57606a">schematycznie</tspan></text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle" fill="#1f2328">
+      <rect x="40" y="122" width="76" height="34" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="78" y="143">RMS_NORM</text>
+      <rect x="122" y="122" width="44" height="34" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="144" y="143">MUL</text>
+      <rect x="188" y="122" width="70" height="34" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="223" y="143">MUL_MAT</text>
+      <rect x="280" y="122" width="52" height="34" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="306" y="143">ROPE</text>
+      <rect x="354" y="122" width="70" height="34" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="389" y="143">MUL_MAT</text>
+      <rect x="446" y="122" width="44" height="34" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="468" y="143">ADD</text>
+      <rect x="496" y="122" width="76" height="34" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="534" y="143">RMS_NORM</text>
+      <rect x="578" y="122" width="44" height="34" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="600" y="143">MUL</text>
+      <rect x="644" y="122" width="70" height="34" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="679" y="143">MUL_MAT</text>
+      <rect x="736" y="122" width="52" height="34" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="762" y="143">SILU</text>
+      <rect x="810" y="122" width="70" height="34" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="845" y="143">MUL_MAT</text>
+    </g>
+    <g stroke="#9a6700" stroke-width="1.5" stroke-dasharray="4 3">
+      <line x1="177" y1="116" x2="177" y2="190"/><line x1="269" y1="116" x2="269" y2="190"/>
+      <line x1="343" y1="116" x2="343" y2="190"/><line x1="435" y1="116" x2="435" y2="190"/>
+      <line x1="633" y1="116" x2="633" y2="190"/><line x1="725" y1="116" x2="725" y2="190"/>
+      <line x1="799" y1="116" x2="799" y2="190"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="103" y="178" fill="#57606a">split 1: CPU</text>
+      <text x="223" y="178" fill="#0969da">2: BLAS</text>
+      <text x="306" y="178" fill="#57606a">3: CPU</text>
+      <text x="389" y="178" fill="#0969da">4: BLAS</text>
+      <text x="534" y="178" fill="#57606a">5: CPU</text>
+      <text x="679" y="178" fill="#0969da">6: BLAS</text>
+      <text x="762" y="178" fill="#57606a">7: CPU</text>
+      <text x="845" y="178" fill="#0969da">8: BLAS</text>
+    </g>
+    <text x="40" y="212" font-size="12" fill="#1f2328">BLAS (urządzenie typu ACCEL) stoi przed CPU i bierze mnożenia od 32 tokenów; reszta zostaje na CPU, więc graf jest cięty wokół nich.</text>
+    <text x="40" y="231" font-size="12" fill="#57606a">#6210: operacje, których backend nie obsługuje, liczy CPU; kopia jest pomijana, gdy następny backend przyjmuje typ bufora.</text>
+
+    <!-- Panel B left: GPU -->
+    <rect x="24" y="258" width="500" height="234" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="282" font-size="15" font-weight="600" fill="#1f2328">GPU: wejście splitu z innego backendu <tspan font-size="12" font-weight="400" fill="#57606a">schematycznie</tspan></text>
+    <text x="40" y="304" font-size="13" font-weight="600" fill="#cf222e">przed #17795</text>
+    <g stroke-width="1.5" font-size="12" text-anchor="middle" fill="#1f2328">
+      <rect x="40" y="312" width="44" height="24" fill="#fff8c5" stroke="#9a6700"/>
+      <text x="62" y="328">sync</text>
+      <rect x="84" y="312" width="70" height="24" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="119" y="328">kopia</text>
+      <rect x="154" y="312" width="44" height="24" fill="#fff8c5" stroke="#9a6700"/>
+      <text x="176" y="328">sync</text>
+      <rect x="198" y="312" width="200" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="298" y="328">graf splitu</text>
+    </g>
+    <text x="40" y="354" font-size="12" fill="#cf222e">„If async operations are immediately followed by</text>
+    <text x="40" y="370" font-size="12" fill="#cf222e">synchronization calls, they are executed synchronously.”</text>
+    <text x="40" y="396" font-size="13" font-weight="600" fill="#1a7f37">po #17795: tensor_copy_async w strumieniu</text>
+    <g stroke-width="1.5" font-size="12" text-anchor="middle" fill="#1f2328">
+      <rect x="40" y="404" width="70" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="75" y="420">kopia</text>
+      <rect x="110" y="404" width="200" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="210" y="420">graf splitu</text>
+    </g>
+    <text x="320" y="420" font-size="12" fill="#1a7f37">~1%, gpt-oss-20b do 1.4%</text>
+    <text x="40" y="452" font-size="12" fill="#57606a">#20793: jedna sync przed kopiami i jedna przed grafem;</text>
+    <text x="40" y="469" font-size="12" fill="#9a6700">po 4 dniach revert #25138: „the perf regressions are</text>
+    <text x="40" y="485" font-size="12" fill="#9a6700">not restriced to EOL AMD HW” (pipeline parallelism)</text>
+
+    <!-- Panel B right: iOS -->
+    <rect x="540" y="258" width="396" height="234" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="556" y="282" font-size="15" font-weight="600" fill="#1f2328">iOS w b12110: CPU ↔ BLAS</text>
+    <g font-size="12" fill="#1a7f37">
+      <text x="556" y="304">BLAS przyjmuje każdy bufor hosta: bez kopii</text>
+      <text x="556" y="321">brak interfejsu async: synchronizacje puste</text>
+    </g>
+    <g stroke-width="1.5">
+      <rect x="556" y="336" width="24" height="24" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="580" y="336" width="70" height="24" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="650" y="336" width="62" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="712" y="336" width="24" height="24" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="736" y="336" width="70" height="24" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="806" y="336" width="62" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="868" y="336" width="24" height="24" fill="#fff8c5" stroke="#9a6700"/>
+    </g>
+    <g font-size="12" text-anchor="middle" fill="#1f2328">
+      <text x="615" y="352">split CPU</text>
+      <text x="681" y="352">BLAS</text>
+      <text x="771" y="352">split CPU</text>
+      <text x="837" y="352">BLAS</text>
+    </g>
+    <rect x="556" y="372" width="14" height="12" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="576" y="383" font-size="12" fill="#9a6700">start ggml_graph_compute, bariery</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="556" y="410">koszt: każdy split CPU to osobne</text>
+      <text x="556" y="427">ggml_graph_compute z barierami; bez</text>
+      <text x="556" y="444">podpiętej puli także tworzenie wątków</text>
+      <text x="556" y="472" fill="#57606a">schematycznie; zmiany synchronizacji</text>
+      <text x="556" y="487" fill="#57606a">dotyczą tylko GPU</text>
+    </g>
+
+    <text x="32" y="520" font-size="12" fill="#57606a">Interpretacja (unpolar): liczbę splitów na element widać w logu GGML_SCHED_DEBUG; warto ją zapisać przy pomiarach kart O05 i O07.</text>
+    <text x="32" y="538" font-size="12" fill="#57606a">Na Macu z Metalem cały graf jest jednym backendem.</text>
+  </g>
+</svg>

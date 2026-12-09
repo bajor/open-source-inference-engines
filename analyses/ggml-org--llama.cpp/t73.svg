@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T73. Drafting z cech modelu docelowego: MTP, EAGLE3, DFlash i DSpark</title>
+  <desc id="desc">Dwie osie czasu jednego cyklu z lane'ami targetu i draftera: po forwardzie targetu hook przekazuje stany ukryte, MTP i EAGLE3 generują draft token po tokenie, a DFlash i DSpark cały blok w jednym forwardzie, więc weryfikacja zaczyna się wcześniej. Niżej wejścia czterech drafterów i pomiary z ich PR.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Drafter czyta stany targetu; DFlash zgaduje cały blok jednym forwardem</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Jeden cykl speculative decoding, długości schematycznie; drafter to mała sieć z własnym kontekstem i KV cache.</text>
+
+    <!-- Panel A: timelines -->
+    <rect x="24" y="78" width="912" height="234" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="642" y="90" width="14" height="12" rx="2" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="662" y="100" font-size="12" fill="#1f2328">target</text>
+    <rect x="716" y="90" width="14" height="12" rx="2" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <text x="736" y="100" font-size="12" fill="#1f2328">drafter</text>
+    <text x="822" y="100" font-size="12" fill="#57606a">czas</text>
+    <line x1="854" y1="96" x2="918" y2="96" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+    <text x="40" y="104" font-size="15" font-weight="600" fill="#1f2328">MTP, EAGLE3: draft token po tokenie</text>
+    <g font-size="12" fill="#57606a"><text x="40" y="132">target</text><text x="40" y="162">drafter</text></g>
+    <rect x="120" y="116" width="150" height="24" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="195" y="132" font-size="12" fill="#1f2328" text-anchor="middle">forward targetu</text>
+    <text x="266" y="162" font-size="12" fill="#0969da" text-anchor="end">stany ukryte (hook)</text>
+    <path d="M266,141L280,147" fill="none" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="282" y="146" width="54" height="24" rx="3"/><rect x="340" y="146" width="54" height="24" rx="3"/><rect x="398" y="146" width="54" height="24" rx="3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle"><text x="309" y="162">krok 1</text><text x="367" y="162">krok 2</text><text x="425" y="162">krok 3</text></g>
+    <path d="M452,146L462,140" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="464" y="116" width="150" height="24" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="539" y="132" font-size="12" fill="#1f2328" text-anchor="middle">weryfikacja, 4 pozycje</text>
+    <text x="626" y="132" font-size="12" fill="#1a7f37">przyjęty prefiks + 1 token targetu</text>
+
+    <line x1="40" y1="186" x2="920" y2="186" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+
+    <text x="40" y="210" font-size="15" font-weight="600" fill="#1f2328">DFlash, DSpark: cały blok w jednym forwardzie draftera</text>
+    <g font-size="12" fill="#57606a"><text x="40" y="238">target</text><text x="40" y="268">drafter</text></g>
+    <rect x="120" y="222" width="150" height="24" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="195" y="238" font-size="12" fill="#1f2328" text-anchor="middle">forward targetu</text>
+    <text x="266" y="268" font-size="12" fill="#0969da" text-anchor="end">cechy do KV cache draftera</text>
+    <path d="M266,247L280,253" fill="none" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="282" y="252" width="70" height="24" rx="3" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <text x="317" y="268" font-size="12" fill="#1f2328" text-anchor="middle">cały blok</text>
+    <path d="M352,252L362,246" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="364" y="222" width="150" height="24" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="439" y="238" font-size="12" fill="#1f2328" text-anchor="middle">weryfikacja, 4 pozycje</text>
+    <text x="526" y="238" font-size="12" fill="#1a7f37">przyjęty prefiks + 1 token targetu</text>
+    <text x="364" y="296" font-size="12" fill="#1a7f37">ten sam forward targetu, a weryfikacja rusza wcześniej: K kroków draftu → 1 forward</text>
+
+    <!-- Panel B: drafter inputs -->
+    <rect x="24" y="322" width="912" height="134" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="344" font-size="15" font-weight="600" fill="#1f2328">Cztery draftery w b12110 i ich wejście z targetu</text>
+    <g fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.2">
+      <rect x="40" y="354" width="214" height="92" rx="6"/><rect x="262" y="354" width="214" height="92" rx="6"/><rect x="484" y="354" width="214" height="92" rx="6"/><rect x="706" y="354" width="214" height="92" rx="6"/>
+    </g>
+    <g font-size="13" font-weight="600" fill="#1f2328">
+      <text x="52" y="373">MTP (#22673)</text><text x="274" y="373">EAGLE3 (#18039)</text><text x="496" y="373">DFlash (#22105)</text><text x="718" y="373">DSpark (#25173)</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="52" y="392">embedding tokenu + stan</text>
+      <text x="52" y="408">targetu: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">enorm</tspan>, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">hnorm</tspan>,</text>
+      <text x="52" y="424"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">eh_proj</tspan>, blok i głowa</text>
+      <text x="52" y="440" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">blk.N.nextn.*</tspan> z GGUF</text>
+      <text x="274" y="392">cechy z wybranych warstw,</text>
+      <text x="274" y="408">fuzja (8B: 12288 → 4096)</text>
+      <text x="274" y="424">i 1 warstwa dekodera</text>
+      <text x="274" y="440" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">d2t</tspan>: słownik draftu → targetu</text>
+      <text x="496" y="392">cechy targetu wstrzyknięte</text>
+      <text x="496" y="408">do KV cache draftera;</text>
+      <text x="496" y="424">kilka warstw transformera</text>
+      <text x="496" y="440" fill="#57606a">pozycje bloku niezależnie</text>
+      <text x="718" y="392">DFlash + bias logitów:</text>
+      <text x="718" y="408" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">markov_w2 · markov_w1[prev]</text>
+      <text x="718" y="424">liczony na urządzeniu;</text>
+      <text x="718" y="440" fill="#57606a">blok próbkowany od lewej</text>
+    </g>
+
+    <!-- Panel C: measurements -->
+    <rect x="24" y="466" width="912" height="146" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="488" font-size="15" font-weight="600" fill="#1f2328">Pomiary z PR (przed → po)</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="510" font-weight="600">MTP #22673</text>
+      <text x="160" y="510">DGX Spark, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">qwen3.6-q8_0</tspan>, n-max 3: <tspan fill="#1a7f37">7.0–7.7 → 13.9–21.6 tok/s</tspan>, akceptacja 0.7218, wall_s_total 201.07 → 83.8</text>
+      <text x="40" y="528" font-weight="600">EAGLE3 #18039</text>
+      <text x="160" y="528">LLaMA3.1-8B BF16, RTX A6000: <tspan fill="#1a7f37">44.5 → 146.2 t/s „3.28x”</tspan>; GPT-OSS-20B, DGX Spark: <tspan fill="#cf222e">61.4 → 54.50 t/s „0.89x”</tspan></text>
+      <text x="40" y="546" font-weight="600">DFlash #22105</text>
+      <text x="160" y="546">Qwen3.6-27B Q4_K_M, DGX Spark: <tspan fill="#1a7f37">coding „3.11x”, rag „4.07x”, qa „2.20x”</tspan></text>
+      <text x="40" y="564" font-weight="600">DSpark #25173</text>
+      <text x="160" y="564">Qwen3-8B bf16, RTX 4090, greedy: <tspan fill="#1a7f37">58.15 → 109.10 t/s „1.88×”</tspan>; sam DFlash 90.00 t/s</text>
+      <text x="40" y="582" font-weight="600">DFlash2 #27342</text>
+      <text x="160" y="582">Qwen3.8-27B Q4_K_M, M5 Pro, temperatura 1.0: <tspan fill="#1a7f37">10.42 → 19.31 TPS „1.85×”</tspan></text>
+    </g>
+    <text x="40" y="603" font-size="12" fill="#cf222e">Koszt: draft trenowany pod dany target albo głowa MTP w checkpoincie; MTP spowalnia prefill przez kopie D2H embeddingów.</text>
+  </g>
+</svg>

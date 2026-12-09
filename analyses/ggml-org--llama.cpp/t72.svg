@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T72. Speculative decoding bez modelu draft: lookup n-gramów, lookahead i self-speculative</title>
+  <desc id="desc">U góry historia tokenów, w której ostatnie n tokenów wystąpiło już wcześniej, więc ich ówczesny ciąg dalszy staje się draftem. Niżej osie czasu: draft z modelu kosztuje kilka forwardów małej sieci, draft z n-gramów tylko lookup na CPU, a zysk pojawia się tylko przy trafieniu; na dole warianty z kolejnych PR i pomiary z PR #18471.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Draft z historii tokenów: lookup n-gramu zamiast drugiej sieci</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Weryfikacja jak przy modelu draft (forward targetu z logitami na każdej pozycji); długości i trafienia schematycznie.</text>
+
+    <!-- Panel 1: where the draft comes from -->
+    <rect x="24" y="78" width="912" height="128" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="100" font-size="15" font-weight="600" fill="#1f2328">Skąd draft (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ngram-map</tspan>, #18471): ten sam wzorzec wystąpił już w historii</text>
+    <text x="40" y="133" font-size="12" fill="#57606a">historia</text>
+    <g stroke-width="1.2">
+      <rect x="96" y="114" width="56" height="28" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="152" y="114" width="32" height="28" fill="#ddf4ff" stroke="#0969da"/><rect x="184" y="114" width="32" height="28" fill="#ddf4ff" stroke="#0969da"/><rect x="216" y="114" width="32" height="28" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="248" y="114" width="32" height="28" fill="#dafbe1" stroke="#1a7f37"/><rect x="280" y="114" width="32" height="28" fill="#dafbe1" stroke="#1a7f37"/><rect x="312" y="114" width="32" height="28" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="344" y="114" width="56" height="28" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="400" y="114" width="32" height="28" fill="#f6f8fa" stroke="#d0d7de"/><rect x="432" y="114" width="32" height="28" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="464" y="114" width="32" height="28" fill="#ddf4ff" stroke="#0969da"/><rect x="496" y="114" width="32" height="28" fill="#ddf4ff" stroke="#0969da"/><rect x="528" y="114" width="32" height="28" fill="#ddf4ff" stroke="#0969da"/>
+    </g>
+    <g font-size="13" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="124" y="133">return</text><text x="168" y="133">g</text><text x="200" y="133">(</text><text x="232" y="133">a</text><text x="264" y="133">,</text><text x="296" y="133">b</text><text x="328" y="133">)</text>
+      <text x="372" y="133" fill="#57606a">…</text><text x="416" y="133">x</text><text x="448" y="133">=</text><text x="480" y="133">g</text><text x="512" y="133">(</text><text x="544" y="133">a</text>
+    </g>
+    <g fill="#ffffff" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="4 2">
+      <rect x="616" y="114" width="32" height="28"/><rect x="648" y="114" width="32" height="28"/><rect x="680" y="114" width="32" height="28"/>
+    </g>
+    <g font-size="13" fill="#1a7f37" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="632" y="133">,</text><text x="664" y="133">b</text><text x="696" y="133">)</text>
+    </g>
+    <text x="724" y="126" font-size="12" fill="#1a7f37">draft: 3 tokeny</text>
+    <text x="724" y="141" font-size="12" fill="#57606a">do weryfikacji</text>
+    <path d="M296,144V166H664V148" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="480" y="161" font-size="12" fill="#1a7f37" text-anchor="middle">kopiuj ciąg dalszy</text>
+    <rect x="40" y="180" width="14" height="12" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="60" y="191" font-size="12" fill="#1f2328">ostatnie n tokenów (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">draft-min</tspan>) i to samo wcześniej</text>
+    <rect x="420" y="180" width="14" height="12" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+    <text x="440" y="191" font-size="12" fill="#1f2328">ciąg dalszy, do <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">draft-max</tspan> tokenów, staje się draftem</text>
+
+    <!-- Panel 2: timelines -->
+    <rect x="24" y="216" width="912" height="190" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="238" font-size="15" font-weight="600" fill="#1f2328">Oś czasu: lookup na CPU zamiast forwardów małego modelu</text>
+    <rect x="600" y="228" width="14" height="12" rx="2" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <text x="620" y="238" font-size="12" fill="#1f2328">draft</text>
+    <rect x="668" y="228" width="14" height="12" rx="2" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="688" y="238" font-size="12" fill="#1f2328">forward targetu</text>
+    <text x="822" y="238" font-size="12" fill="#57606a">czas</text>
+    <line x1="854" y1="234" x2="918" y2="234" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+    <text x="40" y="270" font-size="12.5" font-weight="600" fill="#1f2328">model draft</text>
+    <text x="40" y="286" font-size="12" fill="#57606a">drugi model</text>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="140" y="250" width="34" height="22" rx="3"/><rect x="178" y="250" width="34" height="22" rx="3"/><rect x="216" y="250" width="34" height="22" rx="3"/><rect x="254" y="250" width="34" height="22" rx="3"/>
+      <rect x="454" y="250" width="34" height="22" rx="3"/><rect x="492" y="250" width="34" height="22" rx="3"/><rect x="530" y="250" width="34" height="22" rx="3"/><rect x="568" y="250" width="34" height="22" rx="3"/>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="296" y="276" width="150" height="24" rx="3"/><rect x="610" y="276" width="150" height="24" rx="3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="371" y="292">forward, 5 pozycji</text><text x="685" y="292">forward, 5 pozycji</text>
+    </g>
+    <text x="772" y="266" font-size="12" fill="#cf222e">wagi i KV cache</text>
+    <text x="772" y="282" font-size="12" fill="#cf222e">drugiego modelu,</text>
+    <text x="772" y="298" font-size="12" fill="#cf222e">zgodny słownik</text>
+
+    <line x1="40" y1="310" x2="920" y2="310" stroke="#d0d7de" stroke-width="1" stroke-dasharray="4 3"/>
+
+    <text x="40" y="340" font-size="12.5" font-weight="600" fill="#1f2328">n-gram</text>
+    <text x="40" y="356" font-size="12" fill="#57606a">lookup na CPU</text>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="140" y="320" width="6" height="22" rx="1"/><rect x="310" y="320" width="6" height="22" rx="1"/><rect x="480" y="320" width="6" height="22" rx="1"/><rect x="650" y="320" width="6" height="22" rx="1"/>
+    </g>
+    <g font-size="12">
+      <text x="152" y="335" fill="#1a7f37">trafienie</text><text x="322" y="335" fill="#cf222e">brak wzorca</text><text x="492" y="335" fill="#1a7f37">trafienie</text><text x="662" y="335" fill="#1a7f37">trafienie</text>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="152" y="346" width="150" height="24" rx="3"/><rect x="322" y="346" width="150" height="24" rx="3"/><rect x="492" y="346" width="150" height="24" rx="3"/><rect x="662" y="346" width="150" height="24" rx="3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="227" y="362">forward, 5 pozycji</text><text x="397" y="362">forward, 1 pozycja</text><text x="567" y="362">forward, 5 pozycji</text><text x="737" y="362">forward, 5 pozycji</text>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="227" y="388" fill="#1a7f37">4 przyjęte + 1 token</text><text x="397" y="388" fill="#57606a">1 token, jak bez draftu</text><text x="567" y="388" fill="#1a7f37">2 przyjęte + 1 token</text><text x="737" y="388" fill="#1a7f37">4 przyjęte + 1 token</text>
+    </g>
+
+    <!-- Panel 3: variants -->
+    <rect x="24" y="416" width="580" height="196" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="440" font-size="15" font-weight="600" fill="#1f2328">Warianty draftu bez modelu</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="464" font-weight="600">lookahead</text><text x="150" y="464">okno W×N i G n-gramów w jednym batchu</text><text x="588" y="464" text-anchor="end" fill="#57606a">#4207</text>
+      <text x="40" y="483" font-weight="600">prompt lookup</text><text x="150" y="483">n-gramy wyszukane w tokenach wejścia</text><text x="588" y="483" text-anchor="end" fill="#57606a">#4484</text>
+      <text x="40" y="502" font-weight="600">ngram-cache</text><text x="150" y="502">trzy cache: kontekst, wcześniejsze generacje, korpus</text><text x="588" y="502" text-anchor="end" fill="#57606a">#5479</text>
+      <text x="40" y="521" font-weight="600">ngram-map</text><text x="150" y="521">wzorzec <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">draft-min</tspan> → kolejne <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">draft-max</tspan> tokenów</text><text x="588" y="521" text-anchor="end" fill="#57606a">#18471</text>
+      <text x="40" y="540" font-weight="600">ngram-mod</text><text x="150" y="540">hash LCG n-gramu → następny token, rolling hash;</text><text x="588" y="540" text-anchor="end" fill="#57606a">#19164</text>
+      <text x="150" y="557">jedna pula „~16 MB” dla wszystkich slotów</text>
+    </g>
+    <text x="40" y="582" font-size="12" fill="#9a6700">Zysk tylko przy powtórzeniach; lookahead „requires large batches”,</text>
+    <text x="40" y="599" font-size="12" fill="#9a6700">a <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">lookup.bin</tspan> z 541 MiB tekstu ma 352 MiB (#5479).</text>
+
+    <!-- Panel 4: measurements -->
+    <rect x="616" y="416" width="320" height="196" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="632" y="440" font-size="15" font-weight="600" fill="#1f2328">Pomiar (#18471)</text>
+    <g font-size="12">
+      <text x="632" y="464" fill="#1f2328">gpt-oss-120b w VRAM, korzystny przypadek:</text>
+      <text x="632" y="481" fill="#1a7f37">181.24 → 445.75 t/s, akceptacja 0.76827</text>
+      <text x="632" y="502" fill="#1f2328">Qwen3-235B z dużym offloadem:</text>
+      <text x="632" y="519" fill="#1a7f37">11.77 → 21.00 t/s, akceptacja 0.86304</text>
+      <text x="632" y="542" fill="#57606a">„occurs only in favorable cases</text>
+      <text x="632" y="559" fill="#57606a">with large repeated sections!”</text>
+      <text x="632" y="582" fill="#1f2328">#5479 (3x P40): end-to-end „up to ~1.11”</text>
+    </g>
+  </g>
+</svg>

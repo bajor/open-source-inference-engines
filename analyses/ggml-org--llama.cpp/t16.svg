@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 592" width="960" height="592" role="img" aria-labelledby="title desc">
+  <title id="title">T16. Backend BLAS: wagi dekwantyzowane do F32 i cblas_sgemm dla ubatchy od 32 tokenów</title>
+  <desc id="desc">MUL_MAT, w którym ne0, ne1 i ne10 są co najmniej 32, a aktywacje są w F32, idzie do backendu BLAS: cała macierz wag Q8_0 jest dekwantyzowana do bufora work_data w F32, a potem Accelerate liczy cblas_sgemm; pozostałe mnożenia liczą kernele CPU z aktywacjami int8. Paski w tej samej skali pokazują, że dekwantyzacja zapisuje 4 B na wagę po odczycie 1,0625 B.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="592" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Od 32 wierszy cała macierz Q8_0 idzie do F32, potem do Accelerate</text>
+
+    <!-- decision -->
+    <rect x="32" y="72" width="150" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="107" y="91" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">MUL_MAT</text>
+    <text x="107" y="108" font-size="12" fill="#57606a" text-anchor="middle">w grafie ubatcha</text>
+    <line x1="182" y1="94" x2="214" y2="94" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="216" y="64" width="424" height="62" rx="6" fill="#f6f8fa" stroke="#0969da" stroke-width="1.5"/>
+    <text x="228" y="84" font-size="12" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_backend_blas_device_supports_op</text>
+    <text x="228" y="102" font-size="12.5" fill="#1f2328">ne0, ne1, ne10 ≥ 32 (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">min_batch</tspan>), src1 w F32,</text>
+    <text x="228" y="119" font-size="12.5" fill="#1f2328">ciągłe wejścia, typ wag ma <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">to_float</tspan></text>
+    <line x1="640" y1="94" x2="676" y2="94" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="658" y="87" font-size="12" font-weight="600" fill="#57606a" text-anchor="middle">nie</text>
+    <rect x="678" y="64" width="250" height="84" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="690" y="83" font-size="12" font-weight="600" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_vec_dot_q8_0_q8_0</text>
+    <text x="690" y="101" font-size="12" fill="#0969da">kernele CPU, aktywacje int8 (Q8_0)</text>
+    <text x="690" y="119" font-size="12" fill="#57606a">LM head, ubatche &lt; 32 tokenów,</text>
+    <text x="690" y="137" font-size="12" fill="#57606a">projekcje GDN z 16 wyjściami</text>
+    <line x1="276" y1="126" x2="276" y2="170" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="286" y="153" font-size="12" font-weight="600" fill="#57606a">tak: backend BLAS</text>
+
+    <!-- BLAS path -->
+    <text x="32" y="186" font-size="12.5" fill="#1f2328">wagi Q8_0 (mmap)</text>
+    <rect x="32" y="194" width="120" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <path d="M32,194h5v22h-5zM62,194h5v22h-5zM92,194h5v22h-5zM122,194h5v22h-5z" fill="#57606a"/>
+    <line x1="154" y1="205" x2="178" y2="205" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="180" y="172" width="192" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="276" y="194" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle">dekwantyzacja to_float</text>
+    <text x="276" y="214" font-size="12" fill="#57606a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">n_threads−1 × std::async</text>
+    <line x1="372" y1="201" x2="398" y2="201" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="400" y="172" width="190" height="58" rx="6" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="495" y="194" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">work_data</tspan>: wagi F32</text>
+    <text x="495" y="214" font-size="12" fill="#cf222e" text-anchor="middle">cała macierz, tylko rośnie</text>
+    <line x1="590" y1="201" x2="616" y2="201" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="618" y="172" width="150" height="58" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="693" y="195" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Accelerate</text>
+    <text x="693" y="215" font-size="12.5" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cblas_sgemm</text>
+    <line x1="768" y1="201" x2="794" y2="201" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="796" y="184" font-size="12.5" fill="#1f2328">wynik F32</text>
+    <rect x="796" y="190" width="132" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="618" y="262" width="150" height="22" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <line x1="693" y1="262" x2="693" y2="232" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="618" y="302" font-size="12.5" fill="#1f2328">aktywacje F32</text>
+    <text x="180" y="254" font-size="12" fill="#57606a">jedno <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cblas_sgemm</tspan> na płaszczyznę 2D;</text>
+    <text x="180" y="271" font-size="12" fill="#57606a">liczby wątków Accelerate ggml nie ustawia</text>
+
+    <!-- bytes per weight, same scale -->
+    <text x="32" y="336" font-size="14" font-weight="600" fill="#1f2328">Każde mnożenie dekwantyzuje od nowa, bez cache wag F32 (bajty na wagę, ta sama skala)</text>
+    <rect x="32" y="348" width="10" height="22" fill="#57606a"/>
+    <rect x="42" y="348" width="160" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="214" y="364" font-size="12.5" fill="#1f2328">Q8_0: 1,0625 B na wagę (odczyt)</text>
+    <rect x="32" y="378" width="640" height="22" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="44" y="394" font-size="12.5" fill="#1f2328">F32 w <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">work_data</tspan>: 4 B na wagę (zapis)</text>
+    <text x="684" y="394" font-size="13" font-weight="600" fill="#cf222e">4 / 1,0625 = 3,76× więcej</text>
+
+    <!-- costs and measurements -->
+    <rect x="32" y="420" width="440" height="158" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="48" y="443" font-size="14" font-weight="600" fill="#1f2328">Koszty w b12110 na iPhonie</text>
+    <g font-size="12" fill="#57606a">
+      <text x="48" y="466">wqkv GDN: 6144 × 1024 × 4 B = 25,2 MB, blisko pozycji</text>
+      <text x="48" y="483">„Accelerate scratch” 26,9 MB z ledgera (interpretacja)</text>
+      <text x="48" y="506"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">reset(new …)</tspan>: przy wzroście stary i nowy bufor naraz</text>
+      <text x="48" y="529">bufor z libmalloc, poza poprawką <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vm_allocate</tspan></text>
+      <text x="48" y="552">każde mnożenie: 3 wątki <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">std::async</tspan> (bez OpenMP);</text>
+      <text x="48" y="569">graf cięty na splity CPU i BLAS wokół mnożeń</text>
+    </g>
+    <rect x="488" y="420" width="440" height="158" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="504" y="443" font-size="14" font-weight="600" fill="#1f2328">Pomiary</text>
+    <g font-size="12">
+      <text x="504" y="466" fill="#1a7f37">PR #951 (M1 Pro, LLaMA-7B Q4_0): prompt eval</text>
+      <text x="504" y="483" fill="#1a7f37">14.88 ms per token z BLAS-em wobec 36.02 bez</text>
+      <text x="504" y="506" fill="#cf222e">#25565 (EPYC 9V45, OpenBLAS, 32 wątki): pp512</text>
+      <text x="504" y="523" fill="#cf222e">23.3 t/s z BLAS-em wobec 70.4 t/s bez</text>
+      <text x="504" y="552" fill="#9a6700">Accelerate wobec kerneli CPU ggml: żaden commit</text>
+      <text x="504" y="569" fill="#9a6700">tego nie mierzy</text>
+    </g>
+  </g>
+</svg>

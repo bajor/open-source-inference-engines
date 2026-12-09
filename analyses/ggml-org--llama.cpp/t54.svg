@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 574" width="960" height="574" role="img" aria-labelledby="title desc">
+  <title id="title">T54. FlashAttention na Metalu: pomijanie zamaskowanych bloków i strojenie FA-vec dla rodzin GPU Apple</title>
+  <desc id="desc">Po lewej maska przyczynowa w blokach: osobny przebieg oznacza w buforze blk bloki z samym -INF, a kernel FA je pomija. Po prawej wybór kernela: poniżej 20 wierszy zapytań FA-vec z parametrami (Q, NE) z tabeli per rodzina GPU, inaczej kernel na macierzach simdgroup 8 × 8; na dole przyspieszenia z PR #16372.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="574" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Bloki maski z samym -INF pomijane, FA-vec strojony per rodzina GPU</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">FlashAttention na Metalu w b12110 (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml-metal-ops.cpp</tspan>); maska i liczba bloków schematycznie.</text>
+
+    <!-- Left panel: block skipping -->
+    <rect x="24" y="80" width="484" height="312" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="104" font-size="15" font-weight="600" fill="#1f2328">Przebieg po masce i pomijanie bloków (#16372)</text>
+    <text x="72" y="136" font-size="12" fill="#57606a">maska przyczynowa w blokach</text>
+    <text x="330" y="146" font-size="12" fill="#57606a">bufor <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">blk</tspan>: flaga na blok</text>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1"><rect x="72" y="144" width="22" height="22"/><rect x="94" y="144" width="22" height="22"/><rect x="72" y="166" width="22" height="22"/><rect x="94" y="166" width="22" height="22"/><rect x="116" y="166" width="22" height="22"/><rect x="72" y="188" width="22" height="22"/><rect x="94" y="188" width="22" height="22"/><rect x="116" y="188" width="22" height="22"/><rect x="138" y="188" width="22" height="22"/><rect x="72" y="210" width="22" height="22"/><rect x="94" y="210" width="22" height="22"/><rect x="116" y="210" width="22" height="22"/><rect x="138" y="210" width="22" height="22"/><rect x="160" y="210" width="22" height="22"/><rect x="72" y="232" width="22" height="22"/><rect x="94" y="232" width="22" height="22"/><rect x="116" y="232" width="22" height="22"/><rect x="138" y="232" width="22" height="22"/><rect x="160" y="232" width="22" height="22"/><rect x="182" y="232" width="22" height="22"/><rect x="72" y="254" width="22" height="22"/><rect x="94" y="254" width="22" height="22"/><rect x="116" y="254" width="22" height="22"/><rect x="138" y="254" width="22" height="22"/><rect x="160" y="254" width="22" height="22"/><rect x="182" y="254" width="22" height="22"/><rect x="204" y="254" width="22" height="22"/><rect x="116" y="144" width="22" height="22"/><rect x="138" y="166" width="22" height="22"/><rect x="160" y="188" width="22" height="22"/><rect x="182" y="210" width="22" height="22"/><rect x="204" y="232" width="22" height="22"/><rect x="226" y="254" width="22" height="22"/></g>
+    <g fill="#d0d7de"><path d="M116,144H138V166Z"/><path d="M138,166H160V188Z"/><path d="M160,188H182V210Z"/><path d="M182,210H204V232Z"/><path d="M204,232H226V254Z"/><path d="M226,254H248V276Z"/></g>
+    <g fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"><rect x="138" y="144" width="22" height="22"/><rect x="160" y="144" width="22" height="22"/><rect x="182" y="144" width="22" height="22"/><rect x="204" y="144" width="22" height="22"/><rect x="226" y="144" width="22" height="22"/><rect x="160" y="166" width="22" height="22"/><rect x="182" y="166" width="22" height="22"/><rect x="204" y="166" width="22" height="22"/><rect x="226" y="166" width="22" height="22"/><rect x="182" y="188" width="22" height="22"/><rect x="204" y="188" width="22" height="22"/><rect x="226" y="188" width="22" height="22"/><rect x="204" y="210" width="22" height="22"/><rect x="226" y="210" width="22" height="22"/><rect x="226" y="232" width="22" height="22"/></g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1"><rect x="330" y="156" width="18" height="18"/><rect x="348" y="156" width="18" height="18"/><rect x="366" y="156" width="18" height="18"/><rect x="330" y="174" width="18" height="18"/><rect x="348" y="174" width="18" height="18"/><rect x="366" y="174" width="18" height="18"/><rect x="384" y="174" width="18" height="18"/><rect x="330" y="192" width="18" height="18"/><rect x="348" y="192" width="18" height="18"/><rect x="366" y="192" width="18" height="18"/><rect x="384" y="192" width="18" height="18"/><rect x="402" y="192" width="18" height="18"/><rect x="330" y="210" width="18" height="18"/><rect x="348" y="210" width="18" height="18"/><rect x="366" y="210" width="18" height="18"/><rect x="384" y="210" width="18" height="18"/><rect x="402" y="210" width="18" height="18"/><rect x="420" y="210" width="18" height="18"/><rect x="330" y="228" width="18" height="18"/><rect x="348" y="228" width="18" height="18"/><rect x="366" y="228" width="18" height="18"/><rect x="384" y="228" width="18" height="18"/><rect x="402" y="228" width="18" height="18"/><rect x="420" y="228" width="18" height="18"/><rect x="438" y="228" width="18" height="18"/><rect x="330" y="246" width="18" height="18"/><rect x="348" y="246" width="18" height="18"/><rect x="366" y="246" width="18" height="18"/><rect x="384" y="246" width="18" height="18"/><rect x="402" y="246" width="18" height="18"/><rect x="420" y="246" width="18" height="18"/><rect x="438" y="246" width="18" height="18"/><rect x="456" y="246" width="18" height="18"/></g>
+    <g fill="#ffffff" stroke="#d0d7de" stroke-width="1"><rect x="384" y="156" width="18" height="18"/><rect x="402" y="156" width="18" height="18"/><rect x="420" y="156" width="18" height="18"/><rect x="438" y="156" width="18" height="18"/><rect x="456" y="156" width="18" height="18"/><rect x="402" y="174" width="18" height="18"/><rect x="420" y="174" width="18" height="18"/><rect x="438" y="174" width="18" height="18"/><rect x="456" y="174" width="18" height="18"/><rect x="420" y="192" width="18" height="18"/><rect x="438" y="192" width="18" height="18"/><rect x="456" y="192" width="18" height="18"/><rect x="438" y="210" width="18" height="18"/><rect x="456" y="210" width="18" height="18"/><rect x="456" y="228" width="18" height="18"/></g>
+    <g font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"><g fill="#1f2328"><text x="339" y="169.5">1</text><text x="357" y="169.5">1</text><text x="375" y="169.5">1</text><text x="339" y="187.5">1</text><text x="357" y="187.5">1</text><text x="375" y="187.5">1</text><text x="393" y="187.5">1</text><text x="339" y="205.5">1</text><text x="357" y="205.5">1</text><text x="375" y="205.5">1</text><text x="393" y="205.5">1</text><text x="411" y="205.5">1</text><text x="339" y="223.5">1</text><text x="357" y="223.5">1</text><text x="375" y="223.5">1</text><text x="393" y="223.5">1</text><text x="411" y="223.5">1</text><text x="429" y="223.5">1</text><text x="339" y="241.5">1</text><text x="357" y="241.5">1</text><text x="375" y="241.5">1</text><text x="393" y="241.5">1</text><text x="411" y="241.5">1</text><text x="429" y="241.5">1</text><text x="447" y="241.5">1</text><text x="339" y="259.5">1</text><text x="357" y="259.5">1</text><text x="375" y="259.5">1</text><text x="393" y="259.5">1</text><text x="411" y="259.5">1</text><text x="429" y="259.5">1</text><text x="447" y="259.5">1</text><text x="465" y="259.5">1</text></g><g fill="#57606a"><text x="393" y="169.5">0</text><text x="411" y="169.5">0</text><text x="429" y="169.5">0</text><text x="447" y="169.5">0</text><text x="465" y="169.5">0</text><text x="411" y="187.5">0</text><text x="429" y="187.5">0</text><text x="447" y="187.5">0</text><text x="465" y="187.5">0</text><text x="429" y="205.5">0</text><text x="447" y="205.5">0</text><text x="465" y="205.5">0</text><text x="447" y="223.5">0</text><text x="465" y="223.5">0</text><text x="465" y="241.5">0</text></g></g>
+    <rect x="258" y="199" width="62" height="22" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="289" y="214" font-size="12" fill="#1f2328" text-anchor="middle">przebieg</text>
+    <text x="289" y="238" font-size="12" fill="#57606a" text-anchor="middle">po masce</text>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="249" y1="210" x2="256" y2="210"/><line x1="321" y1="210" x2="328" y2="210"/><line x1="402" y1="266" x2="402" y2="300"/>
+    </g>
+    <text x="72" y="294" font-size="12" fill="#57606a">wiersze: bloki zapytań, kolumny: bloki KV</text>
+    <rect x="72" y="302" width="386" height="26" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="265" y="320" font-size="12" fill="#1f2328" text-anchor="middle">kernel FA (simdgroup <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">half8x8</tspan>): liczy „1”, pomija „0”</text>
+    <text x="40" y="354" font-size="12" fill="#9a6700">koszt: dodatkowy kernel i bufor <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">blk</tspan>, rezerwowany zawsze,</text>
+    <text x="40" y="371" font-size="12" fill="#9a6700">także dla FA-vec, żeby uniknąć realokacji grafu</text>
+
+    <!-- Right panel: kernel choice and tuning -->
+    <rect x="520" y="80" width="416" height="312" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="536" y="104" font-size="15" font-weight="600" fill="#1f2328">Wybór kernela i strojenie FA-vec</text>
+    <rect x="536" y="116" width="384" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="728" y="134" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_metal_op_flash_attn_ext_use_vec</text>
+    <text x="728" y="152" font-size="12" fill="#1f2328" text-anchor="middle">mniej niż 20 wierszy zapytań i głowa % 32 == 0?</text>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="627" y1="161" x2="627" y2="194"/><line x1="825" y1="161" x2="825" y2="194"/>
+    </g>
+    <g font-size="12" font-weight="600" fill="#57606a"><text x="635" y="182">tak</text><text x="833" y="182">nie</text></g>
+    <rect x="536" y="196" width="182" height="110" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="548" y="216" font-size="13" font-weight="600" fill="#1f2328">FA-vec</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="548" y="236">decode, krótkie batche</text>
+      <text x="548" y="253">(Q, NE) z tabeli per</text>
+      <text x="548" y="270">rodzinę GPU: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">fa_vec_pick</tspan></text>
+      <text x="548" y="292" fill="#0969da">M4: segment Apple9</text>
+    </g>
+    <rect x="730" y="196" width="190" height="110" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="742" y="216" font-size="13" font-weight="600" fill="#1f2328">FA: simdgroup 8 × 8</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="742" y="236">prefill, od 20 wierszy</text>
+      <text x="742" y="253">+ przebieg po masce</text>
+      <text x="742" y="270">KV kwantyzowany → F16</text>
+      <text x="742" y="287">z góry od 32 wierszy</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="536" y="330">#26570: (Q, NE) per urządzenie, tuner <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">tools/tuning</tspan></text>
+      <text x="536" y="347">#27875: wiersze dla M4 (10 rdzeni GPU), sweep ok. 9.5 h</text>
+      <text x="536" y="364">#29075: 3884 wiersze, 19 SKU → 1033 wiersze, 4 rodziny</text>
+      <text x="536" y="381" fill="#57606a">nieznana rodzina GPU: wartości bazowe</text>
+    </g>
+
+    <!-- Bottom panel: measured effect -->
+    <rect x="24" y="404" width="912" height="132" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="426" font-size="15" font-weight="600" fill="#1f2328">Efekt pomijania bloków (PR #16372, układ niepodany; 1,00 = bez pomijania)</text>
+    <g font-size="12" fill="#1f2328" text-anchor="end">
+      <text x="330" y="452">qwen3 0.6B Q8_0, pp512</text><text x="330" y="476">qwen3 0.6B Q8_0, pp2048</text><text x="330" y="500">qwen3 0.6B Q8_0, pp16384</text><text x="330" y="524">gemma3 4B Q4_0, pp2048</text>
+    </g>
+    <rect x="340" y="440" width="20" height="16" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+    <g fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2">
+      <rect x="360" y="464" width="40" height="16"/><rect x="360" y="488" width="120" height="16"/><rect x="360" y="512" width="240" height="16"/>
+    </g>
+    <path d="M360,436V532" stroke="#57606a" stroke-width="1.2"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="366" y="452">0.99</text><text x="406" y="476">1.02</text><text x="486" y="500">1.06</text><text x="606" y="524">1.12</text>
+    </g>
+    <path d="M636,442H642V478H636" fill="none" stroke="#57606a" stroke-width="1.2"/>
+    <g font-size="12">
+      <text x="650" y="464" fill="#57606a">prompty unpolar (do ok. 1000 tokenów)</text>
+      <text x="660" y="500" fill="#1f2328">„Most gains observed for larger</text>
+      <text x="660" y="517" fill="#1f2328">head sizes and bigger contexts.”</text>
+    </g>
+
+    <!-- Legend -->
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="550" width="14" height="14" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/><text x="52" y="562">blok liczony</text>
+      <rect x="148" y="550" width="14" height="14" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/><path d="M148,550H162V564Z" fill="#d0d7de"/><text x="168" y="562">blok częściowo zamaskowany</text>
+      <rect x="352" y="550" width="14" height="14" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/><text x="372" y="562">blok z samym -INF: pomijany</text>
+      <rect x="560" y="550" width="14" height="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/><text x="580" y="562">szybciej</text>
+      <rect x="652" y="550" width="14" height="14" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/><text x="672" y="562">wolniej</text>
+    </g>
+  </g>
+</svg>

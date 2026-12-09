@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T57. Metal 4 tensor API na M5+ i A19+</title>
+  <desc id="desc">Po lewej decyzja w ggml_metal_device_init (b12110): tensor API włącza się tylko na GPU z rodziny Metal4, gdy nazwa zawiera M5, M6, A19 lub A20 (albo przy GGML_METAL_TENSOR_ENABLE) i próbny kernel matmul2d się kompiluje; na M4 zostaje wyłączone. Po prawej w jednej skali kafelek 64 × 32 kernela simdgroup, z A i B w pamięci threadgroup, wobec kafelka 64 × 128 kernela tensor API, który czyta B wprost z pamięci urządzenia.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Jednostki macierzowe M5 i A19 przez tensor API; M4 bez zmian</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Wybór ścieżki w <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_metal_device_init</tspan> (b12110); oba kafelki w jednej skali, reszta schematycznie.</text>
+
+    <!-- Left panel: decision -->
+    <rect x="24" y="80" width="476" height="356" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="102" font-size="15" font-weight="600" fill="#1f2328">Kiedy <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">has_tensor</tspan> = true (b12110)</text>
+    <g fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5">
+      <rect x="40" y="114" width="222" height="40" rx="6"/><rect x="40" y="174" width="222" height="58" rx="6"/><rect x="40" y="252" width="222" height="40" rx="6"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="151" y="131">GPU w rodzinie</text>
+      <text x="151" y="147"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">MTLGPUFamilyMetal4</tspan>?</text>
+      <text x="151" y="191">nazwa zawiera „M5”, „M6”,</text>
+      <text x="151" y="207">„A19” lub „A20”? Albo</text>
+      <text x="151" y="223" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_METAL_TENSOR_ENABLE</text>
+      <text x="151" y="269">próbna kompilacja kernela</text>
+      <text x="151" y="285"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">matmul2d</tspan> udana?</text>
+    </g>
+    <rect x="40" y="312" width="222" height="78" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="52" y="330" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">has_tensor = true</text>
+      <text x="52" y="347">makro <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_METAL_HAS_TENSOR</tspan></text>
+      <text x="52" y="364">kompilacja jako Metal 4.0</text>
+      <text x="52" y="381">osobny <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml-tensor.metallib</tspan></text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="151" y1="155" x2="151" y2="172"/><line x1="151" y1="233" x2="151" y2="250"/><line x1="151" y1="293" x2="151" y2="310"/>
+      <line x1="263" y1="134" x2="300" y2="134"/><line x1="263" y1="203" x2="300" y2="203"/><line x1="263" y1="272" x2="300" y2="272"/>
+    </g>
+    <g font-size="12" font-weight="600" fill="#57606a">
+      <text x="158" y="168">tak</text><text x="158" y="246">tak</text><text x="158" y="306">tak</text>
+      <text x="281" y="128" text-anchor="middle">nie</text><text x="281" y="197" text-anchor="middle">nie</text><text x="281" y="266" text-anchor="middle">błąd</text>
+    </g>
+    <g fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5">
+      <rect x="302" y="114" width="182" height="40" rx="6"/><rect x="302" y="168" width="182" height="72" rx="6"/><rect x="302" y="252" width="182" height="40" rx="6"/>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="314" y="131" font-weight="600">wyłączone</text>
+      <text x="314" y="147" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">has_tensor = false</text>
+      <text x="314" y="185" font-weight="600">wyłączone domyślnie:</text>
+      <text x="314" y="201">„M2 Ultra: ~5% slower</text>
+      <text x="314" y="217">- M4, M4 Max: no</text>
+      <text x="314" y="233">significant difference”</text>
+      <text x="314" y="269" font-weight="600">wyłączone</text>
+      <text x="314" y="285">ścieżka zapasowa</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="412">HEAD (#33272): rodzina <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">MTLGPUFamilyApple10</tspan> zamiast nazw,</text>
+      <text x="40" y="428">ta sama polityka; A19 i A20 są na liście od #17087</text>
+    </g>
+
+    <!-- Right panel: tiles -->
+    <rect x="512" y="80" width="424" height="356" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="528" y="102" font-size="15" font-weight="600" fill="#1f2328">Kafelek mnożenia w prefillu</text>
+    <text x="528" y="126" font-size="13" font-weight="600" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">has_tensor = false</tspan> (np. M4)</text>
+    <text x="528" y="143" font-size="12" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">kernel_mul_mm</tspan>, simdgroup 8 × 8</text>
+    <rect x="528" y="152" width="192" height="84" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.2" stroke-dasharray="5 3"/>
+    <text x="538" y="168" font-size="12" font-weight="600" fill="#57606a">pamięć threadgroup</text>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="538" y="176" width="78" height="50" rx="4"/><rect x="624" y="176" width="86" height="50" rx="4"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="577" y="197">A: wagi</text><text x="577" y="214" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">half</text>
+      <text x="667" y="197">B: aktywacje</text><text x="667" y="214" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">half</text>
+    </g>
+    <line x1="721" y1="194" x2="744" y2="194" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="746" y="156" width="38.4" height="76.8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <path d="M755.6,156V232.8M765.2,156V232.8M774.8,156V232.8M746,165.6H784.4M746,175.2H784.4M746,184.8H784.4M746,194.4H784.4M746,204H784.4M746,213.6H784.4M746,223.2H784.4" stroke="#0969da" stroke-width="0.6"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="796" y="186" font-weight="600">64 × 32</text>
+      <text x="796" y="203">wiersze wag ×</text>
+      <text x="796" y="220">tokeny</text>
+    </g>
+    <text x="528" y="256" font-size="12" fill="#57606a">A i B kopiowane do pamięci threadgroup, krok K 32</text>
+
+    <text x="528" y="286" font-size="13" font-weight="600" fill="#1a7f37"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">has_tensor = true</tspan> (M5, A19)</text>
+    <text x="528" y="303" font-size="12" fill="#57606a">osobny kernel tensor API (#20962): <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">matmul2d</tspan></text>
+    <rect x="528" y="312" width="192" height="84" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.2" stroke-dasharray="5 3"/>
+    <text x="538" y="328" font-size="12" font-weight="600" fill="#57606a">pamięć threadgroup</text>
+    <rect x="538" y="336" width="78" height="50" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="577" y="357" font-size="12" fill="#1f2328" text-anchor="middle">A: wagi</text>
+    <text x="577" y="374" font-size="12" fill="#1f2328" text-anchor="middle">tylko A</text>
+    <line x1="721" y1="354" x2="744" y2="354" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="746" y="316" width="153.6" height="76.8" fill="#ddf4ff" stroke="#1a7f37" stroke-width="2"/>
+    <text x="822.8" y="350" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">matmul2d</text>
+    <text x="822.8" y="368" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">64 × 128</text>
+    <rect x="528" y="404" width="212" height="24" rx="5" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <text x="538" y="420" font-size="12" fill="#1f2328"><tspan font-weight="600" fill="#57606a">unified memory</tspan>: B (aktywacje)</text>
+    <line x1="741" y1="410" x2="762" y2="396" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="770" y="420" font-size="12" fill="#1a7f37">B wprost, bez threadgroup</text>
+
+    <!-- Cards -->
+    <rect x="24" y="446" width="452" height="124" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="468" font-size="13" font-weight="600" fill="#1f2328">Pomiary i szacunki</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="488">PR #20962, M5 Max: nowy kernel wobec poprzedniej ścieżki</text>
+      <text x="40" y="505" fill="#1a7f37">TL-Q8_0 od +17.1% (pp512) do +11.9% (pp4096), średnio +15.4%</text>
+      <text x="40" y="522" fill="#1a7f37">Overall GeoMean: +26.4%</text>
+      <text x="40" y="542">dyskusja #16634: marketing „~3.5x pp” (M5 + NA wobec M4),</text>
+      <text x="40" y="559">szacunek autora: „probably closer to ~2.5x”</text>
+    </g>
+    <rect x="488" y="446" width="448" height="124" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="504" y="468" font-size="13" font-weight="600" fill="#9a6700">Koszty i ograniczenia</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="504" y="488">wymaga systemu 26 i SDK z Metal 4</text>
+      <text x="504" y="505">pipeline z tensor ops: „1 to 2 seconds per PSO” (#16634)</text>
+      <text x="504" y="522">#27461: przed poprawką <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">has_tensor</tspan> wyłączone wszędzie;</text>
+      <text x="504" y="539">zewnętrzny metallib bez zabezpieczenia: „MUL_MAT returns garbage”</text>
+      <text x="504" y="559" fill="#57606a">unpolar: podłogowy Mac to M4 (Apple9), więc ścieżka nieaktywna</text>
+    </g>
+
+    <!-- Legend -->
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="578" width="14" height="14" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="52" y="590">dane i kafelki na GPU</text>
+      <rect x="200" y="578" width="14" height="14" rx="3" fill="#ffffff" stroke="#57606a" stroke-width="1.2" stroke-dasharray="4 2"/><text x="220" y="590">pamięć threadgroup</text>
+      <rect x="356" y="578" width="14" height="14" rx="3" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/><text x="376" y="590">unified memory</text>
+      <rect x="488" y="578" width="14" height="14" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/><text x="508" y="590">ścieżka tensor API</text>
+    </g>
+  </g>
+</svg>

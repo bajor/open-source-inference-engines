@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T61. Backend SYCL dla GPU Intel: migracja z CUDA, reorder wag, ESIMD, oneMKL i nagrywanie grafów</title>
+  <desc id="desc">U góry układ wag Q8_0 w pamięci GPU w jednej skali bajtów: bloki po 34 B (skala d i 32 B kwantów) przesuwają się względem granic co 32 B, a po reorderze kwanty wszystkich bloków leżą ciągiem i trafiają w te granice, skale są na końcu tensora. Na dole ścieżki wybierane w b12110 (reorder przy decode, FA na GEMM oneMKL, kernel VEC, grafy SYCL) i pomiary z PR.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Reorder wag: kwanty i skale osobno zamiast bloków po 34 B</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">GPU Intela, backend przeniesiony z CUDA przez SYCLomatic (#2690); układ wag Q8_0 przed i po reorderze.</text>
+
+    <!-- Panel A: memory layout, 5 px = 1 B -->
+    <rect x="24" y="80" width="912" height="232" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="102" font-size="15" font-weight="600" fill="#1f2328">Wagi Q8_0 w pamięci GPU <tspan font-size="12" font-weight="400" fill="#57606a">(jedna skala: 5 px = 1 B, cztery pierwsze bloki tensora)</tspan></text>
+    <text x="40" y="128" font-size="13" font-weight="600" fill="#cf222e">Bez reorderu: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">block_q8_0</tspan> = d (2 B) + qs (32 B) = 34 B</text>
+    <g fill="#57606a">
+      <rect x="40" y="138" width="10" height="28"/>
+      <rect x="210" y="138" width="10" height="28"/>
+      <rect x="380" y="138" width="10" height="28"/>
+      <rect x="550" y="138" width="10" height="28"/>
+    </g>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="50" y="138" width="160" height="28"/>
+      <rect x="220" y="138" width="160" height="28"/>
+      <rect x="390" y="138" width="160" height="28"/>
+      <rect x="560" y="138" width="160" height="28"/>
+    </g>
+    <g font-size="12" fill="#ffffff" font-weight="600" text-anchor="middle">
+      <text x="45" y="156">d</text><text x="215" y="156">d</text><text x="385" y="156">d</text><text x="555" y="156">d</text>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="130" y="157">qs: 32 B</text><text x="300" y="157">qs: 32 B</text><text x="470" y="157">qs: 32 B</text><text x="640" y="157">qs: 32 B</text>
+    </g>
+    <g font-size="12" fill="#cf222e" text-anchor="middle">
+      <text x="44" y="182">0</text><text x="210" y="182">34</text><text x="380" y="182">68</text><text x="550" y="182">102</text><text x="720" y="182">136</text>
+    </g>
+
+    <text x="40" y="212" font-size="13" font-weight="600" fill="#1a7f37">Po reorderze (#12035; Q8_0 od #21527): najpierw wszystkie qs, potem wszystkie d</text>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="40" y="222" width="160" height="28"/>
+      <rect x="200" y="222" width="160" height="28"/>
+      <rect x="360" y="222" width="160" height="28"/>
+      <rect x="520" y="222" width="160" height="28"/>
+    </g>
+    <g fill="#57606a" stroke="#ffffff" stroke-width="1">
+      <rect x="716" y="222" width="10" height="28"/>
+      <rect x="726" y="222" width="10" height="28"/>
+      <rect x="736" y="222" width="10" height="28"/>
+      <rect x="746" y="222" width="10" height="28"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="120" y="241">qs bloku 0</text><text x="280" y="241">qs bloku 1</text><text x="440" y="241">qs bloku 2</text><text x="600" y="241">qs bloku 3</text>
+      <text x="698" y="241" fill="#57606a">…</text>
+    </g>
+    <g font-size="12" fill="#1a7f37" text-anchor="middle">
+      <text x="44" y="266">0</text><text x="200" y="266">32</text><text x="360" y="266">64</text><text x="520" y="266">96</text><text x="680" y="266">128</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="768" y="234">skale d (2 B każda)</text>
+      <text x="768" y="250">na końcu tensora</text>
+    </g>
+    <!-- 32 B boundaries -->
+    <g stroke="#0969da" stroke-width="1.2" stroke-dasharray="4 3">
+      <path d="M200,132V170M360,132V170M520,132V170M680,132V170"/>
+      <path d="M200,218V254M360,218V254M520,218V254M680,218V254"/>
+    </g>
+    <text x="736" y="157" font-size="12" fill="#0969da">- - granice co 32 B</text>
+    <text x="40" y="288" font-size="12" fill="#1f2328">#21527: „Q8_0's 34-byte blocks (not power-of-2) cause poor cache line utilization and non-coalesced memory</text>
+    <text x="40" y="304" font-size="12" fill="#1f2328">access patterns”; reorder raz, w czasie liczenia grafu, na urządzeniu.</text>
+
+    <!-- Panel B: paths in b12110 -->
+    <rect x="24" y="324" width="496" height="280" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="346" font-size="15" font-weight="600" fill="#1f2328">Ścieżki w b12110</text>
+    <g fill="#ffffff" stroke="#57606a" stroke-width="1.2">
+      <rect x="40" y="358" width="210" height="40" rx="6"/>
+      <rect x="40" y="408" width="210" height="40" rx="6"/>
+      <rect x="40" y="458" width="210" height="40" rx="6"/>
+      <rect x="40" y="508" width="210" height="40" rx="6"/>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="274" y="358" width="230" height="40" rx="6"/>
+      <rect x="274" y="408" width="230" height="40" rx="6"/>
+      <rect x="274" y="458" width="230" height="40" rx="6"/>
+      <rect x="274" y="508" width="230" height="40" rx="6"/>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="250" y1="378" x2="272" y2="378"/>
+      <line x1="250" y1="428" x2="272" y2="428"/>
+      <line x1="250" y1="478" x2="272" y2="478"/>
+      <line x1="250" y1="528" x2="272" y2="528"/>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="50" y="374" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">MUL_MAT, src1-&gt;ne[1] &lt;= 8</text>
+      <text x="50" y="390">do 8 tokenów (decode)</text>
+      <text x="50" y="424" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">FA, Q-&gt;ne[1] &gt;= 32</text>
+      <text x="50" y="440" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">i K-&gt;ne[1] &gt;= 1024</text>
+      <text x="50" y="482">FA: decode i drafty MTP</text>
+      <text x="50" y="524">graf SYCL (#28725)</text>
+      <text x="50" y="540" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_SYCL_ENABLE_GRAPH=0</text>
+      <text x="284" y="374">reorder wag, potem DMMV / MMVQ</text>
+      <text x="284" y="390">ESIMD: Q4_K, Q6_K, Q3_K</text>
+      <text x="284" y="424">2 GEMM oneMKL na XMX</text>
+      <text x="284" y="440">+ online softmax (#25025)</text>
+      <text x="284" y="474">kernel VEC: „fused kernel beats</text>
+      <text x="284" y="490">MKL launch overhead”</text>
+      <text x="284" y="524">tylko decode: GEMM-ów</text>
+      <text x="284" y="540">z bibliotek nie da się nagrać</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="40" y="570"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_SYCL_ENABLE_OPT=1</tspan>: reorder domyślnie włączony;</text>
+      <text x="40" y="588" fill="#9a6700">wcześniej dwa razy wyłączany (#12560, #13254).</text>
+    </g>
+
+    <!-- Panel C: measurements -->
+    <rect x="532" y="324" width="404" height="280" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="548" y="346" font-size="15" font-weight="600" fill="#1f2328">Pomiary z PR (t/s)</text>
+    <text x="548" y="368" font-size="12" fill="#1f2328">#21527, Arc Pro B70, Qwen3.5-27B Q8_0:</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="548" y="397">tg128</text>
+      <text x="548" y="437">pp512</text>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="596" y="378" width="44.8" height="14" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="596" y="394" width="140" height="14" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="596" y="418" width="59.2" height="14" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="596" y="434" width="140" height="14" fill="#dafbe1" stroke="#1a7f37"/>
+    </g>
+    <g font-size="12">
+      <text x="646" y="390" fill="#cf222e">4.88</text>
+      <text x="742" y="406" fill="#1a7f37" font-weight="600">15.24 („3.1x faster”)</text>
+      <text x="661" y="430" fill="#cf222e">295</text>
+      <text x="742" y="446" fill="#1a7f37" font-weight="600">698</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <rect x="548" y="456" width="12" height="12" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+      <text x="566" y="467">bez reorderu</text>
+      <rect x="670" y="456" width="12" height="12" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="688" y="467">z reorderem (długości w skali)</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="548" y="492">#12035, llama-2-7b Q4_0, przed → po:</text>
+      <text x="548" y="510">PVC 1550 39 → 73, Arc770 42 → 55, MTL 13 → 16</text>
+      <text x="548" y="534">#26251, B70, Qwen3-14B Q3_K_M, tg128:</text>
+      <text x="548" y="552">28.62 bez DMMV i ESIMD → 53.61 z ESIMD</text>
+      <text x="548" y="576"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">9d9a6d29f6b9</tspan> (B70, 32K, KV q8_0, prefill):</text>
+      <text x="548" y="594">„Gemma-4-26B:  1473 t/s MKL vs 746 TILE (1.97x)”</text>
+    </g>
+
+    <!-- Legend -->
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="612" width="14" height="14" fill="#57606a"/>
+      <text x="52" y="624">d: skala (F16)</text>
+      <rect x="156" y="612" width="14" height="14" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="176" y="624">qs: kwanty int8</text>
+      <rect x="296" y="612" width="14" height="14" rx="3" fill="#ffffff" stroke="#57606a" stroke-width="1.2"/>
+      <text x="316" y="624">warunek</text>
+      <rect x="390" y="612" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="410" y="624">kernel na GPU</text>
+    </g>
+  </g>
+</svg>

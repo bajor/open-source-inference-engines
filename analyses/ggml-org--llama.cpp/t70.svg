@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 610" width="960" height="610" role="img" aria-labelledby="title desc">
+  <title id="title">T70. Zapis i odtwarzanie stanu: pliki sesji, llama_state_seq i context checkpoints</title>
+  <desc id="desc">Górny panel: na osi pozycji slotu KV attention da się uciąć przez seq_rm w dowolnym miejscu, ale stan rekurencyjny istnieje tylko dla ostatniej pozycji, więc serwer odtwarza najnowszy checkpoint nie dalej niż wspólny prefiks, usuwa KV za nim i liczy prefill od tego miejsca. Dolne panele: czasy z plikiem sesji i bez niego z PR #1169 w tej samej skali oraz koszty odtwarzania z #27991 i #30137.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="610" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Checkpoint kopiuje stan, którego seq_rm nie cofnie; powrót to odtworzenie</text>
+
+    <!-- Panel A: context checkpoints on the position axis -->
+    <rect x="24" y="64" width="912" height="260" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="88" font-size="15" font-weight="600">Context checkpoints (#15293, #16382, #20087): powrót do wspólnego prefiksu</text>
+    <text x="40" y="106" font-size="12" fill="#57606a">LLAMA_STATE_SEQ_FLAGS_PARTIAL_ONLY: checkpoint to tylko stan SWA albo rekurencyjny (schematycznie)</text>
+    <g font-size="12">
+      <text x="40" y="139" font-weight="600">KV attention</text>
+      <text x="40" y="179" font-weight="600">stan rekurencyjny</text>
+      <text x="40" y="219" font-weight="600">checkpointy w RAM</text>
+    </g>
+    <!-- lane 1: attention KV, cut after c2 -->
+    <rect x="200" y="122" width="280" height="24" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <rect x="480" y="122" width="420" height="24" fill="#ffffff" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <g font-size="12" text-anchor="middle">
+      <text x="340" y="139">zostaje</text>
+      <text x="760" y="139" fill="#cf222e">usunięte przez seq_rm</text>
+    </g>
+    <!-- lane 2: recurrent state exists only for the latest position -->
+    <line x1="200" y1="174" x2="900" y2="174" stroke="#d0d7de" stroke-width="1" stroke-dasharray="2 4"/>
+    <rect x="852" y="162" width="48" height="24" fill="#ffffff" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <rect x="456" y="162" width="48" height="24" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <g font-size="12">
+      <text x="876" y="179" text-anchor="middle" fill="#cf222e">stary</text>
+      <text x="480" y="179" text-anchor="middle" font-weight="600">c2</text>
+      <text x="512" y="179" fill="#1a7f37" font-weight="600">odtworzony</text>
+    </g>
+    <!-- lane 3: checkpoints in host RAM -->
+    <g stroke-width="1.2">
+      <rect x="322" y="202" width="36" height="24" rx="3" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="462" y="202" width="36" height="24" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <rect x="842" y="202" width="36" height="24" rx="3" fill="#f6f8fa" stroke="#57606a"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="340" y="219">c1</text><text x="480" y="219" font-weight="600">c2</text><text x="860" y="219" fill="#57606a">c3</text>
+      <text x="480" y="244" fill="#1a7f37">odtwarzany: najnowszy ≤ p</text>
+      <text x="860" y="244" fill="#57606a">za p</text>
+    </g>
+    <line x1="480" y1="202" x2="480" y2="189" stroke="#1a7f37" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <!-- p: end of the common prefix -->
+    <line x1="620" y1="116" x2="620" y2="232" stroke="#1f2328" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="628" y="219" font-size="12">p = koniec wspólnego prefiksu</text>
+    <path d="M480,252 v6 h140 v-6" fill="none" stroke="#cf222e" stroke-width="1.5"/>
+    <g font-size="12">
+      <text x="480" y="274" fill="#cf222e">prefill od c2: pozycje c2–p liczone ponownie</text>
+      <text x="480" y="292" fill="#57606a">dalej nowa część promptu (pozycje &gt; p)</text>
+      <text x="40" y="312" fill="#57606a">serwer: domyślnie --ctx-checkpoints 32 na slot, --checkpoint-min-step 8192 tokeny</text>
+    </g>
+
+    <!-- Panel B: session file -->
+    <rect x="24" y="340" width="448" height="254" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="364" font-size="15" font-weight="600">Plik sesji (#1169): M2, 30B q4_0</text>
+    <text x="40" y="382" font-size="12" fill="#57606a">prompt z chat-13B.sh; ta sama skala</text>
+    <g stroke-width="1.2">
+      <rect x="120" y="412" width="302.2" height="18" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="120" y="436" width="18.7" height="18" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="120" y="486" width="320" height="18" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="120" y="510" width="40.5" height="18" fill="#dafbe1" stroke="#1a7f37"/>
+    </g>
+    <g font-size="12">
+      <text x="40" y="404" font-weight="600">prompt eval</text>
+      <text x="40" y="425">bez sesji</text><text x="128" y="425">34721.95 ms / 508 tokens</text>
+      <text x="40" y="449">z sesją</text><text x="144" y="449" fill="#1a7f37" font-weight="600">2148.04 ms / 14 tokens</text>
+      <text x="40" y="478" font-weight="600">łącznie</text>
+      <text x="40" y="499">bez sesji</text><text x="128" y="499">36766.42 ms</text>
+      <text x="40" y="523">z sesją</text><text x="166" y="523" fill="#1a7f37" font-weight="600">4657.45 ms</text>
+      <text x="40" y="548" fill="#57606a">plik: hparams, tokeny wejścia i stan kontekstu</text>
+      <text x="40" y="566" fill="#cf222e">„Session files are ~GBs large and don't leverage mmap”</text>
+      <text x="40" y="584" fill="#57606a">#6341: stan jednej sekwencji, /slot/save i /slot/restore</text>
+    </g>
+
+    <!-- Panel C: restore cost -->
+    <rect x="488" y="340" width="448" height="254" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="504" y="364" font-size="15" font-weight="600">Koszt odtwarzania i checkpointów</text>
+    <g font-size="12">
+      <text x="504" y="388" font-weight="600">#27991 (CUDA): odtwarzanie blokami do nieciągłych komórek</text>
+      <text x="504" y="406">„1,363,616 copies / 25-63 s -&gt; 224 copies / 221-424 ms</text>
+      <text x="504" y="422">for the same restores (42,603 cells, 4 runs)”</text>
+      <text x="504" y="448" font-weight="600">#30137 (po b12110): checkpointy przez std::shared_ptr</text>
+      <text x="504" y="466" fill="#57606a">3× Arc Pro B60, 8–9 zachowanych checkpointów, Cache update:</text>
+      <text x="504" y="484"><tspan fill="#cf222e">1039.985 ms</tspan> → <tspan fill="#1a7f37" font-weight="600">244.963 ms</tspan> (76.4%)</text>
+      <text x="504" y="510" fill="#cf222e">checkpoint modelu rekurencyjnego = pełna kopia stanu w RAM</text>
+      <text x="504" y="528" fill="#cf222e">powrót tylko do pozycji zapisanego checkpointu</text>
+      <text x="504" y="556" font-weight="600">unpolar (qwen35): checkpoint to komórka stanu ok. 20 MB,</text>
+      <text x="504" y="572">więcej niż margines 11,1 MB na iOS; seq_cp robi to taniej</text>
+    </g>
+  </g>
+</svg>

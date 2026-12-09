@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 636" width="960" height="636" role="img" aria-labelledby="title desc">
+  <title id="title">T51. Mnożenia macierzy na Metalu: simdgroup mul_mm, few-row MMA, mat-vec i kernele Q8_0</title>
+  <desc id="desc">U góry trzy kernele wybierane według liczby wierszy aktywacji: mat-vec dla jednego, few-row MMA dla 2–16 (z czasami z PR #29869) i kernel_mul_mm dla więcej niż 16. Niżej kafelek kernel_mul_mm_q8_0_f32: wagi Q8_0 i aktywacje F32 z unified memory trafiają jako half do pamięci threadgroup, a 4 simdgroups sumują kafelek 64 × 32 w akumulatorach simdgroup_float8x8.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="636" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Prefill na kafelkach simdgroup 8 × 8, kernel według liczby wierszy</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Wiersze = tokeny w ubatchu (aktywacje); wagi Q8_0, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_metal_op_mul_mat</tspan> w b12110; rysunek kafelka schematycznie.</text>
+
+    <!-- Box 1: mat-vec -->
+    <rect x="24" y="80" width="272" height="242" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="102" font-size="13" font-weight="600" fill="#57606a">1 wiersz</text>
+    <text x="40" y="124" font-size="15" font-weight="600" fill="#1f2328">mat-vec</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="148">każda waga czytana raz, dla</text>
+      <text x="40" y="165">jednego wiersza</text>
+      <text x="40" y="189">decode, ogon 1 tokenu po podziale</text>
+      <text x="40" y="206">na ubatche, logity ostatniej</text>
+      <text x="40" y="223">pozycji</text>
+      <text x="40" y="276" fill="#9a6700">GPU starsze niż Apple7:</text>
+      <text x="40" y="293" fill="#9a6700">tylko mat-vec</text>
+    </g>
+
+    <!-- Box 2: few-row MMA -->
+    <rect x="308" y="80" width="320" height="242" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="324" y="102" font-size="13" font-weight="600" fill="#57606a">2–16 wierszy</text>
+    <text x="324" y="124" font-size="15" font-weight="600" fill="#1f2328">few-row MMA (#29869)</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="324" y="148">waga dekwantyzowana raz dla</text>
+      <text x="324" y="165">wszystkich wierszy; simdgroups dzielą K</text>
+      <text x="324" y="182">Q8_0: kernel BLK (2–8), ogólny (9–16)</text>
+      <text x="324" y="206" fill="#57606a">czas PR/master (M3 Ultra, Q8_0)</text>
+    </g>
+    <path d="M326,224H604" stroke="#57606a" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="600" y="220" font-size="12" fill="#57606a" text-anchor="end">1,0 = master</text>
+    <g fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2">
+      <rect x="334" y="234.1" width="40" height="61.9"/>
+      <rect x="388" y="253.5" width="40" height="42.5"/>
+      <rect x="442" y="262.9" width="40" height="33.1"/>
+      <rect x="496" y="268.6" width="40" height="27.4"/>
+      <rect x="550" y="278.7" width="40" height="17.3"/>
+    </g>
+    <path d="M326,296H604" stroke="#57606a" stroke-width="1"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="354" y="248">0.86</text><text x="408" y="267">0.59</text><text x="462" y="276">0.46</text><text x="516" y="282">0.38</text><text x="570" y="292">0.24</text>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="354" y="312">n=2</text><text x="408" y="312">n=3</text><text x="462" y="312">n=4</text><text x="516" y="312">n=5</text><text x="570" y="312">n=8</text>
+    </g>
+
+    <!-- Box 3: mul_mm -->
+    <rect x="640" y="80" width="296" height="242" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="656" y="102" font-size="13" font-weight="600" fill="#57606a">więcej niż 16 wierszy (prefill)</text>
+    <text x="656" y="124" font-size="15" font-weight="600" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">kernel_mul_mm</tspan> (#2615)</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="656" y="148">kafelek 64 × 32 wyjść, krok K 32,</text>
+      <text x="656" y="165">128 wątków; wymaga Apple7+ (M1, A14),</text>
+      <text x="656" y="182"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ne00 ≥ 64</tspan>, bez transpozycji</text>
+      <text x="656" y="206">PR #2615, M1 Max: sam kernel ok. 88%</text>
+      <text x="656" y="223">ALU, w llama.cpp (256 tok.) ok. 40%;</text>
+      <text x="656" y="240">7B f16: 316 tok/s, q4_0: 297 tok/s</text>
+      <text x="656" y="276" fill="#9a6700">macierz do ok. 4 GB: 32-bitowe</text>
+      <text x="656" y="293" fill="#9a6700">offsety, bo 64-bit dzielenie jest wolne</text>
+    </g>
+
+    <!-- Section B: the mul_mm tile -->
+    <rect x="24" y="336" width="912" height="232" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="358" font-size="15" font-weight="600" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">kernel_mul_mm_q8_0_f32</tspan> w b12110: kafelki w pamięci threadgroup, mnożenie na 8 × 8</text>
+
+    <rect x="40" y="370" width="436" height="88" rx="8" fill="#ffffff" stroke="#57606a" stroke-width="1.2" stroke-dasharray="5 3"/>
+    <text x="52" y="388" font-size="12" font-weight="600" fill="#57606a">pamięć threadgroup</text>
+    <rect x="52" y="396" width="204" height="50" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="154" y="416" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">kafelek wag 64 × 32</text>
+    <text x="154" y="434" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">half</text>
+    <rect x="268" y="396" width="196" height="50" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="366" y="416" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">kafelek aktywacji 32 × 32</text>
+    <text x="366" y="434" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">half</text>
+
+    <line x1="478" y1="420" x2="548" y2="420" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="512" y="412" font-size="12" fill="#57606a" text-anchor="middle">8 × 8</text>
+
+    <!-- 64 x 32 output tile as 8 x 4 blocks of 8 x 8, four simdgroups -->
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="0.8">
+      <rect x="552" y="384" width="144" height="72"/>
+    </g>
+    <g stroke="#0969da" stroke-width="0.6" opacity="0.6">
+      <path d="M570,384V456M588,384V456M606,384V456M642,384V456M660,384V456M678,384V456M552,402H696M552,438H696"/>
+    </g>
+    <g fill="none" stroke="#0969da" stroke-width="2">
+      <rect x="552" y="384" width="72" height="36"/><rect x="624" y="384" width="72" height="36"/><rect x="552" y="420" width="72" height="36"/><rect x="624" y="420" width="72" height="36"/>
+    </g>
+    <g font-size="12" font-weight="600" fill="#0969da" text-anchor="middle">
+      <text x="588" y="407">sg0</text><text x="660" y="407">sg1</text><text x="588" y="443">sg2</text><text x="660" y="443">sg3</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="712" y="392" font-weight="600">kafelek 64 × 32 wyjść:</text>
+      <text x="712" y="409">128 wątków = 4 simdgroups,</text>
+      <text x="712" y="426">każda z 8 akumulatorami</text>
+      <text x="712" y="443" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">simdgroup_float8x8</text>
+    </g>
+
+    <rect x="40" y="476" width="668" height="80" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <text x="52" y="494" font-size="12" font-weight="600" fill="#57606a">unified memory</text>
+    <g fill="#ffffff" stroke="#d0d7de" stroke-width="1.5">
+      <rect x="52" y="504" width="204" height="40" rx="6"/><rect x="268" y="504" width="196" height="40" rx="6"/><rect x="552" y="504" width="144" height="40" rx="6"/>
+    </g>
+    <text x="154" y="520" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">wagi Q8_0</text>
+    <text x="154" y="536" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">block_q8_0</text>
+    <text x="366" y="528" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">aktywacje F32</text>
+    <text x="624" y="528" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">wynik F32</text>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="236" y1="503" x2="236" y2="448"/>
+      <line x1="288" y1="503" x2="288" y2="448"/>
+      <line x1="624" y1="457" x2="624" y2="502"/>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="228" y="472" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">dequantize_q8_0</text>
+      <text x="296" y="472">F32 → half przy zapisie</text>
+      <text x="632" y="472">suma po K</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="724" y="502">waga z kafelka służy</text>
+      <text x="724" y="519">32 wierszom aktywacji</text>
+      <text x="724" y="536">naraz; w mat-vec jednemu</text>
+    </g>
+
+    <!-- Numbers -->
+    <g font-size="12" fill="#1f2328">
+      <text x="32" y="590">PR #2763 (M2 Ultra, LLaMA v2 7B, pp 512): Q8_0 630.26, F16 664.05, Q4_0 632.16 t/s.</text>
+      <text x="32" y="607">PR #3084 (M2 Max, LLaMA 7B Q8_0, pp 512): 445.27 → 486.91 (1.094), zysk głównie z nowego kernela f16 × f32.</text>
+      <text x="32" y="624">PR #27370 (M2 Ultra, qwen35moe Q8_0): <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">packed_char4</tspan>, 4 bajty int8 naraz zamiast 16 odczytów: pp512 1.01, tg32@d65536 1.17.</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T69. Serwer: sloty, continuous batching, ponowne użycie prefiksu i prompt cache w RAM</title>
+  <desc id="desc">Górny panel: oś kroków, w której każdy krok to jedno llama_decode z tokenami wszystkich generujących slotów i fragmentami promptu nowego zapytania, które dołącza w trakcie. Dolne panele: cache_prompt liczy tylko część nowego zapytania za wspólnym prefiksem z KV slotu, a prompt cache w RAM hosta zapisuje i odtwarza całe stany sekwencji.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Sloty w jednym llama_decode na krok; nowy prompt liczony za prefiksem</text>
+
+    <!-- Panel A: continuous batching timeline -->
+    <rect x="24" y="64" width="912" height="240" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="88" font-size="15" font-weight="600">Continuous batching: jeden batch z tokenami wszystkich slotów na krok</text>
+    <text x="40" y="106" font-size="12" fill="#57606a">#3677; domyślnie od #6231; b12110: -np -1 daje 4 sloty i zunifikowany KV (schematycznie)</text>
+    <g font-size="12">
+      <rect x="620" y="96" width="12" height="12" rx="2" fill="#ffffff" stroke="#57606a" stroke-width="1.2"/>
+      <text x="638" y="107">token generowany</text>
+      <rect x="768" y="96" width="24" height="12" rx="2" fill="#ffffff" stroke="#57606a" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <text x="798" y="107">fragment promptu</text>
+    </g>
+    <!-- step columns = one batch each -->
+    <g fill="#f6f8fa" stroke="#d0d7de" stroke-width="1">
+      <rect x="176" y="116" width="113" height="136" rx="6"/><rect x="301" y="116" width="113" height="136" rx="6"/><rect x="426" y="116" width="113" height="136" rx="6"/>
+      <rect x="551" y="116" width="113" height="136" rx="6"/><rect x="676" y="116" width="113" height="136" rx="6"/><rect x="801" y="116" width="113" height="136" rx="6"/>
+    </g>
+    <g font-size="12">
+      <text x="40" y="138">slot 0 (sekw. 0)</text>
+      <text x="40" y="172">slot 1 (sekw. 1)</text>
+      <text x="40" y="206">slot 2 (sekw. 2)</text>
+      <text x="40" y="240">slot 3: <tspan fill="#57606a">bezczynny</tspan></text>
+    </g>
+    <g stroke-width="1.2">
+      <!-- slot 0: three generated tokens, then done -->
+      <g fill="#ddf4ff" stroke="#0969da">
+        <rect x="221.5" y="123" width="22" height="20" rx="3"/><rect x="346.5" y="123" width="22" height="20" rx="3"/><rect x="471.5" y="123" width="22" height="20" rx="3"/>
+      </g>
+      <!-- slot 1: generates in every step -->
+      <g fill="#fff8c5" stroke="#9a6700">
+        <rect x="221.5" y="157" width="22" height="20" rx="3"/><rect x="346.5" y="157" width="22" height="20" rx="3"/><rect x="471.5" y="157" width="22" height="20" rx="3"/>
+        <rect x="596.5" y="157" width="22" height="20" rx="3"/><rect x="721.5" y="157" width="22" height="20" rx="3"/><rect x="846.5" y="157" width="22" height="20" rx="3"/>
+      </g>
+      <!-- slot 2: new request, prompt chunks, then tokens -->
+      <g fill="#ffffff" stroke="#57606a">
+        <rect x="432.5" y="191" width="100" height="20" rx="3" stroke-dasharray="4 2"/><rect x="557.5" y="191" width="100" height="20" rx="3" stroke-dasharray="4 2"/>
+        <rect x="721.5" y="191" width="22" height="20" rx="3"/><rect x="846.5" y="191" width="22" height="20" rx="3"/>
+      </g>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="607.5" y="138" fill="#57606a">koniec</text>
+      <text x="357.5" y="206" fill="#0969da" font-weight="600">nowe zapytanie</text>
+      <text x="482.5" y="205">prompt</text><text x="607.5" y="205">prompt</text>
+      <text x="732.5" y="205">2</text><text x="857.5" y="205">2</text>
+      <text x="232.5" y="137">0</text><text x="357.5" y="137">0</text><text x="482.5" y="137">0</text>
+      <text x="232.5" y="171">1</text><text x="357.5" y="171">1</text><text x="482.5" y="171">1</text><text x="607.5" y="171">1</text><text x="732.5" y="171">1</text><text x="857.5" y="171">1</text>
+    </g>
+    <g font-size="12" text-anchor="middle" fill="#57606a">
+      <text x="232.5" y="268">krok 1</text><text x="357.5" y="268">krok 2</text><text x="482.5" y="268">krok 3</text>
+      <text x="607.5" y="268">krok 4</text><text x="732.5" y="268">krok 5</text><text x="857.5" y="268">krok 6</text>
+    </g>
+    <text x="40" y="292" font-size="12" fill="#57606a">każdy krok to jeden batch: token każdego generującego slotu i fragmenty nowych promptów</text>
+
+    <!-- Panel B: prefix reuse -->
+    <rect x="24" y="320" width="496" height="284" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="344" font-size="15" font-weight="600">cache_prompt: liczona tylko część za prefiksem</text>
+    <text x="40" y="362" font-size="12" fill="#57606a">domyślnie od #10501; slot zachowuje tokeny i KV (schematycznie)</text>
+    <g font-size="12" fill="#57606a">
+      <text x="40" y="384">tokeny w slocie (KV zachowane)</text>
+      <text x="40" y="436">nowe zapytanie</text>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="40" y="390" width="160" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="200" y="390" width="140" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="340" y="390" width="140" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="40" y="442" width="160" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="200" y="442" width="140" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="340" y="442" width="100" height="24" fill="#ffebe9" stroke="#cf222e"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="120" y="407">system prompt</text><text x="270" y="407">historia czatu</text><text x="410" y="407">stara odpowiedź</text>
+      <text x="120" y="459">system prompt</text><text x="270" y="459">historia czatu</text><text x="390" y="459">nowe pytanie</text>
+    </g>
+    <path d="M42,472 v6 h296 v-6" fill="none" stroke="#1a7f37" stroke-width="1.5"/>
+    <path d="M342,472 v6 h96 v-6" fill="none" stroke="#cf222e" stroke-width="1.5"/>
+    <g font-size="12">
+      <text x="40" y="494" fill="#1a7f37" font-weight="600">wspólny prefiks: z KV slotu, bez liczenia</text>
+      <text x="390" y="494" fill="#cf222e" font-weight="600" text-anchor="middle">liczone</text>
+      <text x="40" y="518">#7728: wybór slotu o najdłuższym wspólnym prefiksie</text>
+      <text x="40" y="538">#9866 --cache-reuse N: zgodne fragmenty za prefiksem</text>
+      <text x="40" y="554">przesuwane przez seq_rm i seq_add (K-shift); to przybliżenie</text>
+      <text x="40" y="572" fill="#57606a">„computes 519 tokens” → „reuses 516 tokens and computes just 1 token”</text>
+      <text x="40" y="592" fill="#cf222e">qwen35 (IMROPE): can_shift = false, więc bez --cache-reuse</text>
+    </g>
+
+    <!-- Panel C: prompt cache in RAM -->
+    <rect x="536" y="320" width="400" height="284" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="552" y="344" font-size="15" font-weight="600">Prompt cache w RAM hosta (#16391)</text>
+    <g stroke-width="1.2" stroke="#57606a">
+      <rect x="552" y="358" width="120" height="44" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="792" y="358" width="128" height="44" rx="6" fill="#f6f8fa"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="612" y="376" font-weight="600">slot</text><text x="612" y="393">stan sekwencji</text>
+      <text x="856" y="376" font-weight="600">RAM hosta</text><text x="856" y="393">zapisane prompty</text>
+      <text x="732" y="366" fill="#57606a">zapis</text>
+      <text x="732" y="410" fill="#57606a">odczyt</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="672" y1="372" x2="790" y2="372" marker-end="url(#arrow)"/>
+      <line x1="792" y1="390" x2="674" y2="390" marker-end="url(#arrow)"/>
+    </g>
+    <g font-size="12">
+      <text x="552" y="432">zapis: llama_state_seq_get_data_ext</text>
+      <text x="552" y="448">odczyt: llama_state_seq_set_data_ext</text>
+      <text x="552" y="468">nowe zapytanie dostaje najbardziej podobny prompt</text>
+      <text x="552" y="492">limity: --cache-ram (domyślnie 8192 MiB) i budżet</text>
+      <text x="552" y="508">tokenów; #25070 egzekwuje limit RAM</text>
+      <text x="552" y="530" fill="#cf222e">koszt: pełne kopie stanów sekwencji w obie strony</text>
+      <text x="552" y="552" fill="#57606a">b12110: dla modeli decyzyjnych domyślnie wyłączony</text>
+      <text x="552" y="584" fill="#57606a">PR #3677, #6231 i #16391 nie podają pomiarów</text>
+    </g>
+  </g>
+</svg>

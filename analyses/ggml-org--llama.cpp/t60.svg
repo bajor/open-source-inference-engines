@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 604" width="960" height="604" role="img" aria-labelledby="title desc">
+  <title id="title">T60. Vulkan cooperative matrix: coopmat1 i coopmat2 dla mnożeń i FlashAttention</title>
+  <desc id="desc">Po lewej drabina ścieżek FlashAttention w b12110: przy prefillu pierwsza dostępna z FA_COOPMAT2, FA_COOPMAT1 i FA_SCALAR, a przy jednym wierszu Q (decode) zawsze FA_SCALAR. Po prawej dwie ścieżki mnożeń: coopmat2 z callbackiem dekodującym wagi element po elemencie do fp16 i coopmat1 w mul_mm.comp, a na dole efekty z PR.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="604" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">FA: coopmat2 → coopmat1 → skalarna; decode zawsze skalarnie</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Jednostki macierzowe GPU (tensor cores, matrix cores, XMX) przez rozszerzenia Vulkana; wybór ścieżki w b12110.</text>
+
+    <!-- Panel L: FA ladder -->
+    <rect x="24" y="80" width="446" height="346" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="102" font-size="15" font-weight="600" fill="#1f2328">FlashAttention: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">get_fa_tuning_params</tspan></text>
+    <text x="40" y="124" font-size="12" fill="#57606a">prefill (N &gt; 1): od góry, pierwsza dostępna ścieżka</text>
+    <g stroke-width="1.2" fill="#ddf4ff" stroke="#0969da">
+      <rect x="40" y="134" width="290" height="52" rx="6"/>
+      <rect x="40" y="208" width="290" height="58" rx="6"/>
+      <rect x="40" y="288" width="290" height="58" rx="6"/>
+    </g>
+    <rect x="346" y="288" width="108" height="58" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="185" y1="186" x2="185" y2="206"/>
+      <line x1="185" y1="266" x2="185" y2="286"/>
+      <line x1="346" y1="317" x2="332" y2="317"/>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="193" y="201">niedostępna</text>
+      <text x="193" y="281">niedostępna</text>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="185" y="155" font-size="13" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">FA_COOPMAT2</text>
+      <text x="185" y="174"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">flash_attn_cm2.comp</tspan>, tylko NVIDIA</text>
+      <text x="185" y="227" font-size="13" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">FA_COOPMAT1</text>
+      <text x="185" y="244">tylko Q·Kᵀ na coopmat1 (#13506)</text>
+      <text x="185" y="260">kształt 16×16×16, subgroup 32</text>
+      <text x="185" y="307" font-size="13" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">FA_SCALAR</text>
+      <text x="185" y="324">fp32, 1 albo 8 wierszy na workgroup</text>
+      <text x="185" y="340">KV także q4_0 i q8_0 (#13324)</text>
+      <text x="400" y="307" fill="#0969da" font-weight="600">decode:</text>
+      <text x="400" y="324" fill="#0969da">jeden wiersz Q</text>
+      <text x="400" y="340" fill="#0969da">zawsze tutaj</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="40" y="370">Niżej schodzi też przy BF16, nieobsługiwanym kształcie,</text>
+      <text x="40" y="386">braku pamięci współdzielonej i na Turingu.</text>
+      <text x="40" y="410" fill="#1f2328">#13554: „scalar is faster than coopmat when N==1”</text>
+    </g>
+
+    <!-- Panel R: matmul paths -->
+    <rect x="482" y="80" width="454" height="346" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="498" y="102" font-size="15" font-weight="600" fill="#1f2328">Mnożenia: coopmat2 i coopmat1</text>
+    <rect x="498" y="114" width="422" height="42" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="508" y="131" font-size="12" fill="#1f2328"><tspan font-weight="600">coopmat2 (#10206):</tspan> <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">VK_NV_cooperative_matrix2</tspan></text>
+    <text x="508" y="148" font-size="12" fill="#1f2328">tylko NVIDIA; mul_mat (także MoE) i FlashAttention2</text>
+
+    <!-- weights block decoded by the callback -->
+    <rect x="498" y="180" width="14" height="22" fill="#57606a"/>
+    <text x="505" y="195" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">d</text>
+    <rect x="512" y="180" width="66" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <path d="M528.5,181V201M545,181V201M561.5,181V201" stroke="#d0d7de" stroke-width="1"/>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="520" y="196">q</text><text x="537" y="196">q</text><text x="553" y="196">q</text><text x="570" y="196">q</text>
+    </g>
+    <g stroke-width="1.2" fill="#ddf4ff" stroke="#0969da">
+      <rect x="606" y="170" width="184" height="42" rx="6"/>
+      <rect x="818" y="170" width="102" height="42" rx="6"/>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="580" y1="191" x2="604" y2="191"/>
+      <line x1="792" y1="191" x2="816" y2="191"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="698" y="187" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">dequant_funcs_cm2</text>
+      <text x="698" y="204">1 element naraz → fp16</text>
+      <text x="869" y="187">kafelek fp16</text>
+      <text x="869" y="204">→ MMA</text>
+      <text x="538" y="222" fill="#57606a">blok wag</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="498" y="242">callback w <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">coopMatLoadTensorNV</tspan>, kafelek wag w fp16;</text>
+      <text x="498" y="258">„whereas I believe the CUDA path converts to int8”</text>
+    </g>
+
+    <rect x="498" y="274" width="422" height="60" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="508" y="292" font-size="12" fill="#1f2328"><tspan font-weight="600">coopmat1 (#10597):</tspan> <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">VK_KHR_cooperative_matrix</tspan></text>
+    <text x="508" y="309" font-size="12" fill="#1f2328">w <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mul_mm.comp</tspan> dla NVIDIA, AMD i Intela</text>
+    <text x="508" y="326" font-size="12" fill="#1f2328">wyłączony na AMD proprietary; <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_VK_DISABLE_COOPMAT</tspan></text>
+    <g font-size="12">
+      <text x="498" y="358" fill="#9a6700">„AMD's and Intel's drivers like to pretend they support</text>
+      <text x="498" y="374" fill="#9a6700">this extension” (#10597), stąd listy dozwolonych</text>
+      <text x="498" y="390" fill="#9a6700">i zablokowanych urządzeń</text>
+      <text x="498" y="412" fill="#57606a">coopmat2 wymaga nowego Vulkan SDK i sterownika NVIDIA.</text>
+    </g>
+
+    <!-- Bottom: effects -->
+    <rect x="24" y="438" width="912" height="128" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="460" font-size="15" font-weight="600" fill="#1f2328">Efekt (z PR)</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="489">skalarna FA</text>
+      <text x="40" y="517">FA na coopmat1</text>
+    </g>
+    <rect x="150" y="476" width="96" height="20" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <rect x="150" y="504" width="240" height="20" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+    <g font-size="12">
+      <text x="254" y="490" fill="#1f2328">1×</text>
+      <text x="398" y="518" fill="#1a7f37" font-weight="600">„around 2.5x”</text>
+      <text x="40" y="550" fill="#57606a">#13506, prompt processing; długości w tej proporcji</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="500" y="482">#10206: „The coopmat2 path helps significantly with prompt</text>
+      <text x="500" y="498">processing.” FA w token gen: „only a few percent here</text>
+      <text x="500" y="514">and there”</text>
+      <text x="500" y="536">#13506, RTX 4070: FA „a few percent faster than no FA</text>
+      <text x="500" y="552">now (rather than being several percent slower)”</text>
+    </g>
+
+    <!-- Legend -->
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="578" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="52" y="590">shader na GPU</text>
+      <rect x="170" y="578" width="14" height="14" rx="3" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="190" y="590">reguła wyboru</text>
+      <rect x="306" y="578" width="14" height="14" fill="#57606a"/>
+      <text x="326" y="590">d: skala bloku</text>
+      <rect x="434" y="578" width="14" height="14" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="454" y="590">q: kwanty</text>
+      <rect x="536" y="578" width="14" height="14" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="556" y="590">zysk</text>
+    </g>
+  </g>
+</svg>

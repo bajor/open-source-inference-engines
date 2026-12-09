@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 616" width="960" height="616" role="img" aria-labelledby="title desc">
+  <title id="title">T47. Kopie stanu rekurencyjnego w grafie: jeden gather, mniej splitów i odczyt w miejscu</title>
+  <desc id="desc">Górny panel: w b12110 stan 1 MiB jednej warstwy GDN przechodzi w ubatchu przez trzy kopie: gather z cache do bufora obliczeń, memcpy w opie i ggml_cpy z powrotem do cache. Środkowy panel: po #30139 op czyta widok wierszy cache, a gather zostaje z zerową liczbą wierszy; dolne panele pokazują wcześniejsze zmiany (#14825, #29856) i zmierzony efekt.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="616" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Stan GDN (1 MiB) kopiowany do 3 razy na ubatch; #30139 czyta go w miejscu</text>
+
+    <!-- Panel A: b12110 -->
+    <rect x="24" y="64" width="912" height="152" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="88" font-size="15" font-weight="600">b12110: jedna warstwa GDN, jeden ubatch</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="40" y="102" width="130" height="44" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="105" y="120" font-weight="600">cache</text>
+      <text x="105" y="137">stan S, 1 MiB</text>
+      <rect x="226" y="102" width="130" height="44" rx="6" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="291" y="120" font-weight="600">bufor obliczeń</text>
+      <text x="291" y="137">kopia stanu S</text>
+      <rect x="412" y="102" width="130" height="44" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="477" y="120" font-weight="600">op GDN</text>
+      <text x="477" y="137">czyta kopię</text>
+      <rect x="598" y="102" width="130" height="44" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="663" y="120" font-weight="600">wyjście opu</text>
+      <text x="663" y="137">i nowy stan S</text>
+      <rect x="784" y="102" width="130" height="44" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="849" y="120" font-weight="600">cache</text>
+      <text x="849" y="137">nowy stan S</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="170" y1="124" x2="224" y2="124"/>
+      <line x1="356" y1="124" x2="410" y2="124"/>
+      <line x1="542" y1="124" x2="596" y2="124"/>
+      <line x1="728" y1="124" x2="782" y2="124"/>
+    </g>
+    <g font-size="12" font-weight="600" text-anchor="middle">
+      <circle cx="197" cy="108" r="9" fill="#cf222e"/><text x="197" y="112" fill="#ffffff">1</text>
+      <circle cx="569" cy="108" r="9" fill="#cf222e"/><text x="569" y="112" fill="#ffffff">2</text>
+      <circle cx="755" cy="108" r="9" fill="#cf222e"/><text x="755" y="112" fill="#ffffff">3</text>
+    </g>
+    <g font-size="12">
+      <text x="40" y="170"><tspan font-weight="600" fill="#cf222e">1</tspan> gather <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_get_rows(states, state_copy)</tspan> z cache do bufora obliczeń</text>
+      <text x="40" y="187"><tspan font-weight="600" fill="#cf222e">2</tspan> memcpy stanu do wyjścia wewnątrz opu GDN</text>
+      <text x="40" y="204"><tspan font-weight="600" fill="#cf222e">3</tspan> <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_cpy</tspan> nowego stanu z powrotem do cache</text>
+      <text x="560" y="204" fill="#57606a">do tego gather stanu konwolucji 72 KiB</text>
+    </g>
+
+    <!-- Panel B: after #30139 -->
+    <rect x="24" y="228" width="912" height="172" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="252" font-size="15" font-weight="600">Po #30139 (po b12110): odczyt w miejscu, gdy <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">get_rs_in_place()</tspan></text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="40" y="266" width="130" height="44" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="105" y="284" font-weight="600">cache</text>
+      <text x="105" y="301">stan S, 1 MiB</text>
+      <rect x="226" y="266" width="130" height="44" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="291" y="284" font-weight="600" fill="#57606a">gather i move</text>
+      <text x="291" y="301" fill="#57606a">0 wierszy</text>
+      <rect x="412" y="266" width="130" height="44" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="477" y="284" font-weight="600">op GDN</text>
+      <text x="477" y="301">czyta widok</text>
+      <rect x="598" y="266" width="130" height="44" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="663" y="284" font-weight="600">wyjście opu</text>
+      <text x="663" y="301">i nowy stan S</text>
+      <rect x="784" y="266" width="130" height="44" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="849" y="284" font-weight="600">cache</text>
+      <text x="849" y="301">nowy stan S</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="170" y1="288" x2="224" y2="288" stroke-dasharray="4 3"/>
+      <line x1="542" y1="288" x2="596" y2="288"/>
+      <line x1="728" y1="288" x2="782" y2="288"/>
+    </g>
+    <path d="M105,310 V324 H477 V313" fill="none" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrow-green)"/>
+    <text x="186" y="340" font-size="12" fill="#1a7f37"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_view_2d</tspan> wierszy cache: kopia 1 znika</text>
+    <g font-size="12" font-weight="600" text-anchor="middle">
+      <circle cx="569" cy="272" r="9" fill="#cf222e"/><text x="569" y="276" fill="#ffffff">2</text>
+      <circle cx="755" cy="272" r="9" fill="#cf222e"/><text x="755" y="276" fill="#ffffff">3</text>
+    </g>
+    <text x="598" y="340" font-size="12" fill="#57606a">węzły zostają: „graph shape is maintained”</text>
+    <g font-size="12" fill="#9a6700">
+      <text x="40" y="368">Kopia jak w b12110, gdy <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">get_rs_in_place()</tspan> = fałsz: rezerwacja, snapshoty, nowa sekwencja,</text>
+      <text x="40" y="384">zaraz po copy-on-write z seq_cp. Warunek: czytający stary stan liczą się przed zapisem nowego.</text>
+    </g>
+
+    <!-- Panel C: earlier changes -->
+    <rect x="24" y="412" width="450" height="192" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="436" font-size="15" font-weight="600">Wcześniej: mniej splitów, jeden gather</text>
+    <g font-size="12">
+      <text x="40" y="458">#14825: widoki <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">s_copy</tspan> raz na graf, nie w każdej warstwie</text>
+      <text x="40" y="481" fill="#57606a">przed</text>
+      <rect x="88" y="470" width="204" height="14" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+      <text x="298" y="481">17 splitów</text>
+      <text x="40" y="501" fill="#57606a">po</text>
+      <rect x="88" y="490" width="36" height="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="130" y="501" font-weight="600" fill="#1a7f37">3</text>
+      <text x="40" y="522" fill="#57606a">Granite-4.0-Tiny Q8_0, RTX 3080: S_TG 90.22 → 100.49 t/s</text>
+      <text x="40" y="548">#29856: jeden <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_get_rows</tspan> dla wszystkich stanów,</text>
+      <text x="40" y="564">stany ubatcha i dodatkowe są jego widokami</text>
+      <text x="40" y="584" fill="#57606a">„The output is bit-exact and decode speed is unchanged.”</text>
+    </g>
+
+    <!-- Panel D: effect -->
+    <rect x="486" y="412" width="450" height="192" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="502" y="436" font-size="15" font-weight="600">Efekt #30139 i unpolar</text>
+    <g font-size="12">
+      <text x="502" y="458">RTX 5090, Qwen3.5-0.8B Q8_0: pp512 ×1.001, tg128 ×1.027</text>
+      <text x="502" y="480" fill="#57606a">koszt usuniętej kopii na token:</text>
+      <text x="502" y="501" fill="#57606a">27B</text>
+      <rect x="570" y="490" width="200" height="14" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+      <text x="776" y="501">209 µs</text>
+      <text x="502" y="519" fill="#57606a">35B-A3B</text>
+      <rect x="570" y="508" width="103" height="14" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+      <text x="679" y="519">108 µs</text>
+      <text x="502" y="537" fill="#57606a">0.8B</text>
+      <rect x="570" y="526" width="51" height="14" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+      <text x="627" y="537">53 µs</text>
+      <text x="502" y="564" fill="#9a6700">unpolar, 18 warstw: ok. 19 MiB odczytu i 19 MiB zapisu</text>
+      <text x="502" y="580" fill="#9a6700">mniej na ubatch poza pierwszym, znacznie poniżej 1 ms;</text>
+      <text x="502" y="596" fill="#9a6700">bufor obliczeń nie maleje</text>
+    </g>
+  </g>
+</svg>

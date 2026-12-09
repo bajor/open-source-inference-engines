@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T3. I-quants i importance matrix: kraty E8, nieliniowy IQ4_NL i statystyki aktywacji</title>
+  <desc id="desc">Układ bajtów bloku block_iq2_xxs z powiększeniem jednego bloku 32 wag: cztery 8-bitowe indeksy do siatki z kraty E8, cztery 7-bitowe pola znaków i 4-bitowa skala. Niżej przepływ imatrix od danych kalibracyjnych do kwantyzatora z błędem ważonym średnim kwadratem aktywacji oraz porównanie równej siatki Q4_0 z nieliniowymi poziomami IQ4_NL.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Poniżej 3 bitów: kody z kraty E8 i błąd ważony aktywacjami (imatrix)</text>
+
+    <!-- Panel A: block_iq2_xxs, 1 B = 12 px; zoom 1 bit = 12 px -->
+    <rect x="24" y="60" width="912" height="236" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#1f2328">IQ2_XXS (#4773): <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">block_iq2_xxs</tspan>, 66 B na 256 wag, 2,0625 bita na wagę</text>
+    <text x="920" y="84" font-size="12" fill="#57606a" text-anchor="end">b12110; 1 B = 12 px</text>
+
+    <text x="40" y="104" font-size="12" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">d</tspan>: FP16</text>
+    <text x="456" y="104" font-size="12" fill="#1f2328" text-anchor="middle"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">uint16_t qs[32]</tspan>: 64 B, 8 bloków po 32 wagi, każdy 8 B</text>
+    <rect x="48" y="110" width="24" height="30" fill="#57606a"/>
+    <text x="60" y="130" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">d</text>
+    <rect x="72" y="110" width="96" height="30" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="168" y="110" width="96" height="30"/><rect x="264" y="110" width="96" height="30"/><rect x="360" y="110" width="96" height="30"/><rect x="456" y="110" width="96" height="30"/><rect x="552" y="110" width="96" height="30"/><rect x="648" y="110" width="96" height="30"/><rect x="744" y="110" width="96" height="30"/>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="120" y="130" fill="#0969da">32 wagi</text><text x="216" y="130">32 wagi</text><text x="312" y="130">32 wagi</text><text x="408" y="130">32 wagi</text><text x="504" y="130">32 wagi</text><text x="600" y="130">32 wagi</text><text x="696" y="130">32 wagi</text><text x="792" y="130">32 wagi</text>
+    </g>
+    <path d="M72,141L48,169M168,141L816,169" fill="none" stroke="#0969da" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+    <!-- zoom: 64 bits of one 32-weight block -->
+    <g stroke="#57606a" stroke-width="1.2">
+      <rect x="48" y="170" width="96" height="30" fill="#f6f8fa"/><rect x="144" y="170" width="96" height="30" fill="#f6f8fa"/><rect x="240" y="170" width="96" height="30" fill="#f6f8fa"/><rect x="336" y="170" width="96" height="30" fill="#f6f8fa"/>
+      <rect x="432" y="170" width="84" height="30" fill="#eaeef2"/><rect x="516" y="170" width="84" height="30" fill="#eaeef2"/><rect x="600" y="170" width="84" height="30" fill="#eaeef2"/><rect x="684" y="170" width="84" height="30" fill="#eaeef2"/>
+    </g>
+    <rect x="768" y="170" width="48" height="30" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="96" y="190">indeks 1</text><text x="192" y="190">indeks 2</text><text x="288" y="190">indeks 3</text><text x="384" y="190">indeks 4</text>
+      <text x="474" y="190">znaki 1</text><text x="558" y="190">znaki 2</text><text x="642" y="190">znaki 3</text><text x="726" y="190">znaki 4</text>
+      <text x="792" y="190" fill="#0969da">skala</text>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="240" y="216">4 × 8 bitów: indeksy siatki</text>
+      <text x="600" y="216">4 × 7 bitów znaku</text>
+      <text x="792" y="216" fill="#0969da">4 bity</text>
+    </g>
+    <text x="828" y="182" font-size="12" fill="#57606a">= 64 bity</text>
+    <text x="828" y="198" font-size="12" fill="#57606a">1 bit = 12 px</text>
+    <g font-size="12.5" fill="#1f2328">
+      <text x="40" y="240">Indeks wybiera 1 z 256 punktów siatki z kraty E8 (wartości 1/2, 3/2, 5/2) dla grupy 8 wag; znak 8. wagi wynika z parzystości.</text>
+      <text x="40" y="258">Kwantyzator może odwrócić znak najmniej ważnej wagi (minimalne <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">w * x^2</tspan>), jak w QuIP#; bez transformacji Hadamarda.</text>
+    </g>
+    <text x="40" y="280" font-size="12" fill="#57606a">TG-128, 7B (#4773): IQ2_XXS 155 / 54 / 24.3 t/s, Q4_0 130 / 63.5 / 15.4 t/s (RTX-4080 CUDA / M2 Max Metal / Ryzen CPU)</text>
+
+    <!-- Panel B: imatrix flow -->
+    <rect x="24" y="306" width="912" height="146" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="330" font-size="15" font-weight="600" fill="#1f2328">imatrix (#4861): kwantyzator wie, które kolumny wag są ważne</text>
+    <g stroke-width="1.5">
+      <rect x="40" y="342" width="150" height="46" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="218" y="342" width="190" height="46" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="436" y="342" width="200" height="46" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="664" y="342" width="260" height="46" rx="6" fill="#f6f8fa" stroke="#1a7f37"/>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="190" y1="365" x2="216" y2="365" marker-end="url(#arrow)"/>
+      <line x1="408" y1="365" x2="434" y2="365" marker-end="url(#arrow)"/>
+      <line x1="636" y1="365" x2="662" y2="365" marker-end="url(#arrow)"/>
+    </g>
+    <g font-size="13" fill="#1f2328" text-anchor="middle">
+      <text x="115" y="361">dane kalibracyjne</text>
+      <text x="313" y="361">forward modelu</text>
+      <text x="536" y="361">imatrix: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">&lt;a_j a_j&gt;</tspan></text>
+      <text x="794" y="361">kwantyzator minimalizuje</text>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="115" y="379">np. 50k tokenów</text>
+      <text x="313" y="379">wejście a każdej macierzy</text>
+      <text x="536" y="379" fill="#0969da">średni kwadrat kolumny j</text>
+      <text x="794" y="379" fill="#1a7f37" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Σ_j &lt;a_j a_j&gt;·(q_j − w_j)²</text>
+    </g>
+    <text x="40" y="408" font-size="12" fill="#57606a">Wagi błędu z <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">F = [Σ_j (q_j - w_j) a_j]^2</tspan> po uśrednieniu po danych i pominięciu wyrazów pozadiagonalnych.</text>
+    <text x="40" y="425" font-size="12" fill="#57606a">Koszt: „~10 minutes to gather data for 50k tokens” dla 7B (Ryzen 5975WX); IQ2_XXS i IQ2_XS bez imatrix są zablokowane (#4897).</text>
+    <text x="40" y="442" font-size="12" fill="#1f2328">Z imatrix (#4930, Mistral-7B, fp16 5.6924): Q2_K <tspan fill="#cf222e">6.7580</tspan> → <tspan fill="#1a7f37">6.4268</tspan>, Q4_K_M <tspan fill="#cf222e">5.7539</tspan> → <tspan fill="#1a7f37">5.7353</tspan> (perplexity).</text>
+
+    <!-- Panel C: IQ4_NL -->
+    <rect x="24" y="462" width="912" height="170" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="485" font-size="15" font-weight="600" fill="#1f2328">IQ4_NL (#5590): układ i rozmiar Q4_0, ale 16 nieliniowych poziomów</text>
+    <rect x="48" y="500" width="24" height="30" fill="#57606a"/>
+    <text x="60" y="520" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">d</text>
+    <rect x="72" y="500" width="192" height="30" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <text x="168" y="520" font-size="12" fill="#1f2328" text-anchor="middle"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">qs[16]</tspan>: 32 kody × 4 bity</text>
+    <text x="40" y="548" font-size="12" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">block_iq4_nl</tspan>: 18 B na 32 wagi</text>
+    <text x="40" y="565" font-size="12" fill="#57606a">typ zastępczy, gdy bloki 256 nie pasują</text>
+
+    <!-- level lines: x = 330..900 -->
+    <text x="330" y="504" font-size="12" fill="#57606a">Q4_0: 16 równych poziomów (schematycznie)</text>
+    <line x1="330" y1="518" x2="900" y2="518" stroke="#d0d7de" stroke-width="1.5"/>
+    <path d="M330,511V525M368,511V525M406,511V525M444,511V525M482,511V525M520,511V525M558,511V525M596,511V525M634,511V525M672,511V525M710,511V525M748,511V525M786,511V525M824,511V525M862,511V525M900,511V525" stroke="#57606a" stroke-width="2"/>
+    <text x="330" y="546" font-size="12" fill="#0969da">IQ4_NL: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">kvalues_iq4nl</tspan>, gęściej przy zerze</text>
+    <line x1="330" y1="562" x2="900" y2="562" stroke="#d0d7de" stroke-width="1.5"/>
+    <path d="M330,555V569M384.6,555V569M434.5,555V569M477.3,555V569M515.3,555V569M548.5,555V569M579.4,555V569M607.9,555V569M634,555V569M662.5,555V569M691,555V569M721.9,555V569M757.5,555V569M795.5,555V569M843,555V569M900,555V569" stroke="#0969da" stroke-width="2"/>
+    <g font-size="12" fill="#0969da" text-anchor="middle"><text x="330" y="584">−127</text><text x="900" y="584">113</text></g>
+
+    <text x="40" y="606" font-size="12" fill="#1f2328">PPL (#5590, LLaMA-v2-7B, bez imatrix): fp16 5.7891 · Q4_K_S 5.8855 · Q4_0 <tspan fill="#cf222e">5.9633</tspan> · IQ4_NL <tspan fill="#1a7f37">5.8842</tspan></text>
+    <text x="40" y="623" font-size="12" fill="#57606a">NEON zamienia kody na poziomy przez <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vqtbl1q_s8</tspan>; na Metalu IQ4_NL jest wolniejszy od Q4_0 o 8% (pp) i 20% (tg).</text>
+  </g>
+</svg>

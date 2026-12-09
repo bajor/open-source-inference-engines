@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 590" width="960" height="590" role="img" aria-labelledby="title desc">
+  <title id="title">T46. Porządki w grafie Qwen3-Next i Qwen3.5: mniej kopii, transpozycji i powtórzeń</title>
+  <desc id="desc">Górne panele: kopia ggml_cont zastąpiona widokiem (na przykładzie alfy w qwen35) oraz waga ssm_a, która na CPU cięła graf GPU na splity, a jako GGML_OP_MUL zostaje na GPU. Tabela: które zmiany działają w b12110 na CPU w prefillu qwen35; aktywne są tylko reshape alfy i rozgłaszanie Q/K w opie fused, reszta dotyczy ścieżek non-fused albo Metalu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="590" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Mniej kopii i splitów w grafie; na CPU w b12110 działają tylko dwie zmiany</text>
+
+    <!-- Panel A: copy vs view -->
+    <rect x="24" y="64" width="450" height="206" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="88" font-size="15" font-weight="600">Kopia → widok (#18683, #19375, #20640)</text>
+    <text x="40" y="125" font-size="12" fill="#57606a">przed</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="88" y="106" width="56" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="116" y="125" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">alpha</text>
+      <rect x="166" y="106" width="104" height="28" rx="4" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="218" y="125" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_cont_3d</text>
+      <rect x="292" y="106" width="80" height="28" rx="4" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="332" y="125">kopia alfy</text>
+      <rect x="394" y="106" width="64" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="426" y="125">op GDN</text>
+    </g>
+    <text x="88" y="152" font-size="12" fill="#cf222e">pełna kopia i osobne miejsce w buforze obliczeń</text>
+    <text x="40" y="189" font-size="12" fill="#57606a">po</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="88" y="170" width="56" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="116" y="189" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">alpha</text>
+      <rect x="166" y="170" width="126" height="28" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="229" y="189" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_reshape_3d</text>
+      <rect x="394" y="170" width="64" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="426" y="189">op GDN</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="144" y1="120" x2="164" y2="120"/>
+      <line x1="270" y1="120" x2="290" y2="120"/>
+      <line x1="372" y1="120" x2="392" y2="120"/>
+      <line x1="144" y1="184" x2="164" y2="184"/>
+      <line x1="292" y1="184" x2="392" y2="184"/>
+    </g>
+    <text x="88" y="216" font-size="12" fill="#1a7f37">widok: te same bajty, inny kształt, 0 kopii</text>
+    <text x="40" y="242" font-size="12" fill="#9a6700">Warunek: konsument musi przyjąć wejście nieciągłe;</text>
+    <text x="40" y="258" font-size="12" fill="#9a6700">#18683 przywrócił ggml_concat dla innych backendów.</text>
+
+    <!-- Panel B: splits -->
+    <rect x="486" y="64" width="450" height="206" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="502" y="88" font-size="15" font-weight="600">Waga na CPU tnie graf na splity (#17587)</text>
+    <text x="502" y="108" font-size="12" fill="#57606a">przed: waga ssm_a trafia na CPU</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="502" y="116" width="100" height="34" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="552" y="137">GPU</text>
+      <rect x="602" y="116" width="58" height="34" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+      <text x="631" y="130">CPU</text>
+      <text x="631" y="145" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ssm_a</text>
+      <rect x="660" y="116" width="100" height="34" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="710" y="137">GPU</text>
+      <rect x="760" y="116" width="58" height="34" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+      <text x="789" y="130">CPU</text>
+      <text x="789" y="145" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ssm_a</text>
+      <rect x="818" y="116" width="102" height="34" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="869" y="137">GPU …</text>
+    </g>
+    <g stroke="#cf222e" stroke-width="3">
+      <line x1="602" y1="112" x2="602" y2="154"/>
+      <line x1="660" y1="112" x2="660" y2="154"/>
+      <line x1="760" y1="112" x2="760" y2="154"/>
+      <line x1="818" y1="112" x2="818" y2="154"/>
+    </g>
+    <g font-size="12" fill="#cf222e" text-anchor="middle">
+      <text x="602" y="168">split</text>
+      <text x="660" y="168">split</text>
+      <text x="760" y="168">split</text>
+      <text x="818" y="168">split</text>
+    </g>
+    <text x="502" y="188" font-size="12" fill="#57606a">„recursively poisons all other layers, leading to splits”</text>
+    <text x="502" y="212" font-size="12" fill="#57606a">po: ssm_a jako GGML_OP_MUL, waga na GPU</text>
+    <rect x="502" y="220" width="418" height="34" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+    <text x="711" y="241" font-size="12" text-anchor="middle">GPU: graf bez cięć przez ssm_a</text>
+
+    <!-- Panel C: status table -->
+    <rect x="24" y="282" width="912" height="294" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="306" font-size="15" font-weight="600">Co z tych zmian działa w b12110 na CPU, w prefillu qwen35</text>
+    <g font-size="12" font-weight="600" fill="#57606a">
+      <text x="40" y="330">zmiana</text>
+      <text x="370" y="330">efekt w PR</text>
+      <text x="650" y="330">b12110, CPU, prefill qwen35</text>
+    </g>
+    <g stroke="#d0d7de" stroke-width="1">
+      <line x1="40" y1="338" x2="920" y2="338"/>
+      <line x1="40" y1="376" x2="920" y2="376"/>
+      <line x1="40" y1="414" x2="920" y2="414"/>
+      <line x1="40" y1="452" x2="920" y2="452"/>
+      <line x1="40" y1="490" x2="920" y2="490"/>
+      <line x1="40" y1="528" x2="920" y2="528"/>
+    </g>
+    <rect x="34" y="492" width="892" height="76" rx="6" fill="none" stroke="#1a7f37" stroke-width="1.5"/>
+    <g font-size="12">
+      <text x="40" y="355">#17587: SSM_A_NOSCAN jako GGML_OP_MUL</text>
+      <text x="40" y="371" fill="#57606a">waga ssm_a na GPU zamiast na CPU</text>
+      <text x="370" y="355">„massively reduces the number</text>
+      <text x="370" y="371">of splits” (bez liczb)</text>
+      <rect x="650" y="342" width="104" height="18" rx="4" fill="#fff8c5" stroke="#9a6700" stroke-width="1.2"/>
+      <text x="702" y="355" text-anchor="middle">Metal na Macu</text>
+      <text x="650" y="371" fill="#57606a">na iPhonie niczego nie zmienia</text>
+      <text x="40" y="393">#17996: osobna ścieżka dla 1 tokenu</text>
+      <text x="40" y="409" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">build_delta_net_autoregressive</text>
+      <text x="370" y="393">„roughly a 40% bump in token</text>
+      <text x="370" y="409">generation speed” (bez sprzętu)</text>
+      <rect x="650" y="380" width="84" height="18" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="692" y="393" text-anchor="middle">nieaktywne</text>
+      <text x="650" y="409" fill="#57606a">decode idzie przez op fused</text>
+      <text x="40" y="431">#18683: kolejność QKVZ ustalona przy</text>
+      <text x="40" y="447" fill="#57606a">konwersji; mniej repeat, transpozycji, cont</text>
+      <text x="370" y="431">M3, Metal+BLAS, F16: pp512</text>
+      <text x="370" y="447">790.87 → 965.15, tg128 22.33 → 28.87</text>
+      <rect x="650" y="418" width="84" height="18" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="692" y="431" text-anchor="middle">nieaktywne</text>
+      <text x="650" y="447" fill="#57606a">ścieżka non-fused, martwy kod</text>
+      <text x="40" y="469">#19375: widoki zamiast ggml_cont_4d,</text>
+      <text x="40" y="485" fill="#57606a">bez concat w chunkach, maski budowane raz</text>
+      <text x="370" y="469">M2 Ultra, Q4_0: pp512 ×1.21,</text>
+      <text x="370" y="485">pp2048 ×1.29, tg32 ×1.33</text>
+      <rect x="650" y="456" width="84" height="18" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="692" y="469" text-anchor="middle">nieaktywne</text>
+      <text x="650" y="485" fill="#57606a">ścieżka non-fused, martwy kod</text>
+      <text x="40" y="507">#20640: reshape alfy zamiast kopii</text>
+      <text x="40" y="523" fill="#57606a">1 węzeł kopii mniej na warstwę GDN</text>
+      <text x="370" y="507">„small TG boost ~1%”</text>
+      <rect x="650" y="494" width="66" height="18" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="683" y="507" text-anchor="middle">aktywne</text>
+      <text x="650" y="523" fill="#57606a">mały tensor: liczba głów × T</text>
+      <text x="40" y="545">rozgłaszanie głów Q/K w opie fused</text>
+      <text x="40" y="561" fill="#57606a">zamiast kopii ggml_repeat (#20340)</text>
+      <text x="370" y="545" fill="#57606a">—</text>
+      <rect x="650" y="532" width="66" height="18" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="683" y="545" text-anchor="middle">aktywne</text>
+      <text x="650" y="561" fill="#57606a">Q i K nie są kopiowane</text>
+    </g>
+  </g>
+</svg>

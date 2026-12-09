@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 636" width="960" height="636" role="img" aria-labelledby="title desc">
+  <title id="title">T5. Ładowanie wag: mmap, formaty ggjt i GGUF, direct I/O i leniwe odczyty tensorów</title>
+  <desc id="desc">U góry dwie ścieżki ładowania: read() z kopią do pamięci anonimowej i mmap() pliku z wyrównanymi danymi, w którym wagi są widokami na strony pliku. Środkowy panel pokazuje w jednej skali 575 MB wag unpolar wobec budżetu 130 MB: jako brudne strony anonimowe przekroczyłyby budżet, jako czyste strony pliku dają w ledgerze 1,0 MB; na dole tryby load_mode z pomiarami.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="636" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Wagi z mmap to czyste strony pliku, nie kopia w pamięci procesu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">#613 (ggjt, dane tensorów wyrównane do 32 B) i #2398 (GGUF): plik mapowany przez mmap() zamiast read() i kopii</text>
+
+    <!-- Panel 1: load paths -->
+    <rect x="24" y="84" width="444" height="174" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="108" font-size="15" font-weight="600" fill="#cf222e">Przed #613: read() i kopia</text>
+    <g text-anchor="middle" fill="#1f2328">
+      <rect x="40" y="122" width="90" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="85" y="142" font-size="13" font-weight="600">plik</text>
+      <text x="85" y="159" font-size="12">modelu</text>
+      <rect x="180" y="122" width="70" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="215" y="150" font-size="13" font-weight="600">bufor</text>
+      <rect x="300" y="122" width="152" height="46" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="376" y="142" font-size="13" font-weight="600">wagi w pamięci</text>
+      <text x="376" y="159" font-size="12">anonimowej procesu</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="130" y1="152" x2="178" y2="152"/>
+      <line x1="250" y1="152" x2="298" y2="152"/>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="155" y="144" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">read</text>
+      <text x="275" y="144">kopia</text>
+    </g>
+    <text x="40" y="196" font-size="12" fill="#cf222e">brudne strony: system nie zwolni ich bez swapu</text>
+    <text x="40" y="214" font-size="12" fill="#57606a">ładowanie trwa tyle, ile odczyt i kopia całego pliku</text>
+
+    <rect x="484" y="84" width="452" height="174" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="500" y="108" font-size="15" font-weight="600" fill="#1a7f37">Od #613 i #2398: mmap() całego pliku</text>
+    <g text-anchor="middle" fill="#1f2328">
+      <rect x="500" y="122" width="132" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="566" y="142" font-size="13" font-weight="600">plik GGUF</text>
+      <text x="566" y="159" font-size="12">dane wyrównane</text>
+      <rect x="716" y="122" width="204" height="46" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="818" y="142" font-size="13" font-weight="600">wagi bufora CPU</text>
+      <text x="818" y="159" font-size="12">wskazują w głąb mapowania</text>
+    </g>
+    <line x1="632" y1="152" x2="714" y2="152" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="673" y="144" font-size="12" fill="#57606a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mmap</text>
+    <text x="500" y="196" font-size="12" fill="#1a7f37">PROT_READ, MAP_SHARED: strony pliku wczytywane</text>
+    <text x="500" y="212" font-size="12" fill="#1a7f37">przy pierwszym dotknięciu</text>
+    <text x="500" y="232" font-size="12" fill="#57606a">#613: „Your inference commands should load 100x faster”</text>
+    <text x="500" y="248" font-size="12" fill="#57606a">(bez sprzętu, modelu i tabeli)</text>
+
+    <!-- Panel 2: iOS accounting -->
+    <rect x="24" y="272" width="912" height="180" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="296" font-size="15" font-weight="600" fill="#1f2328">unpolar na iOS: 575 MB wag pico-t a budżet 130 MB (jedna skala)</text>
+    <line x1="375.7" y1="308" x2="375.7" y2="392" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="382" y="318" font-size="12" fill="#cf222e">budżet 130 MB</text>
+    <g font-size="13" fill="#1f2328" text-anchor="end">
+      <text x="230" y="343">read() i kopia</text>
+      <text x="230" y="379">mmap (load_mode = MMAP)</text>
+    </g>
+    <rect x="240" y="328" width="600" height="22" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="482" y="343" font-size="12" fill="#1f2328">575 MB brudnych stron anonimowych</text>
+    <rect x="240" y="364" width="600" height="22" fill="#f6f8fa" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <rect x="240" y="364" width="2" height="22" fill="#1a7f37"/>
+    <text x="482" y="379" font-size="12" fill="#1f2328">575 MB czystych stron pliku, zwalnialnych</text>
+    <text x="244" y="407" font-size="12" fill="#1a7f37">↑ w ledgerze iOS: „mapped weights 1,0 MB”</text>
+    <text x="40" y="430" font-size="12" fill="#57606a">Interpretacja: phys_footprint nie liczy czystych stron mapowanych z pliku; system może je zwolnić i wczytać ponownie.</text>
+    <text x="40" y="446" font-size="12" fill="#57606a">Koszt: pierwszy decode płaci błędami stron; prefetch WILLNEED czyta przy starcie cały plik 575 MB (pomiar do karty O13).</text>
+
+    <!-- Panel 3: load modes -->
+    <text x="32" y="482" font-size="15" font-weight="600" fill="#1f2328">Tryby load_mode w b12110 <tspan font-size="12" font-weight="400" fill="#57606a">(unpolar: MMAP; direct I/O i leniwe odczyty nie dotyczą iOS ani qwen35)</tspan></text>
+    <rect x="24" y="494" width="292" height="128" rx="10" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="40" y="516" font-size="13" font-weight="600" fill="#1f2328">AUTO → MMAP (#26081)</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="536">bez mmap tylko przy</text>
+      <text x="40" y="553" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">caps.mmap_support = false</text>
+      <text x="40" y="570">(CUDA/ROCm, iGPU Vulkan, OpenCL),</text>
+      <text x="40" y="587">żeby nie trzymać modelu dwa razy</text>
+    </g>
+    <rect x="332" y="494" width="296" height="128" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="348" y="516" font-size="13" font-weight="600" fill="#1f2328">DIRECT_IO (#18012, Linux)</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="348" y="536">O_DIRECT, z pominięciem page cache</text>
+      <text x="348" y="553">DGX Spark, GPT-OSS-120B: mmap ~110 s,</text>
+      <text x="348" y="570">kolejne ~67 s → stale ~10.5 s</text>
+      <text x="348" y="587" fill="#9a6700">domyślnie wyłączone od #19109:</text>
+      <text x="348" y="604" fill="#9a6700">traci ponowne użycie page cache</text>
+    </g>
+    <rect x="644" y="494" width="292" height="128" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="660" y="516" font-size="13" font-weight="600" fill="#1f2328">Leniwe tensory (#27794)</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="660" y="536" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">POSIX_MADV_RANDOM</text>
+      <text x="660" y="553">i odczyt wierszy na żądanie</text>
+      <text x="660" y="570">gemma-4-E4B: rezydentne 4.6 G → 2.8 G,</text>
+      <text x="660" y="587">szczytowy RSS 7.37 → 6.16 GB</text>
+      <text x="660" y="604" fill="#9a6700">tg o 10,7% wolniej</text>
+    </g>
+  </g>
+</svg>

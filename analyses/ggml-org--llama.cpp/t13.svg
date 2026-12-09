@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T13. llamafile sgemm (tinyBLAS): GEMM na rejestrach CPU dla prefillu bez zmiany układu wag</title>
+  <desc id="desc">Ta sama siatka wyników C (wiersze wag × wiersze aktywacji): pętla vec_dot liczy jeden wynik z każdej pary wczytanych wierszy, a tinyBLAS_Q0_ARM liczy kafel 3×3 w rejestrach, więc każdy wczytany wektor wag i aktywacji służy trzem wynikom; mnpack pokrywa resztę mniejszymi kaflami. llamafile_sgemm działa na wagach Q8_0 prosto ze zmapowanego pliku i przy odmowie oddaje mnożenie pętli vec_dot.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Kafel 3×3 w rejestrach używa każdego wczytanego wektora 3 razy</text>
+
+    <!-- left: vec_dot -->
+    <rect x="32" y="64" width="440" height="290" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="48" y="88" font-size="15" font-weight="600" fill="#cf222e">Bez sgemm: pętla vec_dot</text>
+    <text x="48" y="107" font-size="12" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_vec_dot_q8_0_q8_0</tspan>, nrows = 1</text>
+    <text x="128" y="130" font-size="12" fill="#0969da">wiersze aktywacji (n)</text>
+    <rect x="188" y="196" width="20" height="20" fill="#dafbe1"/>
+    <path d="M128,156H288M128,176H288M128,196H288M128,216H288M128,236H288M128,256H288M128,276H288M128,296H288M128,316H288M128,156V316M148,156V316M168,156V316M188,156V316M208,156V316M228,156V316M248,156V316M268,156V316M288,156V316" stroke="#d0d7de" stroke-width="1" fill="none"/>
+    <rect x="188" y="196" width="20" height="20" fill="none" stroke="#1a7f37" stroke-width="2"/>
+    <g stroke="#57606a" stroke-width="1">
+      <rect x="110" y="160" width="12" height="12" fill="#f6f8fa"/><rect x="110" y="180" width="12" height="12" fill="#f6f8fa"/>
+      <rect x="110" y="200" width="12" height="12" fill="#57606a"/><rect x="110" y="220" width="12" height="12" fill="#f6f8fa"/>
+      <rect x="110" y="240" width="12" height="12" fill="#f6f8fa"/><rect x="110" y="260" width="12" height="12" fill="#f6f8fa"/>
+      <rect x="110" y="280" width="12" height="12" fill="#f6f8fa"/><rect x="110" y="300" width="12" height="12" fill="#f6f8fa"/>
+    </g>
+    <g stroke="#0969da" stroke-width="1">
+      <rect x="132" y="138" width="12" height="12" fill="#ddf4ff"/><rect x="152" y="138" width="12" height="12" fill="#ddf4ff"/>
+      <rect x="172" y="138" width="12" height="12" fill="#ddf4ff"/><rect x="192" y="138" width="12" height="12" fill="#0969da"/>
+      <rect x="212" y="138" width="12" height="12" fill="#ddf4ff"/><rect x="232" y="138" width="12" height="12" fill="#ddf4ff"/>
+      <rect x="252" y="138" width="12" height="12" fill="#ddf4ff"/><rect x="272" y="138" width="12" height="12" fill="#ddf4ff"/>
+    </g>
+    <text x="48" y="230" font-size="12" fill="#1f2328">wiersze</text>
+    <text x="48" y="246" font-size="12" fill="#1f2328">wag (m)</text>
+    <text x="304" y="190" font-size="12.5" font-weight="600" fill="#1f2328">1 wynik:</text>
+    <text x="304" y="208" font-size="12" fill="#1f2328">1 wiersz wag × 1 wiersz</text>
+    <text x="304" y="224" font-size="12" fill="#1f2328">aktywacji</text>
+    <text x="304" y="252" font-size="12" fill="#cf222e">każdy wczytany blok wag</text>
+    <text x="304" y="268" font-size="12" fill="#cf222e">użyty raz na przejście</text>
+    <text x="128" y="338" font-size="12" fill="#57606a">siatka wyników C, schematycznie</text>
+
+    <!-- right: tinyBLAS -->
+    <rect x="488" y="64" width="440" height="290" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="504" y="88" font-size="15" font-weight="600" fill="#1a7f37">Z tinyBLAS: kafel 3×3 w rejestrach</text>
+    <text x="504" y="107" font-size="12" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">tinyBLAS_Q0_ARM</tspan>, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vdotq_s32</tspan> (wymaga dotprod)</text>
+    <text x="584" y="130" font-size="12" fill="#0969da">wiersze aktywacji (n)</text>
+    <rect x="584" y="156" width="60" height="60" fill="#dafbe1"/>
+    <path d="M584,156H744M584,176H744M584,196H744M584,216H744M584,236H744M584,256H744M584,276H744M584,296H744M584,316H744M584,156V316M604,156V316M624,156V316M644,156V316M664,156V316M684,156V316M704,156V316M724,156V316M744,156V316" stroke="#d0d7de" stroke-width="1" fill="none"/>
+    <path d="M644,156V316M704,156V316M584,216H744M584,276H744M584,156H744V316H584Z" stroke="#1a7f37" stroke-width="1.5" fill="none"/>
+    <g stroke="#57606a" stroke-width="1">
+      <rect x="566" y="160" width="12" height="12" fill="#57606a"/><rect x="566" y="180" width="12" height="12" fill="#57606a"/>
+      <rect x="566" y="200" width="12" height="12" fill="#57606a"/><rect x="566" y="220" width="12" height="12" fill="#f6f8fa"/>
+      <rect x="566" y="240" width="12" height="12" fill="#f6f8fa"/><rect x="566" y="260" width="12" height="12" fill="#f6f8fa"/>
+      <rect x="566" y="280" width="12" height="12" fill="#f6f8fa"/><rect x="566" y="300" width="12" height="12" fill="#f6f8fa"/>
+    </g>
+    <g stroke="#0969da" stroke-width="1">
+      <rect x="588" y="138" width="12" height="12" fill="#0969da"/><rect x="608" y="138" width="12" height="12" fill="#0969da"/>
+      <rect x="628" y="138" width="12" height="12" fill="#0969da"/><rect x="648" y="138" width="12" height="12" fill="#ddf4ff"/>
+      <rect x="668" y="138" width="12" height="12" fill="#ddf4ff"/><rect x="688" y="138" width="12" height="12" fill="#ddf4ff"/>
+      <rect x="708" y="138" width="12" height="12" fill="#ddf4ff"/><rect x="728" y="138" width="12" height="12" fill="#ddf4ff"/>
+    </g>
+    <g><rect x="599" y="178" width="30" height="16" rx="3" fill="#dafbe1"/><rect x="659" y="178" width="30" height="16" rx="3" fill="#ffffff"/><rect x="709" y="178" width="30" height="16" rx="3" fill="#ffffff"/><rect x="599" y="238" width="30" height="16" rx="3" fill="#ffffff"/><rect x="659" y="238" width="30" height="16" rx="3" fill="#ffffff"/><rect x="709" y="238" width="30" height="16" rx="3" fill="#ffffff"/><rect x="599" y="288" width="30" height="16" rx="3" fill="#ffffff"/><rect x="659" y="288" width="30" height="16" rx="3" fill="#ffffff"/><rect x="709" y="288" width="30" height="16" rx="3" fill="#ffffff"/></g>
+    <g font-size="12" text-anchor="middle">
+      <text x="614" y="190" font-weight="600" fill="#1a7f37">3×3</text>
+      <text x="674" y="190" fill="#57606a">3×3</text>
+      <text x="724" y="190" fill="#57606a">3×2</text>
+      <text x="614" y="250" fill="#57606a">3×3</text>
+      <text x="674" y="250" fill="#57606a">3×3</text>
+      <text x="724" y="250" fill="#57606a">3×2</text>
+      <text x="614" y="300" fill="#57606a">2×3</text>
+      <text x="674" y="300" fill="#57606a">2×3</text>
+      <text x="724" y="300" fill="#57606a">2×2</text>
+    </g>
+    <text x="504" y="230" font-size="12" fill="#1f2328">wiersze</text>
+    <text x="504" y="246" font-size="12" fill="#1f2328">wag (m)</text>
+    <text x="760" y="182" font-size="12.5" font-weight="600" fill="#1f2328">9 wyników naraz:</text>
+    <text x="760" y="200" font-size="12" fill="#1f2328">3 wiersze wag × 3</text>
+    <text x="760" y="216" font-size="12" fill="#1f2328">wiersze aktywacji</text>
+    <text x="760" y="240" font-size="12" fill="#1a7f37">każdy wczytany wektor</text>
+    <text x="760" y="256" font-size="12" fill="#1a7f37">użyty 3 razy</text>
+    <text x="760" y="280" font-size="12" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mnpack</tspan>: resztę kryje</text>
+    <text x="760" y="296" font-size="12" fill="#57606a">największy kafel, który</text>
+    <text x="760" y="312" font-size="12" fill="#57606a">się mieści</text>
+    <text x="584" y="338" font-size="12" fill="#57606a">ten sam wynik C, schematycznie</text>
+
+    <!-- call path -->
+    <rect x="32" y="380" width="240" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="152" y="404" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_compute_forward_mul_mat</text>
+    <line x1="272" y1="400" x2="296" y2="400" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="298" y="372" width="292" height="56" rx="6" fill="#f6f8fa" stroke="#0969da" stroke-width="1.5"/>
+    <text x="310" y="394" font-size="12.5" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">llamafile_sgemm(m, n, k, A, B, C)</text>
+    <text x="310" y="414" font-size="12" fill="#57606a">A: wagi Q8_0 z mmap, B: aktywacje Q8_0</text>
+    <line x1="590" y1="388" x2="614" y2="388" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="590" y1="412" x2="614" y2="412" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="616" y="374" width="312" height="26" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="628" y="392" font-size="12.5" fill="#1a7f37"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">true</tspan>: wynik C gotowy, bez kopii wag</text>
+    <rect x="616" y="402" width="312" height="26" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="628" y="420" font-size="12.5" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">false</tspan> (typ, ISA, kształt, n &lt; 2) → vec_dot</text>
+
+    <!-- numbers and unpolar -->
+    <rect x="32" y="444" width="440" height="140" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="48" y="467" font-size="14" font-weight="600" fill="#1f2328">Pomiary</text>
+    <g font-size="12">
+      <text x="48" y="490" fill="#1a7f37">PR #6414: „Q4_0 and Q8_0 weights should go ~40%</text>
+      <text x="48" y="507" fill="#1a7f37">faster on CPU”</text>
+      <text x="48" y="530" fill="#1f2328">PR #8908 (Ryzen 5 7600X, 6 wątków), Llama-2 7B Q8_0:</text>
+      <text x="48" y="547" fill="#1a7f37">pp512 56.87 → 68.03 t/s (+19,69%), tg128 bez zmian</text>
+      <text x="48" y="570" fill="#57606a">decode (n = 1) zostaje przy vec_dot (PR #9330)</text>
+    </g>
+    <rect x="488" y="444" width="440" height="140" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="504" y="467" font-size="14" font-weight="600" fill="#1f2328">unpolar (karty O06 i O07)</text>
+    <g font-size="12">
+      <text x="504" y="490" fill="#1f2328">działa, gdy BLAS nie przejmie mnożenia (GGML_BLAS=OFF</text>
+      <text x="504" y="507" fill="#1f2328">albo wyższy min_batch) i build ma dotprod</text>
+      <text x="504" y="530" fill="#1a7f37">bez bufora F32 z pozycji „Accelerate scratch” 26,9 MB</text>
+      <text x="504" y="553" fill="#9a6700">aktywacje Q8_0: dryf odczytów do zmierzenia</text>
+      <text x="504" y="570" fill="#9a6700">tinyBLAS_Q0_ARM kontra Accelerate na A19: brak pomiaru</text>
+    </g>
+  </g>
+</svg>

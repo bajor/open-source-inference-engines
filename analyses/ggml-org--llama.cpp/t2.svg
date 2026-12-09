@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T2. K-quants: super-bloki po 256 wag z kwantyzowanymi skalami i mieszanki typów</title>
+  <desc id="desc">Układ bajtów jednego super-bloku block_q4_K: skale FP16 d i dmin, 12 B sześciobitowych skal i minimów ośmiu bloków po 32 wagi oraz 128 B czterobitowych kwantów, z wzorem dekwantyzacji. Niżej mieszanka Q4_K_M, w której attn_v i ffn_down w warstwach use_more_bits oraz output.weight dostają Q6_K, i perplexity z PR #1684.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Dwupoziomowe skale w super-bloku i więcej bitów dla wrażliwych tensorów</text>
+
+    <!-- Panel A: one block_q4_K super-block, 1 B = 6 px -->
+    <rect x="24" y="60" width="912" height="236" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#1f2328">Jeden super-blok <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">block_q4_K</tspan>: 144 B na 256 wag, 4,5 bita na wagę</text>
+    <text x="920" y="84" font-size="12" fill="#57606a" text-anchor="end">b12110, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml-common.h</tspan>; 1 B = 6 px</text>
+
+    <rect x="48" y="98" width="12" height="34" fill="#57606a"/>
+    <rect x="60" y="98" width="12" height="34" fill="#57606a"/>
+    <line x1="60" y1="98" x2="60" y2="132" stroke="#ffffff" stroke-width="1.5"/>
+    <rect x="72" y="98" width="72" height="34" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="108" y="120" font-size="12" fill="#0969da" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">scales</text>
+    <rect x="144" y="98" width="768" height="34" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="528" y="120" font-size="13" fill="#1f2328" text-anchor="middle"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">qs[128]</tspan>: 256 wag × 4 bity = 128 B</text>
+
+    <path d="M48,136V142H72V136M60,142V150" fill="none" stroke="#57606a" stroke-width="1.2"/>
+    <text x="40" y="166" font-size="12.5" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">d</tspan>, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">dmin</tspan>: FP16, 2 + 2 B</text>
+    <path d="M108,132V144H218V152" fill="none" stroke="#0969da" stroke-width="1.2"/>
+    <text x="210" y="166" font-size="12.5" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">scales[12]</tspan>: 8 skal i 8 minimów bloków po 6 bitów = 12 B</text>
+
+    <!-- dequantization formula -->
+    <text x="40" y="198" font-size="13" font-weight="600" fill="#1f2328">Waga w bloku j (8 bloków po 32 wagi), jak w <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">dequantize_row_q4_K</tspan>:</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" text-anchor="middle">
+      <text x="62" y="232" fill="#1f2328">w</text>
+      <text x="100" y="232" fill="#57606a">=</text>
+      <text x="150" y="232" fill="#1f2328" font-weight="600">d</text>
+      <text x="198" y="232" fill="#57606a">·</text>
+      <text x="246" y="232" fill="#0969da" font-weight="600">sc[j]</text>
+      <text x="294" y="232" fill="#57606a">·</text>
+      <text x="342" y="232" fill="#1f2328">q</text>
+      <text x="392" y="232" fill="#57606a">−</text>
+      <text x="444" y="232" fill="#1f2328" font-weight="600">dmin</text>
+      <text x="494" y="232" fill="#57606a">·</text>
+      <text x="540" y="232" fill="#0969da" font-weight="600">m[j]</text>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="150" y="256">FP16</text><text x="150" y="272">1 na 256 wag</text>
+      <text x="246" y="256" fill="#0969da">6 bitów</text><text x="246" y="272" fill="#0969da">1 na 32 wagi</text>
+      <text x="342" y="256">4 bity</text><text x="342" y="272">każda waga</text>
+      <text x="444" y="256">FP16</text><text x="444" y="272">1 na 256 wag</text>
+      <text x="540" y="256" fill="#0969da">6 bitów</text><text x="540" y="272" fill="#0969da">1 na 32 wagi</text>
+    </g>
+
+    <rect x="592" y="178" width="332" height="106" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.2"/>
+    <text x="604" y="198" font-size="12.5" font-weight="600" fill="#cf222e">Q4_0–Q8_0: skala FP16 na każde 32 wagi,</text>
+    <text x="604" y="215" font-size="12.5" fill="#cf222e">0,5 bitu skali na wagę: dużo przy 2–3 bitach</text>
+    <text x="604" y="238" font-size="12.5" font-weight="600" fill="#1a7f37">K-quants (PR #1684): type-0 w = d·q,</text>
+    <text x="604" y="255" font-size="12.5" fill="#1a7f37">type-1 w = d·q + m; bloki 16 × 16 albo 8 × 32</text>
+    <text x="604" y="275" font-size="12" fill="#57606a">bpw Q2_K…Q6_K: 2,625 · 3,4375 · 4,5 · 5,5 · 6,5625</text>
+
+    <!-- Panel B: Q4_K_M mixture -->
+    <rect x="24" y="308" width="560" height="288" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="332" font-size="15" font-weight="600" fill="#1f2328">Mieszanka Q4_K_M: typ wybierany per tensor</text>
+    <text x="40" y="351" font-size="12" fill="#57606a">b12110, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">llama_tensor_get_type_impl</tspan>; przykład: 32 warstwy (0–31)</text>
+
+    <g font-size="12" fill="#1f2328" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="124" y="377">attn_v</text>
+      <text x="124" y="397">ffn_down</text>
+    </g>
+    <text x="124" y="417" font-size="12" fill="#1f2328" text-anchor="end">pozostałe</text>
+    <!-- 32 layers, 13 px pitch from x=132; Q6_K where use_more_bits(i, 32): 0-3, 6, 9, ..., 27, 28-31 -->
+    <g fill="#ffffff" stroke="#0969da" stroke-width="1">
+      <rect x="132" y="364" width="12" height="16"/><rect x="145" y="364" width="12" height="16"/><rect x="158" y="364" width="12" height="16"/><rect x="171" y="364" width="12" height="16"/><rect x="184" y="364" width="12" height="16"/><rect x="197" y="364" width="12" height="16"/><rect x="210" y="364" width="12" height="16"/><rect x="223" y="364" width="12" height="16"/><rect x="236" y="364" width="12" height="16"/><rect x="249" y="364" width="12" height="16"/><rect x="262" y="364" width="12" height="16"/><rect x="275" y="364" width="12" height="16"/><rect x="288" y="364" width="12" height="16"/><rect x="301" y="364" width="12" height="16"/><rect x="314" y="364" width="12" height="16"/><rect x="327" y="364" width="12" height="16"/><rect x="340" y="364" width="12" height="16"/><rect x="353" y="364" width="12" height="16"/><rect x="366" y="364" width="12" height="16"/><rect x="379" y="364" width="12" height="16"/><rect x="392" y="364" width="12" height="16"/><rect x="405" y="364" width="12" height="16"/><rect x="418" y="364" width="12" height="16"/><rect x="431" y="364" width="12" height="16"/><rect x="444" y="364" width="12" height="16"/><rect x="457" y="364" width="12" height="16"/><rect x="470" y="364" width="12" height="16"/><rect x="483" y="364" width="12" height="16"/><rect x="496" y="364" width="12" height="16"/><rect x="509" y="364" width="12" height="16"/><rect x="522" y="364" width="12" height="16"/><rect x="535" y="364" width="12" height="16"/>
+      <rect x="132" y="384" width="12" height="16"/><rect x="145" y="384" width="12" height="16"/><rect x="158" y="384" width="12" height="16"/><rect x="171" y="384" width="12" height="16"/><rect x="184" y="384" width="12" height="16"/><rect x="197" y="384" width="12" height="16"/><rect x="210" y="384" width="12" height="16"/><rect x="223" y="384" width="12" height="16"/><rect x="236" y="384" width="12" height="16"/><rect x="249" y="384" width="12" height="16"/><rect x="262" y="384" width="12" height="16"/><rect x="275" y="384" width="12" height="16"/><rect x="288" y="384" width="12" height="16"/><rect x="301" y="384" width="12" height="16"/><rect x="314" y="384" width="12" height="16"/><rect x="327" y="384" width="12" height="16"/><rect x="340" y="384" width="12" height="16"/><rect x="353" y="384" width="12" height="16"/><rect x="366" y="384" width="12" height="16"/><rect x="379" y="384" width="12" height="16"/><rect x="392" y="384" width="12" height="16"/><rect x="405" y="384" width="12" height="16"/><rect x="418" y="384" width="12" height="16"/><rect x="431" y="384" width="12" height="16"/><rect x="444" y="384" width="12" height="16"/><rect x="457" y="384" width="12" height="16"/><rect x="470" y="384" width="12" height="16"/><rect x="483" y="384" width="12" height="16"/><rect x="496" y="384" width="12" height="16"/><rect x="509" y="384" width="12" height="16"/><rect x="522" y="384" width="12" height="16"/><rect x="535" y="384" width="12" height="16"/>
+      <rect x="132" y="404" width="12" height="16"/><rect x="145" y="404" width="12" height="16"/><rect x="158" y="404" width="12" height="16"/><rect x="171" y="404" width="12" height="16"/><rect x="184" y="404" width="12" height="16"/><rect x="197" y="404" width="12" height="16"/><rect x="210" y="404" width="12" height="16"/><rect x="223" y="404" width="12" height="16"/><rect x="236" y="404" width="12" height="16"/><rect x="249" y="404" width="12" height="16"/><rect x="262" y="404" width="12" height="16"/><rect x="275" y="404" width="12" height="16"/><rect x="288" y="404" width="12" height="16"/><rect x="301" y="404" width="12" height="16"/><rect x="314" y="404" width="12" height="16"/><rect x="327" y="404" width="12" height="16"/><rect x="340" y="404" width="12" height="16"/><rect x="353" y="404" width="12" height="16"/><rect x="366" y="404" width="12" height="16"/><rect x="379" y="404" width="12" height="16"/><rect x="392" y="404" width="12" height="16"/><rect x="405" y="404" width="12" height="16"/><rect x="418" y="404" width="12" height="16"/><rect x="431" y="404" width="12" height="16"/><rect x="444" y="404" width="12" height="16"/><rect x="457" y="404" width="12" height="16"/><rect x="470" y="404" width="12" height="16"/><rect x="483" y="404" width="12" height="16"/><rect x="496" y="404" width="12" height="16"/><rect x="509" y="404" width="12" height="16"/><rect x="522" y="404" width="12" height="16"/><rect x="535" y="404" width="12" height="16"/>
+    </g>
+    <g fill="#0969da">
+      <rect x="132" y="364" width="12" height="16"/><rect x="145" y="364" width="12" height="16"/><rect x="158" y="364" width="12" height="16"/><rect x="171" y="364" width="12" height="16"/><rect x="210" y="364" width="12" height="16"/><rect x="249" y="364" width="12" height="16"/><rect x="288" y="364" width="12" height="16"/><rect x="327" y="364" width="12" height="16"/><rect x="366" y="364" width="12" height="16"/><rect x="405" y="364" width="12" height="16"/><rect x="444" y="364" width="12" height="16"/><rect x="483" y="364" width="12" height="16"/><rect x="496" y="364" width="12" height="16"/><rect x="509" y="364" width="12" height="16"/><rect x="522" y="364" width="12" height="16"/><rect x="535" y="364" width="12" height="16"/>
+      <rect x="132" y="384" width="12" height="16"/><rect x="145" y="384" width="12" height="16"/><rect x="158" y="384" width="12" height="16"/><rect x="171" y="384" width="12" height="16"/><rect x="210" y="384" width="12" height="16"/><rect x="249" y="384" width="12" height="16"/><rect x="288" y="384" width="12" height="16"/><rect x="327" y="384" width="12" height="16"/><rect x="366" y="384" width="12" height="16"/><rect x="405" y="384" width="12" height="16"/><rect x="444" y="384" width="12" height="16"/><rect x="483" y="384" width="12" height="16"/><rect x="496" y="384" width="12" height="16"/><rect x="509" y="384" width="12" height="16"/><rect x="522" y="384" width="12" height="16"/><rect x="535" y="384" width="12" height="16"/>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="138" y="438">0</text><text x="242" y="438">8</text><text x="346" y="438">16</text><text x="450" y="438">24</text><text x="541" y="438">31</text>
+    </g>
+    <text x="124" y="438" font-size="12" fill="#57606a" text-anchor="end">warstwa</text>
+
+    <rect x="132" y="452" width="12" height="16" fill="#0969da"/>
+    <text x="152" y="465" font-size="12.5" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">output.weight</tspan>: Q6_K, chyba że plik jest Q8_0</text>
+    <text x="152" y="482" font-size="12" fill="#57606a">(przy wspólnych embeddingach także <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">token_embd</tspan>)</text>
+
+    <rect x="40" y="496" width="12" height="14" fill="#0969da"/>
+    <text x="58" y="508" font-size="12.5" fill="#1f2328">Q6_K: warstwy <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">use_more_bits</tspan>, czyli pierwsza i ostatnia 1/8</text>
+    <text x="58" y="525" font-size="12.5" fill="#1f2328">oraz co trzecia pomiędzy</text>
+    <rect x="290" y="514" width="12" height="14" fill="#ffffff" stroke="#0969da" stroke-width="1"/>
+    <text x="308" y="525" font-size="12.5" fill="#1f2328">Q4_K: reszta</text>
+    <text x="40" y="550" font-size="12" fill="#9a6700">Ręczne heurystyki z wyjątkami (Falcon, 70B, 8 ekspertów); #5060 dodał Q3_K_XS.</text>
+    <text x="40" y="570" font-size="12" fill="#57606a">Po b12110 (#15550): <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">--target-bpw</tspan> dobiera typy z pomiaru błędu; jakość</text>
+    <text x="40" y="586" font-size="12" fill="#57606a">równa lub lepsza w 93% przypadków, kwantyzacja „5x-10x longer”.</text>
+
+    <!-- Panel C: effect -->
+    <rect x="596" y="308" width="340" height="288" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="612" y="332" font-size="15" font-weight="600" fill="#1f2328">Efekt (PR #1684, LLaMA 7B)</text>
+    <text x="612" y="351" font-size="12" fill="#57606a">perplexity wikitext; ms/tok@8th na M2 Max</text>
+    <g font-size="12.5">
+      <g fill="#57606a"><text x="612" y="378">typ</text><text x="770" y="378" text-anchor="end">rozmiar</text><text x="850" y="378" text-anchor="end">PPL</text><text x="920" y="378" text-anchor="end">ms/tok</text></g>
+      <line x1="612" y1="385" x2="920" y2="385" stroke="#d0d7de" stroke-width="1"/>
+      <g fill="#1f2328">
+        <text x="612" y="404">F16</text><text x="770" y="404" text-anchor="end">–</text><text x="850" y="404" text-anchor="end">5.9066</text><text x="920" y="404" text-anchor="end">111</text>
+        <text x="612" y="424">Q2_K</text><text x="770" y="424" text-anchor="end">2.67G</text><text x="850" y="424" text-anchor="end">6.7764</text><text x="920" y="424" text-anchor="end">–</text>
+        <text x="612" y="444">Q3_K_M</text><text x="770" y="444" text-anchor="end">3.06G</text><text x="850" y="444" text-anchor="end">6.1503</text><text x="920" y="444" text-anchor="end">–</text>
+        <text x="612" y="464">Q4_K_S</text><text x="770" y="464" text-anchor="end">3.56G</text><text x="850" y="464" text-anchor="end">6.0215</text><text x="920" y="464" text-anchor="end" fill="#1a7f37">36</text>
+        <text x="612" y="484">Q6_K</text><text x="770" y="484" text-anchor="end">5.15G</text><text x="850" y="484" text-anchor="end" fill="#1a7f37">5.9110</text><text x="920" y="484" text-anchor="end">51</text>
+      </g>
+    </g>
+    <text x="612" y="512" font-size="12" fill="#1a7f37">Q6_K: „within 0.1% or better” od fp16</text>
+    <text x="612" y="540" font-size="12" fill="#cf222e">Koszt: rozpakowanie skal; Q3_K na NEON</text>
+    <text x="612" y="557" font-size="12" fill="#cf222e">„22% slower than Q4_K” mimo mniejszego pliku;</text>
+    <text x="612" y="574" font-size="12" fill="#cf222e">Q6_K na CPU: „~40% lower” od Q4_K</text>
+
+    <text x="32" y="614" font-size="12" fill="#57606a">Aktywacje na CPU: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">block_q8_K</tspan> (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">float d; int8_t qs[256]; int16_t bsums[16]</tspan>), więc <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vec_dot_type</tspan> = Q8_K;</text>
+    <text x="32" y="630" font-size="12" fill="#57606a">sumy grup <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">bsums</tspan> dają wkład minimów <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">dmin·m[j]</tspan> bez rozpakowywania wag.</text>
+  </g>
+</svg>

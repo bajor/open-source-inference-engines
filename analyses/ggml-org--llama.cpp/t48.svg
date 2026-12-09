@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T48. Scalone projekcje przy konwersji GGUF: QKV z bramką i beta z alfa w jednym GEMM</title>
+  <desc id="desc">U góry warstwa GDN qwen35: ze starym GGUF cztery osobne mnożenia czytają to samo wejście x, a z GGUF z konwertera HEAD dwa mnożenia attn_qkv_gate i ssm_beta_alpha dają wyniki przez widoki. Na dole interpretacja dla iOS: bufor roboczy BLAS-u rośnie do największej wagi w F32, z 25,2 MB do 33,6 MB, czyli o 8,4 MB przy marginesie 11,1 MB.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Projekcje z tego samego wejścia: jeden GEMM zamiast dwóch</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">#31028 (qwen4exp) i #32102 (Qwen3.5, po b12110): konwerter skleja wagi czytające te same aktywacje</text>
+
+    <!-- Panel A left: old GGUF -->
+    <rect x="24" y="84" width="444" height="248" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="108" font-size="15" font-weight="600" fill="#cf222e">Stary GGUF (jak w b12110): 4 mnożenia</text>
+    <text x="40" y="126" font-size="12" fill="#57606a">warstwa GDN qwen35; wymiary i backendy: interpretacja</text>
+    <g text-anchor="middle" fill="#1f2328">
+      <rect x="40" y="196" width="56" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="68" y="215" font-size="13" font-weight="600">x</text>
+      <text x="68" y="232" font-size="12">1024</text>
+    </g>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#1f2328">
+      <rect x="140" y="140" width="210" height="34" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="152" y="161">wqkv</text><text x="206" y="161">1024 → 6144</text>
+      <rect x="140" y="184" width="210" height="34" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="152" y="205">Z</text><text x="206" y="205">1024 → 2048</text>
+      <rect x="140" y="228" width="210" height="34" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="152" y="249">beta</text><text x="206" y="249">1024 → 16</text>
+      <rect x="140" y="272" width="210" height="34" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="152" y="293">alfa</text><text x="206" y="293">1024 → 16</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="96" y1="212" x2="138" y2="157"/>
+      <line x1="96" y1="216" x2="138" y2="201"/>
+      <line x1="96" y1="220" x2="138" y2="245"/>
+      <line x1="96" y1="224" x2="138" y2="289"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <rect x="364" y="146" width="84" height="22" rx="11" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="406" y="161" fill="#0969da">BLAS</text>
+      <rect x="364" y="190" width="84" height="22" rx="11" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="406" y="205" fill="#0969da">BLAS</text>
+      <rect x="364" y="234" width="84" height="22" rx="11" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="406" y="249" fill="#57606a">CPU</text>
+      <rect x="364" y="278" width="84" height="22" rx="11" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+      <text x="406" y="293" fill="#57606a">CPU</text>
+    </g>
+    <text x="40" y="324" font-size="12" fill="#cf222e">4 kernele i 4 przejścia po tym samym x</text>
+
+    <!-- Panel A right: merged GGUF -->
+    <rect x="484" y="84" width="452" height="248" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="500" y="108" font-size="15" font-weight="600" fill="#1a7f37">GGUF z konwertera HEAD: 2 mnożenia</text>
+    <text x="500" y="126" font-size="12" fill="#57606a">qwen35.cpp w HEAD: jedno build_lora_mm na parę, bez kopii</text>
+    <g text-anchor="middle" fill="#1f2328">
+      <rect x="500" y="196" width="56" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+      <text x="528" y="215" font-size="13" font-weight="600">x</text>
+      <text x="528" y="232" font-size="12">1024</text>
+    </g>
+    <g fill="#1f2328">
+      <rect x="600" y="146" width="232" height="46" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="612" y="165" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">blk.N.attn_qkv_gate</text>
+      <text x="612" y="183" font-size="12">1024 → 8192, widoki QKV | Z</text>
+      <rect x="600" y="244" width="232" height="46" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="612" y="263" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">blk.N.ssm_beta_alpha</text>
+      <text x="612" y="281" font-size="12">1024 → 32, widoki beta | alfa</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="556" y1="212" x2="598" y2="172"/>
+      <line x1="556" y1="224" x2="598" y2="264"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <rect x="844" y="158" width="76" height="22" rx="11" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="882" y="173" fill="#0969da">BLAS</text>
+      <rect x="844" y="256" width="76" height="22" rx="11" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="882" y="271" fill="#0969da">BLAS</text>
+    </g>
+    <text x="500" y="306" font-size="12" fill="#1a7f37">32 wyjścia spełniają próg min_batch = 32: beta | alfa do Accelerate</text>
+    <text x="500" y="324" font-size="12" fill="#57606a">#31028: „+7% TG and +5% prefill” (sprzęt nie podany)</text>
+
+    <!-- Panel B: BLAS work buffer -->
+    <rect x="24" y="346" width="912" height="178" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="370" font-size="15" font-weight="600" fill="#1f2328">Bufor roboczy BLAS-u = największa waga w F32 <tspan font-size="12" font-weight="400" fill="#57606a">iOS, dzisiejszy build; interpretacja, jedna skala</tspan></text>
+    <g font-size="13" fill="#1f2328" text-anchor="end">
+      <text x="300" y="403">dziś: wqkv 6144 × 1024</text>
+      <text x="300" y="441">po scaleniu: QKV+Z 8192 × 1024</text>
+      <text x="300" y="479">margines piku na iOS</text>
+    </g>
+    <rect x="310" y="388" width="375" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="320" y="403" font-size="12" fill="#1f2328">25,2 MB w F32</text>
+    <rect x="310" y="426" width="375" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <rect x="685" y="426" width="125" height="22" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="320" y="441" font-size="12" fill="#1f2328">33,6 MB w F32</text>
+    <text x="747" y="441" font-size="12" fill="#cf222e" text-anchor="middle">+8,4 MB</text>
+    <rect x="310" y="464" width="165.2" height="22" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <rect x="310" y="464" width="125" height="22" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="372" y="479" font-size="12" fill="#cf222e" text-anchor="middle">+8,4 MB</text>
+    <text x="486" y="479" font-size="12" fill="#1a7f37">11,1 MB marginesu, z czego wzrost bierze 8,4 MB</text>
+    <text x="40" y="510" font-size="12" fill="#57606a">Scalenie zmienia tylko układ wag, nie ich wartości; bufor BLAS-u rośnie do największej wagi, więc pik na iOS wzrósłby o ok. 8,4 MB.</text>
+
+    <text x="32" y="548" font-size="12" fill="#57606a">Krok dla unpolar: rozważać tylko z kartą O07 (bez BLAS-u) albo z BLAS-em w plastrach (O12); wymaga przesunięcia pinu</text>
+    <text x="32" y="566" font-size="12" fill="#57606a">i ponownej konwersji pico-t konwerterem z HEAD. #32102 nie podaje pomiarów.</text>
+  </g>
+</svg>

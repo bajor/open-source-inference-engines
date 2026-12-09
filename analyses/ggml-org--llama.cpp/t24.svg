@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T24. MMQ: kwantyzowany GEMM na int8, stream-k i wybór kernela według liczby tokenów</title>
+  <desc id="desc">U góry prefill bez MMQ (dekwantyzacja całej macierzy wag do bufora FP16 lub FP32, potem cuBLAS) i z MMQ (kafelki spakowanych wag i aktywacji q8_1 w shared memory, iloczyny int8, skale w epilogu). Na dole podział pracy stream-k między SM-y oraz wybór kernela według liczby tokenów z pomiarami z PR #7676.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">MMQ mnoży kafelki int8 zamiast dekwantyzować całą macierz wag</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Prefill na GPU: przepływ danych bez i z MMQ, podział pracy stream-k i wybór kernela; proporcje schematycznie.</text>
+
+    <!-- Panel A: data flow -->
+    <rect x="24" y="76" width="912" height="228" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="98" font-size="15" font-weight="600" fill="#cf222e">Bez MMQ: dekwantyzacja do bufora, potem cuBLAS</text>
+    <g stroke-width="1.2">
+      <rect x="40" y="106" width="150" height="38" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="218" y="106" width="176" height="38" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="422" y="106" width="196" height="38" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="646" y="106" width="140" height="38" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="814" y="110" width="106" height="30" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="115" y="121">wagi q4_0…q8_0</text>
+      <text x="115" y="137" fill="#57606a">spakowane w VRAM</text>
+      <text x="306" y="121">kernel dekwantyzacji</text>
+      <text x="306" y="137" fill="#cf222e">całej macierzy</text>
+      <text x="520" y="121">bufor FP16/FP32 w VRAM</text>
+      <text x="520" y="137" fill="#cf222e">zapis i odczyt całości</text>
+      <text x="716" y="121">cuBLAS GEMM</text>
+      <text x="716" y="137" fill="#57606a">FP16/FP32</text>
+      <text x="867" y="130">wynik</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" fill="none">
+      <line x1="190" y1="125" x2="218" y2="125" marker-end="url(#arrow)"/>
+      <line x1="394" y1="125" x2="422" y2="125" marker-end="url(#arrow)"/>
+      <line x1="618" y1="125" x2="646" y2="125" marker-end="url(#arrow)"/>
+      <line x1="786" y1="125" x2="814" y2="125" marker-end="url(#arrow)"/>
+    </g>
+
+    <text x="40" y="168" font-size="15" font-weight="600" fill="#1a7f37">Z MMQ: kafelki w shared memory i iloczyny int8 (PR #2160, #7676)</text>
+    <g stroke-width="1.2">
+      <rect x="40" y="176" width="150" height="38" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="40" y="222" width="150" height="38" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="218" y="176" width="176" height="84" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="422" y="176" width="196" height="84" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="646" y="199" width="140" height="38" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="814" y="203" width="106" height="30" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="115" y="191">wagi q4_0…q8_0</text>
+      <text x="115" y="207" fill="#57606a">spakowane w VRAM</text>
+      <text x="115" y="237">aktywacje</text>
+      <text x="115" y="253" fill="#57606a">→ q8_1</text>
+      <text x="306" y="202" font-weight="600">shared memory</text>
+      <text x="306" y="220">kafelek kwantów</text>
+      <text x="306" y="236">i osobno kafelek skal</text>
+      <text x="520" y="202" font-weight="600">iloczyny int8</text>
+      <text x="520" y="220"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">__dp4a</tspan> (PR #2160)</text>
+      <text x="520" y="236">albo PTX <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mma</tspan> na int8</text>
+      <text x="520" y="252">tensor cores (PR #7676)</text>
+      <text x="716" y="214">skale bloków</text>
+      <text x="716" y="230" fill="#57606a">przy zapisie</text>
+      <text x="867" y="222">wynik</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" fill="none">
+      <line x1="190" y1="195" x2="218" y2="195" marker-end="url(#arrow)"/>
+      <line x1="190" y1="241" x2="218" y2="241" marker-end="url(#arrow)"/>
+      <line x1="394" y1="218" x2="422" y2="218" marker-end="url(#arrow)"/>
+      <line x1="618" y1="218" x2="646" y2="218" marker-end="url(#arrow)"/>
+      <line x1="786" y1="218" x2="814" y2="218" marker-end="url(#arrow)"/>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="40" y="280">Kwanty i skale osobno, bo struktury bloków w shared memory miały „terrible performance” (konflikty banków). PTX <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mma</tspan></text>
+      <text x="40" y="296">zamiast WMMA: znany układ danych pozwala nałożyć skale. PR #2160, q4_0 7b: P40 426 → 516 (1.21×), RTX 3090 1042 → 924 (0.89×).</text>
+    </g>
+
+    <!-- Panel B: stream-k -->
+    <rect x="24" y="314" width="440" height="316" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="336" font-size="15" font-weight="600" fill="#1f2328">Stream-k (PR #8018)</text>
+    <text x="40" y="354" font-size="13" fill="#57606a">Ostatnia fala kafelków nie zostawia pustych SM-ów.</text>
+    <text x="40" y="378" font-size="13" font-weight="600" fill="#cf222e">Kafelek po kafelku, np. 6 kafelków na 4 SM-y</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="398">SM 0</text><text x="40" y="418">SM 1</text><text x="40" y="438">SM 2</text><text x="40" y="458">SM 3</text>
+      <text x="40" y="506">SM 0</text><text x="40" y="526">SM 1</text><text x="40" y="546">SM 2</text><text x="40" y="566">SM 3</text>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="88" y="386" width="100" height="16" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="188" y="386" width="100" height="16" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="88" y="406" width="100" height="16" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="188" y="406" width="100" height="16" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="88" y="426" width="100" height="16" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="188" y="426" width="100" height="16" fill="#ffebe9" stroke="#cf222e" stroke-dasharray="4 3"/>
+      <rect x="88" y="446" width="100" height="16" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="188" y="446" width="100" height="16" fill="#ffebe9" stroke="#cf222e" stroke-dasharray="4 3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="138" y="398">kafelek 1</text><text x="238" y="398">kafelek 5</text>
+      <text x="138" y="418">kafelek 2</text><text x="238" y="418">kafelek 6</text>
+      <text x="138" y="438">kafelek 3</text><text x="238" y="438" fill="#cf222e">bezczynny</text>
+      <text x="138" y="458">kafelek 4</text><text x="238" y="458" fill="#cf222e">bezczynny</text>
+    </g>
+
+    <text x="40" y="486" font-size="13" font-weight="600" fill="#1a7f37">Stream-k: każdy SM liczy 1,5 kafelka</text>
+    <g stroke-width="1.2">
+      <rect x="88" y="494" width="100" height="16" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="138" y="514" width="100" height="16" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="88" y="534" width="100" height="16" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="138" y="554" width="100" height="16" fill="#ddf4ff" stroke="#0969da"/>
+    </g>
+    <g stroke-width="1.2" fill="#ddf4ff" stroke="#0969da" stroke-dasharray="4 2">
+      <rect x="188" y="494" width="50" height="16"/>
+      <rect x="88" y="514" width="50" height="16"/>
+      <rect x="188" y="534" width="50" height="16"/>
+      <rect x="88" y="554" width="50" height="16"/>
+    </g>
+    <rect x="242" y="494" width="14" height="76" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="138" y="506">kafelek 1</text><text x="213" y="506">2a</text>
+      <text x="113" y="526">2b</text><text x="188" y="526">kafelek 3</text>
+      <text x="138" y="546">kafelek 4</text><text x="213" y="546">5a</text>
+      <text x="113" y="566">5b</text><text x="188" y="566">kafelek 6</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="298" y="510">części 2a, 2b, 5a, 5b</text>
+      <text x="298" y="526">scala dodatkowy kernel</text>
+      <text x="298" y="542">fixup (wąski pasek)</text>
+    </g>
+    <path d="M288,464V472M288,492V590" fill="none" stroke="#57606a" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="257" y1="582" x2="287" y2="582" stroke="#1a7f37" stroke-width="1.5" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+    <text x="298" y="586" font-size="12" fill="#1a7f37">krócej (schematycznie)</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="606">PR #8018, RTX 4090, llama 8B Q3_K_S: ub 32 2615.77 → 2986.33</text>
+      <text x="40" y="622"><tspan fill="#1a7f37" font-weight="600">(1.14×)</tspan>; ub 1024–2048 bez zmian (0,99–1,01).</text>
+    </g>
+
+    <!-- Panel C: kernel choice -->
+    <rect x="480" y="314" width="456" height="316" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="496" y="336" font-size="15" font-weight="600" fill="#1f2328">Wybór kernela według liczby tokenów</text>
+    <g stroke-width="1.2">
+      <rect x="496" y="348" width="110" height="28" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="606" y="348" width="314" height="28" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="551" y="367">MMVQ: 1–8</text>
+      <text x="763" y="367">MMQ: więcej tokenów, prefill</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="606" y="392" text-anchor="middle">8</text>
+      <text x="920" y="392" text-anchor="end">liczba tokenów (ne11) →</text>
+      <text x="496" y="412">8 to domyślny próg; PR #26079: progi per GPU i typ</text>
+      <text x="496" y="428">(RTX 5090, Q4_K przy B=8: +23-41%).</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="496" y="452">HEAD, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_cuda_mul_mat</tspan> sprawdza kolejno:</text>
+      <text x="496" y="468">few-row MMQ, MMVF, MMF, MMVQ, MMQ, FP8, cuBLAS.</text>
+      <text x="496" y="490" fill="#9a6700">cuBLAS zostaje dla kart z FP16 tensor cores bez int8</text>
+      <text x="496" y="506" fill="#9a6700">MMQ (V100, RDNA3) i bez <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">__dp4a</tspan> (P100 i starsze).</text>
+      <text x="496" y="532" font-weight="600">PR #7676, RTX 4090, llama 8B Q8_0, pp4096,</text>
+      <text x="496" y="548" font-weight="600">cuBLAS → int8 MMQ:</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="496" y="569">ub 64</text><text x="496" y="589">ub 512</text><text x="496" y="609">ub 4096</text>
+    </g>
+    <g stroke-width="1">
+      <rect x="560" y="558" width="276" height="14" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="560" y="578" width="199.5" height="14" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="560" y="598" width="159" height="14" fill="#dafbe1" stroke="#1a7f37"/>
+    </g>
+    <line x1="710" y1="554" x2="710" y2="616" stroke="#57606a" stroke-width="1" stroke-dasharray="3 3"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="842" y="569" font-weight="600">1.84×</text>
+      <text x="765" y="589" font-weight="600">1.33×</text>
+      <text x="725" y="609" font-weight="600">1.06×</text>
+    </g>
+    <text x="704" y="626" font-size="12" fill="#57606a" text-anchor="end">cuBLAS = 1</text>
+  </g>
+</svg>

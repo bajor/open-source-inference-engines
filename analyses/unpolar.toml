@@ -235,3 +235,241 @@ technique = "T19. Checkpointy stanu rekurencyjnego na granicach stron dla reuży
 fit = "partial"
 reason = "Elementy zaczynają się tymi samymi 37 tokenami. Checkpoint stanu po prefiksie to trzecia sekwencja z ok. 20 MB stanu rekurencyjnego (10,8 MB przy stanie FP16): mieści się na Macu, ale nie w marginesie 11,1 MB na iOS, a zapis na dysk wyklucza PERF-08."
 commits = ["63ba4d005c11a5e6710c89e9b13b202584429353", "2f663dab39d9cf5894ac34afeff83557e0e8524c", "2dffb5bb8903b82547bf09fee434170050db946f"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T1. Blokowe formaty Q4_0–Q8_0 i kwantyzacja aktywacji do Q8_0 w iloczynach skalarnych"
+fit = "high"
+reason = "Q8_0 to jedyny format wag unpolar. Na iOS iloczyny Q8_0 z aktywacjami Q8_0 liczą LM head i końcówki ubatchy poniżej 32 tokenów, a karta O07 przeniosłaby na nie cały prefill, więc trzeba zmierzyć dryf odczytów wobec dzisiejszych aktywacji F32."
+commits = ["e95b6554b493e71a0275764342e09bd5784a7026", "7a32fcb3b29f4db8aed8a85dc58eb958fb118153", "799fdc1b5d888b8a8682baf112e1c2a2df0df1c4", "2d5db48371052087a83974abda3767d1aedec598"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T5. Ładowanie wag: mmap, formaty ggjt i GGUF, direct I/O i leniwe odczyty tensorów"
+fit = "high"
+reason = "Mapowanie GGUF to podstawa budżetu iOS: 575 MB wag pico-t zajmuje w ledgerze tylko 1,0 MB. unpolar już go używa, a do zmierzenia zostaje prefetch WILLNEED przy pierwszym elemencie świeżego procesu (karta O13)."
+commits = ["78ca9838ee36660a776e97e3391b6fb5dcaacf7f", "6381d4e110bd0ec02843a60bbeb8b6fc37a9ace9", "153d324bcf86d220b235ca010eeb11213f32b5d1"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T6. Alokator grafu (ggml-alloc): jeden bufor obliczeń planowany według ostatniego użycia tensorów"
+fit = "high"
+reason = "Alokator grafu wyznacza bufor obliczeń 9,9 MB z ledgera iOS. Jego rozmiar zależy od n_ubatch i od rezerwowanych wierszy logitów (karta O10). Dwulinijkowa poprawka #34030 przywraca liczenie w miejscu rodzica-widoku; warto ją przenieść do b12110 i porównać rozmiar bufora."
+commits = ["a113689571420fb4d6540f1a324d12965781356a", "3470a5c891dcc94363e492a3760af92b6b07241c", "866dc60a3b378e4e40460cddd2fd59deb2e79205"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T7. Scheduler backendów: podział grafu na splity, kopie wejść i synchronizacje"
+fit = "partial"
+reason = "Na iOS graf jest cięty wokół każdego mnożenia w Accelerate, a każdy split CPU to osobne wywołanie z barierami i, bez podpiętej puli, z tworzeniem wątków. Liczbę splitów warto zapisywać przy pomiarach kart O05 i O07."
+commits = ["f578b86b2123d0f92afbaa98a031df4d4464e582", "2cd20b72ed3565ac6935911ca0d9b5d73ae70d0d"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T8. Logity tylko dla wybranych tokenów: bufor wyjściowy, out_ids i limit n_outputs_max"
+fit = "high"
+reason = "unpolar czyta jeden wiersz logitów, a rezerwacja grafu w b12110 przewiduje n_ubatch wierszy, 10,24 MB przy 64. Ustawienie n_outputs_max = 1 to zmiana bez patcha, która może zwolnić margines na n_ubatch 128; trzeba zmierzyć pik."
+commits = ["557410b8f06380560155ac7fcb8316d71ddc9837", "de6f727aaec7dc477629946d80c803a0bb7af0a1"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T9. Ponowne użycie grafu obliczeń między ubatchami"
+fit = "partial"
+reason = "Mechanizm działa w b12110, ale unpolar między wywołaniami zmienia n_tokens, sekwencję i rozmiar KV, więc graf powtarza się najwyżej między pełnymi ubatchami promptu elementu, a zysk jest mały."
+commits = ["01612b74090df592663cfa01f661c9628f403b59", "c560316440925e03d3ba006eb5710f6678802ce8"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T11. Rezydentna pamięć hosta: vm_allocate na Apple i metadane grafu bez zerowania"
+fit = "high"
+reason = "vm_allocate z b12110 oddaje systemowi zwolnione bufory ggml na iOS, a jednolinijkowa zmiana z #32043 przestaje zerować metadane grafu, kandydat do pozycji allocator 10,0 MB w ledgerze, do zmierzenia pikiem phys_footprint."
+commits = ["be8e3d9515870a63b250c203d263f9dd2232eb3c", "ea24b952cd21a3c00ecffa23b328a6037a8692eb", "4fffab623eb37ca13a220489970b8915d5a5233c"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T12. Warmup i koszty pierwszego uruchomienia procesu"
+fit = "partial"
+reason = "Świeży proces jest o ok. 14% wolniejszy, a warmup z common dekoduje 2 tokeny i nie dotyka BLAS-u. Warmup w BasalRuntime z co najmniej 32 tokenami pomoże tylko, jeśli zdąży przed pierwszym elementem (karta O13)."
+commits = ["2347e45e7bdb09c9a7d74b2c0bc86c2b65f0c343", "be8e3d9515870a63b250c203d263f9dd2232eb3c"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T13. llamafile sgemm (tinyBLAS): GEMM na rejestrach CPU dla prefillu bez zmiany układu wag"
+fit = "high"
+reason = "tinyBLAS liczy Q8_0 na int8 prosto ze zmapowanych wag, bez bufora F32 26,9 MB, którego wymaga Accelerate. W unpolar zadziała po wyłączeniu BLAS-u i z dotprod w buildzie, a czas wobec Accelerate na A19 trzeba zmierzyć (karta O07)."
+commits = ["8cc91dc63c0df397d644a581b2cbeea74eb51ae0", "192090bae47960f0d38d4967abe398a5d190057e", "e536426ded3fb4a8cd13626e53508cd92928d6c2"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T14. Instrukcje int8 na ARM: SDOT, SMMLA (i8mm) i SVE w iloczynach skalarnych"
+fit = "high"
+reason = "A19 ma SDOT i i8mm, ale slice iOS bez flagi -march prawdopodobnie kompiluje emulację iloczynów int8. GGML_CPU_ARM_ARCH z dotprod, wspólnym dla wszystkich dopuszczonych urządzeń, włącza szybkie kernele Q8_0 bez zmiany wag (karta O06)."
+commits = ["113a9e83ebc0f788f861394437087bf3ca0e019b", "84d9015c4a91ab586ba65d5bd31a8482baf46ba1", "a07d0fee1f05c5c1dc49948ae1a3293db017275f", "660be5506b15eae512f0df3ae0cc168712555319"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T16. Backend BLAS: wagi dekwantyzowane do F32 i cblas_sgemm dla ubatchy od 32 tokenów"
+fit = "high"
+reason = "To dzisiejsza ścieżka prefillu na iOS: każde mnożenie ubatcha od 32 tokenów dekwantyzuje całą wagę Q8_0 do F32, czyli pozycję Accelerate scratch 26,9 MB. Plastry albo ścieżka int8 zamiast niej to karty O07 i O12."
+commits = ["8406b0924bf323f37d536dee8b8165c1f3d9d11d", "780e24a22eb595b705cbe8284771e9ceff1c4dd2", "f578b86b2123d0f92afbaa98a031df4d4464e582", "11fd0a6fb756b9d3f387b4901aa1ce8173c03170"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T17. Pula wątków CPU: OpenMP albo trwały threadpool ggml, hybrydowe odpytywanie, bariery i pauza"
+fit = "high"
+reason = "Build iOS nie ma OpenMP, więc bez llama_attach_threadpool każdy split CPU tworzy i kończy 3 wątki. Trwała pula pauzowana po grafie z #32378 dała na M1 30,0 zamiast 27,0 t/s przy 0,7 zamiast 6,1 W mocy CPU (karta O05)."
+commits = ["a5735e4426b19a3ebd0c653ad8ac01420458ee95", "42c76d1358021ccdbe8ba89109c143dd7ae166df", "f0c7b5edf82aa200656fd88c11ae3a805d7130bf", "d3c257a493b31cf06a4e724ab4648d6f1a3e5e1e"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T19. Warianty backendu CPU i wykrywanie cech procesora w czasie działania"
+fit = "partial"
+reason = "Wybór wariantu CPU w czasie działania wymaga bibliotek współdzielonych, niedostępnych w statycznym XCFrameworku rozszerzenia. Z mechanizmu przenosi się mapa cech chipów Apple i stały GGML_CPU_ARM_ARCH z dotprod (karta O06)."
+commits = ["3420909dffa50e70660524797a1e715a717684d2", "ef035803eb9dbc306ea9a8ff82e30af12b567cf7", "24a6734daf6932ff29ba8c1ff0245c51d76f783e"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T20. Dynamiczny podział pracy w MUL_MAT na CPU: kafelki pobierane atomowo przez wątki"
+fit = "partial"
+reason = "Dynamiczny podział mnożeń działa w b12110 i pomaga na mieszanych rdzeniach, ale obejmuje tylko mnożenia, których nie bierze BLAS. Stanie się ważny, jeśli karta O07 przeniesie prefill na kernele CPU."
+commits = ["e1b40ac3b94824d761b5e26ea1bc5692706029d9", "65c9b1582451bc2033101a7459b2263ff57fd407"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T21. Operacje poza mnożeniem macierzy na CPU: fuzja RMSNorm, wektorowy expf, cache RoPE i FP16"
+fit = "partial"
+reason = "Przy BLAS-ie biorącym mnożenia normy, RoPE, SiLU i softmax zostają na CPU w każdej warstwie. Zmiany są w b12110, a fuzja RMSNorm z mnożeniem to jedyna fuzja CPU; kolejne, np. gated RMSNorm w 18 warstwach GDN, trzeba dopisać."
+commits = ["c71d608ce7a1584bf5072f197919dd24f3a6163f", "934266c0e0b2aa9781fdba2deb112c161ff038a9", "f08f20a0e330da9530ded3e800dff9fbb05a3288", "119f68d7d441d66bdf8ebd117ca0deee2119fbcc"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T33. FlashAttention jako op ggml i jego implementacja na CPU: online softmax, kafelki i podział KV"
+fit = "partial"
+reason = "Sześć warstw attention liczy już FA na CPU, co usuwa macierz KQ z bufora obliczeń. Zysk czasu pojawia się dopiero przy kontekście od 1024 tokenów, a kwantyzowany KV przeniósłby te warstwy na wolniejszy kernel."
+commits = ["9c67c2773d4b706cf71d70ecf4aa180b62501960", "dcca0d3ab840ebe9b2ccd4719033d408eeb758d7", "bcb43163aed6a8986cf3d66e90848c9c258d4936", "684b36101c9eeb7e89c9e602f9ded05f1353a0c6"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T34. API batch i komórki KV z seq_id: parallel decoding na wspólnym cache z maską KQ"
+fit = "high"
+reason = "Na komórkach KV z seq_id stoi przepływ unpolar: seq_cp kopiuje w KV tylko metadane. Na iOS druga sekwencja mogłaby trzymać wspólne 37 tokenów początku promptu, co oszczędza ok. 155–160 ms prefillu na element; do zmierzenia."
+commits = ["ec893798b7a2a803466cc8f063051499ec3d96f7", "4c9fdfbe1580a66fd7d77c77418ce2c606a29fdd", "379ac6673b5cd75c7b4e07d1521c50f1e093878c", "21fa9c043f0e4f574b36cd06cff4b4bce64ec76f"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T35. Typy i układ KV cache: F16, kwantyzowane K i V oraz FP8"
+fit = "partial"
+reason = "KV trzyma tylko 6 warstw attention, 12,6 MB w F16. Q8_0 dla K i V dałoby ok. 5,9 MB marginesu, ale na CPU odbiera prefillowi kafelkowy FA i dodaje dryf odczytów wobec budżetu 0,01 (karta O11)."
+commits = ["0b366e735729327476ec31da02de3c9c9771ddfb", "bcc0eb4591bec5ec02fad3f2bdcb1b265052ea56", "76aa30a26353f597e4fbe3cf776772ae812af89a", "202c1a229f5a83d1c9d758ed0f2d43760fa4bab0"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T40. Rotacja Hadamarda przed kwantyzacją KV cache"
+fit = "partial"
+reason = "Rotacja Hadamarda działa tylko przy kwantyzowanym KV i dla qwen35 włącza się sama. Zmniejsza błąd kwantyzacji KV, ale na iOS kosztuje FWHT na CPU, więc ma sens tylko razem z kartą O11."
+commits = ["744c0c7310aad90e99a29c5739e4ee317fb6a748", "a817a22bc66465ae0c08a69fc1571b0ec69570ad", "a09d8abf8c926be74c040674e86c69955deac09f", "fb5997274ec0d0b4d8fe067eb55f87c0ad405478"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T41. flash_attn_ext_rows: lista wierszy KV dla zunifikowanego cache wielu sekwencji"
+fit = "partial"
+reason = "Listy wierszy KV działają w b12110 przy kv_unified, ale przy jednej sekwencji na decode i współdzielonych komórkach elementu obejmują prawie cały zajęty cache, a dopełnienie do 256 wierszy dodaje zamaskowane wiersze."
+commits = ["1b6935b227b9f9aa89deea8016c0e208f547446f"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T43. Fused GATED_DELTA_NET: jeden op na warstwę Gated DeltaNet zamiast podgrafu"
+fit = "high"
+reason = "Op liczy 18 z 24 warstw qwen35 w każdym prefillu, a na CPU to szeregowa rekurencja F32 po tokenach, bez GEMM i Accelerate. Ścieżka chunked na mnożeniach istnieje tylko w b12110, więc eksperyment karty O08 trzeba zrobić przed przesunięciem pinu."
+commits = ["c5a778891ba0ddbd4cbb507c823f970595b1adc2", "d28961d81e73e32b295d0ad638f3ff14676aeeda", "86632248188c106d749fad34a1dcd237c95863d4", "ccd360f060a0f17b87ee0d4c5d91ee84cfdff484"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T44. Pamięć hybrydowa i seq_cp: KV dla attention i stan rekurencyjny kopiowany przy zapisie"
+fit = "high"
+reason = "Stan rekurencyjny 40,4 MB skaluje się z n_seq_max. Na iOS element ma 0 albo 1 pytanie, więc pytanie na sekwencji 0 z n_seq_max = 1 zdjęłoby ok. 20 MB i kopię stanu; konkuruje to o drugą komórkę z wariantem wspólnego prefiksu."
+commits = ["c2101a2e909ac7c08976d414e64e96c90ee5fa9e", "edc4a29effe716956fdfd2bc5b9cba2a6d8492f8"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T45. SSM_CONV i SSM_SCAN: rekurencja Mamby w jednym opie, równe podziały ubatcha i konwolucja na CPU"
+fit = "partial"
+reason = "Każda z 18 warstw GDN liczy SSM_CONV na CPU skalarnie w F32 i tworzy transponowany concat do 3,2 MB. Kernel NEON z SiLU bez concatu to kandydat na patch karty O12 po zmierzeniu jego udziału w czasie."
+commits = ["c2101a2e909ac7c08976d414e64e96c90ee5fa9e", "a1631e53f6763e17da522ba219b030d8932900bd", "4d71b42fd87db24b8b7c808c151b713aa4459cfd"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T46. Porządki w grafie Qwen3-Next i Qwen3.5: mniej kopii, transpozycji i powtórzeń"
+fit = "partial"
+reason = "Porządki grafu są w b12110, ale dotyczyły głównie ścieżek non-fused. Na CPU iOS zostaje mały zysk z reshape alfy, a SSM_A_NOSCAN chroni graf Metal na Macu przed splitami."
+commits = ["746f9ee88941c2f259268c484fe8278375387081", "1725e316c1a780759ec134ca5a2999f4d53ce273", "3c8521c4f59a07302076dc5d41424bb3a25777d8", "839a572a4cdecdb80d211297b8e7d7323a6e99d2"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T47. Kopie stanu rekurencyjnego w grafie: jeden gather, mniej splitów i odczyt w miejscu"
+fit = "partial"
+reason = "W b12110 każda warstwa GDN kopiuje stan 1 MiB do trzech razy na ubatch. Odczyt w miejscu z #30139 przyjdzie z nowszym pinem, ale w PR prefill się nie zmienił, a bufor obliczeń nie maleje."
+commits = ["66625a59a54d0a7504eda4c4e83abfcd83ba1cf8", "436f6f89e1e581249900b37a5b8a12a36a6d0912", "7b74cb92d67384373e87512f4ffd2dbef756b944"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T48. Scalone projekcje przy konwersji GGUF: QKV z bramką i beta z alfa w jednym GEMM"
+fit = "partial"
+reason = "Scalone QKV z bramką wymagają GGUF z konwertera HEAD, a przy dzisiejszym BLAS-ie powiększyłyby bufor F32 o ok. 8,4 MB przy marginesie 11,1 MB, więc mają sens tylko bez BLAS-u albo z BLAS-em w plastrach."
+commits = ["2280f0fd163b03d4331d49e08460f66502e35854", "3ba1ce0e28d991800e1585b7d3533f77213939d6"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T50. Backend Metal: cały graf na GPU Apple i bufory współdzielone bez kopii wag"
+fit = "partial"
+reason = "Na Macu Metal liczy cały graf qwen35 z KV cache na zmapowanych wagach bez drugiej kopii i był 1,5 raza szybszy od buildu bez Metalu. Na iOS jest wyłączony, bo samo linkowanie kosztowało 74–76 MB."
+commits = ["ecb217db4fcfa3880300ad08531a5fb6bb142d45", "9d0693bce38013364b1042568d9083353bfff48f", "bf83bff6742c0f1795b4c18695a13a34ac7adf62", "0f0a3c2851134d49955f3c85afbb0b1bb47c3e07"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T51. Mnożenia macierzy na Metalu: simdgroup mul_mm, few-row MMA, mat-vec i kernele Q8_0"
+fit = "partial"
+reason = "Na Macu każde mnożenie wag Q8_0 w prefillu liczy kernel simdgroup mul_mm, który przechowuje aktywacje jako half. To możliwe źródło różnic odczytów Metal wobec CPU, do sprawdzenia przy budżecie 0,01."
+commits = ["bf83bff6742c0f1795b4c18695a13a34ac7adf62", "d67777c202c03bcb74372690599ef3c03affb3ba", "8ef78e644f559db4e8716b59bf76b8e11619337d", "a3a1c4747fdc0dcad40b3946108b89375d9a7d0e"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T52. Wysyłanie pracy na Metalu: asynchroniczne command buffery i współbieżne dispatche"
+fit = "partial"
+reason = "Współbieżne dispatche i przestawianie grafu są w b12110 domyślnie włączone i dały 1,04 i 1,02 na qwen3 0.6B Q8_0 przy pp512. Dotyczy tylko Maca, gdzie trzeba je zmierzyć wobec buildu CPU na p95."
+commits = ["4bfcc855abdb2c9fcc3c5a84747974521909fa41", "f161463a54d9f93d41246286aa4a9569a91d804d", "0644baefde6afc8d2fee8d0ce7770b6485aa4c06", "52f6e0247a5a7b0aecaa8e70ac128f6942899c4c"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T53. Fuzje operacji w backendzie Metal: SSM_CONV z SiLU, GDN z kopią stanu, normy i łańcuchy dodawań"
+fit = "partial"
+reason = "PR #28948 zmierzył model unpolar, qwen35 0.8B Q8_0: fuzje dały 1,01 na M2 Ultra i 1,02 na M5 Max przy pp2048. Są w b12110, ale działają tylko w buildzie Metal na Macu."
+commits = ["bf9087f59aab940cf312b85a67067ce33d9e365a", "dfcd53f7ecb9bb897a9d752d09c59d10be47237a", "5b59b83f4e2101ea173d4f853a0522d9971f48c6", "44f91a02b2dfea240610851cdc2fd691e8e8205c"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T55. Residency sets i heartbeat: wagi utrzymywane w pamięci GPU między żądaniami"
+fit = "partial"
+reason = "Elementy przychodzą na Macu z przerwami, a bez residency sets pierwszy graf po ponad ok. 1 s bezczynności płaci za ponowne przypięcie pamięci GPU. Heartbeat b12110 chroni przez 180 s, co wpływa na p95."
+commits = ["178a7eb952d211b8d4232d5e50ae1b64519172a9", "534c46b53c23613628d72e93c63ea01ea4d1e2ac", "c41bde6fbda169b504a37e590798be6cd058f60f", "3d1998634e62b3a9920ea549c920bfc356ac599e"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T56. Biblioteka shaderów Metal: kompilacja przy starcie i pipeline'y przy pierwszym użyciu"
+fit = "partial"
+reason = "Build Metal kompiluje shadery przy starcie procesu i tworzy pipeline'y w pierwszym prefillu, co obciąża pierwszy element na Macu; do zmierzenia w karcie O13."
+commits = ["381da2d9f0940d7009e3e918bed36338c8ff2fbb", "b615f5b4bd9903206f5e8dcb67bdf2fd5d88efea", "b96806d96061049a5b574269b049bf6241d63d46", "5a75f14c0f0fd643e3629b48b297cb44a7361f94"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T58. SSM_CONV i fused GATED_DELTA_NET na Metalu"
+fit = "partial"
+reason = "Na Macu ten kernel liczy 18 z 24 warstw qwen35 szeregowo po tokenach, bez wersji chunked także w HEAD. To część prefillu, która nie skaluje się z szerokością GPU, więc warto ją sprofilować na M4."
+commits = ["fc18425b6a8ad03847383ce2b69d52edfd49b0ff", "086a63e3a5d2dbbb7183a74db453459e544eb55a", "d28961d81e73e32b295d0ad638f3ff14676aeeda"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T75. Tokenizer i słownik: szybsze ładowanie słownika i tokenizacja"
+fit = "partial"
+reason = "Szybsze ładowanie słownika jest już w b12110, a przyspieszenia tokenizacji z HEAD dają poniżej 1 ms na element. Pozycji vocabulary 14,7 MB nie zmniejsza żaden commit, więc trzeba ją najpierw rozłożyć pomiarem (karta O12)."
+commits = ["e37e69dcc3d52f21222a63cafed2a71b3f6b53c6", "824eaecf486f5ce0070f71501094b60f3cd70864", "2a487782f2f218bc6c01e1f366a7e73f002faf08", "a43d06ef90598b075210208f4f21a2a6f00e05d4"]

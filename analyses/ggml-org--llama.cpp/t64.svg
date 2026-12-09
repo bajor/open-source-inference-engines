@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T64. Backend CANN dla Ascend: aclnn, graf ACL z cache LRU i układ wag NZ</title>
+  <desc id="desc">Po lewej oś czasu z lane'ami host CPU i NPU: bez grafu host uruchamia każdy op aclnn osobno, z grafem ACL przy decode jedno odtworzenie uruchamia wszystkie op, a pod spodem reguły cache LRU grafów w b12110. Po prawej konwersja wag matmul z układu wierszami do kafelków NZ przy ładowaniu i pomiary z PR #14407: szybszy decode i prompt, ale ponad dwa razy dłuższe ładowanie.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Ascend: wagi raz w układzie NZ, decode odtwarzany z grafu ACL</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">NPU Huawei Ascend: każdy op ggml to co najmniej jedno wywołanie operatora z biblioteki aclnn na strumieniu.</text>
+
+    <!-- Panel A: timeline -->
+    <rect x="24" y="80" width="536" height="220" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="102" font-size="15" font-weight="600" fill="#1f2328">Graf ACL zamiast uruchomień op po op</text>
+    <text x="40" y="124" font-size="13" font-weight="600" fill="#cf222e">Bez grafu: każdy op to osobne uruchomienie aclnn</text>
+    <g font-size="13" font-weight="600" fill="#1f2328">
+      <text x="40" y="148">Host CPU</text><text x="40" y="178">NPU</text>
+      <text x="40" y="232">Host CPU</text><text x="40" y="262">NPU</text>
+    </g>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="130" y="132" width="50" height="22" rx="4"/>
+      <rect x="184" y="132" width="50" height="22" rx="4"/>
+      <rect x="238" y="132" width="50" height="22" rx="4"/>
+      <rect x="292" y="132" width="50" height="22" rx="4"/>
+      <rect x="346" y="132" width="50" height="22" rx="4"/>
+      <rect x="400" y="132" width="50" height="22" rx="4"/>
+      <rect x="130" y="216" width="100" height="22" rx="4"/>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="180" y="162" width="34" height="22" rx="4"/>
+      <rect x="234" y="162" width="34" height="22" rx="4"/>
+      <rect x="288" y="162" width="34" height="22" rx="4"/>
+      <rect x="342" y="162" width="34" height="22" rx="4"/>
+      <rect x="396" y="162" width="34" height="22" rx="4"/>
+      <rect x="450" y="162" width="34" height="22" rx="4"/>
+      <rect x="232" y="246" width="34" height="22" rx="4"/>
+      <rect x="268" y="246" width="34" height="22" rx="4"/>
+      <rect x="304" y="246" width="34" height="22" rx="4"/>
+      <rect x="340" y="246" width="34" height="22" rx="4"/>
+      <rect x="376" y="246" width="34" height="22" rx="4"/>
+      <rect x="412" y="246" width="34" height="22" rx="4"/>
+    </g>
+    <g fill="#ffebe9" stroke="#cf222e" stroke-width="1.2" stroke-dasharray="3 2">
+      <rect x="216" y="162" width="16" height="22" rx="3"/>
+      <rect x="270" y="162" width="16" height="22" rx="3"/>
+      <rect x="324" y="162" width="16" height="22" rx="3"/>
+      <rect x="378" y="162" width="16" height="22" rx="3"/>
+      <rect x="432" y="162" width="16" height="22" rx="3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="155" y="148">aclnn</text><text x="209" y="148">aclnn</text><text x="263" y="148">aclnn</text>
+      <text x="317" y="148">aclnn</text><text x="371" y="148">aclnn</text><text x="425" y="148">aclnn</text>
+      <text x="197" y="178">op1</text><text x="251" y="178">op2</text><text x="305" y="178">op3</text>
+      <text x="359" y="178">op4</text><text x="413" y="178">op5</text><text x="467" y="178">op6</text>
+      <text x="249" y="262">op1</text><text x="285" y="262">op2</text><text x="321" y="262">op3</text>
+      <text x="357" y="262">op4</text><text x="393" y="262">op5</text><text x="429" y="262">op6</text>
+    </g>
+    <text x="180" y="232" font-size="12" fill="#1f2328" text-anchor="middle">odtworzenie</text>
+    <text x="40" y="208" font-size="13" font-weight="600" fill="#1a7f37">Graf ACL (decode): jedno odtworzenie nagranego grafu</text>
+    <line x1="484" y1="190" x2="484" y2="272" stroke="#57606a" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="448" y1="257" x2="482" y2="257" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrowg)"/>
+    <text x="490" y="262" font-size="12" fill="#1a7f37">krócej</text>
+    <text x="40" y="290" font-size="12" fill="#57606a">Schematycznie: PR #15065, #15814 i #15933 nie podają pomiarów.</text>
+
+    <!-- Panel B: graph cache rules -->
+    <rect x="24" y="312" width="536" height="296" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="334" font-size="15" font-weight="600" fill="#1f2328">Cache grafów ACL w b12110</text>
+    <g fill="#ffffff" stroke="#57606a" stroke-width="1.2">
+      <rect x="40" y="348" width="188" height="36" rx="6"/>
+      <rect x="40" y="394" width="188" height="36" rx="6"/>
+      <rect x="40" y="440" width="188" height="36" rx="6"/>
+      <rect x="40" y="486" width="188" height="36" rx="6"/>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="252" y="348" width="292" height="36" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="252" y="394" width="292" height="36" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="252" y="440" width="292" height="36" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="252" y="486" width="292" height="36" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="228" y1="366" x2="250" y2="366"/>
+      <line x1="228" y1="412" x2="250" y2="412"/>
+      <line x1="228" y1="458" x2="250" y2="458"/>
+      <line x1="228" y1="504" x2="250" y2="504"/>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="50" y="363">decode: Q w FA ma 1 token</text>
+      <text x="50" y="378" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ne[1] == 1</text>
+      <text x="50" y="416">trafienie</text>
+      <text x="50" y="462">brak w cache</text>
+      <text x="50" y="500">prefill: długość zmienna</text>
+      <text x="50" y="515" fill="#57606a">(#15933)</text>
+      <text x="262" y="363">dopasowanie po właściwościach tensorów</text>
+      <text x="262" y="378">do grafów w cache LRU</text>
+      <text x="262" y="416">odtworzenie nagranego grafu ACL</text>
+      <text x="262" y="455">nagranie (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">aclmdlRICaptureBegin</tspan>),</text>
+      <text x="262" y="470">wstawienie; usuwany najdawniej użyty</text>
+      <text x="262" y="501">op po op; graf tylko z flagą</text>
+      <text x="262" y="516" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_CANN_PREFILL_USE_GRAPH</text>
+    </g>
+    <text x="40" y="546" font-size="12" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_CANN_GRAPH_CACHE_CAPACITY</tspan> = 12 (domyślnie): miejsca na grafy</text>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="40" y="556" width="30" height="24" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="74" y="556" width="30" height="24" rx="3"/>
+      <rect x="108" y="556" width="30" height="24" rx="3"/>
+      <rect x="142" y="556" width="30" height="24" rx="3"/>
+      <rect x="176" y="556" width="30" height="24" rx="3"/>
+      <rect x="210" y="556" width="30" height="24" rx="3"/>
+      <rect x="244" y="556" width="30" height="24" rx="3"/>
+      <rect x="278" y="556" width="30" height="24" rx="3"/>
+      <rect x="312" y="556" width="30" height="24" rx="3"/>
+      <rect x="346" y="556" width="30" height="24" rx="3"/>
+      <rect x="380" y="556" width="30" height="24" rx="3"/>
+      <rect x="414" y="556" width="30" height="24" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-dasharray="3 2"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="55" y="572">1</text><text x="89" y="572">2</text><text x="123" y="572">3</text><text x="157" y="572">4</text>
+      <text x="191" y="572">5</text><text x="225" y="572">6</text><text x="259" y="572">7</text><text x="293" y="572">8</text>
+      <text x="327" y="572">9</text><text x="361" y="572">10</text><text x="395" y="572">11</text><text x="429" y="572">12</text>
+    </g>
+    <g font-size="12">
+      <text x="40" y="598" fill="#1a7f37">↑ ostatnio użyty</text>
+      <text x="444" y="598" fill="#cf222e" text-anchor="end">najdawniej użyty, usuwany ↑</text>
+    </g>
+
+    <!-- Panel C: NZ weights -->
+    <rect x="572" y="80" width="364" height="528" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="588" y="102" font-size="15" font-weight="600" fill="#1f2328">Wagi matmul w układzie NZ</text>
+    <!-- ND: row-major -->
+    <rect x="588" y="122" width="100" height="100" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <path d="M588,134.5H688M588,147H688M588,159.5H688M588,172H688M588,184.5H688M588,197H688M588,209.5H688" stroke="#d0d7de" stroke-width="1"/>
+    <g stroke="#0969da" stroke-width="1.2" marker-end="url(#arrow)">
+      <line x1="594" y1="128" x2="680" y2="128"/>
+      <line x1="594" y1="141" x2="680" y2="141"/>
+    </g>
+    <!-- NZ: tiles -->
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="800" y="122" width="48" height="48"/>
+      <rect x="852" y="122" width="48" height="48"/>
+      <rect x="800" y="174" width="48" height="48"/>
+      <rect x="852" y="174" width="48" height="48"/>
+    </g>
+    <path d="M800,134H848M800,146H848M800,158H848M852,134H900M852,146H900M852,158H900M800,186H848M800,198H848M800,210H848M852,186H900M852,198H900M852,210H900" stroke="#d0d7de" stroke-width="1"/>
+    <line x1="692" y1="172" x2="796" y2="172" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <g font-size="12" text-anchor="middle">
+      <text x="744" y="164" fill="#1f2328">przy ładowaniu</text>
+      <text x="744" y="190" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">set_tensor</text>
+      <text x="638" y="240" fill="#1f2328">ND: wierszami</text>
+      <text x="850" y="240" fill="#1f2328">NZ: kafelki</text>
+      <text x="850" y="256" fill="#57606a">(schematycznie)</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="588" y="284">b12110: wagi matmul niekwantyzowane</text>
+      <text x="588" y="300">i nie BF16, gdy <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_CANN_WEIGHT_NZ</tspan></text>
+      <text x="588" y="316">jest włączone (domyślnie „on”)</text>
+      <text x="588" y="346" font-weight="600">#14407, Ascend 310P, Qwen2-7B-Instruct</text>
+      <text x="588" y="362" fill="#57606a">FP16; każda para słupków w swojej skali</text>
+      <text x="588" y="386">decode (tokens per second)</text>
+      <text x="588" y="454">prompt (tokens per second)</text>
+      <text x="588" y="522">load time (ms)</text>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="588" y="394" width="66.2" height="16" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="588" y="414" width="160" height="16" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="588" y="462" width="86" height="16" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="588" y="482" width="160" height="16" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="588" y="530" width="70.6" height="16" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="588" y="550" width="160" height="16" fill="#ffebe9" stroke="#cf222e"/>
+    </g>
+    <g font-size="12">
+      <text x="660" y="407" fill="#1f2328">2.62 <tspan fill="#57606a">(bez NZ)</tspan></text>
+      <text x="754" y="427" fill="#1a7f37" font-weight="600">6.33 <tspan font-weight="400">(z NZ)</tspan></text>
+      <text x="680" y="475" fill="#1f2328">47.62</text>
+      <text x="754" y="495" fill="#1a7f37" font-weight="600">88.57</text>
+      <text x="665" y="543" fill="#1f2328">7106.60</text>
+      <text x="754" y="563" fill="#cf222e" font-weight="600">16101.54</text>
+      <text x="588" y="590" fill="#cf222e">koszt: ładowanie ponad dwa razy dłuższe</text>
+    </g>
+
+    <!-- Legend -->
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="618" width="14" height="14" rx="3" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="52" y="630">praca hosta (CPU)</text>
+      <rect x="200" y="618" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="220" y="630">operator na NPU</text>
+      <rect x="338" y="618" width="14" height="14" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <text x="358" y="630">NPU czeka / usuwany</text>
+      <rect x="506" y="618" width="14" height="14" rx="3" fill="#ffffff" stroke="#57606a" stroke-width="1.2"/>
+      <text x="526" y="630">warunek</text>
+      <rect x="600" y="618" width="14" height="14" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="620" y="630">zysk</text>
+      <rect x="668" y="618" width="14" height="14" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+      <text x="688" y="630">koszt</text>
+    </g>
+  </g>
+</svg>

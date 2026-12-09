@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T40. Rotacja Hadamarda przed kwantyzacją KV cache</title>
+  <desc id="desc">Górny panel: Q i K są mnożone przez k_rot, V przez v_rot, do cache Q8_0 trafiają obrócone K i V, a wynik attention jest obracany z powrotem przez v_rot. Dolny lewy panel schematycznie pokazuje, że po obrocie jedna duża składowa nie ustala już skali całego bloku; prawy podaje PPL z PR #21038 oraz czasy z PR #22631 i PR #31073.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Obrót Hadamarda przed kwantyzacją: QKᵀ bez zmian, mniejszy błąd Q8_0</text>
+
+    <!-- Panel A: data flow -->
+    <rect x="24" y="64" width="912" height="192" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="88" font-size="15" font-weight="600">build_attn (b12110): Q i K mnożone przez k_rot, V i wynik przez v_rot</text>
+    <g stroke-width="1.2" stroke="#57606a" fill="#f6f8fa">
+      <rect x="40" y="102" width="84" height="28" rx="4"/>
+      <rect x="40" y="142" width="84" height="28" rx="4"/>
+      <rect x="40" y="182" width="84" height="28" rx="4"/>
+      <rect x="494" y="102" width="120" height="108" rx="6" fill="#ffffff"/>
+      <rect x="778" y="142" width="140" height="28" rx="4"/>
+    </g>
+    <g stroke-width="1.5" stroke="#0969da" fill="#ffffff">
+      <rect x="152" y="102" width="92" height="28" rx="4"/>
+      <rect x="152" y="142" width="92" height="28" rx="4"/>
+      <rect x="152" y="182" width="92" height="28" rx="4"/>
+      <rect x="650" y="142" width="92" height="28" rx="4"/>
+    </g>
+    <rect x="284" y="142" width="170" height="28" rx="4" fill="#aceebb" stroke="#1a7f37" stroke-width="1.2"/>
+    <rect x="284" y="182" width="170" height="28" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+    <g font-size="12" text-anchor="middle">
+      <text x="82" y="121">q_cur</text>
+      <text x="82" y="161">k_cur</text>
+      <text x="82" y="201">v_cur</text>
+      <text x="198" y="121" fill="#0969da" font-weight="600">× k_rot</text>
+      <text x="198" y="161" fill="#0969da" font-weight="600">× k_rot</text>
+      <text x="198" y="201" fill="#0969da" font-weight="600">× v_rot</text>
+      <text x="369" y="161">obrócone K, Q8_0</text>
+      <text x="369" y="201">obrócone V, Q8_0</text>
+      <text x="554" y="152" font-weight="600">attention</text>
+      <text x="554" y="170">(FA)</text>
+      <text x="696" y="161" fill="#0969da" font-weight="600">× v_rot</text>
+      <text x="848" y="161">wynik attention</text>
+    </g>
+    <text x="300" y="111" font-size="12" fill="#57606a">Q' nie trafia do cache</text>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="124" y1="116" x2="150" y2="116" marker-end="url(#arrow)"/>
+      <line x1="244" y1="116" x2="492" y2="116" marker-end="url(#arrow)"/>
+      <line x1="124" y1="156" x2="150" y2="156" marker-end="url(#arrow)"/>
+      <line x1="244" y1="156" x2="282" y2="156" marker-end="url(#arrow)"/>
+      <line x1="454" y1="156" x2="492" y2="156" marker-end="url(#arrow)"/>
+      <line x1="124" y1="196" x2="150" y2="196" marker-end="url(#arrow)"/>
+      <line x1="244" y1="196" x2="282" y2="196" marker-end="url(#arrow)"/>
+      <line x1="454" y1="196" x2="492" y2="196" marker-end="url(#arrow)"/>
+      <line x1="614" y1="156" x2="648" y2="156" marker-end="url(#arrow)"/>
+      <line x1="742" y1="156" x2="776" y2="156" marker-end="url(#arrow)"/>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="650" y="112">k_rot: największa potęga 2 dzieląca</text>
+      <text x="650" y="128">rozmiar głowy (qwen35: 256); v_rot: 64</text>
+      <text x="650" y="192">CPU i Metal: FWHT O(N log N)</text>
+      <text x="650" y="208">zamiast mnożenia O(N²) (#22631)</text>
+    </g>
+    <g font-size="12">
+      <text x="40" y="230">iloczyn się nie zmienia: (QH)(KH)ᵀ = QKᵀ, bo H jest ortonormalna</text>
+      <text x="40" y="248">wynik to kombinacja obróconych V, więc mnoży się go jeszcze raz przez v_rot (H·H = I)</text>
+    </g>
+
+    <!-- Panel B: why -->
+    <rect x="24" y="270" width="416" height="334" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="294" font-size="15" font-weight="600">Dlaczego: jedna skala na blok</text>
+    <text x="40" y="312" font-size="12" fill="#57606a">schematycznie: 16 wartości K przed kwantyzacją</text>
+    <g font-size="12" font-weight="600">
+      <text x="48" y="338">bez rotacji</text>
+      <text x="248" y="338">po rotacji (H)</text>
+    </g>
+    <rect x="42" y="360" width="185" height="180" fill="#f6f8fa" stroke="#57606a" stroke-width="1" stroke-dasharray="4 3"/>
+    <rect x="242" y="416" width="185" height="68" fill="#f6f8fa" stroke="#57606a" stroke-width="1" stroke-dasharray="4 3"/>
+    <g font-size="12" fill="#57606a">
+      <text x="48" y="354">zakres skali ±max |x|</text>
+      <text x="248" y="410">zakres skali ±max |x|</text>
+    </g>
+    <line x1="42" y1="450" x2="227" y2="450" stroke="#d0d7de" stroke-width="1"/>
+    <line x1="242" y1="450" x2="427" y2="450" stroke="#d0d7de" stroke-width="1"/>
+    <g fill="#57606a">
+      <rect x="48" y="444" width="8" height="6"/><rect x="59" y="450" width="8" height="8"/><rect x="70" y="445" width="8" height="5"/>
+      <rect x="92" y="450" width="8" height="4"/><rect x="103" y="443" width="8" height="7"/><rect x="114" y="450" width="8" height="6"/><rect x="125" y="447" width="8" height="3"/>
+      <rect x="136" y="450" width="8" height="7"/><rect x="147" y="445" width="8" height="5"/><rect x="158" y="450" width="8" height="3"/><rect x="169" y="442" width="8" height="8"/>
+      <rect x="180" y="450" width="8" height="5"/><rect x="191" y="446" width="8" height="4"/><rect x="202" y="450" width="8" height="6"/><rect x="213" y="443" width="8" height="7"/>
+      <rect x="248" y="426" width="8" height="24"/><rect x="259" y="450" width="8" height="34"/><rect x="270" y="450" width="8" height="25"/><rect x="281" y="425" width="8" height="25"/>
+      <rect x="292" y="426" width="8" height="24"/><rect x="303" y="450" width="8" height="13"/><rect x="314" y="450" width="8" height="27"/><rect x="325" y="426" width="8" height="24"/>
+      <rect x="336" y="427.5" width="8" height="22.5"/><rect x="347" y="450" width="8" height="11.5"/><rect x="358" y="450" width="8" height="20.5"/><rect x="369" y="426.5" width="8" height="23.5"/>
+      <rect x="380" y="427.5" width="8" height="22.5"/><rect x="391" y="450" width="8" height="12.5"/><rect x="402" y="450" width="8" height="24.5"/><rect x="413" y="423.5" width="8" height="26.5"/>
+    </g>
+    <rect x="81" y="360" width="8" height="90" fill="#cf222e"/>
+    <text x="95" y="374" font-size="12" fill="#cf222e">duża składowa</text>
+    <g font-size="12">
+      <text x="48" y="562" fill="#cf222e">duża składowa ustala</text>
+      <text x="48" y="578" fill="#cf222e">skalę całego bloku;</text>
+      <text x="48" y="594" fill="#cf222e">reszta traci precyzję</text>
+      <text x="248" y="562" fill="#1a7f37">wartości wyrównane:</text>
+      <text x="248" y="578" fill="#1a7f37">mniejsza skala,</text>
+      <text x="248" y="594" fill="#1a7f37">mniejszy błąd</text>
+    </g>
+
+    <!-- Panel C: effect -->
+    <rect x="456" y="270" width="480" height="334" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="472" y="294" font-size="15" font-weight="600">Efekt i koszt</text>
+    <g font-size="12">
+      <text x="472" y="316" font-weight="600">PR #21038: PPL, --chunks 128, sprzęt nienazwany</text>
+      <text x="820" y="336" text-anchor="end" fill="#57606a">master</text>
+      <text x="912" y="336" text-anchor="end" fill="#57606a">PR (rotacja)</text>
+      <text x="472" y="356" fill="#57606a">Qwen3 0.6B BF16, cache F16: 13.6711</text>
+      <text x="488" y="376">q8_0</text><text x="820" y="376" text-anchor="end" fill="#cf222e">13.9115</text><text x="912" y="376" text-anchor="end" fill="#1a7f37" font-weight="600">13.6713</text>
+      <text x="488" y="394">q4_0</text><text x="820" y="394" text-anchor="end" fill="#cf222e">62.0161</text><text x="912" y="394" text-anchor="end" fill="#1a7f37" font-weight="600">46.2503</text>
+      <text x="472" y="418" fill="#57606a">Qwen3.5 4B F16, cache F16: 8.3266</text>
+      <text x="488" y="438">q8_0</text><text x="820" y="438" text-anchor="end">8.3272</text><text x="912" y="438" text-anchor="end">8.3261</text>
+      <text x="472" y="468" font-weight="600">PR #22631: FWHT zamiast mul_mat na CPU</text>
+      <text x="472" y="486" fill="#57606a">Apple Silicon M-series, N=128, M=4096, 8 Threads</text>
+      <text x="472" y="504"><tspan fill="#cf222e">1285.84 ms</tspan> → <tspan fill="#1a7f37" font-weight="600">303.66 ms</tspan></text>
+      <text x="472" y="530" font-weight="600">PR #31073: macierze raz w buforach backendu</text>
+      <text x="472" y="548" fill="#57606a">RTX 3090, Qwen3.5 9B Q4_K_M, K i V w Q8_0</text>
+      <text x="472" y="566">tg128: 71.23 → <tspan fill="#1a7f37" font-weight="600">77.43 (+8.70%)</tspan>, pp512: <tspan fill="#cf222e">−0.54%</tspan></text>
+      <text x="472" y="590" fill="#cf222e">koszt: 4 dodatkowe mnożenia na warstwę attention</text>
+    </g>
+  </g>
+</svg>

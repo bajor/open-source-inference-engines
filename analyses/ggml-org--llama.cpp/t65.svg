@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T65. Backend WebGPU: Dawn natywnie i przeglądarka przez Emscripten</title>
+  <desc id="desc">U góry ten sam backend ggml-webgpu ze shaderami WGSL idzie natywnie przez Dawn na Vulkan lub Metal albo do przeglądarki przez build Emscripten, a bloki Q8_0 po 34 B czytane jako płaskie słowa u32 zaczynają się co drugi raz w środku słowa. Na dole oś czasu wysyłania pracy na iOS z lane'ami hosta i GPU przed i po batchowaniu compute passów oraz porównanie z Metalem na M3 z PR #17031.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Te same shadery WGSL natywnie przez Dawn i w przeglądarce</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Przeglądarka daje mniej funkcji niż natywny Dawn, a WebKit na iOS ograniczał pracę wysłaną naraz.</text>
+
+    <!-- Panel A: two targets and u32 reads -->
+    <rect x="24" y="80" width="912" height="236" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="102" font-size="15" font-weight="600" fill="#1f2328">Jeden kod, dwie drogi do GPU (#14521, #17184)</text>
+    <rect x="40" y="136" width="140" height="56" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="110" y="160" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml-webgpu</text>
+    <text x="110" y="177" font-size="12" fill="#1f2328" text-anchor="middle">shadery WGSL</text>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="218" y="116" width="140" height="30" rx="4"/>
+      <rect x="382" y="116" width="158" height="30" rx="4"/>
+      <rect x="218" y="182" width="140" height="30" rx="4"/>
+      <rect x="382" y="182" width="158" height="30" rx="4"/>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="180" y1="152" x2="216" y2="134"/>
+      <line x1="180" y1="176" x2="216" y2="194"/>
+      <line x1="358" y1="131" x2="380" y2="131"/>
+      <line x1="358" y1="197" x2="380" y2="197"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="288" y="135">Dawn (natywnie)</text>
+      <text x="461" y="135">Vulkan albo Metal</text>
+      <text x="288" y="201">Emscripten → wasm</text>
+      <text x="461" y="201">Chrome, Safari, Firefox</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="556" y="124">CI: Dawn na Vulkanie i na Metalu (M-series);</text>
+      <text x="556" y="140">matmul na subgroup matrices (#17031),</text>
+      <text x="556" y="156">register tiling jako fallback</text>
+      <text x="556" y="186">memory64, memory growth i JSPI (#17184);</text>
+      <text x="556" y="202" fill="#9a6700">bez pthreads CPU w wasm ma jeden wątek,</text>
+      <text x="556" y="218" fill="#9a6700">subgroup matrices wyłączone</text>
+    </g>
+
+    <text x="40" y="246" font-size="13" font-weight="600" fill="#1f2328">Firefox nie ma <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">bitcast</tspan> (#21046): bloki kwantów czytane jako płaskie <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">u32</tspan></text>
+    <rect x="40" y="256" width="8" height="22" fill="#57606a"/>
+    <rect x="48" y="256" width="128" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <rect x="176" y="256" width="8" height="22" fill="#57606a"/>
+    <rect x="184" y="256" width="128" height="22" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <path d="M56,257V277M72,257V277M88,257V277M104,257V277M120,257V277M136,257V277M152,257V277M200,257V277M216,257V277M232,257V277M248,257V277M264,257V277M280,257V277M296,257V277" stroke="#0969da" stroke-width="1" stroke-dasharray="2 2"/>
+    <rect x="168" y="252" width="16" height="30" fill="none" stroke="#9a6700" stroke-width="2"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="44" y="296">0</text><text x="176" y="296">34</text><text x="312" y="296">68 B</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="334" y="264">Interpretacja: blok Q8_0 ma 34 B, więc co drugi blok zaczyna się w środku słowa u32</text>
+      <text x="334" y="280" fill="#9a6700">(ramka: słowo z bajtami 32–35 łączy koniec bloku 0 i skalę bloku 1).</text>
+      <text x="334" y="300">#21046: odczyty u32 „slow down decode speed about 10% in some cases”</text>
+    </g>
+
+    <!-- Panel B: iOS submission -->
+    <rect x="24" y="328" width="536" height="280" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="350" font-size="15" font-weight="600" fill="#1f2328">Wysyłanie pracy na iOS (WebKit), schematycznie</text>
+    <text x="40" y="372" font-size="13" font-weight="600" fill="#cf222e">#21533, iOS 26: 1 partia w locie, 16 op na partię</text>
+    <g font-size="13" font-weight="600" fill="#1f2328">
+      <text x="40" y="398">Host</text><text x="40" y="426">GPU</text>
+      <text x="40" y="502">Host</text><text x="40" y="530">GPU</text>
+    </g>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="140" y="382" width="46" height="22" rx="4"/>
+      <rect x="240" y="382" width="46" height="22" rx="4"/>
+      <rect x="340" y="382" width="46" height="22" rx="4"/>
+      <rect x="440" y="382" width="46" height="22" rx="4"/>
+      <rect x="140" y="486" width="70" height="22" rx="4"/>
+      <rect x="212" y="486" width="70" height="22" rx="4"/>
+      <rect x="284" y="486" width="70" height="22" rx="4"/>
+      <rect x="356" y="486" width="70" height="22" rx="4"/>
+    </g>
+    <g fill="#ffebe9" stroke="#cf222e" stroke-width="1.2" stroke-dasharray="3 2">
+      <rect x="188" y="382" width="50" height="22" rx="4"/>
+      <rect x="288" y="382" width="50" height="22" rx="4"/>
+      <rect x="388" y="382" width="50" height="22" rx="4"/>
+      <rect x="488" y="382" width="50" height="22" rx="4"/>
+      <rect x="240" y="410" width="46" height="22" rx="4"/>
+      <rect x="340" y="410" width="46" height="22" rx="4"/>
+      <rect x="440" y="410" width="46" height="22" rx="4"/>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="188" y="410" width="50" height="22" rx="4"/>
+      <rect x="288" y="410" width="50" height="22" rx="4"/>
+      <rect x="388" y="410" width="50" height="22" rx="4"/>
+      <rect x="488" y="410" width="50" height="22" rx="4"/>
+      <rect x="212" y="514" width="120" height="22" rx="4"/>
+      <rect x="334" y="514" width="120" height="22" rx="4"/>
+      <rect x="456" y="514" width="82" height="22" rx="4"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="163" y="398">16 op</text><text x="263" y="398">16 op</text><text x="363" y="398">16 op</text><text x="463" y="398">16 op</text>
+      <text x="213" y="426">16 op</text><text x="313" y="426">16 op</text><text x="413" y="426">16 op</text><text x="513" y="426">16 op</text>
+      <text x="175" y="502">64 op</text><text x="247" y="502">64 op</text><text x="319" y="502">64 op</text><text x="391" y="502">64 op</text>
+      <text x="272" y="530">1 compute pass</text><text x="394" y="530">1 compute pass</text><text x="497" y="530">…</text>
+    </g>
+    <g font-size="12" fill="#cf222e" text-anchor="middle">
+      <text x="213" y="398">czeka</text><text x="313" y="398">czeka</text><text x="413" y="398">czeka</text><text x="513" y="398">czeka</text>
+    </g>
+    <text x="140" y="450" font-size="12" fill="#cf222e">następna partia dopiero po zakończeniu poprzedniej</text>
+    <text x="40" y="476" font-size="13" font-weight="600" fill="#1a7f37">#21873 i b12110: wiele op w jednym compute pass</text>
+    <text x="140" y="554" font-size="12" fill="#1a7f37">b12110: 64 kernele w partii, bez limitu partii w locie</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="578">#21873: „much faster decode speeds on Safari and iOS devices</text>
+      <text x="40" y="594">(30-54 t/s for small models and q4-ish quantizations)”</text>
+    </g>
+
+    <!-- Panel C: #17031 -->
+    <rect x="572" y="328" width="364" height="280" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="588" y="350" font-size="15" font-weight="600" fill="#1f2328">#17031: Apple M3, t/s</text>
+    <text x="588" y="370" font-size="12" fill="#57606a">Llama-3.2-1B-Instruct Q4_0, natywny Dawn</text>
+    <g font-size="13" font-weight="600" fill="#1f2328">
+      <text x="588" y="396">pp512</text><text x="588" y="464">tg128</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="588" y="415">WebGPU</text><text x="588" y="435">Metal</text>
+      <text x="588" y="483">WebGPU</text><text x="588" y="503">Metal</text>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="650" y="403" width="142.6" height="16" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="650" y="423" width="200" height="16" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="650" y="471" width="80.4" height="16" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="650" y="491" width="200" height="16" fill="#f6f8fa" stroke="#57606a"/>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="798" y="416">960.52</text><text x="856" y="436">1346.68</text>
+      <text x="736" y="484">41.76</text><text x="856" y="504">103.92</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="588" y="530">Każda para w swojej skali.</text>
+      <text x="588" y="548">Interpretacja: prefill 71% Metalu, decode 40%;</text>
+      <text x="588" y="566">pomiar sprzed buildów przeglądarkowych</text>
+      <text x="588" y="584">i sprzed batchowania compute passów.</text>
+    </g>
+
+    <!-- Legend -->
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="618" width="14" height="14" rx="3" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="52" y="630">host / warstwa runtime</text>
+      <rect x="208" y="618" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="228" y="630">kernel / shader na GPU</text>
+      <rect x="384" y="618" width="14" height="14" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <text x="404" y="630">czekanie / bezczynność</text>
+      <rect x="572" y="618" width="14" height="14" fill="#57606a"/>
+      <text x="592" y="630">d: skala</text>
+      <rect x="664" y="618" width="14" height="14" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="684" y="630">qs: kwanty</text>
+      <line x1="776" y1="618" x2="776" y2="632" stroke="#0969da" stroke-width="1.2" stroke-dasharray="2 2"/>
+      <text x="786" y="630">granica słowa u32 (4 B)</text>
+    </g>
+  </g>
+</svg>

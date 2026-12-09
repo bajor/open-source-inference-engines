@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T66. Backend RPC: zdalny offload przez TCP i RDMA oraz tensor parallelism między serwerami</title>
+  <desc id="desc">U góry jeden krok liczenia na lane'ach klient, sieć i serwer: przed #15405 klient czeka na odpowiedź na GRAPH_COMPUTE i potem osobno pobiera wynik, a po zmianie GRAPH_COMPUTE nie ma odpowiedzi, więc zostaje jeden round trip. Na dole podział modelu z -sm tensor, w którym ranki wymieniają częściowe wyniki wprost, oraz transporty i prędkość decode z #26421 dla TCP i RDMA w jednej skali.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="arrowy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a6700"/></marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">RPC: mniej round tripów na krok, potem szybszy transport</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Klient przekazuje op serwerom RPC, które liczą na zwykłym backendzie (CPU, CUDA, Metal) (#6829).</text>
+
+    <!-- Panel A: one compute step -->
+    <rect x="24" y="80" width="912" height="264" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="102" font-size="15" font-weight="600" fill="#1f2328">Jeden krok liczenia: komunikaty klient ↔ serwer (schematycznie)</text>
+    <text x="40" y="124" font-size="13" font-weight="600" fill="#cf222e">Przed #15405: GRAPH_COMPUTE czeka na odpowiedź, wynik to drugi round trip</text>
+    <text x="40" y="230" font-size="13" font-weight="600" fill="#1a7f37">#15405 i b12110: GRAPH_COMPUTE bez odpowiedzi, graf z cache po uid</text>
+    <g font-size="13" font-weight="600" fill="#1f2328">
+      <text x="40" y="148">Klient</text><text x="40" y="174">Sieć</text><text x="40" y="200">Serwer</text>
+      <text x="40" y="254">Klient</text><text x="40" y="280">Sieć</text><text x="40" y="306">Serwer</text>
+    </g>
+    <!-- before -->
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="120" y="132" width="110" height="22" rx="4"/>
+      <rect x="458" y="132" width="90" height="22" rx="4"/>
+      <rect x="706" y="132" width="70" height="22" rx="4"/>
+      <rect x="120" y="238" width="110" height="22" rx="4"/>
+      <rect x="232" y="238" width="90" height="22" rx="4"/>
+      <rect x="510" y="238" width="70" height="22" rx="4"/>
+    </g>
+    <g fill="#ffebe9" stroke="#cf222e" stroke-width="1.2" stroke-dasharray="3 2">
+      <rect x="232" y="132" width="224" height="22" rx="4"/>
+      <rect x="550" y="132" width="154" height="22" rx="4"/>
+      <rect x="324" y="238" width="184" height="22" rx="4"/>
+    </g>
+    <g fill="#fff8c5" stroke="#9a6700" stroke-width="1.2">
+      <rect x="232" y="158" width="50" height="22" rx="4"/>
+      <rect x="406" y="158" width="50" height="22" rx="4"/>
+      <rect x="550" y="158" width="50" height="22" rx="4"/>
+      <rect x="654" y="158" width="50" height="22" rx="4"/>
+      <rect x="232" y="264" width="50" height="22" rx="4"/>
+      <rect x="324" y="264" width="50" height="22" rx="4"/>
+      <rect x="458" y="264" width="50" height="22" rx="4"/>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="284" y="184" width="120" height="22" rx="4"/>
+      <rect x="602" y="184" width="50" height="22" rx="4"/>
+      <rect x="284" y="290" width="120" height="22" rx="4"/>
+      <rect x="406" y="290" width="50" height="22" rx="4"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="175" y="148" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GRAPH_COMPUTE</text>
+      <text x="344" y="148" fill="#cf222e">czeka na odpowiedź</text>
+      <text x="503" y="148" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GET_TENSOR</text>
+      <text x="627" y="148" fill="#cf222e">czeka</text>
+      <text x="741" y="148">logity</text>
+      <text x="257" y="174">→</text><text x="431" y="174">←</text><text x="575" y="174">→</text><text x="679" y="174">←</text>
+      <text x="344" y="200">liczy graf</text>
+      <text x="627" y="200">odczyt</text>
+      <text x="175" y="254" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GRAPH_COMPUTE</text>
+      <text x="277" y="254" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GET_TENSOR</text>
+      <text x="416" y="254" fill="#cf222e">czeka</text>
+      <text x="545" y="254">logity</text>
+      <text x="257" y="280">→</text><text x="349" y="280">→</text><text x="483" y="280">←</text>
+      <text x="344" y="306">liczy graf</text>
+      <text x="431" y="306">odczyt</text>
+    </g>
+    <line x1="584" y1="254" x2="774" y2="254" stroke="#1a7f37" stroke-width="1.5" marker-start="url(#arrowg)" marker-end="url(#arrowg)"/>
+    <text x="679" y="247" font-size="12" fill="#1a7f37" text-anchor="middle">jeden round trip mniej</text>
+    <line x1="778" y1="128" x2="778" y2="262" stroke="#57606a" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="40" y="334" font-size="12" fill="#57606a">Ładowanie (#12496): bufory wag powyżej <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">HASH_THRESHOLD</tspan> = 10 MiB idą jako hash, a serwer bierze dane z lokalnego cache.</text>
+
+    <!-- Panel B: tensor split -->
+    <rect x="24" y="356" width="446" height="252" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="378" font-size="15" font-weight="600" fill="#1f2328">Podział modelu między serwery</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="400">Warstwy (#6829): każdy serwer liczy swoje warstwy.</text>
+      <text x="40" y="420"><tspan font-weight="600">-sm tensor (#26610):</tspan> graf dzielony na granicach redukcji</text>
+    </g>
+    <rect x="40" y="430" width="414" height="38" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <text x="247" y="446" font-size="12" fill="#1f2328" text-anchor="middle">Klient wysyła do każdego ranku:</text>
+    <text x="247" y="462" font-size="12" fill="#1f2328" text-anchor="middle"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GRAPH_COMPUTE</tspan>, potem <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">COMM_ALLREDUCE</tspan>, bez odpowiedzi</text>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="56" y="496" width="150" height="30" rx="6"/>
+      <rect x="288" y="496" width="150" height="30" rx="6"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="131" y="515">rank 0: serwer RPC</text>
+      <text x="363" y="515">rank 1: serwer RPC</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="131" y1="468" x2="131" y2="494"/>
+      <line x1="363" y1="468" x2="363" y2="494"/>
+    </g>
+    <line x1="208" y1="511" x2="286" y2="511" stroke="#9a6700" stroke-width="2" marker-start="url(#arrowy)" marker-end="url(#arrowy)"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="247" y="548">ranki wymieniają częściowe wyniki wprost</text>
+      <text x="247" y="564">i dodają je asynchronicznie, bez klienta;</text>
+      <text x="247" y="580">F32 z <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ne &gt;= 32768</tspan> idą jako BF16</text>
+    </g>
+    <text x="247" y="598" font-size="12" fill="#9a6700" text-anchor="middle">jeden all-reduce na punkt podziału w każdym kroku</text>
+
+    <!-- Panel C: transports and #26421 -->
+    <rect x="482" y="356" width="454" height="252" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="498" y="378" font-size="15" font-weight="600" fill="#1f2328">Transport i pomiary</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="498" y="400">TCP; RDMA RoCEv2 (#20590) negocjowane w HELLO;</text>
+      <text x="498" y="416">RDMA Apple przez Thunderbolt (#26421): kolejka UC,</text>
+      <text x="498" y="432">krok 128 KiB, 2 MiB przypiętej pamięci na kierunek</text>
+      <text x="498" y="456" font-weight="600">#26421, M3 Ultra, Qwen3-0.6B, decode (t/s):</text>
+      <text x="498" y="477">1 węzeł</text>
+      <text x="498" y="497">2 węzły, TCP</text>
+      <text x="498" y="517">2 węzły, RDMA</text>
+      <text x="498" y="537">4 węzły, TCP</text>
+      <text x="498" y="557">4 węzły, RDMA</text>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="600" y="465" width="260" height="15" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="600" y="485" width="98.6" height="15" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="600" y="505" width="222.9" height="15" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="600" y="525" width="74.8" height="15" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="600" y="545" width="113.9" height="15" fill="#dafbe1" stroke="#1a7f37"/>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="866" y="477">304.8</text>
+      <text x="704" y="497">115.6</text>
+      <text x="829" y="517">261.3</text>
+      <text x="681" y="537">87.7</text>
+      <text x="720" y="557">133.5</text>
+    </g>
+    <g font-size="12">
+      <text x="498" y="580" fill="#9a6700">Jedna skala; nawet z RDMA 2 węzły wolniej niż 1.</text>
+      <text x="498" y="598" fill="#1f2328">#20590 (RoCEv2 wobec TCP): pp2048 „+4.1%”, tg256 „+6.5%”</text>
+    </g>
+
+    <!-- Legend -->
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="618" width="14" height="14" rx="3" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="52" y="630">praca klienta (host CPU)</text>
+      <rect x="216" y="618" width="14" height="14" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.2"/>
+      <text x="236" y="630">komunikat w sieci</text>
+      <rect x="364" y="618" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="384" y="630">praca serwera (backend)</text>
+      <rect x="560" y="618" width="14" height="14" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <text x="580" y="630">czekanie</text>
+      <rect x="656" y="618" width="14" height="14" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+      <text x="676" y="630">TCP</text>
+      <rect x="718" y="618" width="14" height="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="738" y="630">RDMA, zysk</text>
+    </g>
+  </g>
+</svg>

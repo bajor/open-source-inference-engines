@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T62. Backend Hexagon dla NPU Qualcomma: HVX, VTCM, macierze HMX i potoki DMA</title>
+  <desc id="desc">U góry jeden MUL_MAT na lane'ach host CPU, DSP Hexagon i RAM: host wysyła op przez dspqueue, DMA ładuje podbloki wag z bufora HTP-REPACK, kernel dekwantyzuje je do kafelków fp16 w VTCM obok raz skwantyzowanej aktywacji, a HMX mnoży kafelki 32×32. Na dole pomiary z PR #20693: przy pp512 najszybszy jest HMX, przy tg128 CPU, oraz dalsze zmiany z #22347 i #32582.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrowy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a6700"/></marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">HMX przyspiesza prefill na NPU, decode zostaje szybszy na CPU</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">DSP Hexagon to osobny procesor: HVX liczy wektorowo, HMX mnoży macierze, VTCM to mała pamięć zarządzana programowo.</text>
+
+    <!-- Panel A: one MUL_MAT -->
+    <rect x="24" y="80" width="912" height="236" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="102" font-size="15" font-weight="600" fill="#1f2328">MUL_MAT przy prefillu (#16547, #16820, #20693)</text>
+    <g font-size="13" font-weight="600" fill="#1f2328">
+      <text x="40" y="140">Host CPU</text><text x="40" y="224">DSP Hexagon</text><text x="40" y="298">RAM</text>
+    </g>
+    <!-- host lane -->
+    <rect x="152" y="116" width="248" height="36" rx="4" fill="#fff8c5" stroke="#9a6700" stroke-width="1.2"/>
+    <text x="276" y="131" font-size="12" fill="#1f2328" text-anchor="middle">op z grafu ggml →</text>
+    <text x="276" y="146" font-size="12" fill="#1f2328" text-anchor="middle">komunikat <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">dspqueue</tspan> (FastRPC)</text>
+    <rect x="620" y="116" width="300" height="36" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+    <text x="770" y="131" font-size="12" fill="#1f2328" text-anchor="middle">odpowiedź obsłużona w miejscu (#16820):</text>
+    <text x="770" y="146" font-size="12" fill="#1f2328" text-anchor="middle">bez wątków odczytu i odpytywania</text>
+    <!-- DSP lane -->
+    <rect x="152" y="188" width="110" height="62" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="207" y="208" font-weight="600">kernel op</text>
+      <text x="207" y="224">na wątkach</text>
+      <text x="207" y="240">DSP (HVX)</text>
+    </g>
+    <rect x="294" y="172" width="332" height="90" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <text x="304" y="189" font-size="12" fill="#1f2328"><tspan font-weight="600">VTCM:</tspan> „basically a SW managed cache”</text>
+    <g fill="#ffffff" stroke="#57606a" stroke-width="1.2">
+      <rect x="304" y="198" width="152" height="56" rx="3"/>
+      <rect x="464" y="198" width="152" height="56" rx="3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="380" y="215">kafelki wag fp16,</text>
+      <text x="380" y="231">dekwantyzowane</text>
+      <text x="380" y="247">w czasie liczenia</text>
+      <text x="540" y="215">aktywacja</text>
+      <text x="540" y="231">skwantyzowana raz,</text>
+      <text x="540" y="247">wspólna dla Q, K, V</text>
+    </g>
+    <rect x="658" y="188" width="132" height="62" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="724" y="208" font-weight="600">HMX</text>
+      <text x="724" y="224">mnoży kafelki</text>
+      <text x="724" y="240">32×32 w fp16</text>
+    </g>
+    <!-- RAM lane -->
+    <rect x="294" y="280" width="266" height="26" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <text x="427" y="298" font-size="12" fill="#1f2328" text-anchor="middle">bufor HTP-REPACK: Q4_0, Q8_0, MXFP4</text>
+    <rect x="658" y="280" width="262" height="26" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <text x="789" y="298" font-size="12" fill="#1f2328" text-anchor="middle">bufory <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">rpcmem</tspan>: aktywacje, wyniki</text>
+    <!-- arrows -->
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="207" y1="152" x2="207" y2="186"/>
+      <line x1="262" y1="226" x2="302" y2="226"/>
+      <line x1="626" y1="219" x2="656" y2="219"/>
+      <line x1="724" y1="250" x2="724" y2="278"/>
+      <line x1="770" y1="188" x2="770" y2="154"/>
+    </g>
+    <line x1="350" y1="280" x2="350" y2="256" stroke="#9a6700" stroke-width="1.5" marker-end="url(#arrowy)"/>
+    <text x="358" y="274" font-size="12" fill="#9a6700" font-weight="600">DMA: podbloki wag</text>
+    <text x="732" y="270" font-size="12" fill="#57606a">wynik</text>
+
+    <!-- Panel B: #20693 bars -->
+    <rect x="24" y="326" width="496" height="282" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="348" font-size="15" font-weight="600" fill="#1f2328">#20693: qwen3 4B Q4_0, t/s</text>
+    <text x="40" y="366" font-size="12" fill="#57606a">OnePlus 15, Snapdragon 8 Elite Gen 5, Hexagon v81</text>
+    <text x="40" y="390" font-size="13" font-weight="600" fill="#1f2328">pp512 (prefill)</text>
+    <text x="40" y="478" font-size="13" font-weight="600" fill="#1f2328">tg128 (decode)</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="411">HMX</text><text x="40" y="431">CPU (8 wątków)</text><text x="40" y="451">HVX</text>
+      <text x="40" y="499">HMX</text><text x="40" y="519">CPU (8 wątków)</text><text x="40" y="539">HVX</text>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="150" y="398" width="300" height="16" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="150" y="418" width="117.9" height="16" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="150" y="438" width="75.4" height="16" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="150" y="486" width="235.7" height="16" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="150" y="506" width="300" height="16" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="150" y="526" width="218.4" height="16" fill="#f6f8fa" stroke="#57606a"/>
+    </g>
+    <g font-size="12">
+      <text x="456" y="411" fill="#1a7f37" font-weight="600">176.32</text>
+      <text x="274" y="431" fill="#1f2328">69.31</text>
+      <text x="232" y="451" fill="#1f2328">44.29</text>
+      <text x="392" y="499" fill="#1f2328">14.30</text>
+      <text x="456" y="519" fill="#1a7f37" font-weight="600">18.20</text>
+      <text x="375" y="539" fill="#1f2328">13.25</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="40" y="566">Każda grupa w swojej skali. Q8_0: HMX 201.21 i 9.20, CPU 85.41 i 12.11.</text>
+      <text x="40" y="584">PPL Q4_0: HMX 11.7285, CPU 11.7021 (HMX liczy w fp16).</text>
+      <text x="40" y="600">Zielony słupek: najszybsza jednostka w grupie.</text>
+    </g>
+
+    <!-- Panel C: later changes -->
+    <rect x="532" y="326" width="404" height="282" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="548" y="348" font-size="15" font-weight="600" fill="#1f2328">Dalsze zmiany</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="548" y="372" font-weight="600">#22347: FlashAttention prefillu na HMX</text>
+      <text x="548" y="390">exp zajmuje „about 40% of total FA runtime”;</text>
+      <text x="548" y="408">exp w fp16 (opcja, domyślnie wyłączona):</text>
+      <text x="548" y="426" fill="#1a7f37">„an additional ~10% performance gain”</text>
+      <text x="548" y="454" font-weight="600">Po b12110: #32582 („ggml-hexagon 2.0”)</text>
+      <text x="548" y="472">HMX w8a8, lowering f32 → f16 „where safe”, DMA</text>
+      <text x="548" y="490">dla wszystkich wejść i wyjść każdego op</text>
+      <text x="548" y="514">Galaxy S26+ (v81), Qwen3.5-0.8B Q4_0:</text>
+      <text x="548" y="532" fill="#1a7f37">pp1024 4334.68 → 6430.10 („+48.3%”)</text>
+      <text x="548" y="550" fill="#1a7f37">tg128 78.02 → 99.16</text>
+      <text x="548" y="574">S24 Ultra (v75), Qwen3.5-4B, tg128:</text>
+      <text x="548" y="592" fill="#cf222e">14.39 → 14.01 („-2.6%”)</text>
+    </g>
+
+    <!-- Legend -->
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="618" width="14" height="14" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.2"/>
+      <text x="52" y="630">komunikat / transfer</text>
+      <rect x="196" y="618" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="216" y="630">obliczenia na DSP</text>
+      <rect x="350" y="618" width="14" height="14" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="370" y="630">pamięć (bufor)</text>
+      <rect x="484" y="618" width="14" height="14" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="504" y="630">zysk</text>
+    </g>
+  </g>
+</svg>

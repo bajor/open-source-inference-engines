@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T67. Backend OpenVINO: tłumaczenie całego grafu i cache skompilowanych modeli</title>
+  <desc id="desc">U góry droga jednego grafu w b12110: host liczy klucz compiled_graph_key, szuka skompilowanego modelu w cache w pamięci, potem na dysku z weryfikacją manifestu wag, a dopiero przy braku tłumaczy graf, requantyzuje wagi i woła compile_model; wynik wykonuje CPU, GPU albo NPU Intela. Na dole pola obu kluczy, czas kompilacji wobec importu z commita aee56b3abfeb i requantyzacja wag pod urządzenie.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Cały graf do OpenVINO, skompilowany model z cache</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Backend tłumaczy cgraph ggml na model OpenVINO i kompiluje go pod CPU, GPU albo NPU Intela (#15307).</text>
+
+    <!-- Panel A: lookup cascade -->
+    <rect x="24" y="80" width="912" height="260" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="102" font-size="15" font-weight="600" fill="#1f2328">Jeden graf w b12110: najpierw cache, kompilacja tylko przy braku</text>
+    <g font-size="12" font-weight="600" fill="#57606a">
+      <text x="40" y="124">Host CPU: backend ggml-openvino</text>
+      <text x="818" y="124">Urządzenie</text>
+    </g>
+    <line x1="806" y1="112" x2="806" y2="328" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="40" y="134" width="100" height="40" rx="6"/>
+      <rect x="162" y="134" width="176" height="40" rx="6"/>
+    </g>
+    <g fill="#ffffff" stroke="#57606a" stroke-width="1.2">
+      <rect x="360" y="134" width="206" height="40" rx="6"/>
+      <rect x="360" y="196" width="206" height="40" rx="6"/>
+      <rect x="360" y="258" width="206" height="56" rx="6"/>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="600" y="134" width="190" height="40" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="600" y="196" width="190" height="40" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="600" y="258" width="190" height="56" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="818" y="134" width="102" height="180" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="140" y1="154" x2="160" y2="154"/>
+      <line x1="338" y1="154" x2="358" y2="154"/>
+      <line x1="566" y1="154" x2="598" y2="154"/>
+      <line x1="566" y1="216" x2="598" y2="216"/>
+      <line x1="566" y1="286" x2="598" y2="286"/>
+      <line x1="463" y1="174" x2="463" y2="194"/>
+      <line x1="463" y1="236" x2="463" y2="256"/>
+      <line x1="790" y1="154" x2="816" y2="154"/>
+      <line x1="790" y1="216" x2="816" y2="216"/>
+      <line x1="790" y1="286" x2="816" y2="286"/>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="572" y="148">tak</text>
+      <text x="572" y="210">tak</text>
+      <text x="471" y="189">nie</text>
+      <text x="471" y="251">nie</text>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="90" y="150" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cgraph</text>
+      <text x="90" y="166">ggml</text>
+      <text x="250" y="150">klucz grafu</text>
+      <text x="250" y="166" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">compiled_graph_key</text>
+      <text x="463" y="150">model w cache w pamięci?</text>
+      <text x="463" y="166" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">infer_request_cache</text>
+      <text x="463" y="212">blob na dysku (#26952)</text>
+      <text x="463" y="228">i zgodny manifest wag?</text>
+      <text x="463" y="290">brak w obu cache</text>
+      <text x="695" y="150">infer request z pamięci,</text>
+      <text x="695" y="166">od razu</text>
+      <text x="695" y="212">import bloba: bez requant,</text>
+      <text x="695" y="228">konwersji i kompilacji</text>
+      <text x="695" y="276"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GgmlOvDecoder</tspan> → frontend,</text>
+      <text x="695" y="292">requantyzacja wag,</text>
+      <text x="695" y="308" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">compile_model</text>
+      <text x="869" y="204">wykonanie</text>
+      <text x="869" y="220">na CPU, GPU</text>
+      <text x="869" y="236">albo NPU</text>
+      <text x="869" y="252">Intela</text>
+    </g>
+
+    <!-- Panel B: keys -->
+    <rect x="24" y="352" width="446" height="252" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="374" font-size="15" font-weight="600" fill="#1f2328">Klucze cache</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="398" font-weight="600">w pamięci: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">compiled_graph_key</tspan></text>
+      <text x="40" y="416">urządzenie, flagi static i stateful, rozmiar porcji</text>
+      <text x="40" y="432">prefillu, topologia, typy, kształty, strides,</text>
+      <text x="40" y="448">parametry op, tożsamości buforów wag</text>
+      <text x="40" y="476" font-weight="600">na dysku (#26952): 64-bitowy FNV-1a</text>
+      <text x="40" y="494">topologii, próbkowanych odcisków wag i konfiguracji</text>
+      <text x="40" y="510">wpływającej na blob; przed importem sprawdzany</text>
+      <text x="40" y="526">manifest z odciskami wszystkich wag</text>
+      <text x="40" y="546" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#57606a">GGML_OPENVINO_COMPILED_MODEL_CACHE_DIR</text>
+      <text x="40" y="574" fill="#9a6700">NPU liczy na stałych kształtach: każdy nowy</text>
+      <text x="40" y="590" fill="#9a6700">kształt grafu to nowa kompilacja, stąd oba cache</text>
+    </g>
+
+    <!-- Panel C: numbers and requantization -->
+    <rect x="482" y="352" width="454" height="252" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="498" y="374" font-size="15" font-weight="600" fill="#1f2328">Pomiary i requantyzacja</text>
+    <text x="498" y="396" font-size="12" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">aee56b3abfeb</tspan>, 8B Q4_K_M, GPU, faza kompilacji:</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="498" y="418">pełna ścieżka</text>
+      <text x="498" y="438">import</text>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="594" y="406" width="280" height="16" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="594" y="426" width="115.3" height="16" fill="#dafbe1" stroke="#1a7f37"/>
+    </g>
+    <g font-size="12" font-weight="600">
+      <text x="880" y="419" fill="#cf222e">15.3s</text>
+      <text x="715" y="439" fill="#1a7f37">6.3s</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="498" y="462">„full requant+convert+compile 15.3s -&gt; import 6.3s</text>
+      <text x="498" y="478">(~2.4x faster compile phase)”; długości w skali</text>
+      <text x="498" y="500">Osobna opcja: peak RSS kompilacji 2800 MB → 1810 MB</text>
+      <text x="498" y="526" font-weight="600">Requantyzacja wag pod urządzenie (#15307):</text>
+      <text x="498" y="544">CPU: Q6_K → int8 gs16; GPU: Q6_K → int8 gs32</text>
+      <text x="498" y="562">NPU: Q4_0 i Q4_1 → „int4 gs128 sym”, Q6_K → fp16</text>
+      <text x="498" y="580">b12110: Q8_0 rozkładane na wagi, skale i zero point</text>
+      <text x="498" y="596" fill="#9a6700">requantyzacja zmienia numerykę wobec innych backendów</text>
+    </g>
+
+    <!-- Legend -->
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="616" width="14" height="14" rx="3" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="52" y="628">dane na hoście</text>
+      <rect x="164" y="616" width="14" height="14" rx="3" fill="#ffffff" stroke="#57606a" stroke-width="1.2"/>
+      <text x="184" y="628">warunek</text>
+      <rect x="258" y="616" width="14" height="14" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="278" y="628">trafienie w cache (zysk)</text>
+      <rect x="446" y="616" width="14" height="14" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+      <text x="466" y="628">pełna kompilacja (koszt)</text>
+      <rect x="640" y="616" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="660" y="628">wykonanie na urządzeniu</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T4. Nowe formaty: ternarne TQ1_0 i TQ2_0, MXFP4, NVFP4, FP8 E4M3 i polityka precyzji W4A4</title>
+  <desc id="desc">Układy bajtów jednego bloku TQ1_0, TQ2_0, MXFP4 i NVFP4 oraz bitów jednej wartości FP8 E4M3 w tej samej skali, z opisem skal i ścieżki mnożenia na CPU. Niżej polityka precyzji z PR #24364, która dla wag z listy prec_a4 w GGUF wymusza 8-bitowe aktywacje, z jej pomiarem, oraz przepustowość iloczynu TQ2_0 i wynik kernela NEON dla NVFP4.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Wagi ternarne, FP4 i FP8 we własnych blokach, bez rekwantyzacji</text>
+
+    <!-- Panel A: block layouts, 1 B = 5 px -->
+    <rect x="24" y="60" width="912" height="308" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="84" font-size="15" font-weight="600" fill="#1f2328">Jeden blok w b12110 (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml-common.h</tspan>), 1 B = 5 px</text>
+    <rect x="642" y="74" width="12" height="12" fill="#57606a"/>
+    <text x="658" y="84" font-size="12" fill="#1f2328">skala</text>
+    <rect x="702" y="74" width="12" height="12" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="718" y="84" font-size="12" fill="#1f2328">skala podbloku</text>
+    <rect x="822" y="74" width="12" height="12" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="838" y="84" font-size="12" fill="#1f2328">wartości</text>
+
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" fill="#1f2328">
+      <text x="40" y="110">TQ1_0</text><text x="40" y="164">TQ2_0</text><text x="40" y="218">MXFP4</text><text x="40" y="272">NVFP4</text><text x="40" y="326">F8_E4M3</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="40" y="126">1,6875 bpw</text><text x="40" y="180">2,0625 bpw</text><text x="40" y="234">4,25 bpw</text><text x="40" y="288">4,5 bpw</text><text x="40" y="342">8 bitów</text>
+    </g>
+
+    <!-- TQ1_0: qs[48] | qh[4] | d -->
+    <rect x="130" y="98" width="240" height="26" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <rect x="370" y="98" width="20" height="26" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <rect x="390" y="98" width="10" height="26" fill="#57606a"/>
+    <text x="250" y="115" font-size="12" fill="#1f2328" text-anchor="middle"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">qs[48]</tspan>: 240 trytów, po 5 w bajcie</text>
+    <text x="380" y="115" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">qh</text>
+    <text x="395" y="115" font-size="12" fill="#ffffff" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">d</text>
+
+    <!-- TQ2_0: qs[64] | d -->
+    <rect x="130" y="152" width="320" height="26" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <rect x="450" y="152" width="10" height="26" fill="#57606a"/>
+    <text x="290" y="169" font-size="12" fill="#1f2328" text-anchor="middle"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">qs[64]</tspan>: 256 trytów × 2 bity</text>
+    <text x="455" y="169" font-size="12" fill="#ffffff" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">d</text>
+
+    <!-- MXFP4: e | qs[16] -->
+    <rect x="130" y="206" width="5" height="26" fill="#57606a"/>
+    <rect x="135" y="206" width="80" height="26" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <text x="175" y="223" font-size="12" fill="#1f2328" text-anchor="middle">32 × E2M1</text>
+
+    <!-- NVFP4: d[4] UE4M3 | qs[32] -->
+    <rect x="130" y="260" width="20" height="26" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <path d="M135,261V285M140,261V285M145,261V285" stroke="#0969da" stroke-width="1"/>
+    <rect x="150" y="260" width="160" height="26" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <text x="230" y="277" font-size="12" fill="#1f2328" text-anchor="middle"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">qs[32]</tspan>: 64 × E2M1</text>
+
+    <!-- F8_E4M3: 1 B, zoom to bits (1 bit = 12 px) -->
+    <rect x="130" y="314" width="5" height="26" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <path d="M135,314L160,314M135,340L160,340" stroke="#57606a" stroke-width="1" stroke-dasharray="3 2"/>
+    <rect x="160" y="314" width="12" height="26" fill="#eaeef2" stroke="#57606a" stroke-width="1.2"/>
+    <rect x="172" y="314" width="48" height="26" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <rect x="220" y="314" width="36" height="26" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="166" y="331">S</text><text x="196" y="331">EEEE</text><text x="238" y="331">MMM</text>
+    </g>
+    <text x="264" y="331" font-size="12" fill="#57606a">1 B na bity, 1 bit = 12 px</text>
+
+    <!-- annotations -->
+    <g font-size="12">
+      <text x="480" y="109" fill="#1f2328">„3^5 == 243 &lt; 256 == 2^8”; <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">qh[4]</tspan>: 16 trytów po 4 w bajcie</text>
+      <text x="480" y="125" fill="#57606a">54 B na 256 wag; tryty wyjmowane mnożeniami (#8151)</text>
+      <text x="480" y="163" fill="#1f2328">66 B na 256 wag; tryty jako 0..2 bez znaku × aktywacje Q8_K</text>
+      <text x="480" y="179" fill="#57606a">odjęcie <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">bsums</tspan>: „offsetting the sum instead of the weights”</text>
+      <text x="480" y="217" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">e</tspan>: wykładnik E8M0 na 32 wartości E2M1; 17 B na blok</text>
+      <text x="480" y="233" fill="#57606a">gpt-oss (#15091); na CPU mnożony z aktywacjami Q8_0</text>
+      <text x="480" y="271" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">d[4]</tspan>: skala UE4M3 na 16 wartości E2M1; 36 B na 64</text>
+      <text x="480" y="287" fill="#57606a">+ skala całego tensora w osobnym tensorze (#19769)</text>
+      <text x="480" y="325" fill="#1f2328">typ elementowy: znak, 4 bity wykładnika, 3 mantysy</text>
+      <text x="480" y="341" fill="#57606a">saturacja, bez NaN; CPU × F32 przez LUT (#27512)</text>
+    </g>
+
+    <!-- Panel B: precision policy -->
+    <rect x="24" y="380" width="552" height="250" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="404" font-size="15" font-weight="600" fill="#1f2328">Polityka precyzji aktywacji (#24364, w b12110)</text>
+    <g stroke-width="1.5">
+      <rect x="40" y="418" width="150" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="216" y="418" width="150" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="392" y="418" width="168" height="44" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="190" y1="440" x2="214" y2="440" marker-end="url(#arrow)"/>
+      <line x1="366" y1="440" x2="390" y2="440" marker-end="url(#arrow)"/>
+    </g>
+    <g font-size="12" text-anchor="middle" fill="#1f2328">
+      <text x="115" y="436">GGUF: lista wag</text>
+      <text x="115" y="453" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">prec_a4</text>
+      <text x="291" y="436" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">llama_prec_policy</text>
+      <text x="291" y="453" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">::load</text>
+      <text x="476" y="436" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_prec_set_src</text>
+      <text x="476" y="453" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#0969da">GGML_PREC_Q8</text>
+    </g>
+    <text x="40" y="484" font-size="12.5" fill="#1f2328">Na Blackwellu (CUDA) te warstwy NVFP4 idą W4A8, pozostałe natywnie W4A4.</text>
+    <g font-size="12">
+      <g fill="#57606a"><text x="40" y="508">nvidia/Qwen3.6-35B-A3B-NVFP4</text><text x="340" y="508" text-anchor="end">PPL</text><text x="450" y="508" text-anchor="end">pp512 t/s</text><text x="556" y="508" text-anchor="end">tg128 t/s</text></g>
+      <line x1="40" y1="514" x2="556" y2="514" stroke="#d0d7de" stroke-width="1"/>
+      <text x="40" y="532" fill="#1f2328">W4A4 wszędzie</text><text x="340" y="532" text-anchor="end" fill="#1f2328">6.1234</text><text x="450" y="532" text-anchor="end" fill="#1f2328">5486.02</text><text x="556" y="532" text-anchor="end" fill="#1f2328">155.60</text>
+      <text x="40" y="552" fill="#1f2328">W4A8 na wskazanych</text><text x="340" y="552" text-anchor="end" fill="#1a7f37">6.0264</text><text x="450" y="552" text-anchor="end" fill="#cf222e">4492.20</text><text x="556" y="552" text-anchor="end" fill="#cf222e">148.25</text>
+    </g>
+    <text x="40" y="578" font-size="12" fill="#57606a">Interpretacja: A8 odzyskuje 0,097 PPL za ok. 18% pp512 i 5% tg128.</text>
+    <text x="40" y="598" font-size="12" fill="#9a6700">W4A4 od W4A8 odróżnia tylko CUDA; Vulkan sprawdza tylko zgodę</text>
+    <text x="40" y="614" font-size="12" fill="#9a6700">na 8-bitowe aktywacje, a backend CPU tej wskazówki nie czyta.</text>
+
+    <!-- Panel C: effect -->
+    <rect x="588" y="380" width="348" height="250" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="604" y="404" font-size="15" font-weight="600" fill="#1f2328">Efekt i koszt na CPU</text>
+    <text x="604" y="424" font-size="12" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vec_dot_q</tspan>, Core m3-8100Y AVX2 (#8151), GB/s</text>
+    <g font-size="12" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="604" y="447">Q8_0</text><text x="604" y="467">Q4_K</text><text x="604" y="487">TQ2_0</text>
+    </g>
+    <rect x="656" y="436" width="100.5" height="14" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="656" y="456" width="96.3" height="14" fill="#f6f8fa" stroke="#57606a" stroke-width="1"/>
+    <rect x="656" y="476" width="212.7" height="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="1"/>
+    <g font-size="12" fill="#1f2328">
+      <text x="762" y="447">67.03</text><text x="758" y="467">64.17</text><text x="875" y="487" fill="#1a7f37">141.83</text>
+    </g>
+    <text x="604" y="516" font-size="12" fill="#1f2328">NVFP4, Apple M5, kernel NEON z LUT (#19769):</text>
+    <text x="604" y="533" font-size="12" fill="#1a7f37">tg128 8.1 → 31.0 t/s (3.8x)</text>
+    <text x="604" y="550" font-size="12" fill="#1f2328">PPL 15.25 (4.70 BPW), Q4_1 15.81 (5.15 BPW)</text>
+    <text x="604" y="576" font-size="12" fill="#cf222e">FP4 i FP8 nie skracają rachunku na CPU: mnożą</text>
+    <text x="604" y="593" font-size="12" fill="#cf222e">z Q8_0 albo F32; zysk to rozmiar pliku.</text>
+    <text x="604" y="616" font-size="12" fill="#57606a">Po b12110 (#28898) skale to wejście MUL_MAT.</text>
+  </g>
+</svg>

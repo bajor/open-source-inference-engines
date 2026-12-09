@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T37. Zunifikowany KV cache kontra osobne strumienie sekwencji (high-throughput mode)</title>
+  <desc id="desc">Lewy panel: w zunifikowanym buforze komórki sekwencji 0 i 1 są przeplecione, prefiks jest zapisany raz, a attention tokenu sekwencji 0 przechodzi przez wszystkie komórki i odrzuca cudze przez −∞. Prawy panel: każdy strumień trzyma jedną sekwencję, attention liczy tylko własny strumień, a seq_cp kopiuje cały strumień K i V. Na dole pomiary z PR #14363 i powód, dla którego unpolar zostaje przy kv_unified.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/></marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Osobne strumienie: attention bez cudzych komórek, fork to pełna kopia</text>
+
+    <!-- Panel A: unified -->
+    <rect x="24" y="64" width="448" height="280" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="88" font-size="15" font-weight="600">kv_unified: jeden bufor dla wszystkich sekwencji</text>
+    <text x="40" y="106" font-size="12" fill="#57606a">prefiks raz, attention po komórkach wszystkich sekwencji</text>
+    <g font-size="12" fill="#57606a">
+      <text x="56" y="128">bufor K/V (schematycznie)</text>
+      <text x="56" y="188">maska tokenu sekwencji 0</text>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="56" y="136" width="16" height="30" fill="#ddf4ff"/><rect x="72" y="136" width="16" height="30" fill="#fff8c5"/><rect x="56" y="136" width="32" height="30" fill="none" stroke="#57606a"/>
+      <rect x="88" y="136" width="16" height="30" fill="#ddf4ff"/><rect x="104" y="136" width="16" height="30" fill="#fff8c5"/><rect x="88" y="136" width="32" height="30" fill="none" stroke="#57606a"/>
+      <rect x="120" y="136" width="16" height="30" fill="#ddf4ff"/><rect x="136" y="136" width="16" height="30" fill="#fff8c5"/><rect x="120" y="136" width="32" height="30" fill="none" stroke="#57606a"/>
+      <rect x="152" y="136" width="32" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="184" y="136" width="32" height="30" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="216" y="136" width="32" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="248" y="136" width="32" height="30" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="280" y="136" width="32" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="312" y="136" width="32" height="30" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="344" y="136" width="32" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="376" y="136" width="32" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="408" y="136" width="32" height="30" fill="#ffffff" stroke="#d0d7de"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="72" y="155">0,1</text><text x="104" y="155">0,1</text><text x="136" y="155">0,1</text>
+      <text x="168" y="155">0</text><text x="200" y="155">1</text><text x="232" y="155">0</text><text x="264" y="155">1</text><text x="296" y="155">0</text><text x="328" y="155">1</text>
+    </g>
+    <g stroke-width="1.2" stroke="#d0d7de" fill="#ffffff">
+      <rect x="56" y="196" width="32" height="26"/><rect x="88" y="196" width="32" height="26"/><rect x="120" y="196" width="32" height="26"/><rect x="152" y="196" width="32" height="26"/>
+      <rect x="216" y="196" width="32" height="26"/><rect x="280" y="196" width="32" height="26"/>
+    </g>
+    <g stroke-width="1.2" stroke="#cf222e" fill="#ffebe9">
+      <rect x="184" y="196" width="32" height="26"/><rect x="248" y="196" width="32" height="26"/><rect x="312" y="196" width="32" height="26"/>
+      <rect x="344" y="196" width="32" height="26"/><rect x="376" y="196" width="32" height="26"/><rect x="408" y="196" width="32" height="26"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <g fill="#57606a"><text x="72" y="214">0</text><text x="104" y="214">0</text><text x="136" y="214">0</text><text x="168" y="214">0</text><text x="232" y="214">0</text><text x="296" y="214">0</text></g>
+      <g fill="#cf222e"><text x="200" y="214">−∞</text><text x="264" y="214">−∞</text><text x="328" y="214">−∞</text><text x="360" y="214">−∞</text><text x="392" y="214">−∞</text><text x="424" y="214">−∞</text></g>
+    </g>
+    <path d="M56,228 v6 h384 v-6" fill="none" stroke="#cf222e" stroke-width="1.5"/>
+    <g font-size="12">
+      <text x="56" y="252" fill="#cf222e">„cross-sequence attention” liczona i odrzucana</text>
+      <text x="56" y="276" fill="#1a7f37" font-weight="600">seq_cp: tylko metadane, wspólny prefiks raz</text>
+      <text x="56" y="298" fill="#57606a">domyślnie kv_unified = false (llama_context_default_params);</text>
+      <text x="56" y="314" fill="#57606a">serwer: 4 sloty z -kvu; w b12110 koszt ogranicza kv_rows (FA)</text>
+    </g>
+
+    <!-- Panel B: streams -->
+    <rect x="488" y="64" width="448" height="280" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="504" y="88" font-size="15" font-weight="600">Strumienie: osobny bufor na sekwencję</text>
+    <text x="504" y="106" font-size="12" fill="#57606a">n_stream = n_seq_max, strumień = n_ctx/n_seq_max komórek</text>
+    <g font-size="12" fill="#57606a">
+      <text x="504" y="128">strumień 0 (sekwencja 0)</text>
+      <text x="504" y="188">maska tokenu sekwencji 0</text>
+      <text x="504" y="244">strumień 1 (sekwencja 1)</text>
+    </g>
+    <g stroke-width="1.2" fill="#ddf4ff" stroke="#0969da">
+      <rect x="504" y="136" width="32" height="30"/><rect x="536" y="136" width="32" height="30"/><rect x="568" y="136" width="32" height="30"/>
+      <rect x="600" y="136" width="32" height="30"/><rect x="632" y="136" width="32" height="30"/><rect x="664" y="136" width="32" height="30"/>
+    </g>
+    <g stroke-width="1.2" stroke="#d0d7de" fill="#ffffff">
+      <rect x="504" y="196" width="32" height="26"/><rect x="536" y="196" width="32" height="26"/><rect x="568" y="196" width="32" height="26"/>
+      <rect x="600" y="196" width="32" height="26"/><rect x="632" y="196" width="32" height="26"/><rect x="664" y="196" width="32" height="26"/>
+    </g>
+    <g stroke-width="1.2" fill="#fff8c5" stroke="#9a6700">
+      <rect x="504" y="252" width="32" height="30"/><rect x="536" y="252" width="32" height="30"/><rect x="568" y="252" width="32" height="30"/>
+      <rect x="600" y="252" width="32" height="30"/><rect x="632" y="252" width="32" height="30"/><rect x="664" y="252" width="32" height="30"/>
+    </g>
+    <rect x="504" y="252" width="96" height="30" fill="none" stroke="#cf222e" stroke-width="2.5" stroke-dasharray="6 3"/>
+    <g font-size="12" text-anchor="middle">
+      <text x="520" y="155">0</text><text x="552" y="155">0</text><text x="584" y="155">0</text><text x="616" y="155">0</text><text x="648" y="155">0</text><text x="680" y="155">0</text>
+      <g fill="#57606a"><text x="520" y="214">0</text><text x="552" y="214">0</text><text x="584" y="214">0</text><text x="616" y="214">0</text><text x="648" y="214">0</text><text x="680" y="214">0</text></g>
+      <text x="520" y="271">1</text><text x="552" y="271">1</text><text x="584" y="271">1</text><text x="616" y="271">1</text><text x="648" y="271">1</text><text x="680" y="271">1</text>
+    </g>
+    <path d="M698,151 H730 V267 H702" fill="none" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <g font-size="12" fill="#cf222e">
+      <text x="742" y="172" font-weight="600">seq_cp(0 → 1):</text>
+      <text x="742" y="190">kopia całego strumienia,</text>
+      <text x="742" y="206">K i V każdej warstwy,</text>
+      <text x="742" y="222">w update() po</text>
+      <text x="742" y="238">llama_synchronize</text>
+    </g>
+    <g font-size="12">
+      <text x="504" y="300" fill="#cf222e">prefiks zapisany drugi raz (kopia)</text>
+      <text x="504" y="318" fill="#1a7f37" font-weight="600">attention bez cudzych komórek (4D po strumieniach)</text>
+      <text x="504" y="334" fill="#57606a">#15610: maska i widoki K/V tylko ze strumieni ubatcha</text>
+    </g>
+
+    <!-- Panel C: effect and unpolar -->
+    <rect x="24" y="360" width="912" height="224" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="384" font-size="15" font-weight="600">PR #14363: M2 Ultra, Qwen 2.5 Coder 3B Q8_0, llama-batched-bench -npl 32 -fa</text>
+    <text x="40" y="402" font-size="12" fill="#57606a">PP 4096, TG 32, B 32; master: zunifikowany, PR: strumienie</text>
+    <g stroke-width="1.2">
+      <rect x="130" y="420" width="195.9" height="14" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="130" y="438" width="300" height="14" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="130" y="470" width="94.8" height="14" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="130" y="488" width="300" height="14" fill="#dafbe1" stroke="#1a7f37"/>
+    </g>
+    <g font-size="12">
+      <text x="40" y="440">S_PP (t/s)</text>
+      <text x="40" y="490">S_TG (t/s)</text>
+      <text x="332" y="432">1831.92</text><text x="436" y="450" font-weight="600" fill="#1a7f37">2805.91</text>
+      <text x="231" y="482">153.66</text><text x="436" y="500" font-weight="600" fill="#1a7f37">486.09</text>
+      <text x="40" y="530" fill="#57606a">T_PP: 71.549 → 46.713 s, T_TG: 6.664 → 2.107 s</text>
+      <text x="40" y="548" fill="#57606a">czerwony: master, zielony: PR; każda para pasków we własnej skali</text>
+    </g>
+    <rect x="568" y="414" width="352" height="156" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.2"/>
+    <g font-size="12">
+      <text x="584" y="436" font-weight="600">unpolar: kv_unified zostaje</text>
+      <text x="584" y="458">ze strumieniami każdy element płaciłby</text>
+      <text x="584" y="474">llama_synchronize i kopię strumienia</text>
+      <text x="584" y="490">sekwencji 0 (połowa z 12,6 MB),</text>
+      <text x="584" y="506">a sekwencja miałaby na iOS 512 komórek,</text>
+      <text x="584" y="522">choć najdłuższy prompt ma 957 tokenów</text>
+      <text x="584" y="548" fill="#1a7f37" font-weight="600">zunifikowany: seq_cp zmienia tylko metadane</text>
+    </g>
+  </g>
+</svg>

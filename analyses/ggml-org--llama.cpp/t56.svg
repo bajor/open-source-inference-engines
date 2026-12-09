@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 604" width="960" height="604" role="img" aria-labelledby="title desc">
+  <title id="title">T56. Biblioteka shaderów Metal: kompilacja przy starcie i pipeline'y przy pierwszym użyciu</title>
+  <desc id="desc">U góry oś czasu świeżego procesu z domyślnym buildem b12110: przy rejestracji backendu CPU kompiluje równolegle 36 bibliotek ze źródła, a GPU czeka; w pierwszym prefillu każdy nowy pipeline powstaje przed swoim kernelem; kolejne grafy biorą pipeline'y z pamięci. Niżej czasy zimnej kompilacji z PR #24021 i #29329 na wspólnej osi sekund oraz tryb z prekompilowanym default.metallib.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="604" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Shadery kompilowane przy starcie, pipeline'y przy pierwszym użyciu</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Domyślny build b12110 (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_METAL_EMBED_LIBRARY</tspan> włączone): źródło MSL osadzone w binarce; oś czasu u góry schematycznie.</text>
+
+    <!-- Panel A: fresh process timeline -->
+    <rect x="24" y="80" width="912" height="202" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="102" font-size="15" font-weight="600" fill="#1f2328">Świeży proces: od rejestracji backendu do kolejnych grafów</text>
+    <g font-size="12" fill="#57606a">
+      <text x="110" y="123">rejestracja backendu: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_metal_device_init</tspan></text>
+      <text x="508" y="123">pierwszy prefill</text>
+      <text x="778" y="123">kolejne grafy</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1" stroke-dasharray="4 3"><path d="M502,112V240M772,112V240"/></g>
+    <g font-size="13" font-weight="600" fill="#1f2328"><text x="40" y="170">CPU</text><text x="40" y="230">GPU</text></g>
+    <rect x="110" y="130" width="390" height="72" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <text x="122" y="147" font-size="12" font-weight="600" fill="#1f2328">kompilacja 36 bibliotek MSL równolegle</text>
+    <g fill="#d0d7de" stroke="#57606a" stroke-width="1">
+      <rect x="122" y="156" width="360" height="7"/><rect x="122" y="167" width="250" height="7"/><rect x="122" y="178" width="180" height="7"/><rect x="122" y="189" width="120" height="7"/>
+    </g>
+    <g fill="#fff8c5" stroke="#9a6700" stroke-width="1.2">
+      <rect x="508" y="154" width="60" height="22" rx="3"/><rect x="592" y="154" width="60" height="22" rx="3"/><rect x="676" y="154" width="60" height="22" rx="3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle"><text x="538" y="169">pipeline</text><text x="622" y="169">pipeline</text><text x="706" y="169">pipeline</text></g>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="778" y="154" width="16" height="22" rx="3"/><rect x="796" y="154" width="16" height="22" rx="3"/><rect x="814" y="154" width="16" height="22" rx="3"/><rect x="832" y="154" width="16" height="22" rx="3"/>
+    </g>
+    <rect x="110" y="214" width="390" height="22" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1" stroke-dasharray="3 2"/>
+    <text x="305" y="229" font-size="12" fill="#cf222e" text-anchor="middle">GPU bez pracy: graf nie ruszy przed końcem kompilacji</text>
+    <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.2">
+      <rect x="570" y="214" width="18" height="22" rx="3"/><rect x="654" y="214" width="18" height="22" rx="3"/><rect x="738" y="214" width="18" height="22" rx="3"/>
+      <rect x="780" y="214" width="20" height="22" rx="3"/><rect x="802" y="214" width="20" height="22" rx="3"/><rect x="824" y="214" width="20" height="22" rx="3"/><rect x="846" y="214" width="20" height="22" rx="3"/><rect x="868" y="214" width="20" height="22" rx="3"/><rect x="890" y="214" width="20" height="22" rx="3"/>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="110" y="256"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">newLibraryWithSource</tspan> przez <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">dispatch_group_async</tspan></text>
+      <text x="110" y="272">przy rejestracji, także przy zerze warstw na GPU</text>
+      <text x="508" y="256" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">newComputePipelineStateWithFunction</text>
+      <text x="508" y="272">przy pierwszym użyciu specjalizacji</text>
+      <text x="778" y="256">pipeline'y z pamięci,</text>
+      <text x="778" y="272">wyszukiwane po nazwie</text>
+    </g>
+
+    <!-- Panel B: cold-start compile times -->
+    <rect x="24" y="292" width="912" height="158" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="314" font-size="15" font-weight="600" fill="#1f2328">Zimny start: kompilacja bibliotek przy pustym cache shaderów (wspólna oś sekund)</text>
+    <g font-size="12" fill="#1f2328" text-anchor="end">
+      <text x="330" y="340">#24021, M4 Max: jeden plik MSL</text>
+      <text x="330" y="366">#24021: biblioteki równolegle</text>
+      <text x="330" y="392">#29329, M2 Ultra: jedna biblioteka fa</text>
+      <text x="330" y="418">#29329: FA i FA-vec per typ KV</text>
+    </g>
+    <g fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"><rect x="340" y="326" width="199.7" height="18"/><rect x="340" y="378" width="556.2" height="18"/></g>
+    <g fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"><rect x="340" y="352" width="149.2" height="18"/><rect x="340" y="404" width="86.1" height="18"/></g>
+    <g font-size="12" fill="#1f2328">
+      <text x="546" y="340">6.05 s</text>
+      <text x="496" y="366">4.52 s (1.34×); najwolniejsza fa: 4.517 s</text>
+      <text x="888" y="392" text-anchor="end">16.856 s, najdłuższa: fa</text>
+      <text x="433" y="418">2.609 s, najdłuższa: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">fa_vec_f16</tspan></text>
+    </g>
+    <path d="M340,424V430M505,426V430M670,426V430M835,426V430M340,430H900" fill="none" stroke="#57606a" stroke-width="1"/>
+    <g font-size="12" fill="#57606a" text-anchor="middle"><text x="340" y="444">0 s</text><text x="505" y="444">5 s</text><text x="670" y="444">10 s</text><text x="835" y="444">15 s</text></g>
+
+    <!-- Cards -->
+    <rect x="24" y="460" width="452" height="110" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="482" font-size="13" font-weight="600" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_METAL_EMBED_LIBRARY=OFF</tspan>: prekompilowany metallib</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="502"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">newLibraryWithURL</tspan> na <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">default.metallib</tspan>,</text>
+      <text x="40" y="519">przy has_tensor też <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml-tensor.metallib</tspan></text>
+      <text x="40" y="536" fill="#1a7f37">bez kompilacji źródła; pipeline'y nadal przy 1. użyciu</text>
+      <text x="40" y="553">#28163: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">build-xcframework.sh</tspan> kopiuje *.metallib</text>
+    </g>
+    <rect x="488" y="460" width="448" height="110" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="504" y="482" font-size="13" font-weight="600" fill="#9a6700">Koszty</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="504" y="502">osadzone źródło: binarka 2.93 MB → 6.09 MB (#24021),</text>
+      <text x="504" y="519">bo wspólne nagłówki powtarzają się w każdej bibliotece</text>
+      <text x="504" y="536">metallib musi pasować do SDK i systemu (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">-mtargetos</tspan>)</text>
+      <text x="504" y="553">brak pomiarów z ciepłym cache i pamięci bibliotek</text>
+    </g>
+
+    <!-- Legend -->
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="581" width="14" height="14" rx="3" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/><text x="52" y="593">praca CPU</text>
+      <rect x="132" y="581" width="14" height="14" rx="3" fill="#fff8c5" stroke="#9a6700" stroke-width="1.2"/><text x="152" y="593">tworzenie pipeline'u</text>
+      <rect x="290" y="581" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/><text x="310" y="593">kernel na GPU</text>
+      <rect x="414" y="581" width="14" height="14" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1" stroke-dasharray="3 2"/><text x="434" y="593">przestój GPU</text>
+      <rect x="532" y="581" width="14" height="14" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/><text x="552" y="593">przed zmianą</text>
+      <rect x="652" y="581" width="14" height="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/><text x="672" y="593">po zmianie</text>
+    </g>
+  </g>
+</svg>

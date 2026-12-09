@@ -17,7 +17,7 @@ telefonach; InferLLM, quant.cpp i TinyChatEngine, małe silniki w C i C++, jako
 wzór dla własnego silnika z bramki G1; MLX Swift LM i ANEMLL po stronie Apple.
 Pozostałe silniki zostają w swoich kategoriach w dawnej kolejności.
 
-- [ ] llama.cpp — `ggml-org/llama.cpp`
+- [x] [llama.cpp](ggml-org--llama.cpp.md) — `ggml-org/llama.cpp` — 2026-12-09, HEAD `a4e4ef8`
 - [ ] ik_llama.cpp — `ikawrakow/ik_llama.cpp`
 - [ ] MNN — `alibaba/MNN`
 - [ ] mllm — `UbiquitousLearning/mllm`

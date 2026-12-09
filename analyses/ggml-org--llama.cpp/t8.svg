@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 588" width="960" height="588" role="img" aria-labelledby="title desc">
+  <title id="title">T8. Logity tylko dla wybranych tokenów: bufor wyjściowy, out_ids i limit n_outputs_max</title>
+  <desc id="desc">Górny panel pokazuje ostatnią warstwę qwen35: ggml_get_rows z inp_out_ids odrzuca wiersze bez wyjścia przed FFN, normą i LM head, więc logity powstają dla jednego wiersza. Dolny panel porównuje w jednej skali rezerwację tensora logitów w buforze obliczeń: 10,24 MB przy n_ubatch 64 i 20,48 MB przy 128 dla domyślnego n_outputs_max = 0 oraz jeden wiersz przy n_outputs_max = 1, obok pozycji compute buffer 9,9 MB z ledgera iOS.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="588" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Logity liczone dla 1 wiersza, ale rezerwowane dla n_ubatch wierszy</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Ubatch n_ubatch tokenów, z których tylko ostatni ma batch.logits = 1 (tak wywołuje llama_decode unpolar)</text>
+
+    <!-- Panel 1: graph of the last layer -->
+    <rect x="24" y="84" width="912" height="236" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="108" font-size="15" font-weight="600" fill="#1f2328">Ostatnia warstwa qwen35 w b12110 i LM head: ile wierszy liczy każdy krok</text>
+
+    <g font-size="12">
+      <path d="M40,138 V132 H336 V138" fill="none" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="188" y="127" text-anchor="middle" fill="#cf222e">liczą n_ubatch wierszy (schematycznie 8)</text>
+      <path d="M522,138 V132 H920 V138" fill="none" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="721" y="127" text-anchor="middle" fill="#1a7f37">liczą tylko wiersze z batch.logits (w unpolar: 1)</text>
+    </g>
+
+    <g text-anchor="middle" fill="#1f2328">
+      <rect x="40" y="144" width="150" height="50" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="115" y="165" font-size="13" font-weight="600">QKV + attention</text>
+      <text x="115" y="182" font-size="12">warstwa 23</text>
+      <rect x="208" y="144" width="128" height="50" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+      <text x="272" y="165" font-size="13" font-weight="600">bramka + wo</text>
+      <text x="272" y="182" font-size="12">warstwa 23</text>
+      <rect x="354" y="144" width="150" height="50" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+      <text x="429" y="164" font-size="13" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_get_rows</text>
+      <text x="429" y="182" font-size="12">z inp_out_ids (#6122)</text>
+      <rect x="522" y="144" width="128" height="50" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="586" y="165" font-size="13" font-weight="600">FFN + norma</text>
+      <text x="586" y="182" font-size="12">końcowa</text>
+      <rect x="668" y="144" width="110" height="50" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="723" y="165" font-size="13" font-weight="600">LM head</text>
+      <text x="723" y="182" font-size="12">słownik 40 000</text>
+      <rect x="796" y="144" width="124" height="50" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="858" y="165" font-size="13" font-weight="600">logity</text>
+      <text x="858" y="182" font-size="12">bufor wyjściowy</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="190" y1="169" x2="206" y2="169"/>
+      <line x1="336" y1="169" x2="352" y2="169"/>
+      <line x1="504" y1="169" x2="520" y2="169"/>
+      <line x1="650" y1="169" x2="666" y2="169"/>
+      <line x1="778" y1="169" x2="794" y2="169"/>
+    </g>
+
+    <!-- row stacks: 8 rows schematically -->
+    <g fill="#cf222e">
+      <rect x="60" y="206" width="110" height="4"/><rect x="60" y="212" width="110" height="4"/><rect x="60" y="218" width="110" height="4"/><rect x="60" y="224" width="110" height="4"/>
+      <rect x="60" y="230" width="110" height="4"/><rect x="60" y="236" width="110" height="4"/><rect x="60" y="242" width="110" height="4"/><rect x="60" y="248" width="110" height="4"/>
+      <rect x="228" y="206" width="88" height="4"/><rect x="228" y="212" width="88" height="4"/><rect x="228" y="218" width="88" height="4"/><rect x="228" y="224" width="88" height="4"/>
+      <rect x="228" y="230" width="88" height="4"/><rect x="228" y="236" width="88" height="4"/><rect x="228" y="242" width="88" height="4"/><rect x="228" y="248" width="88" height="4"/>
+    </g>
+    <g fill="#ffebe9" stroke="#cf222e" stroke-width="0.6">
+      <rect x="374" y="206" width="110" height="4"/><rect x="374" y="212" width="110" height="4"/><rect x="374" y="218" width="110" height="4"/><rect x="374" y="224" width="110" height="4"/>
+      <rect x="374" y="230" width="110" height="4"/><rect x="374" y="236" width="110" height="4"/><rect x="374" y="242" width="110" height="4"/>
+    </g>
+    <g fill="#1a7f37">
+      <rect x="374" y="248" width="110" height="4"/>
+      <rect x="542" y="248" width="88" height="4"/>
+      <rect x="688" y="248" width="70" height="4"/>
+      <rect x="816" y="248" width="84" height="4"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="429" y="272" fill="#1f2328">wiersze bez wyjścia odpadają</text>
+      <text x="721" y="272" fill="#1a7f37">1 wiersz: LM head dla jednego tokenu</text>
+    </g>
+    <path d="M199,140 V290 H206" fill="none" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="210" y="294" font-size="12" fill="#9a6700">#33734 (po b12110, inne architektury): cięcie już tutaj, przed bramką i wo</text>
+    <text x="210" y="311" font-size="12" fill="#9a6700">Arc B580, Vulkan: „+0.2% to +1.6% in pp512/pp2048”</text>
+
+    <!-- Panel 2: reservation -->
+    <rect x="24" y="334" width="912" height="240" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="358" font-size="15" font-weight="600" fill="#1f2328">Rezerwacja tensora logitów w buforze obliczeń (b12110; interpretacja, do pomiaru)</text>
+    <text x="40" y="377" font-size="12" fill="#57606a">jedna skala; sched_reserve: n_outputs_pp = min(n_tokens, n_outputs_max), a 0 oznacza n_batch (#23861, llama.h:373)</text>
+
+    <g font-size="13" fill="#1f2328" text-anchor="end">
+      <text x="290" y="409">n_outputs_max = 0, n_ubatch 64</text>
+      <text x="290" y="443">n_outputs_max = 0, n_ubatch 128</text>
+      <text x="290" y="477">n_outputs_max = 1</text>
+      <text x="290" y="511">ledger iOS (pomiar)</text>
+    </g>
+    <line x1="300" y1="388" x2="300" y2="524" stroke="#57606a" stroke-width="1"/>
+    <rect x="300" y="392" width="300" height="24" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="310" y="409" font-size="13" fill="#1f2328">40 000 × 64 × 4 B = 10,24 MB</text>
+    <rect x="300" y="426" width="600" height="24" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="310" y="443" font-size="13" fill="#1f2328">40 000 × 128 × 4 B = 20,48 MB</text>
+    <rect x="300" y="460" width="4.7" height="24" fill="#1a7f37"/>
+    <text x="314" y="477" font-size="13" fill="#1a7f37">1 wiersz: 40 000 × 1 × 4 B (krok 1: ustawić w BasalRuntime)</text>
+    <rect x="300" y="494" width="290" height="24" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="310" y="511" font-size="13" fill="#1f2328">compute buffer 9,9 MB</text>
+    <text x="602" y="511" font-size="12" fill="#57606a">ten sam rząd wielkości co 10,24 MB</text>
+
+    <text x="40" y="544" font-size="12" fill="#57606a">Pik phys_footprint (M27i): 118,93 MB przy n_ubatch 64 i 127,68 MB przy 128, różnica 8,75 MB; przy 128 zostaje 2,32 MB marginesu.</text>
+    <text x="40" y="562" font-size="12" fill="#57606a">Bufor wyjściowy hosta (output_reserve): n_vocab × max(n_outputs, n_seq_max) floatów, nigdy nie maleje.</text>
+  </g>
+</svg>

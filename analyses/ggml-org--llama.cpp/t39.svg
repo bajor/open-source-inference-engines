@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T39. K-shift i defragmentacja KV cache</title>
+  <desc id="desc">Górny panel: przy przepełnieniu seq_rm zwalnia komórki 2–5, a seq_add zmienia pozycje komórek 6–9 o −4, po czym update() obraca ich K przez RoPE; dla kwantyzowanego K obrót przechodzi przez F32 i rotację Hadamarda. Dolne panele: dawna defragmentacja przenosiła komórki w dziury (usunięta w #15473) oraz ograniczenia przesunięcia w b12110.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrowSmall" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">K-shift: zmiana pos w metadanych i obrót K zamiast ponownego liczenia</text>
+
+    <!-- Panel A: context shift -->
+    <rect x="24" y="64" width="912" height="256" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="88" font-size="15" font-weight="600">Przesunięcie kontekstu: zmiana pos i obrót K (schematycznie)</text>
+    <g font-size="12">
+      <rect x="40" y="96" width="12" height="12" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="58" y="107">sekwencja 0</text>
+      <rect x="150" y="96" width="12" height="12" fill="#ffffff" stroke="#d0d7de" stroke-width="1.2"/>
+      <text x="168" y="107">wolna</text>
+      <text x="224" y="107" fill="#57606a">liczba w komórce = pos</text>
+    </g>
+    <g font-size="12">
+      <text x="40" y="142">pełny kontekst</text>
+      <text x="40" y="194">seq_rm(0, 2, 6)</text>
+      <text x="40" y="246">seq_add(0, 6, 10, −4)</text>
+    </g>
+    <g stroke-width="1.2">
+      <!-- row 1 -->
+      <g fill="#ddf4ff" stroke="#0969da">
+        <rect x="180" y="122" width="36" height="30"/><rect x="216" y="122" width="36" height="30"/><rect x="252" y="122" width="36" height="30"/><rect x="288" y="122" width="36" height="30"/><rect x="324" y="122" width="36" height="30"/>
+        <rect x="360" y="122" width="36" height="30"/><rect x="396" y="122" width="36" height="30"/><rect x="432" y="122" width="36" height="30"/><rect x="468" y="122" width="36" height="30"/><rect x="504" y="122" width="36" height="30"/>
+      </g>
+      <!-- row 2 -->
+      <g fill="#ddf4ff" stroke="#0969da">
+        <rect x="180" y="174" width="36" height="30"/><rect x="216" y="174" width="36" height="30"/>
+        <rect x="396" y="174" width="36" height="30"/><rect x="432" y="174" width="36" height="30"/><rect x="468" y="174" width="36" height="30"/><rect x="504" y="174" width="36" height="30"/>
+      </g>
+      <g fill="#ffffff" stroke="#d0d7de">
+        <rect x="252" y="174" width="36" height="30"/><rect x="288" y="174" width="36" height="30"/><rect x="324" y="174" width="36" height="30"/><rect x="360" y="174" width="36" height="30"/>
+      </g>
+      <!-- row 3 -->
+      <g fill="#ddf4ff" stroke="#0969da">
+        <rect x="180" y="226" width="36" height="30"/><rect x="216" y="226" width="36" height="30"/>
+        <rect x="396" y="226" width="36" height="30"/><rect x="432" y="226" width="36" height="30"/><rect x="468" y="226" width="36" height="30"/><rect x="504" y="226" width="36" height="30"/>
+      </g>
+      <g fill="#ffffff" stroke="#d0d7de">
+        <rect x="252" y="226" width="36" height="30"/><rect x="288" y="226" width="36" height="30"/><rect x="324" y="226" width="36" height="30"/><rect x="360" y="226" width="36" height="30"/>
+      </g>
+    </g>
+    <rect x="396" y="226" width="144" height="30" fill="none" stroke="#0969da" stroke-width="2.5"/>
+    <g font-size="13" text-anchor="middle">
+      <text x="198" y="142">0</text><text x="234" y="142">1</text><text x="270" y="142">2</text><text x="306" y="142">3</text><text x="342" y="142">4</text>
+      <text x="378" y="142">5</text><text x="414" y="142">6</text><text x="450" y="142">7</text><text x="486" y="142">8</text><text x="522" y="142">9</text>
+      <text x="198" y="194">0</text><text x="234" y="194">1</text>
+      <text x="414" y="194">6</text><text x="450" y="194">7</text><text x="486" y="194">8</text><text x="522" y="194">9</text>
+      <text x="198" y="246">0</text><text x="234" y="246">1</text>
+      <g font-weight="700" fill="#0969da"><text x="414" y="246">2</text><text x="450" y="246">3</text><text x="486" y="246">4</text><text x="522" y="246">5</text></g>
+    </g>
+    <g font-size="12">
+      <text x="180" y="280">komórki 6–9: pos 2–5 i shift −4, update() obraca ich K o −4 (RoPE)</text>
+      <text x="180" y="298" fill="#57606a">komórki 2–5: wolne, nowe tokeny dostaną pos 6–9</text>
+    </g>
+
+    <!-- K-shift chain -->
+    <line x1="600" y1="100" x2="600" y2="306" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="616" y="104" font-size="12" font-weight="600">K-shift w update() (build_rope_shift)</text>
+    <text x="616" y="120" font-size="12" fill="#57606a">K w F16: sam RoPE; K kwantyzowany:</text>
+    <g stroke-width="1.2">
+      <rect x="652" y="128" width="232" height="22" rx="4" fill="#aceebb" stroke="#1a7f37"/>
+      <rect x="652" y="160" width="232" height="22" rx="4" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="652" y="192" width="232" height="22" rx="4" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+      <rect x="652" y="224" width="232" height="22" rx="4" fill="#f6f8fa" stroke="#57606a"/>
+      <rect x="652" y="256" width="232" height="22" rx="4" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+      <rect x="652" y="288" width="232" height="22" rx="4" fill="#aceebb" stroke="#1a7f37"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="768" y="143">K w cache (Q8_0)</text>
+      <text x="768" y="175">rzut do F32</text>
+      <text x="768" y="207" fill="#0969da">odwrócenie rotacji Hadamarda</text>
+      <text x="768" y="239" font-weight="600">RoPE o różnicę pozycji (−4)</text>
+      <text x="768" y="271" fill="#0969da">rotacja Hadamarda</text>
+      <text x="768" y="303">kopia z powrotem do Q8_0</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1">
+      <line x1="768" y1="150" x2="768" y2="159" marker-end="url(#arrowSmall)"/>
+      <line x1="768" y1="182" x2="768" y2="191" marker-end="url(#arrowSmall)"/>
+      <line x1="768" y1="214" x2="768" y2="223" marker-end="url(#arrowSmall)"/>
+      <line x1="768" y1="246" x2="768" y2="255" marker-end="url(#arrowSmall)"/>
+      <line x1="768" y1="278" x2="768" y2="287" marker-end="url(#arrowSmall)"/>
+    </g>
+
+    <!-- Panel B: defrag -->
+    <rect x="24" y="336" width="448" height="270" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="360" font-size="15" font-weight="600">Defragmentacja (#5691), usunięta w #15473</text>
+    <text x="96" y="380" font-size="12" fill="#57606a">dziury po usuniętych sekwencjach (cyfra = seq_id)</text>
+    <g font-size="12">
+      <text x="40" y="410">przed</text>
+      <text x="40" y="484">po</text>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="96" y="390" width="34" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="130" y="390" width="34" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="164" y="390" width="34" height="30" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="198" y="390" width="34" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="232" y="390" width="34" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="266" y="390" width="34" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="300" y="390" width="34" height="30" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="334" y="390" width="34" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="368" y="390" width="34" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="402" y="390" width="34" height="30" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="96" y="464" width="34" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="130" y="464" width="34" height="30" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="164" y="464" width="34" height="30" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="198" y="464" width="34" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="232" y="464" width="34" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="266" y="464" width="34" height="30" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="300" y="464" width="34" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="334" y="464" width="34" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="368" y="464" width="34" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="402" y="464" width="34" height="30" fill="#ffffff" stroke="#d0d7de"/>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="113" y="410">0</text><text x="181" y="410">1</text><text x="215" y="410">0</text><text x="317" y="410">1</text><text x="351" y="410">0</text><text x="419" y="410">1</text>
+      <text x="113" y="484">0</text><text x="147" y="484">1</text><text x="181" y="484">1</text><text x="215" y="484">0</text><text x="249" y="484">0</text><text x="283" y="484">1</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="317" y1="422" x2="149" y2="461" marker-end="url(#arrow)"/>
+      <line x1="351" y1="422" x2="251" y2="461" marker-end="url(#arrow)"/>
+      <line x1="419" y1="422" x2="285" y2="461" marker-end="url(#arrow)"/>
+    </g>
+    <text x="96" y="514" font-size="12" fill="#57606a">zajęte komórki w ciągłym bloku</text>
+    <g font-size="12">
+      <text x="40" y="538">graf rozłącznych przeniesień widoków K i V (#5691)</text>
+      <text x="40" y="556">limit z #6037: LLAMA_MAX_NODES/(6·n_layer) przeniesień</text>
+      <text x="40" y="574">PR #5691: „KV defrag cell moves: 512”, „KV defrag time: 8.020 ms”</text>
+      <text x="40" y="594" fill="#1a7f37" font-weight="600">#15473: zbędna, bo ggml_set_rows zapisuje ubatch w dziury</text>
+    </g>
+
+    <!-- Panel C: limits -->
+    <rect x="488" y="336" width="448" height="270" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="504" y="360" font-size="15" font-weight="600">Ograniczenia w b12110</text>
+    <g font-size="12">
+      <text x="504" y="386">• M-RoPE i IMROPE (np. qwen35): get_can_shift()</text>
+      <text x="514" y="402" fill="#cf222e">= false, a seq_add ma asercję</text>
+      <text x="504" y="428">• przycięty SWA cache: bez swa_full nie da się</text>
+      <text x="514" y="444">usunąć tokenów ani przesunąć pozycji (#13194)</text>
+      <text x="504" y="470">• pamięć rekurencyjna: przesunięcie pos działa,</text>
+      <text x="514" y="486">ale bez snapshotów seq_rm nie usunie końca sekwencji</text>
+      <text x="504" y="512">• #17009: przesunięcie kontekstu dla modeli hybrydowych</text>
+      <text x="504" y="538">• K kwantyzowany: dekwantyzacja i ponowna kwantyzacja</text>
+      <text x="504" y="572" fill="#57606a">przed #3228: przy przepełnieniu „context swap”</text>
+      <text x="504" y="588" fill="#57606a">liczył część kontekstu od nowa (na CPU długo)</text>
+    </g>
+  </g>
+</svg>

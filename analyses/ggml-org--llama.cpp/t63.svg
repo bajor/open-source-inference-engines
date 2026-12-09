@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 624" width="960" height="624" role="img" aria-labelledby="title desc">
+  <title id="title">T63. OpenCL dla Adreno: wagi jako struct-of-arrays w image1d_buffer i prefill na int8</title>
+  <desc id="desc">U góry ładowanie wag na lane'ach host CPU i GPU Adreno: bloki Q4_0 z GGUF trafiają przez set_tensor do kernela kernel_convert_block_q4_0, który rozdziela je na bufor kwantów i bufor skal, oba widoczne jako obrazy image1d_buffer czytane przez kernele GEMV i GEMM ścieżką tekstur. Na dole prefill na iloczynach int8 z #25537 z pomijaniem kafelków MoE złożonych z samego dopełnienia oraz pomiary pp512.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="624" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Kwanty i skale w osobnych obrazach, prefill na int8</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Mobilne GPU Qualcomm Adreno w OpenCL: układ wag przy ładowaniu (#10693) i GEMM prefillu na iloczynach int8 (#25537).</text>
+
+    <!-- Panel A: load-time layout, host and GPU lanes -->
+    <rect x="24" y="80" width="912" height="238" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="102" font-size="15" font-weight="600" fill="#1f2328">Przy ładowaniu (#10693): bloki rozdzielone na dwa bufory, każdy widoczny jako obraz</text>
+    <line x1="40" y1="168" x2="920" y2="168" stroke="#d0d7de" stroke-width="1"/>
+    <g font-size="13" font-weight="600" fill="#1f2328">
+      <text x="40" y="143">Host CPU</text><text x="40" y="240">GPU Adreno</text>
+    </g>
+    <!-- GGUF blocks: d 2 B + qs 16 B -->
+    <g fill="#57606a">
+      <rect x="140" y="126" width="8" height="24"/>
+      <rect x="212" y="126" width="8" height="24"/>
+      <rect x="284" y="126" width="8" height="24"/>
+    </g>
+    <g fill="#f6f8fa" stroke="#57606a" stroke-width="1.2">
+      <rect x="148" y="126" width="64" height="24"/>
+      <rect x="220" y="126" width="64" height="24"/>
+      <rect x="292" y="126" width="64" height="24"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="180" y="143">qs</text><text x="252" y="143">qs</text><text x="324" y="143">qs</text>
+    </g>
+    <text x="370" y="143" font-size="12" fill="#1f2328">plik GGUF: bloki Q4_0, skala d (2 B) i qs (16 B) razem</text>
+    <line x1="248" y1="151" x2="248" y2="188" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="256" y="163" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">set_tensor</text>
+
+    <rect x="140" y="190" width="216" height="42" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <text x="248" y="207" font-size="12" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">kernel_convert_block_q4_0</text>
+    <text x="248" y="224" font-size="12" fill="#1f2328" text-anchor="middle">→ struct-of-arrays</text>
+
+    <!-- buffers with image views -->
+    <rect x="400" y="194" width="260" height="24" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+    <text x="530" y="211" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="600">q: kwanty wszystkich bloków</text>
+    <rect x="400" y="252" width="32.5" height="24" fill="#57606a"/>
+    <g fill="none" stroke="#0969da" stroke-width="1.5" stroke-dasharray="5 3">
+      <rect x="395" y="189" width="270" height="34" rx="3"/>
+      <rect x="395" y="247" width="42.5" height="34" rx="3"/>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="356" y1="205" x2="393" y2="205"/>
+      <line x1="356" y1="224" x2="393" y2="258"/>
+      <line x1="665" y1="206" x2="698" y2="206"/>
+      <line x1="437.5" y1="268" x2="698" y2="268"/>
+    </g>
+    <g font-size="12" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="400" y="239">q_img</text>
+      <text x="400" y="298">d_img</text>
+    </g>
+    <text x="446" y="261" font-size="12" fill="#1f2328">d: skale F16, 2 B na blok (1/8 bufora q)</text>
+    <text x="456" y="298" font-size="12" fill="#57606a">obrazy <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">CL_MEM_OBJECT_IMAGE1D_BUFFER</tspan>: odczyt przez cache tekstur</text>
+
+    <rect x="700" y="190" width="220" height="90" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="810" y="222">GEMV / GEMM „noshuffle”</text>
+      <text x="810" y="240">osobne kernele per typ</text>
+      <text x="810" y="258">odczyt ścieżką tekstur</text>
+    </g>
+
+    <!-- Panel B: int8 prefill -->
+    <rect x="24" y="330" width="536" height="256" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="352" font-size="15" font-weight="600" fill="#1f2328">Prefill na iloczynach int8 (#25537)</text>
+    <g stroke-width="1.2">
+      <rect x="40" y="366" width="96" height="38" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="158" y="366" width="134" height="38" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="314" y="366" width="120" height="38" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="456" y="366" width="88" height="38" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="314" y="422" width="120" height="36" rx="4" fill="#f6f8fa" stroke="#57606a"/>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)">
+      <line x1="136" y1="385" x2="156" y2="385"/>
+      <line x1="292" y1="385" x2="312" y2="385"/>
+      <line x1="434" y1="385" x2="454" y2="385"/>
+      <line x1="374" y1="422" x2="374" y2="406"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="88" y="382">aktywacje</text>
+      <text x="88" y="397">F32</text>
+      <text x="225" y="382">kwantyzacja raz</text>
+      <text x="225" y="397">do <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">q8_1</tspan></text>
+      <text x="374" y="382">GEMM na int8</text>
+      <text x="374" y="397">(dp4a)</text>
+      <text x="500" y="390">wynik</text>
+      <text x="374" y="437">wagi → int8,</text>
+      <text x="374" y="452">jeśli trzeba</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="40" y="436">„activations quantized to q8_1 once”</text>
+      <text x="40" y="452">wagi: „re-quantized to int8 if needed”</text>
+    </g>
+    <text x="40" y="484" font-size="12" fill="#1f2328">MoE: kafelki ekspertów złożone w całości z dopełnienia są pomijane</text>
+    <g stroke-width="1.2">
+      <rect x="40" y="494" width="60" height="26" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="106" y="494" width="60" height="26" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="172" y="494" width="60" height="26" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="238" y="494" width="60" height="26" rx="3" fill="#ffffff" stroke="#57606a" stroke-dasharray="4 3"/>
+      <rect x="304" y="494" width="60" height="26" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="370" y="494" width="60" height="26" rx="3" fill="#ffffff" stroke="#57606a" stroke-dasharray="4 3"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="70" y="511" fill="#1f2328">liczony</text>
+      <text x="136" y="511" fill="#1f2328">liczony</text>
+      <text x="202" y="511" fill="#1f2328">liczony</text>
+      <text x="268" y="511" fill="#57606a">padding</text>
+      <text x="334" y="511" fill="#1f2328">liczony</text>
+      <text x="400" y="511" fill="#57606a">padding</text>
+    </g>
+    <text x="440" y="511" font-size="12" fill="#57606a">(schematycznie)</text>
+    <g font-size="12">
+      <text x="40" y="552" fill="#1a7f37">Domyślnie włączone na Adreno X2E; X1 zostaje głównie przy f16:</text>
+      <text x="40" y="570" fill="#9a6700">int8 na X1 regresuje („narrower ALU / lower occupancy”)</text>
+    </g>
+
+    <!-- Panel C: measurements -->
+    <rect x="572" y="330" width="364" height="256" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="588" y="352" font-size="15" font-weight="600" fill="#1f2328">Pomiary #25537 (pp512)</text>
+    <text x="588" y="374" font-size="12" fill="#57606a">Adreno X2-90, int8 włączone wobec wyłączonego:</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="588" y="399">Qwen3-30B Q4_K</text>
+      <text x="588" y="423">gpt-oss MXFP4</text>
+      <text x="588" y="447">Qwen3-30B Q4_0</text>
+    </g>
+    <g fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2">
+      <rect x="704" y="387" width="133.4" height="16"/>
+      <rect x="704" y="411" width="109" height="16"/>
+      <rect x="704" y="435" width="140.4" height="16"/>
+    </g>
+    <g font-size="12" fill="#1a7f37" font-weight="600">
+      <text x="843" y="400">+66.7%</text>
+      <text x="819" y="424">+54.5%</text>
+      <text x="850" y="448">+70.2%</text>
+    </g>
+    <g font-size="12" fill="#1f2328">
+      <text x="588" y="476">„Token generation neutral (prefill only)”</text>
+      <text x="588" y="500">Adreno X1-85: „q4_K/q6_K MoE X1 gate</text>
+      <text x="588" y="516">wins +20–23%, dense tile +56%”</text>
+      <text x="588" y="542" fill="#57606a">X2: opcjonalna binarna biblioteka kerneli</text>
+      <text x="588" y="558" fill="#57606a">Qualcommu (#25797, osobna licencja)</text>
+    </g>
+
+    <!-- Legend -->
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="600" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="52" y="612">kernel na GPU</text>
+      <rect x="160" y="600" width="14" height="14" fill="#57606a"/>
+      <text x="180" y="612">d: skala</text>
+      <rect x="252" y="600" width="14" height="14" fill="#f6f8fa" stroke="#57606a" stroke-width="1.2"/>
+      <text x="272" y="612">q: kwanty</text>
+      <rect x="356" y="600" width="14" height="14" rx="3" fill="none" stroke="#0969da" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="376" y="612">widok jako obraz (image1d_buffer)</text>
+      <rect x="616" y="600" width="14" height="14" rx="3" fill="#ffffff" stroke="#57606a" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="636" y="612">kafelek pominięty</text>
+      <rect x="770" y="600" width="14" height="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="790" y="612">zysk</text>
+    </g>
+  </g>
+</svg>

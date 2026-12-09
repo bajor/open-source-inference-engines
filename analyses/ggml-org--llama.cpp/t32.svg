@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T32. Pula VRAM na pamięci wirtualnej (VMM) dla buforów tymczasowych</title>
+  <desc id="desc">Te same trzy rosnące żądania buforów tymczasowych w dwóch pulach: lista buforów best-fit przy każdym większym żądaniu robi nowy cudaMalloc i trzyma stare bufory, więc rośnie do sumy przydziałów, a pula VMM rezerwuje zakres adresów, działa jak stos i dopina tylko brakującą pamięć fizyczną. Na dole rozmiary puli z PR #4606: 710 MB i 460 MB.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Pula jako stos w zarezerwowanych adresach: 460 MB zamiast 710 MB</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Bufory tymczasowe kerneli (aktywacje q8_1, wyniki częściowe FA, id ekspertów); „j.” to jednostka pamięci, układ schematycznie.</text>
+
+    <!-- Panel 1: legacy pool -->
+    <rect x="24" y="78" width="912" height="160" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="100" font-size="15" font-weight="600" fill="#cf222e">Bez VMM: lista buforów best-fit (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_cuda_pool_leg</tspan>)</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="128">żądanie 1: 2 j.</text><text x="40" y="158">żądanie 2: 3 j.</text><text x="40" y="188">żądanie 3: 5 j.</text>
+    </g>
+    <g stroke-width="1.2">
+      <rect x="200" y="112" width="72" height="24" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="200" y="142" width="72" height="24" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-dasharray="4 3"/>
+      <rect x="274" y="142" width="108" height="24" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="200" y="172" width="72" height="24" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-dasharray="4 3"/>
+      <rect x="274" y="172" width="108" height="24" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-dasharray="4 3"/>
+      <rect x="384" y="172" width="180" height="24" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="236" y="128">A: 2 j.</text>
+      <text x="236" y="158" fill="#cf222e">A wolny</text><text x="328" y="158">B: 3 j.</text>
+      <text x="236" y="188" fill="#cf222e">A wolny</text><text x="328" y="188" fill="#cf222e">B wolny</text><text x="474" y="188">C: 5 j.</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="284" y="128"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cudaMalloc</tspan> A</text>
+      <text x="394" y="158">A za mały: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cudaMalloc</tspan> B</text>
+      <text x="576" y="188">A i B za małe: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cudaMalloc</tspan> C</text>
+    </g>
+    <g font-size="13" fill="#1f2328" text-anchor="end">
+      <text x="920" y="128">pula: 2 j.</text><text x="920" y="158">pula: 5 j.</text><text x="920" y="188" fill="#cf222e" font-weight="600">pula: 10 j.</text>
+    </g>
+    <text x="40" y="224" font-size="12" fill="#57606a">Stare bufory zostają w puli, więc pula rośnie do sumy największych przydziałów, choć naraz potrzeba tylko 5 j.</text>
+
+    <!-- Panel 2: VMM pool -->
+    <rect x="24" y="248" width="912" height="186" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="40" y="270" font-size="15" font-weight="600" fill="#1a7f37">Z VMM (PR #4606): stos w zarezerwowanym zakresie adresów (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_cuda_pool_vmm</tspan>)</text>
+    <text x="40" y="297" font-size="12" fill="#1f2328">adresy wirtualne</text>
+    <rect x="200" y="282" width="720" height="24" rx="3" fill="#ffffff" stroke="#57606a" stroke-width="1.2" stroke-dasharray="5 3"/>
+    <rect x="200" y="282" width="180" height="24" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+    <text x="290" y="298" font-size="12" fill="#1f2328" text-anchor="middle">zmapowane: 5 j.</text>
+    <text x="392" y="298" font-size="12" fill="#57606a">reszta zakresu: tylko adresy, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">CUDA_POOL_VMM_MAX_SIZE</tspan> = 32 GB</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="330">żądanie 1: 2 j.</text><text x="40" y="360">żądanie 2: 3 j.</text><text x="40" y="390">żądanie 3: 5 j.</text>
+    </g>
+    <g stroke-width="1.2" fill="#ddf4ff" stroke="#0969da">
+      <rect x="200" y="314" width="72" height="24" rx="3"/>
+      <rect x="200" y="344" width="108" height="24" rx="3"/>
+      <rect x="200" y="374" width="180" height="24" rx="3"/>
+    </g>
+    <g font-size="12" fill="#1f2328" text-anchor="middle">
+      <text x="236" y="330">2 j.</text><text x="254" y="360">3 j.</text><text x="290" y="390">5 j.</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="284" y="330">zwolnienie: wierzchołek stosu wraca na początek</text>
+      <text x="320" y="360">ten sam początek; dopięty tylko brakujący 1 j.</text>
+      <text x="392" y="390">dopięte tylko brakujące 2 j.</text>
+    </g>
+    <g font-size="13" fill="#1f2328" text-anchor="end">
+      <text x="920" y="330">pula: 2 j.</text><text x="920" y="360">pula: 3 j.</text><text x="920" y="390" fill="#1a7f37" font-weight="600">pula: 5 j.</text>
+    </g>
+    <text x="40" y="424" font-size="12" fill="#57606a">PR #4606: „The pool is effectively a stack now, so all deallocations must be done in reverse order of the allocations”.</text>
+
+    <!-- Bars: measured pool size -->
+    <text x="32" y="462" font-size="14" font-weight="600" fill="#1f2328">Rozmiar puli, PR #4606: 7B Q4_0, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">-ngl 30</tspan>, prompty od 8 do 512 tokenów</text>
+    <g font-size="12" fill="#1f2328">
+      <text x="40" y="488">lista buforów</text>
+      <text x="40" y="516">pula VMM</text>
+    </g>
+    <rect x="200" y="474" width="639" height="20" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+    <rect x="200" y="502" width="414" height="20" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+    <g font-size="13" font-weight="600">
+      <text x="846" y="489" fill="#cf222e">710 MB</text>
+      <text x="621" y="517" fill="#1a7f37">460 MB</text>
+    </g>
+
+    <!-- Notes -->
+    <g font-size="12" fill="#57606a">
+      <text x="32" y="550"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_cuda_pool_vmm</tspan> rezerwuje adresy (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cuMemAddressReserve</tspan>) i mapuje fragmenty przy wzroście; zapasem jest <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_cuda_pool_leg</tspan>.</text>
+      <text x="32" y="568" fill="#9a6700">HIP: VMM domyślnie wyłączone (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_HIP_NO_VMM</tspan>), bo „it dosent work in some configurations”.</text>
+      <text x="32" y="586">Wcześniej: pula <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cudaMallocAsync</tspan> (PR #3903) wycofana po trzech dniach (PR #3944, PR nie podaje powodu).</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <rect x="32" y="598" width="14" height="14" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+      <text x="52" y="610">bufor w użyciu</text>
+      <rect x="160" y="598" width="14" height="14" rx="3" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="180" y="610">wolny bufor trzymany w puli</text>
+      <rect x="370" y="598" width="14" height="14" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+      <text x="390" y="610">zmapowana pamięć fizyczna</text>
+      <rect x="580" y="598" width="14" height="14" rx="3" fill="#ffffff" stroke="#57606a" stroke-width="1.2" stroke-dasharray="5 3"/>
+      <text x="600" y="610">tylko zarezerwowane adresy</text>
+    </g>
+  </g>
+</svg>

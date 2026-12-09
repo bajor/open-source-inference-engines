@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 548" width="960" height="548" role="img" aria-labelledby="title desc">
+  <title id="title">T19. Warianty backendu CPU i wykrywanie cech procesora w czasie działania</title>
+  <desc id="desc">Z bibliotekami współdzielonymi loader próbuje wariantów apple_m1, apple_m2_m3 i apple_m4, a ggml_backend_score każdego z nich porównuje jego cechy z cechami odczytanymi z procesora; na iPadzie z M1 wygrywa apple_m1. Statyczny build, jak XCFramework rozszerzenia iOS, ma jeden poziom ISA ustalony flagami CMake przy kompilacji.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <rect width="960" height="548" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="20" font-weight="600" fill="#1f2328">Wariant CPU wybierany przy starcie tylko z bibliotek współdzielonych</text>
+
+    <!-- left: shared libraries -->
+    <rect x="32" y="64" width="456" height="420" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="48" y="88" font-size="15" font-weight="600" fill="#1f2328">Biblioteki współdzielone: wybór przy ładowaniu</text>
+    <text x="48" y="107" font-size="12" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_BACKEND_DL</tspan>, <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_CPU_ALL_VARIANTS</tspan> (PR #10606, #14258)</text>
+
+    <rect x="48" y="122" width="192" height="48" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="60" y="142" font-size="13" font-weight="600" fill="#1f2328">przykład: iPad z M1</text>
+    <text x="60" y="160" font-size="12" fill="#1f2328">DOTPROD tak, I8MM nie</text>
+    <line x1="240" y1="146" x2="262" y2="146" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="264" y="122" width="208" height="48" rx="6" fill="#f6f8fa" stroke="#0969da" stroke-width="1.5"/>
+    <text x="276" y="142" font-size="12" fill="#1f2328">Apple: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">sysctlbyname</tspan></text>
+    <text x="276" y="160" font-size="12" fill="#1f2328">Linux: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">getauxval(AT_HWCAP)</tspan></text>
+    <line x1="368" y1="170" x2="368" y2="194" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="358" y="187" font-size="12" fill="#0969da" text-anchor="end">cechy w czasie działania</text>
+
+    <rect x="48" y="196" width="424" height="30" rx="6" fill="#f6f8fa" stroke="#0969da" stroke-width="1.5"/>
+    <text x="60" y="216" font-size="12.5" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_backend_load_all()</tspan>: próbuje każdej libggml-cpu-*.so</text>
+    <line x1="116" y1="226" x2="116" y2="242" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="260" y1="226" x2="260" y2="242" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="404" y1="226" x2="404" y2="242" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="48" y="244" width="136" height="84" rx="6" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+    <rect x="192" y="244" width="136" height="84" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="336" y="244" width="136" height="84" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <g font-size="12.5" font-weight="600" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="60" y="264">apple_m1</text>
+      <text x="204" y="264">apple_m2_m3</text>
+      <text x="348" y="264">apple_m4</text>
+    </g>
+    <g font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="60" y="284">DOTPROD</text>
+      <text x="204" y="284">DOTPROD</text>
+      <text x="204" y="301">MATMUL_INT8</text>
+      <text x="348" y="284">DOTPROD</text>
+      <text x="348" y="301">MATMUL_INT8</text>
+      <text x="348" y="318">NOSVE, SME</text>
+    </g>
+    <rect x="48" y="338" width="136" height="24" rx="12" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.2"/>
+    <rect x="192" y="338" width="136" height="24" rx="12" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+    <rect x="336" y="338" width="136" height="24" rx="12" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+    <g font-size="12" text-anchor="middle">
+      <text x="116" y="354" fill="#1a7f37">score &gt; 0: ładowany</text>
+      <text x="260" y="354" fill="#cf222e">score 0: brak I8MM</text>
+      <text x="404" y="354" fill="#cf222e">score 0: brak I8MM</text>
+    </g>
+    <text x="48" y="386" font-size="12" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_backend_score</tspan> porównuje cechy biblioteki z procesorem;</text>
+    <text x="48" y="403" font-size="12" fill="#57606a">„A score of 0 means that the backend cannot be used”</text>
+    <text x="48" y="428" font-size="12.5" fill="#cf222e">koszt: każdy wariant to osobna kopia backendu CPU</text>
+    <text x="48" y="447" font-size="12.5" fill="#cf222e">w paczce; wymaga <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">BUILD_SHARED_LIBS</tspan></text>
+
+    <!-- right: static build -->
+    <rect x="504" y="64" width="424" height="420" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <text x="520" y="88" font-size="15" font-weight="600" fill="#1f2328">Statyczny build: jeden poziom ISA na zawsze</text>
+    <text x="520" y="107" font-size="12" fill="#57606a">np. XCFramework rozszerzenia iOS; flagi CMake w b12110</text>
+
+    <rect x="512" y="116" width="408" height="154" rx="8" fill="none" stroke="#57606a" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <g stroke-width="1.5">
+      <rect x="520" y="122" width="392" height="42" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="520" y="172" width="392" height="42" rx="6" fill="#f6f8fa" stroke="#1a7f37"/>
+      <rect x="520" y="222" width="392" height="42" rx="6" fill="#f6f8fa" stroke="#9a6700"/>
+    </g>
+    <g font-size="12.5" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="532" y="140">GGML_NATIVE=ON</text>
+      <text x="532" y="190">GGML_CPU_ARM_ARCH=&lt;wartość&gt;</text>
+      <text x="532" y="240">brak obu opcji<tspan font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#57606a"> (dziś slice iOS: GGML_NATIVE=OFF)</tspan></text>
+    </g>
+    <g font-size="12">
+      <text x="532" y="157" fill="#57606a">→ -mcpu=native: cechy maszyny, na której się buduje</text>
+      <text x="532" y="207" fill="#1a7f37">→ -march=&lt;wartość&gt;, np. z dotprod (karta O06)</text>
+      <text x="532" y="257" fill="#9a6700">→ ARCH_FLAGS to tylko -mfp16-format=ieee</text>
+    </g>
+    <line x1="716" y1="270" x2="716" y2="290" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="520" y="292" width="392" height="48" rx="6" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+    <text x="532" y="312" font-size="13" font-weight="600" fill="#1f2328">jedna kopia ggml-cpu z kernelami z kompilacji</text>
+    <text x="532" y="330" font-size="12" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_cpu_has_dotprod()</tspan>: wartość z czasu kompilacji</text>
+    <rect x="520" y="352" width="392" height="42" rx="6" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="532" y="370" font-size="12.5" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_CPU_ALL_VARIANTS</text>
+    <text x="532" y="387" font-size="12" fill="#cf222e">→ wymaga GGML_BACKEND_DL i .so, inaczej FATAL_ERROR</text>
+    <text x="520" y="418" font-size="12" fill="#57606a">Cechy odczytane w czasie działania czyta już tylko</text>
+    <text x="520" y="435" font-size="12" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ggml_backend_cpu_aarch64_score</tspan> i KleidiAI.</text>
+    <text x="520" y="457" font-size="12" fill="#57606a">Wybór i8mm przy starcie wymagałby dwóch statycznych</text>
+    <text x="520" y="474" font-size="12" fill="#57606a">kopii ggml z rozdzielonymi symbolami.</text>
+
+    <text x="32" y="510" font-size="13" fill="#1f2328">unpolar: najsłabsze dopuszczone urządzenie (iPad z M1) ma DOTPROD, ale nie MATMUL_INT8,</text>
+    <text x="32" y="529" font-size="13" fill="#1f2328">więc statyczna droga to stały <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GGML_CPU_ARM_ARCH</tspan> z dotprod dla wszystkich urządzeń (karta O06).</text>
+  </g>
+</svg>
