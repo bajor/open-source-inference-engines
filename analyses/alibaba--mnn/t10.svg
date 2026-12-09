@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T10. Gated DeltaNet na CPU: fused kernel MNNFusedGatedDelta z dwoma przejściami po stanie</title>
+  <desc id="desc">Po lewej cztery pełne przejścia po stanie S na token w llama.cpp b12110, po prawej pętla MNN po kawałkach 16 kolumn z dwoma dostępami do kawałka w L1; na dole przepustowość prefillu Qwen3.5-0.8B przed i po fuzji według PR #4434.</desc>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Krok tokenu w jednym kernelu: dwa dostępy do kawałka stanu, który jest w L1</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Jedna głowica, jeden token prefillu; stan S: 128 × 128 F32 = 64 KiB (Qwen3.5-0.8B). Schematycznie, bez skali czasu.</text>
+
+    <rect x="32" y="92" width="432" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="122" font-size="17" font-weight="600" fill="#cf222e">llama.cpp b12110: 4 przejścia po całym S</text>
+    <rect x="52" y="138" width="392" height="46" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="64" y="158" font-size="14">1. S ← exp(g) · S</text>
+    <text x="64" y="176" font-size="12" fill="#57606a">ggml_vec_scale_f32: odczyt i zapis całego S</text>
+    <rect x="52" y="192" width="392" height="46" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="64" y="212" font-size="14">2. δ = β · (v − Sᵀk)</text>
+    <text x="64" y="230" font-size="12" fill="#57606a">128 × ggml_vec_dot_f32: odczyt S</text>
+    <rect x="52" y="246" width="392" height="46" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="64" y="266" font-size="14">3. S ← S + k ⊗ δ</text>
+    <text x="64" y="284" font-size="12" fill="#57606a">128 × ggml_vec_mad_f32: odczyt i zapis S</text>
+    <rect x="52" y="300" width="392" height="46" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="64" y="320" font-size="14">4. out = Sᵀq · scale</text>
+    <text x="64" y="338" font-size="12" fill="#57606a">128 × ggml_vec_dot_f32: odczyt S</text>
+    <text x="52" y="376" font-size="13" font-weight="600" fill="#cf222e">4 odczyty i 2 zapisy każdego elementu S na token</text>
+
+    <rect x="496" y="92" width="432" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="516" y="122" font-size="17" font-weight="600" fill="#1a7f37">MNN: pętla po kawałkach 16 kolumn</text>
+    <rect x="516" y="146" width="120" height="120" fill="#ffffff" stroke="#57606a"/>
+    <line x1="531" y1="146" x2="531" y2="266" stroke="#d0d7de"/>
+    <line x1="546" y1="146" x2="546" y2="266" stroke="#d0d7de"/>
+    <line x1="561" y1="146" x2="561" y2="266" stroke="#d0d7de"/>
+    <line x1="576" y1="146" x2="576" y2="266" stroke="#d0d7de"/>
+    <line x1="591" y1="146" x2="591" y2="266" stroke="#d0d7de"/>
+    <line x1="606" y1="146" x2="606" y2="266" stroke="#d0d7de"/>
+    <line x1="621" y1="146" x2="621" y2="266" stroke="#d0d7de"/>
+    <rect x="546" y="146" width="15" height="120" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+    <text x="516" y="286" font-size="12" fill="#57606a">S: 8 × 16 kolumn</text>
+    <text x="516" y="302" font-size="12" fill="#0969da">kawałek: 8 KiB</text>
+    <rect x="652" y="138" width="260" height="50" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="664" y="158" font-size="14">Przejście 1: odczyt kawałka</text>
+    <text x="664" y="177" font-size="12" fill="#57606a">Sᵀk i Sᵀq naraz, wynik w rejestrach</text>
+    <rect x="652" y="196" width="260" height="50" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="664" y="216" font-size="14">δ i wyjście w rejestrach</text>
+    <text x="664" y="235" font-size="12" fill="#57606a">out = decay·Sᵀq + (k·q)·δ</text>
+    <rect x="652" y="254" width="260" height="50" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="664" y="274" font-size="14">Przejście 2: S ← decay·S + k ⊗ δ</text>
+    <text x="664" y="293" font-size="12" fill="#57606a">ten sam kawałek, jeszcze w L1</text>
+    <text x="516" y="336" font-size="12" fill="#57606a">Potem następny kawałek (w FP16 kawałki po 32 kolumny).</text>
+    <text x="516" y="376" font-size="13" font-weight="600" fill="#1a7f37">2 dostępy do elementu S, jeden zaraz po drugim</text>
+
+    <rect x="32" y="408" width="896" height="176" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="434" font-size="13" font-weight="600">PR #4434: prefill całego modelu Qwen3.5-0.8B-INT4, macOS arm64, 4 wątki, prompt 265 tokenów</text>
+    <text x="52" y="466" font-size="13">FP32, przed fuzją</text>
+    <rect x="250" y="452" width="441.3" height="18" fill="#cf222e"/>
+    <text x="699" y="466" font-size="12">1103.24 tok/s</text>
+    <text x="52" y="492" font-size="13">FP32, po fuzji</text>
+    <rect x="250" y="478" width="487.0" height="18" fill="#1a7f37"/>
+    <text x="745" y="492" font-size="12">1217.59 tok/s (+10.36%)</text>
+    <text x="52" y="526" font-size="13">FP16, przed fuzją</text>
+    <rect x="250" y="512" width="484.8" height="18" fill="#cf222e"/>
+    <text x="743" y="526" font-size="12">1211.91 tok/s</text>
+    <text x="52" y="552" font-size="13">FP16, po fuzji</text>
+    <rect x="250" y="538" width="512.6" height="18" fill="#1a7f37"/>
+    <text x="771" y="552" font-size="12">1281.49 tok/s (+5.74%)</text>
+    <text x="52" y="576" font-size="12" fill="#57606a">Średnia z 20 przebiegów, słupki od zera. Decode bez zmian (&lt; 0,3%). Liczba przejść w b12110 to odczyt kodu, nie pomiar.</text>
+  </g>
+</svg>

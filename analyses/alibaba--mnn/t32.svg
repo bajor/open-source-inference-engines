@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 566" width="960" height="566" role="img" aria-labelledby="title desc">
+  <title id="title">T32. Rozmiar binarki: MNN_BUILD_MINI, przycinanie opów pod model, kompresja shaderów i LTO dla iOS</title>
+  <desc id="desc">Po lewej schematyczny podział binarki MNN na cztery części, po prawej przełącznik, który każdą z nich usuwa lub zmniejsza: MNN_BUILD_MINI z MNN_REDUCE_SIZE, przycinanie opów pod model, skompresowane źródła shaderów (810,231 B do 122,910 B według skilla binary-size) i LTO frameworka iOS bez liczb.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="566" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Rozmiar binarki: cztery dźwignie, liczby ma tylko kompresja shaderów</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Po lewej części binarki MNN w aplikacji (schematycznie, bez skali), po prawej przełącznik, który je usuwa lub zmniejsza.</text>
+
+    <!-- Left: stacked bar -->
+    <text x="52" y="100" font-size="12" fill="#57606a">binarka MNN, schematycznie</text>
+    <rect x="52" y="110" width="180" height="94" fill="#ffffff" stroke="#57606a"/>
+    <text x="62" y="128" font-size="12" font-weight="600" fill="#0969da">1</text>
+    <text x="142" y="146" font-size="12" text-anchor="middle">geometria, liczenie</text>
+    <text x="142" y="162" font-size="12" text-anchor="middle">kształtów, rzadkie</text>
+    <text x="142" y="178" font-size="12" text-anchor="middle">i stare opy</text>
+    <rect x="52" y="204" width="180" height="82" fill="#ffffff" stroke="#57606a"/>
+    <text x="62" y="222" font-size="12" font-weight="600" fill="#0969da">2</text>
+    <text x="142" y="242" font-size="12" text-anchor="middle">opy, których</text>
+    <text x="142" y="258" font-size="12" text-anchor="middle">model nie używa</text>
+    <rect x="52" y="286" width="180" height="126" fill="#ffffff" stroke="#57606a"/>
+    <text x="62" y="304" font-size="12" font-weight="600" fill="#0969da">3</text>
+    <text x="142" y="345" font-size="12" text-anchor="middle">źródła shaderów</text>
+    <text x="142" y="361" font-size="12" text-anchor="middle">i tabele (napisy)</text>
+    <rect x="52" y="412" width="180" height="94" fill="#ffffff" stroke="#57606a"/>
+    <text x="62" y="430" font-size="12" font-weight="600" fill="#0969da">4</text>
+    <text x="142" y="458" font-size="12" text-anchor="middle">kod C/C++</text>
+    <text x="142" y="474" font-size="12" text-anchor="middle">kerneli i runtime</text>
+
+    <line x1="232" y1="157" x2="298" y2="157" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="232" y1="245" x2="298" y2="245" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="232" y1="349" x2="298" y2="349" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="232" y1="462" x2="298" y2="462" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- Card 1 -->
+    <rect x="300" y="110" width="628" height="88" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="320" y="132" font-size="14" font-weight="600">1. MNN_BUILD_MINI (1.1.0), od PR #3557 z MNN_REDUCE_SIZE</text>
+    <text x="320" y="152" font-size="12">MNN_SKIPBUILD_GEOMETRY: bez geometrii i liczenia kształtów (--saveStaticModel)</text>
+    <text x="320" y="170" font-size="12">MNN_REDUCE_SIZE: bez DEPRECATED_OP(V2), QUANT_EXTEND i SPARSE_COMPUTE</text>
+    <text x="320" y="188" font-size="12" fill="#9a6700">Brak pomiaru. Tylko modele o stałym kształcie; interpretacja: wyklucza LLM.</text>
+
+    <!-- Card 2 -->
+    <rect x="300" y="210" width="628" height="70" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="320" y="232" font-size="14" font-weight="600">2. Przycinanie opów pod model (PR #4098)</text>
+    <text x="320" y="252" font-size="12">GetMNNInfo zapisuje op.txt, prue_mnn_ops.py przepisuje pliki rejestracji opów</text>
+    <text x="320" y="270" font-size="12" fill="#9a6700">Brak pomiaru. Inne modele odrzucone; maleje integracja, nie plik .a.</text>
+
+    <!-- Card 3 -->
+    <rect x="300" y="292" width="628" height="114" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="320" y="314" font-size="14" font-weight="600">3. Skompresowane źródła shaderów i tabele (PR #5280)</text>
+    <text x="320" y="337" font-size="12">surowe</text>
+    <rect x="396" y="325" width="400" height="16" fill="#cf222e"/>
+    <text x="804" y="337" font-size="12">810,231 B</text>
+    <text x="320" y="359" font-size="12">spakowane</text>
+    <rect x="396" y="347" width="60.7" height="16" fill="#1a7f37"/>
+    <text x="464" y="359" font-size="12">122,910 B: 85 źródeł, jedna integracja iOS (skill binary-size)</text>
+    <text x="320" y="380" font-size="12" fill="#9a6700">To dane shaderów, nie spadek rozmiaru aplikacji. Słupki od zera, w skali.</text>
+    <text x="320" y="397" font-size="12" fill="#57606a">Wcześniej (PR #1997): źródła Metal zamiast osadzonego metallib (38 780 linii bajtów).</text>
+
+    <!-- Card 4 -->
+    <rect x="300" y="418" width="628" height="88" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="320" y="440" font-size="14" font-weight="600">4. LTO frameworka iOS i przełączniki funkcji (PR #5280)</text>
+    <text x="320" y="460" font-size="12">MNN_IOS_FRAMEWORK_LTO: -flto dla C/C++, prelink finalize_lto.py; asembler bez LTO</text>
+    <text x="320" y="478" font-size="12">OFF: SUB4BIT_WEIGHT, a na iOS z REDUCE_SIZE także SPECULATIVE_DECODING</text>
+    <text x="320" y="496" font-size="12" fill="#9a6700">Brak liczb: „nie wnioskować o zysku z LTO z rozmiaru frameworka”.</text>
+
+    <text x="32" y="532" font-size="12" fill="#57606a">Jak mierzyć: przyrost w link mapie aplikacji hosta (-Wl,-map), nie rozmiar .a ani zipa.</text>
+    <text x="32" y="550" font-size="12" fill="#57606a">Kompresja kosztuje rozpakowanie przy pierwszym użyciu (własne LZ4; iOS z MNN_REDUCE_SIZE: systemowy zlib).</text>
+  </g>
+</svg>

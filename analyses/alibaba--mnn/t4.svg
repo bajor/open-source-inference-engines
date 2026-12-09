@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T4. Konwolucje CNN: Winograd, Strassen, rodzina GEMM int8, sparse conv i BF16</title>
+  <desc id="desc">Po lewej fabryka konwolucji F32 i FP16 w kolejności z HEAD: ścieżki specjalne, Strassen dla 1×1, Winograd, gdy model kosztu wskazuje mniej operacji, a w pozostałych przypadkach im2col z packed GEMM; pod nią wzory modelu kosztu z PR #1815. Po prawej rodzina kerneli GEMM int8 z kaflami wybieranymi według ISA w czasie działania.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Algorytm konwolucji wybierany per warstwa przy resize z modelu kosztu</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Kolejność sprawdzeń w HEAD (ConvolutionFloatFactory.cpp::_createUnit); obok rodzina GEMM int8.</text>
+
+    <!-- left: factory -->
+    <rect x="32" y="88" width="608" height="418" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="112" font-size="15" font-weight="600">Fabryka konwolucji F32 i FP16</text>
+
+    <rect x="48" y="124" width="192" height="30" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="144" y="144" font-size="13" font-weight="600" text-anchor="middle">Konwolucja przy resize</text>
+    <line x1="144" y1="154" x2="144" y2="166" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- D1 special paths -->
+    <rect x="48" y="168" width="192" height="60" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="62" y="187" font-size="13" font-weight="600">ścieżka specjalna?</text>
+    <text x="62" y="205" font-size="12" fill="#57606a">sparse, KleidiAI albo</text>
+    <text x="62" y="221" font-size="12" fill="#57606a">wagi z MNN_LOW_MEMORY</text>
+    <line x1="240" y1="198" x2="286" y2="198" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="263" y="191" font-size="12" font-weight="600" fill="#57606a" text-anchor="middle">tak</text>
+    <rect x="288" y="164" width="336" height="68" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="302" y="184" font-size="13" font-weight="600">osobne executory</text>
+    <text x="302" y="202" font-size="12" fill="#57606a">sparse conv: liczy tylko niezerowe bloki wag;</text>
+    <text x="302" y="219" font-size="12" fill="#57606a">model przycięty, rzadkość ≥ 0,3 (int8: 0,2)</text>
+
+    <line x1="144" y1="228" x2="144" y2="246" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="152" y="242" font-size="12" fill="#57606a">nie</text>
+
+    <!-- D2 1x1 -->
+    <rect x="48" y="248" width="192" height="36" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="62" y="271" font-size="13" font-weight="600">jądro 1×1?</text>
+    <line x1="240" y1="266" x2="286" y2="266" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="263" y="259" font-size="12" font-weight="600" fill="#57606a" text-anchor="middle">tak</text>
+    <rect x="288" y="242" width="336" height="86" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="302" y="262" font-size="13" font-weight="600" fill="#0969da">Strassen <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="400" fill="#1f2328">(StrassenMatmulComputor)</tspan></text>
+    <text x="302" y="281" font-size="12">7 mnożeń zamiast 8 na poziom, do 5 poziomów,</text>
+    <text x="302" y="298" font-size="12">dopóki zysk &gt; koszt dodawań × penalty:</text>
+    <text x="302" y="316" font-size="12" fill="#57606a">F32 1,5 · FP16 2,0 · BF16 (NEON) 10,0</text>
+
+    <line x1="144" y1="284" x2="144" y2="348" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="152" y="320" font-size="12" fill="#57606a">nie</text>
+
+    <!-- D3 Winograd cost -->
+    <rect x="48" y="350" width="192" height="46" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="62" y="369" font-size="13" font-weight="600">koszt Winograda</text>
+    <text x="62" y="387" font-size="13" font-weight="600">&lt; koszt wprost?</text>
+    <line x1="240" y1="372" x2="286" y2="372" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="263" y="365" font-size="12" font-weight="600" fill="#57606a" text-anchor="middle">tak</text>
+    <rect x="288" y="338" width="336" height="102" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="302" y="358" font-size="13" font-weight="600" fill="#0969da">Winograd F(u, k), su = u + k − 1</text>
+    <text x="302" y="377" font-size="12">su ∈ {4, 6, 8}; w FP16 tylko {4, 6}</text>
+    <text x="302" y="395" font-size="12" fill="#cf222e">wagi su²/k² razy większe: F(6,3) ≈ 7,1×</text>
+    <text x="302" y="413" font-size="12" fill="#57606a">WINOGRAD_MEMORY_LEVEL: domyślnie 3;</text>
+    <text x="302" y="430" font-size="12" fill="#57606a">0 albo memory: low wyłącza Winograda</text>
+
+    <polyline points="144,396 144,472 286,472" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="152" y="436" font-size="12" fill="#57606a">nie</text>
+    <rect x="288" y="450" width="336" height="44" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="302" y="468" font-size="13" font-weight="600" fill="#0969da">im2col + packed GEMM <tspan font-size="12" font-weight="400" fill="#57606a">(F32: kafel 12 × 8)</tspan></text>
+    <text x="302" y="486" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">DenseConvolutionTiledExecutor</text>
+
+    <!-- cost model -->
+    <rect x="32" y="518" width="608" height="92" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="48" y="540" font-size="13" font-weight="600">Model kosztu od PR #1815 (styczeń 2022): liczba operacji, bez kary</text>
+    <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="48" y="560">Winograd: (2su·su²·ic + 2·su²·ic·oc + (su+u)·u·2su·oc) · kafle</text>
+      <text x="48" y="578">wprost:   ow·oh·2·ic·oc·k²</text>
+    </g>
+    <text x="48" y="598" font-size="12" fill="#57606a">Wcześniej: wersja z 2019 z karą su²/k²·0.12, poprawka kosztu transformacji 31.03.2020.</text>
+    <text x="32" y="630" font-size="12" fill="#57606a">BF16 (MNN_SUPPORT_BF16, domyślnie OFF): dane w bf16, liczenie w F32 (shll, fmla, shrn).</text>
+
+    <!-- right: int8 family -->
+    <rect x="656" y="88" width="272" height="522" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="672" y="112" font-size="15" font-weight="600">Rodzina GEMM int8</text>
+    <text x="672" y="132" font-size="12" fill="#57606a">wybór wg ISA w czasie działania</text>
+    <text x="672" y="150" font-size="12" fill="#57606a">kafel: wyj. × wej. × piksele (HEAD)</text>
+
+    <rect x="670" y="162" width="244" height="54" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="684" y="182" font-size="13" font-weight="600">bazowy 16x4</text>
+    <text x="900" y="182" font-size="13" font-weight="600" fill="#0969da" text-anchor="end">4 × 16 × 4</text>
+    <text x="684" y="202" font-size="12" fill="#57606a">lipiec 2019: smull, smlal2, sadalp</text>
+
+    <rect x="670" y="224" width="244" height="98" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="684" y="244" font-size="13" font-weight="600" fill="#9a6700">FAST</text>
+    <text x="684" y="263" font-size="12">4 iloczyny w pasie int16</text>
+    <text x="684" y="280" font-size="12">przed jednym poszerzeniem;</text>
+    <text x="684" y="297" font-size="12">kwantyzacja OVERFLOW_AWARE</text>
+    <text x="684" y="314" font-size="12" fill="#57606a">dziś tylko na CPU bez sdot</text>
+
+    <rect x="670" y="330" width="244" height="54" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="684" y="350" font-size="13" font-weight="600">sdot</text>
+    <text x="900" y="350" font-size="13" font-weight="600" fill="#0969da" text-anchor="end">8 × 4 × 12</text>
+    <text x="684" y="370" font-size="12" fill="#57606a">zawsze, gdy CPU go ma</text>
+
+    <rect x="670" y="392" width="244" height="54" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="684" y="412" font-size="13" font-weight="600">i8mm (smmla)</text>
+    <text x="900" y="412" font-size="13" font-weight="600" fill="#0969da" text-anchor="end">8 × 8 × 10</text>
+    <text x="684" y="432" font-size="12" fill="#57606a">synchronizacja 2.2.0</text>
+
+    <rect x="670" y="454" width="244" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="684" y="477" font-size="13" font-weight="600">SME2</text>
+    <text x="900" y="477" font-size="13" font-weight="600" fill="#0969da" text-anchor="end">32 × 4 × 16</text>
+
+    <text x="672" y="516" font-size="12">W HEAD liczą też wagi 8-bitowe LLM</text>
+    <text x="672" y="533" font-size="12">z dynamiczną kwantyzacją aktywacji.</text>
+    <text x="672" y="562" font-size="12" fill="#57606a">ARM: jedyny pomiar to</text>
+    <text x="672" y="579" font-size="12" fill="#57606a">„opt int8 asm, -1ms” (bez modelu</text>
+    <text x="672" y="596" font-size="12" fill="#57606a">i urządzenia)</text>
+  </g>
+</svg>

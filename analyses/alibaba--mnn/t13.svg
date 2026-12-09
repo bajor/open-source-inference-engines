@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 624" width="960" height="624" role="img" aria-labelledby="title desc">
+  <title id="title">T13. Fuzje przy eksporcie: FusedLinear dla projekcji, fused gate/up i stałe bramki GDN</title>
+  <desc id="desc">Warstwa Gated DeltaNet i FFN Qwen3.5 na CPU: w llama.cpp b12110 cztery osobne MUL_MAT na tym samym wejściu, łańcuch ADD, SOFTPLUS, MUL i SIGMOID bramki oraz osobne ffn_gate i ffn_up przed GLU; w MNN jeden op FusedLinear, który nadal liczy cztery osobne konwolucje 1×1, bramka liczona w opie LinearAttention ze stałych na głowę, a gate/up jednym GEMM z SiLU·up w kafelku.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="624" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">FusedLinear grupuje opy, nie wagi; jeden GEMM ma tylko gate/up z SiLU</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Qwen3.5 na CPU, schematycznie. Po lewej llama.cpp b12110, po prawej MNN po eksporcie z domyślnymi flagami fuzji.</text>
+
+    <!-- panels -->
+    <rect x="32" y="88" width="440" height="476" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="488" y="88" width="440" height="476" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="114" font-size="16" font-weight="600" fill="#cf222e">llama.cpp b12110 (qwen35.cpp)</text>
+    <text x="504" y="114" font-size="16" font-weight="600" fill="#1a7f37">MNN na CPU (llmexport, MNNConvert)</text>
+    <line x1="48" y1="414" x2="456" y2="414" stroke="#d0d7de" stroke-dasharray="5 4"/>
+    <line x1="504" y1="414" x2="912" y2="414" stroke="#d0d7de" stroke-dasharray="5 4"/>
+
+    <g stroke="#57606a" stroke-width="1.5" fill="none">
+      <!-- left GDN -->
+      <line x1="128" y1="207" x2="152" y2="164" marker-end="url(#arrow)"/>
+      <line x1="128" y1="207" x2="152" y2="194" marker-end="url(#arrow)"/>
+      <line x1="128" y1="207" x2="152" y2="224" marker-end="url(#arrow)"/>
+      <line x1="128" y1="207" x2="152" y2="254" marker-end="url(#arrow)"/>
+      <line x1="64" y1="308" x2="80" y2="308" marker-end="url(#arrow)"/>
+      <line x1="176" y1="308" x2="190" y2="308" marker-end="url(#arrow)"/>
+      <line x1="264" y1="308" x2="278" y2="308" marker-end="url(#arrow)"/>
+      <line x1="410" y1="308" x2="426" y2="308" marker-end="url(#arrow)"/>
+      <line x1="64" y1="346" x2="80" y2="346" marker-end="url(#arrow)"/>
+      <line x1="154" y1="346" x2="170" y2="346" marker-end="url(#arrow)"/>
+      <!-- right GDN -->
+      <line x1="518" y1="214" x2="540" y2="214" marker-end="url(#arrow)"/>
+      <line x1="624" y1="224" x2="650" y2="185" marker-end="url(#arrow)"/>
+      <line x1="624" y1="224" x2="650" y2="211" marker-end="url(#arrow)"/>
+      <line x1="624" y1="224" x2="650" y2="237" marker-end="url(#arrow)"/>
+      <line x1="624" y1="224" x2="650" y2="263" marker-end="url(#arrow)"/>
+      <line x1="712" y1="282" x2="712" y2="304" marker-end="url(#arrow)"/>
+      <!-- left FFN -->
+      <line x1="128" y1="476" x2="152" y2="462" marker-end="url(#arrow)"/>
+      <line x1="128" y1="476" x2="152" y2="492" marker-end="url(#arrow)"/>
+      <line x1="312" y1="462" x2="344" y2="476" marker-end="url(#arrow)"/>
+      <line x1="312" y1="492" x2="344" y2="476" marker-end="url(#arrow)"/>
+      <!-- right FFN -->
+      <line x1="518" y1="478" x2="540" y2="478" marker-end="url(#arrow)"/>
+      <line x1="716" y1="478" x2="736" y2="478" marker-end="url(#arrow)"/>
+    </g>
+
+    <!-- LEFT: GDN -->
+    <text x="48" y="140" font-size="13" font-weight="600">GDN: 4 osobne MUL_MAT na tym samym wejściu</text>
+    <rect x="48" y="180" width="80" height="54" rx="5" fill="#ffffff" stroke="#57606a"/>
+    <text x="88" y="203" font-size="13" text-anchor="middle">x</text>
+    <text x="88" y="221" font-size="12" text-anchor="middle" fill="#57606a">po normie</text>
+    <g fill="#ffffff" stroke="#cf222e">
+      <rect x="152" y="152" width="160" height="24" rx="3"/>
+      <rect x="152" y="182" width="160" height="24" rx="3"/>
+      <rect x="152" y="212" width="160" height="24" rx="3"/>
+      <rect x="152" y="242" width="160" height="24" rx="3"/>
+    </g>
+    <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="160" y="168">MUL_MAT wqkv</text>
+      <text x="160" y="198">MUL_MAT wqkv_gate</text>
+      <text x="160" y="228">MUL_MAT ssm_beta</text>
+      <text x="160" y="258">MUL_MAT ssm_alpha</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="322" y="168">→ q, k, v (już 1 GEMM)</text>
+      <text x="322" y="198">→ z</text>
+      <text x="322" y="228">→ b</text>
+      <text x="322" y="258">→ a</text>
+    </g>
+    <text x="48" y="286" font-size="12" font-weight="600" fill="#57606a">bramka: osobne węzły</text>
+    <text x="52" y="313" font-size="13" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">a</text>
+    <text x="52" y="351" font-size="13" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">b</text>
+    <g fill="#ffebe9" stroke="#cf222e">
+      <rect x="80" y="296" width="96" height="24" rx="3"/>
+      <rect x="190" y="296" width="74" height="24" rx="3"/>
+      <rect x="278" y="296" width="132" height="24" rx="3"/>
+      <rect x="80" y="334" width="74" height="24" rx="3"/>
+    </g>
+    <g font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="128" y="312">ADD dt_bias</text>
+      <text x="227" y="312">SOFTPLUS</text>
+      <text x="344" y="312">MUL −exp(A_log)</text>
+      <text x="117" y="350">SIGMOID</text>
+    </g>
+    <text x="432" y="313" font-size="13" font-weight="600">g</text>
+    <text x="176" y="351" font-size="13" font-weight="600">β</text>
+    <text x="200" y="344" font-size="12" fill="#cf222e">4 węzły bramki × 18 warstw</text>
+    <text x="200" y="360" font-size="12" font-weight="600" fill="#cf222e">= 72 węzły z barierą na ubatch</text>
+    <text x="48" y="392" font-size="12" fill="#57606a">GATED_DELTA_NET dostaje gotowe g i β.</text>
+
+    <!-- RIGHT: GDN -->
+    <text x="504" y="140" font-size="13" font-weight="600">GDN: jeden op, w środku nadal 4 konwolucje 1×1</text>
+    <text x="506" y="219" font-size="13" font-weight="600">x</text>
+    <rect x="540" y="146" width="246" height="136" rx="8" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="552" y="164" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">FusedLinear → CPUFusedProj</text>
+    <rect x="552" y="198" width="72" height="52" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="588" y="220" font-size="12" text-anchor="middle">RMSNorm</text>
+    <text x="588" y="238" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">has_ln</text>
+    <g fill="#ffffff" stroke="#9a6700">
+      <rect x="650" y="174" width="124" height="22" rx="3"/>
+      <rect x="650" y="200" width="124" height="22" rx="3"/>
+      <rect x="650" y="226" width="124" height="22" rx="3"/>
+      <rect x="650" y="252" width="124" height="22" rx="3"/>
+    </g>
+    <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="656" y="189">1×1 in_proj_qkv</text>
+      <text x="656" y="215">1×1 in_proj_z</text>
+      <text x="656" y="241">1×1 in_proj_b</text>
+      <text x="656" y="267">1×1 in_proj_a</text>
+    </g>
+    <g font-size="12" fill="#9a6700">
+      <text x="798" y="184">grupowanie opów,</text>
+      <text x="798" y="200">nie sklejanie wag:</text>
+      <text x="798" y="216">każda projekcja</text>
+      <text x="798" y="232">osobną konwolucją,</text>
+      <text x="798" y="248">arytmetyka jak</text>
+      <text x="798" y="264">po rozkładzie</text>
+    </g>
+    <text x="720" y="298" font-size="12" fill="#57606a">surowe a, b</text>
+    <rect x="540" y="306" width="372" height="62" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="552" y="324" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">LinearAttention: applyGateFold</text>
+    <text x="552" y="342" font-size="12">g = gate_coef · softplus(a + gate_bias)</text>
+    <text x="552" y="359" font-size="12">β = sigmoid(b), liczone wewnątrz opu rekurencji</text>
+    <text x="504" y="386" font-size="12" fill="#57606a">gate_coef = −exp(A_log), gate_bias = dt_bias: stałe na głowę v</text>
+    <text x="504" y="402" font-size="12" fill="#57606a">w LinearAttentionParam, wpisane przy eksporcie.</text>
+
+    <!-- LEFT: FFN -->
+    <text x="48" y="438" font-size="13" font-weight="600">FFN: 2 osobne MUL_MAT, potem GLU</text>
+    <rect x="48" y="452" width="80" height="48" rx="5" fill="#ffffff" stroke="#57606a"/>
+    <text x="88" y="472" font-size="13" text-anchor="middle">x</text>
+    <text x="88" y="490" font-size="12" text-anchor="middle" fill="#57606a">po normie</text>
+    <g fill="#ffffff" stroke="#cf222e">
+      <rect x="152" y="450" width="160" height="24" rx="3"/>
+      <rect x="152" y="480" width="160" height="24" rx="3"/>
+    </g>
+    <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="160" y="466">MUL_MAT ffn_gate</text>
+      <text x="160" y="496">MUL_MAT ffn_up</text>
+    </g>
+    <rect x="344" y="452" width="104" height="48" rx="5" fill="#ffffff" stroke="#57606a"/>
+    <text x="396" y="472" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GLU</text>
+    <text x="396" y="490" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">swiglu_split</text>
+    <text x="48" y="526" font-size="12" fill="#cf222e">gate i up jako tensory: zapis i odczyt [tokeny × 2D]</text>
+    <text x="48" y="544" font-size="12" fill="#57606a">przed GLU, potem ffn_down.</text>
+
+    <!-- RIGHT: FFN -->
+    <text x="504" y="438" font-size="13" font-weight="600">FFN: jeden GEMM, SiLU·up w kafelku</text>
+    <text x="506" y="483" font-size="13" font-weight="600">x</text>
+    <rect x="540" y="448" width="176" height="60" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="552" y="468" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">CPUIndexedLinear</text>
+    <text x="552" y="485" font-size="12">1 ekspert: jeden GEMM</text>
+    <text x="552" y="501" font-size="12">na parach wierszy g, u</text>
+    <rect x="736" y="448" width="176" height="60" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="748" y="468" font-size="12">kafelek w buforze wątku:</text>
+    <text x="748" y="485" font-size="12">SiLU(gate)·up</text>
+    <text x="748" y="501" font-size="12" font-weight="600">zapis tylko D kanałów</text>
+    <text x="504" y="528" font-size="12" fill="#57606a">Plik: [2D, I] (gate, potem up), pary wierszy przy ładowaniu.</text>
+    <text x="504" y="546" font-size="12" fill="#9a6700">Wykluczone przy cache wag w mmap (use_cached_mmap).</text>
+
+    <text x="32" y="588" font-size="12" fill="#57606a">Commity i PR nie podają pomiarów. GatedRMSNorm na CPU ARM geometria nadal rozkłada na LayerNorm, SILU i MUL.</text>
+    <text x="32" y="608" font-size="12" fill="#57606a">unpolar (iOS, Accelerate po dekwantyzacji do F32): sklejone QKV+Z to 33,6 MB w F32 wobec 25,2 MB, margines 11,1 MB (raport llama.cpp, T48).</text>
+  </g>
+</svg>

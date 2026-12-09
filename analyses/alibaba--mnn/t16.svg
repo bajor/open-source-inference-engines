@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 604" width="960" height="604" role="img" aria-labelledby="title desc">
+  <title id="title">T16. Przepakowane wagi w plikach mmap: cache wag CPU i GPU między uruchomieniami</title>
+  <desc id="desc">U góry dwa układy pamięci: bez cache spakowane wagi leżą w anonimowych buforach STATIC, z use_mmap i use_cached_mmap w plikach w tmp_path mapowanych MAP_SHARED ze znacznikiem sync.static. Na dole schematyczna oś czasu: każdy start bez cache czyta i pakuje wagi, pierwszy start z cache pakuje do stron pliku i woła msync, kolejny tylko mapuje pliki.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="604" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Spakowane wagi w pliku mmap: pakowanie raz, kolejne starty tylko mapują</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Backend CPU MNN, schematycznie (rozmiary i czasy bez skali). MNN nie podaje pomiarów pamięci.</text>
+
+    <!-- LEFT: anonymous -->
+    <rect x="32" y="86" width="440" height="226" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="15" font-weight="600" fill="#cf222e">Bez cache: kopia w pamięci anonimowej</text>
+    <text x="48" y="134" font-size="12" font-weight="600" fill="#57606a">Dysk</text>
+    <text x="264" y="134" font-size="12" font-weight="600" fill="#57606a">Pamięć procesu</text>
+    <rect x="48" y="144" width="184" height="70" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="60" y="166" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">llm.mnn.weight</text>
+    <text x="60" y="184" font-size="12">[oc, ic] int8 lub int4</text>
+    <text x="60" y="201" font-size="12">ze skalami</text>
+    <line x1="232" y1="179" x2="262" y2="179" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="264" y="144" width="192" height="70" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="276" y="166" font-size="12" font-weight="600">bufory STATIC</text>
+    <text x="276" y="184" font-size="12">pamięć anonimowa</text>
+    <text x="276" y="201" font-size="12">kafelki ISA + sumy wag</text>
+    <text x="48" y="238" font-size="12">Każde ładowanie czyta i pakuje wagi od nowa.</text>
+    <text x="48" y="256" font-size="12" font-weight="600" fill="#cf222e">Pamięć rezydentna rośnie o całe spakowane wagi.</text>
+    <text x="48" y="280" font-size="12" fill="#57606a">iOS: kopia anonimowa liczy się do phys_footprint;</text>
+    <text x="48" y="297" font-size="12" fill="#57606a">dlatego unpolar wyklucza repacking b12110 (PERF-08).</text>
+
+    <!-- RIGHT: file-backed -->
+    <rect x="488" y="86" width="440" height="226" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="504" y="110" font-size="15" font-weight="600" fill="#1a7f37">use_mmap + use_cached_mmap: kopia w pliku</text>
+    <text x="504" y="134" font-size="12" font-weight="600" fill="#57606a">Dysk: tmp_path</text>
+    <text x="732" y="134" font-size="12" font-weight="600" fill="#57606a">Pamięć procesu</text>
+    <rect x="504" y="144" width="172" height="70" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="516" y="166" font-size="12" font-weight="600">spakowane wagi</text>
+    <text x="516" y="184" font-size="12">kawałki: mmap_size MB</text>
+    <text x="516" y="201" font-size="12">(domyślnie 1024)</text>
+    <rect x="504" y="222" width="172" height="26" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="516" y="240" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">&lt;prefiks&gt;sync.static</text>
+    <line x1="680" y1="186" x2="728" y2="186" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="4 3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="704" y="176" font-size="12" text-anchor="middle" fill="#1a7f37">mmap</text>
+    <rect x="732" y="144" width="180" height="70" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="744" y="166" font-size="12" font-weight="600">mapowanie plików</text>
+    <text x="744" y="184" font-size="12">MAP_SHARED; kernele</text>
+    <text x="744" y="201" font-size="12">czytają wagi stąd</text>
+    <text x="688" y="240" font-size="12" fill="#57606a">znacznik ważności cache</text>
+    <text x="504" y="266" font-size="12" font-weight="600" fill="#1a7f37">Po msync i przy kolejnym starcie strony są czyste.</text>
+    <text x="504" y="284" font-size="12" fill="#57606a">iOS (interpretacja): czyste strony pliku poza phys_footprint,</text>
+    <text x="504" y="301" font-size="12" fill="#57606a">jak GGUF w mmap: 1,0 MB przy 575,6 MB (raport llama.cpp, T5).</text>
+
+    <!-- TIMELINE -->
+    <rect x="32" y="324" width="896" height="174" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="348" font-size="15" font-weight="600">Uruchomienia (czas schematycznie)</text>
+    <g font-size="12" font-weight="600">
+      <text x="48" y="380">Bez cache, każdy start</text>
+      <text x="48" y="418">Cache, pierwszy start</text>
+      <text x="48" y="456">Cache, kolejny start</text>
+    </g>
+    <g fill="#ffffff" stroke="#57606a">
+      <rect x="240" y="362" width="140" height="26"/>
+      <rect x="240" y="400" width="140" height="26"/>
+    </g>
+    <g fill="#ffebe9" stroke="#cf222e">
+      <rect x="380" y="362" width="220" height="26"/>
+      <rect x="380" y="400" width="220" height="26"/>
+    </g>
+    <rect x="600" y="400" width="150" height="26" fill="#fff8c5" stroke="#9a6700"/>
+    <g fill="#dafbe1" stroke="#1a7f37">
+      <rect x="240" y="438" width="80" height="26"/>
+      <rect x="320" y="438" width="100" height="26"/>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da">
+      <rect x="600" y="362" width="312" height="26"/>
+      <rect x="750" y="400" width="162" height="26"/>
+      <rect x="420" y="438" width="492" height="26"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="310" y="379">czytanie wag</text>
+      <text x="490" y="379">pakowanie do STATIC</text>
+      <text x="756" y="379">inferencja</text>
+      <text x="310" y="417">czytanie wag</text>
+      <text x="490" y="417">pakowanie do stron pliku</text>
+      <text x="675" y="417">msync, sync.static</text>
+      <text x="831" y="417">inferencja</text>
+      <text x="280" y="455">znacznik</text>
+      <text x="370" y="455">mmap plików</text>
+      <text x="666" y="455">inferencja</text>
+    </g>
+    <text x="240" y="486" font-size="12" fill="#1a7f37">Znacznik przełącza useCachedMmap na 2: bez czytania oryginalnych wag i bez pakowania.</text>
+
+    <text x="32" y="522" font-size="12" fill="#57606a">PR #3315: pierwsze ładowanie ok. 1/4 dawnego czasu dzięki szybszemu pakowaniu, nie dzięki cache; potem można usunąć llm.mnn.weight.</text>
+    <text x="32" y="542" font-size="12" fill="#57606a">Prefiks pliku koduje tylko precision, memory i power, więc przy cache wyłączone są metadane skal FP16 i jeden GEMM gate/up.</text>
+    <text x="32" y="562" font-size="12" fill="#57606a">OpenCL (MmapPool): wagi kopiowane z pliku do nowych cl::Buffer, więc oszczędza się pakowanie, nie pamięć rezydentną.</text>
+    <text x="32" y="582" font-size="12" fill="#57606a">Domyślnie use_mmap = false (dokumentacja zaleca true na telefonach); use_cached_mmap = true, działa tylko razem z use_mmap.</text>
+  </g>
+</svg>

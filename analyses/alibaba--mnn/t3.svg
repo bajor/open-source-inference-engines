@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 636" width="960" height="636" role="img" aria-labelledby="title desc">
+  <title id="title">T3. Obliczenia FP16 na ARMv8.2: backend Arm82, układ C8 i tryb precision low</title>
+  <desc id="desc">U góry ten sam rejestr NEON 128 bit w dwóch układach: 4 pasy F32 w NC4HW4 i 8 pasów FP16 w C8, więc jedna instrukcja fmla robi dwa razy więcej pracy. Na dole wybór w CPURuntime::onCreate: Arm82Backend z tablicą kerneli FP16 tylko przy fp16arith i precision low, a op spoza listy opCompabilityForLowp wraca do F32 z konwersją tensora.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="636" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">FP16: 8 wartości w rejestrze zamiast 4, tylko przy precision low</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Stan od PR #1437 (8 kwietnia 2021) do HEAD; commity i PR nie podają pomiarów FP16 względem F32.</text>
+
+    <!-- top left: F32 lanes -->
+    <rect x="32" y="88" width="440" height="172" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="112" font-size="15" font-weight="600">F32: układ NC4HW4, pack = 4</text>
+    <g fill="#ffffff" stroke="#57606a">
+      <rect x="60" y="124" width="96" height="44"/><rect x="156" y="124" width="96" height="44"/>
+      <rect x="252" y="124" width="96" height="44"/><rect x="348" y="124" width="96" height="44"/>
+    </g>
+    <g font-size="13" font-weight="600" text-anchor="middle">
+      <text x="108" y="143">c0</text><text x="204" y="143">c1</text><text x="300" y="143">c2</text><text x="396" y="143">c3</text>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="108" y="160">F32, 32 bit</text><text x="204" y="160">F32, 32 bit</text><text x="300" y="160">F32, 32 bit</text><text x="396" y="160">F32, 32 bit</text>
+    </g>
+    <text x="252" y="184" font-size="12" fill="#57606a" text-anchor="middle">rejestr NEON 128 bit</text>
+    <text x="48" y="208" font-size="13" font-weight="600" fill="#57606a">1 fmla: 4 mnożenia z dodawaniem</text>
+    <text x="48" y="229" font-size="13">packed matmul 12 × 8: 24 rejestry wyniku</text>
+    <text x="48" y="249" font-size="13">kanały dopełniane do 4, element 4 B</text>
+
+    <!-- top right: FP16 lanes -->
+    <rect x="488" y="88" width="440" height="172" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="504" y="112" font-size="15" font-weight="600">FP16: układ C8 (NC8HW8), pack = 8</text>
+    <g fill="#dafbe1" stroke="#1a7f37">
+      <rect x="516" y="124" width="48" height="44"/><rect x="564" y="124" width="48" height="44"/>
+      <rect x="612" y="124" width="48" height="44"/><rect x="660" y="124" width="48" height="44"/>
+      <rect x="708" y="124" width="48" height="44"/><rect x="756" y="124" width="48" height="44"/>
+      <rect x="804" y="124" width="48" height="44"/><rect x="852" y="124" width="48" height="44"/>
+    </g>
+    <g font-size="13" font-weight="600" text-anchor="middle">
+      <text x="540" y="143">c0</text><text x="588" y="143">c1</text><text x="636" y="143">c2</text><text x="684" y="143">c3</text>
+      <text x="732" y="143">c4</text><text x="780" y="143">c5</text><text x="828" y="143">c6</text><text x="876" y="143">c7</text>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="540" y="160">FP16</text><text x="588" y="160">FP16</text><text x="636" y="160">FP16</text><text x="684" y="160">FP16</text>
+      <text x="732" y="160">FP16</text><text x="780" y="160">FP16</text><text x="828" y="160">FP16</text><text x="876" y="160">FP16</text>
+    </g>
+    <text x="708" y="184" font-size="12" fill="#57606a" text-anchor="middle">ten sam rejestr 128 bit (FEAT_FP16)</text>
+    <text x="504" y="208" font-size="13" font-weight="600" fill="#1a7f37">1 fmla: 8 mnożeń z dodawaniem</text>
+    <text x="504" y="229" font-size="13"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">MNNPackedMatMulFP16</tspan> 12 × 16: też 24 rejestry</text>
+    <text x="504" y="249" font-size="13">kanały dopełniane do 8, element 2 B</text>
+
+    <!-- bottom: selection -->
+    <rect x="32" y="274" width="896" height="346" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="48" y="300" font-size="15" font-weight="600">Wybór w <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">CPURuntime::onCreate</tspan> (HEAD)</text>
+
+    <rect x="48" y="316" width="360" height="84" rx="8" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="62" y="338">core-&gt;supportFp16arith</text>
+      <text x="62" y="358">&amp;&amp; precision == Precision_Low ?</text>
+    </g>
+    <text x="62" y="384" font-size="12" fill="#57606a">fp16arith = FEAT_FP16 (na Apple z sysctl)</text>
+
+    <line x1="408" y1="358" x2="454" y2="358" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="431" y="350" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="middle">tak</text>
+
+    <rect x="456" y="316" width="456" height="84" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="470" y="338" font-size="14" font-weight="600">Arm82Backend, podklasa CPUBackend</text>
+    <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="470" y="360">mCoreFunctions = Arm82Functions::get()</text>
+      <text x="470" y="382">bytes = 2, pack = 8, penalty = 2.0f</text>
+    </g>
+    <text x="742" y="382" font-size="12" fill="#57606a">(penalty dla Strassena)</text>
+
+    <line x1="228" y1="400" x2="228" y2="430" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="236" y="420" font-size="12" font-weight="600" fill="#57606a">nie</text>
+    <rect x="48" y="432" width="360" height="72" rx="8" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="62" y="454" font-size="14" font-weight="600">CPUBackend F32</text>
+    <text x="62" y="474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">bytes = 4, pack = 4 (NC4HW4)</text>
+    <text x="62" y="493" font-size="12" fill="#57606a">m.in. przy domyślnym Precision_Normal</text>
+
+    <line x1="684" y1="400" x2="684" y2="420" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="456" y="422" width="456" height="160" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="470" y="444" font-size="13" font-weight="600">Każdy op: czy jest w <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">opCompabilityForLowp</tspan>?</text>
+    <rect x="470" y="456" width="428" height="64" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="484" y="476" font-size="13" font-weight="600" fill="#1a7f37">tak: FP16 we wspólnych executorach CPU</text>
+    <text x="484" y="494" font-size="12" fill="#57606a">m.in. Convolution, MatMul, BinaryOp, Softmax, LayerNorm,</text>
+    <text x="484" y="511" font-size="12" fill="#57606a">RoPE, Attention, LinearAttention</text>
+    <rect x="470" y="528" width="428" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="484" y="546" font-size="13" font-weight="600" fill="#cf222e">nie: op liczy w F32</text>
+    <text x="484" y="563" font-size="12">każde przejście FP16 ↔ F32 to konwersja całego tensora</text>
+
+    <text x="48" y="530" font-size="12" font-weight="600" fill="#9a6700">Historia warunku</text>
+    <text x="48" y="550" font-size="12">22.03.2020: Arm82 przy precision Low albo Normal</text>
+    <text x="48" y="568" font-size="12">29.04.2020: tylko Low; wcześniej ok. 5 tygodni FP16</text>
+    <text x="48" y="586" font-size="12" fill="#9a6700">bez prośby użytkownika (interpretacja)</text>
+
+    <text x="48" y="608" font-size="12" fill="#57606a">Domyślnie: BackendConfig::precision = Precision_Normal (F32); MNN-LLM: precision = "low"; CMake MNN_ARM82 = ON.</text>
+  </g>
+</svg>

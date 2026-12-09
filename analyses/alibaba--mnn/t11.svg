@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T11. Cała warstwa Gated DeltaNet w FP16 na ARMv8.2, łącznie ze stanem rekurencyjnym</title>
+  <desc id="desc">Dwa słupki budżetu pamięci iOS unpolar w tej samej skali: dziś ze stanem rekurencyjnym F32 i po przejściu stanu macierzowego na FP16, jak w MNN; zwolnione ok. 18,9 MB zaznaczone przerywaną ramką, obok limit szczytu 130 MB.</desc>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Stan rekurencyjny w FP16: ok. 18,9 MB mniej w budżecie pamięci iOS</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Budżet iOS unpolar (D29, 121,8 MB) i limit szczytu 130 MB; podział stanu policzony dla 16 głowic o wymiarze 128 (interpretacja).</text>
+
+    <line x1="850" y1="96" x2="850" y2="248" stroke="#9a6700" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="856" y="108" font-size="12" fill="#9a6700">limit 130 MB</text>
+
+    <text x="32" y="138" font-size="14" font-weight="600">Dziś (b12110)</text>
+    <text x="32" y="156" font-size="12" fill="#57606a">stan F32</text>
+    <rect x="200" y="118" width="188.7" height="40" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="210" y="136" font-size="12">stan macierzowy</text>
+    <text x="210" y="152" font-size="12" font-weight="600" fill="#cf222e">37,75 MB</text>
+    <rect x="388.7" y="118" width="13.3" height="40" fill="#fff8c5" stroke="#9a6700"/>
+    <rect x="402" y="118" width="407" height="40" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="414" y="143" font-size="12" fill="#57606a">pozostałe pozycje budżetu: 81,4 MB</text>
+    <text x="809" y="112" font-size="12" text-anchor="end">razem 121,8 MB</text>
+
+    <text x="32" y="212" font-size="14" font-weight="600">Stan jak w MNN</text>
+    <text x="32" y="230" font-size="12" fill="#57606a">stan macierzowy FP16</text>
+    <rect x="200" y="192" width="94.4" height="40" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="208" y="210" font-size="12">FP16</text>
+    <text x="208" y="226" font-size="12" font-weight="600" fill="#1a7f37">18,87 MB</text>
+    <rect x="294.4" y="192" width="13.3" height="40" fill="#fff8c5" stroke="#9a6700"/>
+    <rect x="307.7" y="192" width="407" height="40" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="320" y="217" font-size="12" fill="#57606a">pozostałe pozycje budżetu: 81,4 MB</text>
+    <rect x="714.7" y="192" width="94.4" height="40" fill="none" stroke="#1a7f37" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="724" y="217" font-size="13" font-weight="600" fill="#1a7f37">−18,9 MB</text>
+    <text x="714.7" y="186" font-size="12" text-anchor="end">razem 102,9 MB</text>
+
+    <text x="200" y="270" font-size="12" fill="#57606a">Skala: 5 px na MB, od zera. Żółty odcinek: stan konwolucji 2,65 MB (bez zmian).</text>
+
+    <rect x="32" y="288" width="896" height="112" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="312" font-size="13"><tspan font-weight="600">MNN</tspan> (precision low, backend Arm82): stan ma typ backendu (mBytes = 2), exp(gate) zostaje w F32.</text>
+    <text x="48" y="334" font-size="13"><tspan font-weight="600">b12110</tspan>: GATED_DELTA_NET i tensory stanu tylko w F32. Zmierzony szczyt dziś: 118,93 MB (M27i).</text>
+    <text x="48" y="356" font-size="13" fill="#9a6700">MNN nie publikuje pomiarów dokładności stanu FP16; odczyty unpolar muszą zostać w granicy 0,01.</text>
+    <text x="48" y="378" font-size="13" fill="#57606a">Wariant ostrożniejszy (interpretacja): przechowywanie w FP16, arytmetyka w F32.</text>
+  </g>
+</svg>

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T23. Prefix cache na dysku i prompt cache, także dla stanu warstw liniowych</title>
+  <desc id="desc">Pierwsze uruchomienie MNN liczy prefill prefiksu i zapisuje na dysk KV warstw attention oraz stan warstw liniowych, następne wczytuje je i prefilluje tylko resztę promptu; na dole tekstowy prompt cache w czacie z czasami prefillu z PR #4330 oraz unpolar, który rozgałęzia stan w pamięci przez llama_memory_seq_cp, bez dysku.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Prefiks z dysku: drugie uruchomienie prefilluje tylko resztę promptu</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">MNN: Llm::setPrefixCacheFile, klucz prefix_cache_path. Długości promptu schematycznie.</text>
+
+    <!-- Panel A: disk prefix cache -->
+    <rect x="32" y="84" width="896" height="276" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="110" font-size="16" font-weight="600">MNN: prefix cache na dysku</text>
+
+    <text x="52" y="144" font-size="13" font-weight="600">1. uruchomienie</text>
+    <text x="52" y="162" font-size="12" fill="#57606a">zapis prefiksu</text>
+    <rect x="180" y="131" width="120" height="32" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="240" y="152" font-size="12" text-anchor="middle">prefiks</text>
+    <rect x="300" y="131" width="72" height="32" fill="#ffffff" stroke="#57606a"/>
+    <text x="336" y="152" font-size="12" text-anchor="middle">reszta</text>
+    <line x1="374" y1="147" x2="408" y2="147" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="410" y="124" width="240" height="46" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="422" y="143" font-size="13" font-weight="600" fill="#cf222e">prefill prefiksu</text>
+    <text x="422" y="161" font-size="12">KV każdej warstwy w pliku mmap</text>
+    <line x1="650" y1="147" x2="678" y2="147" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="680" y="124" width="228" height="46" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="692" y="143" font-size="13" font-weight="600">prefill reszty, decode</text>
+    <text x="692" y="161" font-size="12" fill="#57606a">jak bez cache</text>
+
+    <line x1="530" y1="170" x2="530" y2="192" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="540" y="186" font-size="12" fill="#57606a">zapis po prefiksie</text>
+    <rect x="410" y="194" width="498" height="64" rx="6" fill="#ffffff" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="422" y="212" font-size="13" font-weight="600" fill="#9a6700">dysk: pliki prefiksu</text>
+    <text x="422" y="230" font-size="12">KV warstw attention + znaczniki _sync</text>
+    <text x="422" y="248" font-size="12">warstwy liniowe: .k stan konwolucji, .v stan rekurencyjny</text>
+    <text x="52" y="212" font-size="12" fill="#9a6700">Wymaga kvcache_mmap i tmp_path,</text>
+    <text x="52" y="230" font-size="12" fill="#9a6700">bez kwantyzowanego KV, jeden prefiks</text>
+    <text x="52" y="248" font-size="12" fill="#9a6700">na nazwę pliku.</text>
+    <line x1="530" y1="258" x2="530" y2="280" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="540" y="274" font-size="12" fill="#57606a">odczyt</text>
+
+    <text x="52" y="304" font-size="13" font-weight="600">2. uruchomienie</text>
+    <text x="52" y="322" font-size="12" fill="#57606a">ten sam prefiks</text>
+    <rect x="180" y="294" width="120" height="32" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="240" y="315" font-size="12" text-anchor="middle">prefiks</text>
+    <rect x="300" y="294" width="72" height="32" fill="#ffffff" stroke="#57606a"/>
+    <text x="336" y="315" font-size="12" text-anchor="middle">reszta</text>
+    <line x1="374" y1="310" x2="408" y2="310" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="410" y="282" width="240" height="60" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="422" y="300" font-size="13" font-weight="600" fill="#1a7f37">bez prefillu prefiksu</text>
+    <text x="422" y="317" font-size="12">KV: kopia przez bufor do tmp_path</text>
+    <text x="422" y="334" font-size="12">.k i .v: wczytane przez mmap</text>
+    <line x1="650" y1="310" x2="678" y2="310" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="680" y="282" width="228" height="60" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="692" y="300" font-size="13" font-weight="600" fill="#1a7f37">prefill tylko reszty</text>
+    <text x="692" y="317" font-size="12">„~9x prefill speedup”</text>
+    <text x="692" y="334" font-size="12" fill="#57606a">Qwen3 0.6B, 34d776a675bf</text>
+
+    <!-- Panel B: text prompt cache -->
+    <rect x="32" y="374" width="440" height="250" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="400" font-size="16" font-weight="600">Tekstowy prompt cache w czacie</text>
+    <text x="52" y="418" font-size="12" fill="#57606a">prompt_cache (domyślnie false): tekst porównany z poprzednią</text>
+    <text x="52" y="434" font-size="12" fill="#57606a">turą, prefill tylko dopisanej reszty</text>
+    <text x="52" y="458" font-size="12" font-weight="600">PR #4330, Qwen3.5-4B-MNN, OnePlus 12R, prefill tury</text>
+    <text x="52" y="490" font-size="13">tura 4</text>
+    <rect x="120" y="468" width="163.3" height="14" fill="#cf222e"/>
+    <text x="291" y="480" font-size="12" fill="#cf222e">755 tok, 20.41s</text>
+    <rect x="120" y="486" width="3.4" height="14" fill="#1a7f37"/>
+    <text x="131" y="498" font-size="12" font-weight="600" fill="#1a7f37">20 tok, 0.42s (48.6x)</text>
+    <text x="52" y="536" font-size="13">tura 5</text>
+    <rect x="120" y="514" width="207.6" height="14" fill="#cf222e"/>
+    <text x="336" y="526" font-size="12" fill="#cf222e">1428 tok, 25.95s</text>
+    <rect x="120" y="532" width="4.3" height="14" fill="#1a7f37"/>
+    <text x="132" y="544" font-size="12" font-weight="600" fill="#1a7f37">22 tok, 0.54s (48.1x)</text>
+    <text x="52" y="572" font-size="12" fill="#57606a">Czerwony: przed, zielony: po; 8 px na sekundę, od zera.</text>
+    <text x="52" y="590" font-size="12" fill="#9a6700">Tura 1 wolniejsza: 0.54 s → 1.09 s. Przy rozbieżności czyści</text>
+    <text x="52" y="608" font-size="12" fill="#9a6700">KV. Tylko dopisuje, więc działa ze stanem rekurencyjnym.</text>
+
+    <!-- Panel C: unpolar in-memory copy -->
+    <rect x="488" y="374" width="440" height="250" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="508" y="400" font-size="16" font-weight="600">unpolar: rozgałęzienie w pamięci</text>
+    <text x="508" y="418" font-size="12" fill="#57606a">llama_memory_seq_cp w b12110, bez plików na dysku</text>
+    <rect x="508" y="440" width="140" height="64" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="520" y="460" font-size="13" font-weight="600">seq elementu</text>
+    <text x="520" y="478" font-size="12">KV attention</text>
+    <text x="520" y="495" font-size="12">stan rekurencyjny</text>
+    <line x1="648" y1="458" x2="690" y2="452" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="648" y1="486" x2="690" y2="496" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="692" y="430" width="216" height="42" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="704" y="447" font-size="13">KV: dopisany seq_id pytania</text>
+    <text x="704" y="464" font-size="12" fill="#57606a">przy kv_unified bez kopii</text>
+    <rect x="692" y="476" width="216" height="42" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="704" y="493" font-size="13">stan rekurencyjny: kopia</text>
+    <text x="704" y="510" font-size="12" fill="#57606a">w 1. ubatchu pytania</text>
+    <text x="508" y="546" font-size="12">MNN w HEAD nie kopiuje w pamięci KV razem ze stanem</text>
+    <text x="508" y="564" font-size="12">rekurencyjnym: zostaje dysk albo ponowny prefill.</text>
+    <text x="508" y="590" font-size="12" font-weight="600" fill="#cf222e">Przydatność: brak. Zapisany stan sekwencji na iOS</text>
+    <text x="508" y="608" font-size="12" font-weight="600" fill="#cf222e">jest wykluczony (PERF-08).</text>
+  </g>
+</svg>

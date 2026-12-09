@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 490" width="960" height="490" role="img" aria-labelledby="title desc">
+  <title id="title">T30. Strona generowania: lookahead, MTP, EAGLE-3, DFlash, TiedBit i potoki Omni</title>
+  <desc id="desc">U góry pętla dekodowania spekulacyjnego MNN: cztery źródła draftu, weryfikacja w jednym przebiegu modelu docelowego, przyjęcie tokenów i wycofanie odrzuconych z KV oraz stanu GDN. Na dole pomiary z tekstu i przebieg unpolar, który nie generuje ani jednego tokenu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="490" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Draft proponuje tokeny, model docelowy sprawdza je jednym przebiegiem</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Wspólna rama speculative_decoding/ w MNN; działa tylko w decode, czyli gdy model generuje kolejne tokeny.</text>
+
+    <rect x="32" y="88" width="896" height="214" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="52" y="104" width="300" height="186" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="64" y="124" font-size="13" font-weight="600" fill="#0969da">draft (klucz speculative_type)</text>
+    <text x="64" y="150" font-size="12"><tspan font-weight="600">lookahead:</tspan> n-gramy promptu, lookup_file</text>
+    <text x="64" y="176" font-size="12"><tspan font-weight="600">MTP:</tspan> osobny mtp.mnn na ukrytych stanach</text>
+    <text x="64" y="202" font-size="12"><tspan font-weight="600">EAGLE-3:</tspan> drzewo kandydatów z maską</text>
+    <text x="64" y="228" font-size="12"><tspan font-weight="600">DFlash:</tspan> cały blok w jednym przebiegu</text>
+    <text x="64" y="244" font-size="12" fill="#57606a">(attention niecausalne, lm_head wspólny</text>
+    <text x="64" y="260" font-size="12" fill="#57606a">z modelem docelowym)</text>
+
+    <line x1="352" y1="198" x2="380" y2="198" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="382" y="146" width="180" height="104" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="394" y="166" font-size="13" font-weight="600">model docelowy</text>
+    <text x="394" y="184" font-size="12">sprawdza cały draft</text>
+    <text x="394" y="200" font-size="12">w jednym przebiegu</text>
+    <text x="394" y="220" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">draft_predict_length</text>
+    <text x="394" y="238" font-size="12">= 4 (domyślnie)</text>
+
+    <line x1="562" y1="172" x2="594" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="596" y="112" width="164" height="52" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="608" y="133" font-size="13" font-weight="600" fill="#1a7f37">przyjęte tokeny</text>
+    <text x="608" y="151" font-size="12">→ wyjście</text>
+
+    <line x1="562" y1="224" x2="594" y2="220" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="596" y="180" width="312" height="80" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="608" y="199" font-size="13" font-weight="600" fill="#cf222e">odrzucone: wycofanie bez kopii cache</text>
+    <text x="608" y="217" font-size="12">KVMeta: add, remove, reserve (drzewo)</text>
+    <text x="608" y="233" font-size="12">GDN: lazy_mode nie zapisuje stanu po bloku,</text>
+    <text x="608" y="249" font-size="12">następny przebieg odtwarza commit_len</text>
+
+    <path d="M752,260 L752,282 L356,282" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="470" y="276" font-size="12" fill="#57606a">następna runda</text>
+
+    <rect x="32" y="316" width="440" height="156" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="340" font-size="14" font-weight="600">Pomiary MNN</text>
+    <text x="52" y="364" font-size="13">EAGLE-3: decode Llama3-8B na CPU Maca do 2.24x</text>
+    <text x="52" y="380" font-size="12" fill="#57606a">(release notes 3.3.0; bez konfiguracji i akceptacji)</text>
+    <text x="52" y="404" font-size="13">DFlash ze wspólnym lm_head: akceptacja 4.59 → 4.63</text>
+    <text x="52" y="420" font-size="12" fill="#57606a">(PR #4762; kopia lm_head to ~219 MB dla Qwen3-4B int4)</text>
+    <text x="52" y="444" font-size="13">Omni, czas do pierwszego dźwięku: 0.53 s → 0.19 s</text>
+    <text x="52" y="460" font-size="12" fill="#57606a">(PR #4397, Qwen2.5-Omni)</text>
+
+    <rect x="488" y="316" width="440" height="156" rx="10" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="504" y="340" font-size="14" font-weight="600" fill="#9a6700">unpolar nic nie generuje</text>
+    <rect x="504" y="352" width="90" height="38" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="514" y="368" font-size="12">prefill</text>
+    <text x="514" y="383" font-size="12">elementu</text>
+    <line x1="594" y1="371" x2="608" y2="371" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="610" y="352" width="90" height="38" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="620" y="368" font-size="12">kopia</text>
+    <text x="620" y="383" font-size="12">sekwencji</text>
+    <line x1="700" y1="371" x2="714" y2="371" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="716" y="352" width="90" height="38" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="726" y="368" font-size="12">prefill</text>
+    <text x="726" y="383" font-size="12">pytania</text>
+    <line x1="806" y1="371" x2="820" y2="371" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="822" y="352" width="90" height="38" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="832" y="368" font-size="12">softmax</text>
+    <text x="832" y="383" font-size="12">opcji</text>
+    <text x="504" y="414" font-size="12">Ani jeden nowy token: pętla draft i weryfikacji</text>
+    <text x="504" y="430" font-size="12">nie ma czego przyspieszać.</text>
+    <text x="504" y="454" font-size="12" fill="#9a6700">TiedBit przybliża logity spoza Top-M (domyślnie 512).</text>
+  </g>
+</svg>

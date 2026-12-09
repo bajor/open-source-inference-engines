@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T6. Własne kernele SME2: GEMM int8 w4/w8, matmul FP16/FP32 i podział pracy SME/NEON</title>
+  <desc id="desc">Kernel SME2 prefillu liczy kafel 16 tokenów × 32 kanały w macierzy ZA, a GEMV decode panele 128 kanałów; w trybie mieszanym wątki SME2 i NEON dzielą kanały wyjściowe w proporcji 5:1 w prefillu i 1:1 w decode. Obok tabela liczby jednostek SME (SMCU) w MNN i pomiar SME ON/OFF z PR #4720.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <pattern id="cell" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M4,0 L0,0 L0,4" fill="none" stroke="#0969da" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="42" font-size="20" font-weight="600">SME2 liczy cały kafel w ZA; wątki SME2 i NEON dzielą kanały wyjściowe</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Aktywacje int8 z dynamicznej kwantyzacji, wagi int8 lub int4. Każdy kernel sam włącza i wyłącza tryb streaming.</text>
+
+    <!-- Panel A: kernel shapes -->
+    <rect x="32" y="80" width="528" height="196" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="104" font-size="15" font-weight="600">Blok wyjścia jednego wywołania kernela (schematycznie)</text>
+    <text x="48" y="122" font-size="12" fill="#57606a">Epilog jak w NEON: skale, poprawka sumami, bias, wyjście FP32 lub FP16</text>
+
+    <rect x="48" y="132" width="244" height="132" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="60" y="150" font-size="13" font-weight="600" fill="#0969da">Prefill: GEMM int8</text>
+    <rect x="60" y="160" width="128" height="64" fill="#ddf4ff"/>
+    <rect x="60" y="160" width="128" height="64" fill="url(#cell)" stroke="#0969da"/>
+    <text x="198" y="186" font-size="12">16 tokenów</text>
+    <text x="198" y="202" font-size="12">× 32 kanały</text>
+    <text x="60" y="240" font-size="12">smopa: iloczyn zewnętrzny do ZA</text>
+    <text x="60" y="256" font-size="12" fill="#57606a">wagi w panelach hP=32 × lP=4</text>
+
+    <rect x="304" y="132" width="240" height="132" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="316" y="150" font-size="13" font-weight="600" fill="#1a7f37">Decode: GEMV, Hp128</text>
+    <rect x="316" y="172" width="208" height="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="316" y="200" font-size="12">1 token × 128 kanałów</text>
+    <text x="316" y="240" font-size="12">tylko dla jednego tokenu</text>
+    <text x="316" y="256" font-size="12" fill="#57606a">wagi w panelach hP=128</text>
+
+    <!-- Panel C: SMCU table -->
+    <rect x="576" y="80" width="352" height="196" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="592" y="104" font-size="15" font-weight="600">Jednostki SME (SMCU) w tabeli MNN</text>
+    <text x="592" y="122" font-size="12" fill="#57606a">machdep.cpu.brand_string, bo „Apple does not</text>
+    <text x="592" y="137" font-size="12" fill="#57606a">expose SMIDR_EL1.”</text>
+    <rect x="592" y="146" width="320" height="94" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="604" y="164" font-size="13">Apple M4, M5</text>
+    <text x="900" y="164" font-size="13" font-weight="600" text-anchor="end">1</text>
+    <text x="604" y="182" font-size="13">M4, M5 w wersjach Pro i Max</text>
+    <text x="900" y="182" font-size="13" font-weight="600" text-anchor="end">2</text>
+    <text x="604" y="200" font-size="13">Apple A18, A19 (także Pro)</text>
+    <text x="900" y="200" font-size="13" font-weight="600" text-anchor="end">2</text>
+    <text x="604" y="218" font-size="13" fill="#57606a">nieznany chip z SME2</text>
+    <text x="900" y="218" font-size="13" font-weight="600" text-anchor="end">1</text>
+    <text x="604" y="234" font-size="12" fill="#57606a">Linux: z rejestru SMIDR_EL1</text>
+    <text x="592" y="260" font-size="12" font-weight="600" fill="#cf222e">Bez SME2: A17 Pro (iPhone 15 Pro), M1–M3</text>
+
+    <!-- Panel B: SME / NEON split -->
+    <rect x="32" y="288" width="528" height="232" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="312" font-size="15" font-weight="600">Podział kanałów wyjściowych: SME2 i NEON</text>
+    <text x="48" y="330" font-size="12" fill="#57606a">Tryb mieszany od 4 wątków. Przykład: 4 wątki, 1 SMCU (schematycznie).</text>
+    <text x="48" y="354" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cpu_sme2_neon_division_ratio = 8·x + y</text>
+    <text x="48" y="372" font-size="12">domyślnie 41 = 8·5 + 1: rdzeń SME do NEON 5:1 w prefillu, 1:1 w decode</text>
+
+    <text x="48" y="404" font-size="13" font-weight="600">Prefill 5:1</text>
+    <rect x="150" y="390" width="237.5" height="22" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="268.75" y="405" font-size="12" text-anchor="middle" fill="#0969da">wątek SME2: ocMain</text>
+    <rect x="387.5" y="390" width="47.5" height="22" fill="#ffffff" stroke="#57606a"/>
+    <text x="411.25" y="405" font-size="12" text-anchor="middle">sdot</text>
+    <rect x="435" y="390" width="47.5" height="22" fill="#ffffff" stroke="#57606a"/>
+    <text x="458.75" y="405" font-size="12" text-anchor="middle">sdot</text>
+    <rect x="482.5" y="390" width="47.5" height="22" fill="#ffffff" stroke="#57606a"/>
+    <text x="506.25" y="405" font-size="12" text-anchor="middle">sdot</text>
+
+    <text x="48" y="444" font-size="13" font-weight="600">Decode 1:1</text>
+    <rect x="150" y="430" width="95" height="22" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="197.5" y="445" font-size="12" text-anchor="middle" fill="#0969da">SME2</text>
+    <rect x="245" y="430" width="95" height="22" fill="#ffffff" stroke="#57606a"/>
+    <text x="292.5" y="445" font-size="12" text-anchor="middle">sdot</text>
+    <rect x="340" y="430" width="95" height="22" fill="#ffffff" stroke="#57606a"/>
+    <text x="387.5" y="445" font-size="12" text-anchor="middle">sdot</text>
+    <rect x="435" y="430" width="95" height="22" fill="#ffffff" stroke="#57606a"/>
+    <text x="482.5" y="445" font-size="12" text-anchor="middle">sdot</text>
+
+    <text x="48" y="476" font-size="12">Wątki tId &lt; smeCores: kernel SME2 na ocMain (panele Hp128);</text>
+    <text x="48" y="492" font-size="12">pozostałe wątki: kernel sdot na ocBranch. Pasek = wszystkie kanały.</text>
+    <text x="48" y="510" font-size="12" fill="#9a6700">Hp128 także w prefillu: wagi warstwy przepakowywane przy każdym wykonaniu.</text>
+
+    <!-- Panel D: PR #4720 -->
+    <rect x="576" y="288" width="352" height="232" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="592" y="312" font-size="15" font-weight="600">PR #4720: prefill, tok/s</text>
+    <text x="592" y="330" font-size="12" fill="#57606a">vivo V2509A, Qwen3-1.7B W4, 1 SMCU</text>
+    <rect x="592" y="339" width="12" height="12" fill="#cf222e"/>
+    <text x="610" y="350" font-size="12">SME OFF (MNN_SME2=OFF)</text>
+    <rect x="782" y="339" width="12" height="12" fill="#1a7f37"/>
+    <text x="800" y="350" font-size="12">SME ON</text>
+
+    <text x="592" y="374" font-size="12">4 wątki</text>
+    <text x="592" y="389" font-size="12" fill="#57606a">prompt 128</text>
+    <rect x="684" y="362" width="52.0" height="13" fill="#cf222e"/>
+    <text x="742" y="373" font-size="12">94.48</text>
+    <rect x="684" y="377" width="71.4" height="13" fill="#1a7f37"/>
+    <text x="761" y="388" font-size="12">129.79 (+37%)</text>
+
+    <text x="592" y="412" font-size="12">4 wątki</text>
+    <text x="592" y="427" font-size="12" fill="#57606a">prompt 512</text>
+    <rect x="684" y="400" width="50.8" height="13" fill="#cf222e"/>
+    <text x="741" y="411" font-size="12">92.41</text>
+    <rect x="684" y="415" width="93.4" height="13" fill="#1a7f37"/>
+    <text x="783" y="426" font-size="12">169.87 (+84%)</text>
+
+    <text x="592" y="450" font-size="12">8 wątków</text>
+    <text x="592" y="465" font-size="12" fill="#57606a">prompt 128</text>
+    <rect x="684" y="438" width="103.9" height="13" fill="#cf222e"/>
+    <text x="794" y="449" font-size="12">188.83</text>
+    <rect x="684" y="453" width="113.7" height="13" fill="#1a7f37"/>
+    <text x="804" y="464" font-size="12">206.69 (+9%)</text>
+
+    <text x="592" y="488" font-size="12">8 wątków</text>
+    <text x="592" y="503" font-size="12" fill="#57606a">prompt 512</text>
+    <rect x="684" y="476" width="77.6" height="13" fill="#cf222e"/>
+    <text x="767" y="487" font-size="12">141.01</text>
+    <rect x="684" y="491" width="131.2" height="13" fill="#1a7f37"/>
+    <text x="821" y="502" font-size="12">238.61 (+69%)</text>
+
+    <!-- Caveats -->
+    <text x="32" y="546" font-size="12" fill="#9a6700">Żaden commit nie mierzy SME2 na urządzeniu Apple. PR #4720: pojedyncze przebiegi bez blokady częstotliwości; procenty to rachunek.</text>
+    <text x="32" y="564" font-size="12" fill="#57606a">Wydanie 3.3.0 (PR #3986): prefill Qwen2.5-1.5B na SME2 2–3× szybszy niż ścieżka Arm86 (i8mm), bez urządzenia, wątków i promptu.</text>
+    <text x="32" y="582" font-size="12" fill="#57606a">prefer_decode (panele Hp128): przy promptach krótszych niż 300 tokenów prefill wyraźnie wolniejszy, decode ok. 20% szybszy.</text>
+    <text x="32" y="600" font-size="12" fill="#57606a">Wcześniej (3.2.2) backend z SME2 miał limit 2 wątków. Słupki od zera, ta sama skala we wszystkich parach.</text>
+  </g>
+</svg>

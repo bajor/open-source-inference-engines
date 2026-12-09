@@ -543,3 +543,108 @@ technique = "T36. Flagi buildu: dotprod na ARM, AVX-512 i ręczne flagi architek
 fit = "partial"
 reason = "Na ARM kod iqk istnieje tylko z dotprod, a slice iOS unpolar jest budowany z GGML_NATIVE=OFF bez GGML_CPU_ARM_ARCH; każdy port z forka wymaga flagi z karty O06, a dodanie fp16 zmienia w b12110 akumulację F16, więc odczyty trzeba sprawdzić w granicy 0,01."
 commits = ["fb986198527a0627dcde85de3d250dfb8a111006", "da415658d3520247b3e01591a85e65d820570284", "9da557ca4a02f7f7c404daff9d1e1c29d764cd5f"]
+
+[[optimization]]
+engine = "alibaba/MNN"
+technique = "T1. Iloczyny int8 z dynamiczną kwantyzacją aktywacji zamiast dekwantyzacji wag do float"
+fit = "high"
+reason = "Na iOS Accelerate dekwantyzuje każdą macierz Q8_0 do F32 przed SGEMM, co daje 26,9 MB scratchu; MNN przeszedł z takiej ścieżki na iloczyny int8 z aktywacjami kwantyzowanymi w locie i ją usunął, a ggml ma iloczyny Q8_0, którym w buildzie iOS brakuje tylko flag dotprod i i8mm."
+commits = ["24a2e4e91c70a75af0a3ab11ccb2d77bf3abd093", "085e9d32503cdeb9810613ef7fe372ca3e8e2ca1", "11a65d7bbdde800e6d04444698ebe0b0441133bc", "9f769c73284cd6002b2eeaac55cb2253fd5c3634", "580ac4da8b5afcf00fc69ff39667bebb2e961a46"]
+
+[[optimization]]
+engine = "alibaba/MNN"
+technique = "T10. Gated DeltaNet na CPU: fused kernel MNNFusedGatedDelta z dwoma przejściami po stanie"
+fit = "high"
+reason = "18 z 24 warstw qwen35 to Gated DeltaNet; fused kernel MNN robi dwa dostępy do kawałka stanu zamiast czterech pełnych przejść w b12110 i na Qwen3.5-0.8B przyspieszył prefill w FP32 o 10,36% na macOS arm64 przy 4 wątkach."
+commits = ["1fdc7d3a70a26d836ade965b6cefb4812c9b8004", "1484b9028092538fe1b0b0a808f14f5649727f31", "029a0fbb2ed6f29133b3852629daeb7cfffc29dc"]
+
+[[optimization]]
+engine = "alibaba/MNN"
+technique = "T11. Cała warstwa Gated DeltaNet w FP16 na ARMv8.2, łącznie ze stanem rekurencyjnym"
+fit = "high"
+reason = "Stan rekurencyjny to 40,4 MB budżetu iOS; przechowywany w FP16 jak w MNN zająłby o ok. 18,9 MB mniej, więcej niż cały margines 11,1 MB, ale b12110 trzyma stan tylko w F32, a dokładność FP16 trzeba sprawdzić w granicy 0,01."
+commits = ["1484b9028092538fe1b0b0a808f14f5649727f31", "029a0fbb2ed6f29133b3852629daeb7cfffc29dc"]
+
+[[optimization]]
+engine = "alibaba/MNN"
+technique = "T6. Własne kernele SME2: GEMM int8 w4/w8, matmul FP16/FP32 i podział pracy SME/NEON"
+fit = "partial"
+reason = "Tabela chipów MNN wymienia A19 i M4 jako SME2, a kernele w8 przyjmują wagi 8-bitowe, ale nie ma pomiaru na urządzeniach Apple, wagi są przepakowywane w pamięci, a dopuszczony iPhone 15 Pro nie ma SME2."
+commits = ["a739ea5870a4a45680f0e36ba9662ca39f2f4eec", "542349e65ada9608c6415d2d7cc5501efbbc53b1", "87eea52d6a623f3636858d180706f45fa60bd1f4", "78e438caf487d0935e16bdf1b0108a19de06b021"]
+
+[[optimization]]
+engine = "alibaba/MNN"
+technique = "T7. Jedna binarka ze wszystkimi wariantami ISA i wykrywanie cech CPU w czasie działania"
+fit = "partial"
+reason = "Rozwiązuje problem karty O06: jedna statyczna binarka z kernelami sdot, i8mm i SME2 zakodowanymi jako .inst i wyborem po sysctl FEAT_*, a build iOS unpolar nie ma flag dotprod ani i8mm; sama nie przyspiesza, zysk daje dopiero ścieżka iloczynów int8."
+commits = ["4634ed830248844034cc926646834dabfb6d9adc", "11a65d7bbdde800e6d04444698ebe0b0441133bc"]
+
+[[optimization]]
+engine = "alibaba/MNN"
+technique = "T8. Attention na CPU: fused op, kafelki KV po 64 z online softmax i maska causal bez tensora"
+fit = "partial"
+reason = "Dotyczy 6 warstw attention; w b12110 kafelkowa flash attention na CPU działa dopiero od ubatcha 64, a krótkie pytania idą wektorowym one_chunk, więc wzór MNN z kafelkami KV po 64 dla każdej liczby wierszy może pomóc, ale nie ma pomiaru."
+commits = ["92d0b94f7d75dd68ba196ae61c02d27095d6ef48", "7728159b0c9a34bd1b20c1f36ee0be7ea75a4e14", "30a811635437b6b1e51fde14346aab88eeb71cf2", "9bae5883e43f43d9e8ce243488e7e4af7407b374"]
+
+[[optimization]]
+engine = "alibaba/MNN"
+technique = "T9. KV cache: KVCacheManager, KV int8 i TurboQuant TQ3/TQ4"
+fit = "partial"
+reason = "KV cache to 12,6 MB w 6 warstwach attention; KV int8 jak w MNN oszczędziłby ok. 6 MB z dryfem odczytów do sprawdzenia, a TurboQuant TQ3 i TQ4 według dokumentacji MNN traci dokładność w modelach poniżej 1B."
+commits = ["5e93be132e42aed8a41fd2f323fdb78a0b4eb1df", "87eea52d6a623f3636858d180706f45fa60bd1f4", "244f5d10df5a95b4f4e6f3d9251c6fe3dc0e7c83"]
+
+[[optimization]]
+engine = "alibaba/MNN"
+technique = "T12. Graf Transformer w układzie NC4HW4 od wejścia do wyjścia i fuzje opów LLM"
+fit = "partial"
+reason = "Fuzje RoPE z QK-norm, MUL_SILU i dodawania z RMSNorm da się przenieść do ggml-cpu, gdzie b12110 łączy tylko RMS_NORM z MUL; sam układ NC4HW4 się nie przenosi, a commity MNN nie podają pomiarów."
+commits = ["c0a23aba00a2e6d259aa80998daee84e8cb6bb71", "ea43f4924ed388c29fb4c32981a71dc37cb1debb", "40f9263407b8fef4562ffd704d544c8380c1e2fb"]
+
+[[optimization]]
+engine = "alibaba/MNN"
+technique = "T13. Fuzje przy eksporcie: FusedLinear dla projekcji, fused gate/up i stałe bramki GDN"
+fit = "partial"
+reason = "Warstwa GDN w b12110 liczy cztery osobne mnożenia z tego samego wejścia i łańcuch bramki z trzech opów, a FFN osobno gate i up; MNN łączy gate z up w jeden GEMM z SiLU i zwija bramkę w stałe, ale bez pomiarów."
+commits = ["a5a0e5019b44cc28050d6598fd126583c1e30ad8", "16649f68eb88658fa9bb9671a2fe0fb46aceda87"]
+
+[[optimization]]
+engine = "alibaba/MNN"
+technique = "T14. Wątki na CPU: pula z aktywnym czekaniem, isb, limit do rdzeni P i GCD na iOS"
+fit = "partial"
+reason = "Karta O05: MNN ogranicza wątki prefillu do rdzeni wydajnościowych, w pętli czekania używa isb zamiast yield z b12110, a na iOS oddaje pętle GCD; to tanie eksperymenty dla 4 wątków unpolar, bez pomiarów MNN na urządzeniach Apple."
+commits = ["f631e59587acd0a7d2d30af6baa506622f1e96c2", "9bae5883e43f43d9e8ce243488e7e4af7407b374", "78e438caf487d0935e16bdf1b0108a19de06b021"]
+
+[[optimization]]
+engine = "alibaba/MNN"
+technique = "T16. Przepakowane wagi w plikach mmap: cache wag CPU i GPU między uruchomieniami"
+fit = "partial"
+reason = "Przepakowane wagi w plikach mmap byłyby czystymi stronami pliku zamiast pamięci anonimowej, co mogłoby pogodzić kafle int8 z zakazem repackingu w pamięci, kosztem drugiego pliku wag i zapisu przy pierwszym uruchomieniu; brak pomiarów."
+commits = ["f0e516a4bd26855e21fedb47ed609113d86c5684", "d6e10c25cb7e481ec975d6d780547089bed19dcb", "e552986eceb10905a6e015b8cfe847fb0d82a46b"]
+
+[[optimization]]
+engine = "alibaba/MNN"
+technique = "T17. Metal: GEMM prefill z dekwantyzacją Q4/Q8 w kernelu i wybór ścieżki według generacji GPU"
+fit = "partial"
+reason = "Dotyczy tylko builda na Maca z Metalem; b12110 już dekwantyzuje Q8_0 w kafelku, więc z MNN zostają kafel 64 tokenów i Metal 4 Tensor API na M4, oba do sprawdzenia testem A/B na MacBooku Air M4."
+commits = ["701e1b048281abb5a1ed8e3b16e3f5d757f77142", "2502b1194dfec7f0c6e942151f9989fae112f904", "8d1097e2023a8730d5b0287278b630709952ffb7"]
+
+[[optimization]]
+engine = "alibaba/MNN"
+technique = "T18. Metal: flash attention w prefillu, pomijanie trójkąta causal i pamięć KV"
+fit = "partial"
+reason = "Dotyczy tylko builda na Maca i 6 z 24 warstw; MNN zmierzył zysk z pomijania trójkąta causal i fused kernele prefillu, ale b12110 już pomija zamaskowane bloki na Metalu, więc zysk dla unpolar jest niepewny."
+commits = ["ca69dffc46365a3181e537a6f364f1d56f4b2561", "e1b8a9cbb1fc05d60a609901dc4ccbc2baa82fe3", "ae9f7817065ef50a1754d15c2bf4a437e5a0a207"]
+
+[[optimization]]
+engine = "alibaba/MNN"
+technique = "T19. Gated DeltaNet poza CPU ARM: chunked prefill na Metalu, OpenCL i RISC-V"
+fit = "partial"
+reason = "Forma chunked czyta stan Gated DeltaNet raz na kawałek tokenów zamiast co token, co jest kierunkiem dla karty O08 i builda na Maca, ale MNN nie zmierzył jej na CPU ARM, a na Metalu ma liczby tylko dla starszego kernela."
+commits = ["c74aaf418d11d0c7370fdc9febebd1c2e4a3ddd3", "02a31e6bd529ceac2a173c6c5bca61c41c2cfec0", "d2e25e9680ebb8a5a16bfeb498c8c5b5140064cd"]
+
+[[optimization]]
+engine = "alibaba/MNN"
+technique = "T24. Ładowanie: binarny tokenizer bez kopiowania, regiony plików i paczka jednoplikowa"
+fit = "partial"
+reason = "Słownik zajmuje 14,7 MB budżetu iOS, a karta O13 dotyczy pierwszego elementu świeżego procesu; format tokenizer.mtok z posortowanymi tablicami i odwołaniami do jednego bufora pokazuje zwarty układ, ale MNN podaje tylko 20x szybsze ładowanie bez urządzenia."
+commits = ["b1d06d68b3366183d157f0703d7b8a8b61ae55b3", "3e1111dba815f7b5f68c3a4efa1539b5516a3548"]

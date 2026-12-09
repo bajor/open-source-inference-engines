@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 636" width="960" height="636" role="img" aria-labelledby="title desc">
+  <title id="title">T14. Wątki na CPU: pula z aktywnym czekaniem, isb, limit do rdzeni P i GCD na iOS</title>
+  <desc id="desc">Oś czasu czterech wątków puli MNN: między opami pracownik czeka instrukcjami isb (do 512), potem przez yield, a po 8 ms bez zadań zasypia na zmiennej warunkowej; poniżej podział prefillu: równy na rdzenie P i E, gdzie wątki P czekają na wątki E przy barierze, oraz ograniczony do rdzeni P. Ramka na dole: pakiet iOS MNN używa GCD dispatch_apply zamiast tej puli.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="636" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Pula MNN: isb, potem yield, sen po 8 ms; prefill tylko na rdzeniach P</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Schematycznie, bez skali czasu. Oficjalny pakiet iOS MNN tej puli nie używa (ramka na dole).</text>
+
+    <!-- PANEL A: pool waiting -->
+    <rect x="32" y="86" width="896" height="234" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="15" font-weight="600">(a) Własna pula MNN (ThreadPool.cpp): czekanie pracowników między opami</text>
+
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="200" y="134">op N</text>
+      <text x="296" y="134">krótka przerwa</text>
+      <text x="381" y="134">op N+1</text>
+      <text x="630" y="134">przerwa dłuższa niż 8 ms</text>
+      <text x="870" y="134">nowe zadanie</text>
+    </g>
+
+    <g font-size="12">
+      <text x="48" y="155">T0 wywołujący</text>
+      <text x="48" y="181">T1</text>
+      <text x="48" y="207">T2</text>
+      <text x="48" y="233">T3</text>
+    </g>
+
+    <!-- work segments -->
+    <g fill="#ddf4ff" stroke="#0969da">
+      <rect x="150" y="141" width="100" height="20"/>
+      <rect x="150" y="167" width="86" height="20"/>
+      <rect x="150" y="193" width="90" height="20"/>
+      <rect x="150" y="219" width="78" height="20"/>
+      <rect x="342" y="141" width="78" height="20"/>
+      <rect x="342" y="167" width="64" height="20"/>
+      <rect x="342" y="193" width="70" height="20"/>
+      <rect x="342" y="219" width="58" height="20"/>
+      <rect x="848" y="141" width="56" height="20"/>
+      <rect x="848" y="167" width="56" height="20"/>
+      <rect x="848" y="193" width="56" height="20"/>
+      <rect x="848" y="219" width="56" height="20"/>
+    </g>
+    <!-- caller outside ops -->
+    <g fill="#ffffff" stroke="#d0d7de">
+      <rect x="252" y="141" width="90" height="20"/>
+      <rect x="422" y="141" width="426" height="20"/>
+    </g>
+    <text x="297" y="156" font-size="12" text-anchor="middle" fill="#57606a">reszta grafu</text>
+    <text x="635" y="156" font-size="12" text-anchor="middle" fill="#57606a">brak zadań dla puli</text>
+
+    <!-- isb spin -->
+    <g fill="#dafbe1" stroke="#1a7f37">
+      <rect x="236" y="167" width="36" height="20"/>
+      <rect x="240" y="193" width="36" height="20"/>
+      <rect x="228" y="219" width="36" height="20"/>
+      <rect x="406" y="167" width="36" height="20"/>
+      <rect x="412" y="193" width="36" height="20"/>
+      <rect x="400" y="219" width="36" height="20"/>
+    </g>
+    <!-- yield -->
+    <g fill="#fff8c5" stroke="#9a6700">
+      <rect x="272" y="167" width="70" height="20"/>
+      <rect x="276" y="193" width="66" height="20"/>
+      <rect x="264" y="219" width="78" height="20"/>
+      <rect x="442" y="167" width="198" height="20"/>
+      <rect x="448" y="193" width="198" height="20"/>
+      <rect x="436" y="219" width="198" height="20"/>
+    </g>
+    <g font-size="12" fill="#9a6700" text-anchor="middle">
+      <text x="541" y="182">yield</text>
+      <text x="547" y="208">yield</text>
+      <text x="535" y="234">yield</text>
+    </g>
+    <!-- sleep -->
+    <g fill="#ffffff" stroke="#57606a" stroke-dasharray="4 3">
+      <rect x="640" y="167" width="208" height="20"/>
+      <rect x="646" y="193" width="202" height="20"/>
+      <rect x="634" y="219" width="214" height="20"/>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="744" y="182">sen (bit w mSleepMask)</text>
+      <text x="747" y="208">sen</text>
+      <text x="741" y="234">sen</text>
+    </g>
+
+    <!-- barriers -->
+    <g stroke="#1f2328" stroke-width="1.5" stroke-dasharray="3 3">
+      <line x1="252" y1="140" x2="252" y2="240"/>
+      <line x1="422" y1="140" x2="422" y2="240"/>
+    </g>
+    <!-- 8 ms bracket -->
+    <g stroke="#57606a" stroke-width="1.2" fill="none">
+      <path d="M400,246 L400,252 L634,252 L634,246"/>
+    </g>
+    <text x="517" y="268" font-size="12" text-anchor="middle" fill="#57606a">T3: 8 ms bez zadań (kWorkerIdleTimeout) → sen</text>
+    <line x1="848" y1="262" x2="848" y2="244" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="840" y="272" font-size="12" text-anchor="end" fill="#57606a">budzi śpiących</text>
+    <text x="252" y="268" font-size="12" text-anchor="middle" fill="#57606a">bariera</text>
+
+    <!-- legend -->
+    <rect x="48" y="285" width="16" height="12" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="70" y="296" font-size="12">porcja opu</text>
+    <rect x="148" y="285" width="16" height="12" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="170" y="296" font-size="12">isb sy, do 512 razy (kThreadPoolSpinBudget)</text>
+    <rect x="454" y="285" width="16" height="12" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="476" y="296" font-size="12">yield: syscall (swtch_pri na Darwin)</text>
+    <rect x="718" y="285" width="16" height="12" fill="#ffffff" stroke="#57606a" stroke-dasharray="4 3"/>
+    <text x="740" y="296" font-size="12">sen na condvar</text>
+    <text x="48" y="312" font-size="12" fill="#57606a">8 ms mierzone czasem: budżet liczony iteracjami usypiał wątki decode (kv2048 −13%). Flagi wątków co 128 B (kFlagStride).</text>
+
+    <!-- PANEL B: P-core cap -->
+    <rect x="32" y="332" width="440" height="196" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="488" y="332" width="440" height="196" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="356" font-size="15" font-weight="600" fill="#cf222e">(b) Prefill: równy podział na 4 wątki</text>
+    <text x="504" y="356" font-size="15" font-weight="600" fill="#1a7f37">computeThreadNumber: tylko rdzenie P</text>
+
+    <g font-size="12">
+      <text x="48" y="383">P0</text><text x="48" y="409">P1</text>
+      <text x="48" y="435">E0</text><text x="48" y="461">E1</text>
+      <text x="504" y="383">P0</text><text x="504" y="409">P1</text>
+      <text x="504" y="435">E0</text><text x="504" y="461">E1</text>
+    </g>
+    <!-- left: equal split -->
+    <g fill="#ddf4ff" stroke="#0969da">
+      <rect x="80" y="369" width="100" height="20"/>
+      <rect x="80" y="395" width="100" height="20"/>
+      <rect x="80" y="421" width="250" height="20"/>
+      <rect x="80" y="447" width="250" height="20"/>
+      <rect x="536" y="369" width="200" height="20"/>
+      <rect x="536" y="395" width="200" height="20"/>
+    </g>
+    <g fill="#ffebe9" stroke="#cf222e">
+      <rect x="180" y="369" width="150" height="20"/>
+      <rect x="180" y="395" width="150" height="20"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="130" y="384">1/4</text>
+      <text x="130" y="410">1/4</text>
+      <text x="205" y="436">1/4, rdzeń E wolniejszy</text>
+      <text x="205" y="462">1/4, rdzeń E wolniejszy</text>
+      <text x="255" y="384" fill="#cf222e">czeka na E</text>
+      <text x="255" y="410" fill="#cf222e">czeka na E</text>
+      <text x="636" y="384">1/2</text>
+      <text x="636" y="410">1/2</text>
+    </g>
+    <g fill="#ffffff" stroke="#57606a" stroke-dasharray="4 3">
+      <rect x="536" y="421" width="200" height="20"/>
+      <rect x="536" y="447" width="200" height="20"/>
+    </g>
+    <g font-size="12" text-anchor="middle" fill="#57606a">
+      <text x="636" y="436">bezczynny</text>
+      <text x="636" y="462">bezczynny</text>
+    </g>
+    <g stroke="#1f2328" stroke-width="1.5" stroke-dasharray="3 3">
+      <line x1="330" y1="364" x2="330" y2="474"/>
+      <line x1="736" y1="364" x2="736" y2="474"/>
+    </g>
+    <text x="336" y="484" font-size="12" fill="#57606a">bariera</text>
+    <text x="742" y="484" font-size="12" fill="#57606a">bariera</text>
+    <text x="48" y="502" font-size="12" fill="#57606a">Wątki na rdzeniach E kończą ostatnie.</text>
+    <text x="48" y="518" font-size="12" fill="#9a6700">Przykład 2 P + 2 E; MNN nie podaje pomiaru.</text>
+    <text x="504" y="502" font-size="12" fill="#57606a">Gdy workItems &gt; 1: hw.perflevel0.physicalcpu wątków.</text>
+    <text x="504" y="518" font-size="12" fill="#57606a">Tylko Apple; decode z 1 wierszem: wszystkie wątki.</text>
+
+    <!-- GCD box -->
+    <rect x="32" y="540" width="896" height="60" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="48" y="562" font-size="13"><tspan font-weight="600" fill="#9a6700">Pakiet iOS MNN:</tspan> buildiOS.sh buduje z -DMNN_USE_THREAD_POOL=OFF, więc każdy op idzie przez GCD</text>
+    <text x="48" y="584" font-size="13">dispatch_apply (kolejka globalna HIGH): o rdzeniach i czekaniu decyduje system. Limit do rdzeni P nadal działa.</text>
+
+    <text x="32" y="620" font-size="12" fill="#57606a">PR #2335: czas CPU na yield ~2.4% → ~0.6% (bez sprzętu i modelu). Dla isb i limitu do rdzeni P commit nie podaje liczb.</text>
+  </g>
+</svg>

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T1. Iloczyny int8 z dynamiczną kwantyzacją aktywacji zamiast dekwantyzacji wag do float</title>
+  <desc id="desc">Po lewej wagi int8 dekwantyzowane w całości do bufora F32 przed GEMM float (MNN w 2023, dziś backend BLAS w unpolar), po prawej aktywacje kwantyzowane w locie do int8, iloczyny sdot lub smmla w int32 i epilog ze skalami raz na blok. Na dole benchmark GEMM z PR #4516 (Snapdragon 8 Gen5, M=128: FP16 12.399 ms, int8 per kanał 2.442 ms) i droga MNN od 2023 do 2026.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="40" font-size="20" font-weight="600">Zamiast dekwantyzacji wag do F32: aktywacje do int8 i iloczyny w int32</text>
+    <text x="32" y="62" font-size="13" fill="#57606a">Warstwa Linear na CPU ARM, prefill. Schemat przepływu danych: pudełka nie oddają czasu ani rozmiaru.</text>
+
+    <!-- Left panel: dequantize to float -->
+    <rect x="32" y="74" width="432" height="330" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="99" font-size="17" font-weight="600" fill="#cf222e">Dekwantyzacja do float</text>
+    <text x="52" y="117" font-size="12" fill="#57606a">MNN w maju 2023; dziś backend BLAS w unpolar</text>
+
+    <rect x="52" y="128" width="392" height="40" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="64" y="146" font-size="14">Wagi int8 + skale</text>
+    <text x="64" y="161" font-size="12" fill="#57606a">1 B na element wagi</text>
+    <line x1="170" y1="168" x2="170" y2="184" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="52" y="186" width="392" height="56" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="64" y="204" font-size="14" font-weight="600" fill="#cf222e">Dekwantyzacja całej macierzy do F32</text>
+    <text x="64" y="220" font-size="12">scratch: 4 B na element wagi, przed każdym GEMM</text>
+    <text x="64" y="235" font-size="12" fill="#cf222e">w unpolar: „Accelerate scratch” 26,9 MB</text>
+    <line x1="170" y1="242" x2="170" y2="256" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="52" y="258" width="236" height="40" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="64" y="276" font-size="14">SGEMM: F32 × F32</text>
+    <text x="64" y="291" font-size="12" fill="#57606a">fmla; w unpolar cblas_sgemm</text>
+    <rect x="310" y="258" width="134" height="40" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="322" y="276" font-size="14">Aktywacje F32</text>
+    <text x="322" y="291" font-size="12" fill="#57606a">M tokenów × K</text>
+    <line x1="310" y1="278" x2="290" y2="278" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="170" y1="298" x2="170" y2="312" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="52" y="314" width="236" height="34" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="64" y="336" font-size="14">Wyjście F32</text>
+
+    <text x="52" y="390" font-size="13" font-weight="600" fill="#cf222e">Zapis i odczyt 4 B na wagę, arytmetyka float</text>
+
+    <!-- Right panel: int8 products -->
+    <rect x="496" y="74" width="432" height="330" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="516" y="99" font-size="17" font-weight="600" fill="#1a7f37">Iloczyny int8</text>
+    <text x="516" y="117" font-size="12" fill="#57606a">MNN od grudnia 2023 (2.8.0); w HEAD tryb memory=low</text>
+
+    <rect x="512" y="128" width="190" height="40" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="524" y="146" font-size="14">Aktywacje F32</text>
+    <text x="524" y="161" font-size="12" fill="#57606a">M tokenów × K</text>
+    <rect x="722" y="128" width="190" height="40" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="734" y="146" font-size="14">Wagi int8 + skale s_w</text>
+    <text x="734" y="161" font-size="12" fill="#57606a">Σq_w raz, przy ładowaniu</text>
+    <line x1="607" y1="168" x2="607" y2="184" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="512" y="186" width="290" height="56" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="524" y="204" font-size="14" font-weight="600" fill="#0969da">Kwantyzacja w locie, per token</text>
+    <text x="524" y="220" font-size="12">s_x z max |x|, q_x w int8, Σq_x</text>
+    <text x="524" y="235" font-size="12" fill="#57606a">dynamic_option 2: per token i per blok</text>
+    <line x1="607" y1="242" x2="607" y2="256" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="857" y1="168" x2="857" y2="256" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="512" y="258" width="400" height="40" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="524" y="276" font-size="14">sdot / smmla: Σq_x·q_w w int32</text>
+    <text x="524" y="291" font-size="12" fill="#57606a">pętla wewnętrzna; kafel sdot: 12 tokenów × 8 kanałów</text>
+    <line x1="712" y1="298" x2="712" y2="312" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="512" y="314" width="400" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="524" y="332" font-size="14" font-weight="600" fill="#1a7f37">Epilog raz na blok → wyjście F32 lub FP16</text>
+    <text x="524" y="348" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">s_x·s_w·(Σq_x·q_w − z_w·Σq_x − z_x·Σq_w + n·z_x·z_w)</text>
+    <text x="524" y="363" font-size="12" fill="#57606a">domyślnie z_x = 0; wagi symetryczne (Q8_0): z_w = 0</text>
+
+    <text x="516" y="390" font-size="13" font-weight="600" fill="#1a7f37">Wagi zostają 1 B; skale i poprawki raz na blok</text>
+
+    <!-- Benchmark -->
+    <rect x="32" y="414" width="896" height="122" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="436" font-size="13" font-weight="600">docs/perf/gemm_speed_benchmark.md (PR #4516): Snapdragon 8 Gen5, 4 wątki, K=2560, N=4096, M=128</text>
+    <text x="52" y="462" font-size="13">GEMM FP16 (float-gemm)</text>
+    <rect x="270" y="448" width="496.0" height="18" fill="#cf222e"/>
+    <text x="774" y="462" font-size="12">12.399 ms</text>
+    <text x="52" y="488" font-size="13">int8 per kanał (int8b0-gemm)</text>
+    <rect x="270" y="474" width="97.7" height="18" fill="#1a7f37"/>
+    <text x="376" y="488" font-size="12">2.442 ms: 5,08× szybciej (rachunek)</text>
+    <text x="52" y="510" font-size="12" fill="#9a6700">To int8 z jedną skalą na kanał wyjściowy wobec własnego GEMM FP16 MNN, nie Q8_0 (blok 32) wobec Accelerate.</text>
+    <text x="52" y="526" font-size="12" fill="#57606a">Słupki od zera. W pięciu kształtach (M 32–512) int8 jest 1,28–5,08× szybszy; dokument nie podaje, które kernele liczyły int8.</text>
+
+    <!-- History strip -->
+    <text x="32" y="560" font-size="13" font-weight="600">Droga MNN (commity bez pomiarów)</text>
+    <rect x="32" y="568" width="166" height="60" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="42" y="585" font-size="12" font-weight="600" fill="#cf222e">maj 2023</text>
+    <text x="42" y="601" font-size="12">cała waga → F32</text>
+    <text x="42" y="617" font-size="12">przy każdym wykonaniu</text>
+    <line x1="198" y1="598" x2="212" y2="598" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="214" y="568" width="166" height="60" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="224" y="585" font-size="12" font-weight="600" fill="#cf222e">&lt; 6 tygodni później</text>
+    <text x="224" y="601" font-size="12">dekwantyzacja</text>
+    <text x="224" y="617" font-size="12">w rejestrach, fmla</text>
+    <line x1="380" y1="598" x2="394" y2="598" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="396" y="568" width="166" height="60" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="406" y="585" font-size="12" font-weight="600" fill="#1a7f37">grudzień 2023, 2.8.0</text>
+    <text x="406" y="601" font-size="12">ConvolutionHybrid:</text>
+    <text x="406" y="617" font-size="12">int8 per token, sdot</text>
+    <line x1="562" y1="598" x2="576" y2="598" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="578" y="568" width="166" height="60" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="588" y="585" font-size="12" font-weight="600" fill="#1a7f37">lipiec 2024, 2.9.3</text>
+    <text x="588" y="601" font-size="12">kernele int8 z CNN,</text>
+    <text x="588" y="617" font-size="12">wagi blokowe</text>
+    <line x1="744" y1="598" x2="758" y2="598" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="760" y="568" width="168" height="60" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="770" y="585" font-size="12" font-weight="600" fill="#1a7f37">2.9.5 → czerwiec 2026</text>
+    <text x="770" y="601" font-size="12">dekwantyzacja OFF,</text>
+    <text x="770" y="617" font-size="12">potem usunięta</text>
+  </g>
+</svg>

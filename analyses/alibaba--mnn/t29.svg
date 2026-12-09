@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 468" width="960" height="468" role="img" aria-labelledby="title desc">
+  <title id="title">T29. RISC-V: tablica funkcji CPU na RVV i ścieżka LLM dla SpacemiT K3</title>
+  <desc id="desc">Po lewej wpisy tablicy gCoreFunction zastępowane po kolei wersjami RVV, wybór przez riscv_hwprobe i czas MNNMatrixProd z PR #3779. Po prawej kontrakt FMA kerneli Gated DeltaNet: ta sama kolejność operandów w referencji skalarnej i w kernelu RVV, sprawdzona równością bitową według PR #4842.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="468" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">gCoreFunction na RVV pole po polu i kontrakt FMA w kernelach GDN</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Backend CPU zostaje, zmieniają się wpisy tablicy funkcji. Słupki czasu od zera: krótszy = szybciej.</text>
+
+    <rect x="32" y="88" width="456" height="360" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="112" font-size="14" font-weight="600">Port pole po polu: gCoreFunction</text>
+    <g font-size="13">
+      <rect x="52" y="124" width="220" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="60" y="140" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">MNNMatrixProd</text>
+      <rect x="52" y="152" width="220" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="60" y="168">pakowanie A (matmul)</text>
+      <rect x="52" y="180" width="220" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="60" y="196">softmax, SiLU, normy</text>
+      <rect x="52" y="208" width="220" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="60" y="224">GEMM int8 (16x4)</text>
+      <rect x="52" y="236" width="220" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="60" y="252">GEMV dla E = 1 (decode)</text>
+      <rect x="52" y="264" width="220" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="60" y="280">kwantyzacja KV</text>
+    </g>
+    <g font-size="12" fill="#57606a" text-decoration="line-through">
+      <text x="284" y="140">skalarne C</text>
+      <text x="284" y="168">skalarne C</text>
+      <text x="284" y="196">skalarne C</text>
+      <text x="284" y="224">skalarne C</text>
+      <text x="284" y="252">skalarne C</text>
+      <text x="284" y="280">skalarne C</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="360" y1="135" x2="390" y2="135" marker-end="url(#arrow)"/>
+      <line x1="360" y1="163" x2="390" y2="163" marker-end="url(#arrow)"/>
+      <line x1="360" y1="191" x2="390" y2="191" marker-end="url(#arrow)"/>
+      <line x1="360" y1="219" x2="390" y2="219" marker-end="url(#arrow)"/>
+      <line x1="360" y1="247" x2="390" y2="247" marker-end="url(#arrow)"/>
+      <line x1="360" y1="275" x2="390" y2="275" marker-end="url(#arrow)"/>
+    </g>
+    <g font-size="12" font-weight="600" fill="#1a7f37" text-anchor="middle">
+      <rect x="392" y="124" width="60" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="422" y="140">RVV</text>
+      <rect x="392" y="152" width="60" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="422" y="168">RVV</text>
+      <rect x="392" y="180" width="60" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="422" y="196">RVV</text>
+      <rect x="392" y="208" width="60" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="422" y="224">RVV</text>
+      <rect x="392" y="236" width="60" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="422" y="252">RVV</text>
+      <rect x="392" y="264" width="60" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="422" y="280">RVV</text>
+    </g>
+    <text x="52" y="310" font-size="12">Wybór w czasie działania: riscv_hwprobe pyta wszystkie</text>
+    <text x="52" y="326" font-size="12">aktywne rdzenie naraz; FP16 tylko przy pełnym Zvfh.</text>
+
+    <text x="52" y="356" font-size="13" font-weight="600">PR #3779, BPI-F3: MNNMatrixProd 1024×1024</text>
+    <text x="52" y="381" font-size="13">skalarnie</text>
+    <rect x="130" y="368" width="220" height="18" fill="#cf222e"/>
+    <text x="358" y="382" font-size="12">0.1464 s</text>
+    <text x="52" y="407" font-size="13">RVV</text>
+    <rect x="130" y="394" width="51.4" height="18" fill="#1a7f37"/>
+    <text x="189" y="408" font-size="12" font-weight="600">0.0342 s (4.28x)</text>
+    <text x="52" y="436" font-size="12" fill="#57606a">SpacemiT K3: osobny target IME2, W4A8 jako dwa iloczyny INT4.</text>
+
+    <rect x="504" y="88" width="424" height="360" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="520" y="112" font-size="14" font-weight="600">Kontrakt FMA w kernelach GDN (PR #4842)</text>
+    <rect x="520" y="124" width="392" height="34" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="532" y="146" font-size="12" fill="#0969da">kontrakt:</text>
+    <text x="596" y="146" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">delta = fma(-decay, outK, v)</text>
+    <line x1="615" y1="158" x2="615" y2="176" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="817" y1="158" x2="817" y2="176" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="520" y="178" width="190" height="62" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="530" y="197" font-size="13" font-weight="600">referencja skalarna</text>
+    <text x="530" y="215" font-size="12">jawne fma(), więc flaga</text>
+    <text x="530" y="231" font-size="12">-ffp-contract bez wpływu</text>
+    <rect x="722" y="178" width="190" height="62" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="732" y="197" font-size="13" font-weight="600">kernel RVV</text>
+    <text x="732" y="215" font-size="12">ta sama kolejność</text>
+    <text x="732" y="231" font-size="12">operandów FMA</text>
+    <line x1="615" y1="240" x2="615" y2="258" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="817" y1="240" x2="817" y2="258" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="520" y="260" width="392" height="82" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="532" y="279" font-size="13" font-weight="600" fill="#1a7f37">test równością bitową</text>
+    <text x="532" y="297" font-size="12">18,144 przypadków rekurencji: „exact float equality”</text>
+    <text x="532" y="314" font-size="12">logity Qwen3.5-0.8B bajt w bajt jak przed zmianą</text>
+    <text x="532" y="331" font-size="12">sprawdzone przy -ffp-contract=fast i off</text>
+    <text x="520" y="364" font-size="12" fill="#cf222e">Bez ustalonej kolejności: powtarzalny dryf logitów Qwen3.5.</text>
+    <text x="520" y="388" font-size="12" fill="#57606a">Fused-delta: 5.81x średnio geom. na 15 kształtach (min 3.31x),</text>
+    <text x="520" y="404" font-size="12" fill="#57606a">„not an end-to-end model speedup claim”.</text>
+    <text x="520" y="432" font-size="12" fill="#0969da">Wzorzec testu dla portu NEON kernela GDN (karta O08).</text>
+  </g>
+</svg>

@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T17. Metal: GEMM prefill z dekwantyzacją Q4/Q8 w kernelu i wybór ścieżki według generacji GPU</title>
+  <desc id="desc">U góry dawna ścieżka, która dekwantyzuje całą macierz wag do bufora FP16, obok jednego kernela rozpakowującego kafelek int4 lub int8 w pamięci threadgroup, oraz pomiar kafelka 64 tokenów na M5. Na dole drzewo wyboru trasy w HEAD według generacji GPU, z miejscem MacBooka Air M4 i porównaniem z llama.cpp b12110.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Kafelek wag dekwantyzowany w kernelu, trasę GEMM wybiera generacja GPU</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Projekcje liniowe jako konwolucje 1×1 w prefillu. Pomiary MNN dla Qwen3 W4 (W8 nie mierzono). Bloki schematycznie.</text>
+
+    <!-- Panel A: before / after -->
+    <rect x="32" y="86" width="592" height="214" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="15" font-weight="600">Jeden kernel zamiast bufora <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mTempWeight</tspan></text>
+
+    <text x="48" y="140" font-size="13" font-weight="600" fill="#cf222e">przed</text>
+    <text x="48" y="157" font-size="12" fill="#57606a">do lipca 2026</text>
+    <rect x="140" y="122" width="146" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="150" y="140" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">conv1x1_w_dequant</text>
+    <text x="150" y="157" font-size="12" fill="#57606a">osobny dispatch</text>
+    <line x1="286" y1="144" x2="302" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="304" y="122" width="150" height="44" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="314" y="140" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mTempWeight</text>
+    <text x="314" y="157" font-size="12" fill="#cf222e">cała macierz w FP16</text>
+    <line x1="454" y1="144" x2="470" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="472" y="122" width="136" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="482" y="140" font-size="13">GEMM FP16</text>
+    <text x="482" y="157" font-size="12" fill="#57606a">czyta ją ponownie</text>
+
+    <text x="48" y="186" font-size="12" fill="#57606a">Komentarz 701e1b0, M5, Qwen3-4B W4, pp512: 55.7% czasu GPU prefillu</text>
+    <text x="48" y="202" font-size="12" fill="#57606a">w <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">outdeq_gemm_USE_METAL_TENSOR_OPS</tspan>; MNN 698 tok/s, llama.cpp Q4_0 1039 tok/s</text>
+
+    <text x="48" y="234" font-size="13" font-weight="600" fill="#1a7f37">po</text>
+    <text x="48" y="251" font-size="12" fill="#57606a">1 dispatch</text>
+    <rect x="132" y="210" width="484" height="56" rx="8" fill="none" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <rect x="140" y="216" width="146" height="44" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="150" y="234" font-size="13">kafelek int4 / int8</text>
+    <text x="150" y="251" font-size="12" fill="#57606a">→ threadgroup</text>
+    <line x1="286" y1="238" x2="302" y2="238" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="304" y="216" width="150" height="44" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="314" y="234" font-size="13">rozpakowanie</text>
+    <text x="314" y="251" font-size="12" fill="#57606a">i skala bloku</text>
+    <line x1="454" y1="238" x2="470" y2="238" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="472" y="216" width="136" height="44" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="482" y="234" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">matmul2d</text>
+    <text x="482" y="251" font-size="12" fill="#57606a">tensor API</text>
+
+    <text x="48" y="288" font-size="12"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">conv1x1_fused_q4_gemm_stage</tspan> i <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">_m64</tspan>: bez dispatchu dekwantyzacji i bez bufora</text>
+
+    <!-- Panel B: M32 vs M64 -->
+    <rect x="640" y="86" width="288" height="214" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="656" y="110" font-size="15" font-weight="600">Kafelek tokenów M32 → M64</text>
+    <text x="656" y="130" font-size="12" fill="#57606a">64 tokeny na threadgroup zamiast 32:</text>
+    <text x="656" y="146" font-size="12" fill="#57606a">wagi czyta o połowę mniej threadgroup</text>
+    <text x="656" y="172" font-size="12" font-weight="600">M5, Qwen3-4B, Metal fp16, 3-rep A/B</text>
+    <text x="656" y="192" font-size="12">pp512 M32</text>
+    <rect x="738" y="181" width="93.6" height="14" fill="#cf222e"/>
+    <text x="837.6" y="192" font-size="12">851</text>
+    <text x="656" y="210" font-size="12">pp512 M64</text>
+    <rect x="738" y="199" width="99.1" height="14" fill="#1a7f37"/>
+    <text x="843.1" y="210" font-size="12">901 (+5.9%)</text>
+    <text x="656" y="234" font-size="12">pp2048 M32</text>
+    <rect x="738" y="223" width="78.7" height="14" fill="#cf222e"/>
+    <text x="822.7" y="234" font-size="12">715</text>
+    <text x="656" y="252" font-size="12">pp2048 M64</text>
+    <rect x="738" y="241" width="84.0" height="14" fill="#1a7f37"/>
+    <text x="828" y="252" font-size="12">764 (+6.8%)</text>
+    <text x="656" y="278" font-size="12" fill="#57606a">tok/s, słupki od zera; komentarz 701e1b0</text>
+
+    <!-- Routing panel -->
+    <rect x="32" y="314" width="896" height="312" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="338" font-size="15" font-weight="600">Wybór trasy w HEAD (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">selectQuantPrefill</tspan>) według generacji GPU</text>
+
+    <rect x="48" y="368" width="186" height="100" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="58" y="390" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">MTLDevice</text>
+    <text x="58" y="406" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">.architecture.name</text>
+    <text x="58" y="426" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">MetalGpuInfo{gen,tier}</text>
+    <text x="58" y="446" font-size="12" fill="#57606a">np. „M4 g16g”</text>
+    <text x="58" y="462" font-size="12" fill="#57606a">(7f4831c)</text>
+    <line x1="234" y1="418" x2="256" y2="418" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="258" y="372" width="182" height="92" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="268" y="394" font-size="13" font-weight="600" fill="#0969da">tensor API?</text>
+    <text x="268" y="412" font-size="12">Metal 4 i gen ≥ 13</text>
+    <text x="268" y="428" font-size="12">sonda <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">matmul2d</tspan> przeszła</text>
+    <text x="268" y="448" font-size="12" fill="#57606a">do 8d1097e: gen ≥ 17</text>
+
+    <line x1="440" y1="400" x2="476" y2="400" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path d="M440,440 L460,440 L460,540 L476,540" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="478" y="352" width="434" height="112" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="490" y="374" font-size="13" font-weight="600" fill="#0969da">tak: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">TensorInKernel{8,16,32,64}x64</tspan></text>
+    <text x="490" y="394" font-size="12">kafelek według liczby tokenów, W2–W8 rozpakowane w kernelu</text>
+    <text x="490" y="410" font-size="12">gen 13–15 od 64 tokenów: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">TensorRowDeviceM64</tspan></text>
+    <text x="490" y="426" font-size="12" fill="#57606a">(tam wagi zdekwantyzowane z góry)</text>
+    <text x="490" y="450" font-size="12" font-weight="600" fill="#9a6700">M4 (gen 16): <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="400">TensorInKernel64x64</tspan> dla ubatchy &gt; 32 tokenów</text>
+
+    <rect x="478" y="480" width="434" height="126" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="490" y="502" font-size="13" font-weight="600">nie albo błąd sondy: macierze simdgroup 8×8</text>
+    <text x="490" y="522" font-size="12"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">*_wquant_sg</tspan>: dekwantyzacja w shaderze (ic·oc &gt; 4M, area &lt; 512)</text>
+    <text x="490" y="538" font-size="12">inaczej cała macierz do FP16, potem GEMM simdgroup:</text>
+    <text x="490" y="554" font-size="12"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">SgPreDequantM32</tspan>, od 128 tokenów <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">SgPreDequantM64</tspan></text>
+    <text x="490" y="576" font-size="12" fill="#1a7f37">M4: M64 +0.8~1.7%; dekwantyzacja w shaderze 4B pp2048 +5.2%</text>
+    <text x="490" y="594" font-size="12" fill="#cf222e">M3 Pro: M64 pp512 −1.4~−1.5%, więc tam wyłączone</text>
+
+    <rect x="48" y="484" width="396" height="126" rx="6" fill="#ffffff" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="58" y="506" font-size="13" font-weight="600" fill="#9a6700">Podłogowy Mac: MacBook Air M4, macOS 26</text>
+    <text x="58" y="524" font-size="12">HEAD MNN: gen 16 ≥ 13, więc tensor API; bez pomiarów</text>
+    <text x="58" y="542" font-size="12">b12110: tensor API tylko dla „M5”, „M6”, „A19”, „A20”,</text>
+    <text x="58" y="558" font-size="12">bo „M4, M4 Max: no significant difference”</text>
+    <text x="58" y="576" font-size="12"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">kernel_mul_mm_q8_0_f32</tspan>: kafelek 64 wiersze wag</text>
+    <text x="58" y="592" font-size="12">× 32 tokeny, dekwantyzacja do half w threadgroup</text>
+  </g>
+</svg>

@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 616" width="960" height="616" role="img" aria-labelledby="title desc">
+  <title id="title">T12. Graf Transformer w układzie NC4HW4 od wejścia do wyjścia i fuzje opów LLM</title>
+  <desc id="desc">Jeden blok Transformer w MNN na CPU przed i po przebiegu FuseTransformerC4: wcześniej każda projekcja była konwolucją 1×1 owiniętą w dwie zmiany układu NCHW ↔ NC4HW4, a normy, RoPE i SiLU·up były osobnymi opami; potem stan ukryty zostaje w NC4HW4, a ADD z RMSNorm, QK-norm z RoPE i SiLU z MUL są scalone w jeden op.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="616" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Stan ukryty w NC4HW4 przez cały blok: bez zmian układu, małe opy scalone</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Jeden blok Transformer na CPU, schematycznie. Projekcja to konwolucja 1×1 na układzie spakowanym NC4HW4.</text>
+
+    <!-- BEFORE panel -->
+    <rect x="32" y="88" width="896" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="114" font-size="16" font-weight="600" fill="#cf222e">Przed: każda projekcja owinięta w dwie zmiany układu</text>
+    <rect x="620" y="100" width="30" height="20" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="635" y="114" font-size="12" text-anchor="middle" fill="#cf222e" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cvt</text>
+    <text x="658" y="115" font-size="12" fill="#57606a">= Reshape/Convert NCHW ↔ NC4HW4</text>
+
+    <g stroke="#57606a" stroke-width="1.5" fill="none">
+      <!-- row 1 arrows -->
+      <line x1="176" y1="174" x2="194" y2="174" marker-end="url(#arrow)"/>
+      <line x1="270" y1="174" x2="298" y2="146" marker-end="url(#arrow)"/>
+      <line x1="270" y1="174" x2="298" y2="174" marker-end="url(#arrow)"/>
+      <line x1="270" y1="174" x2="298" y2="202" marker-end="url(#arrow)"/>
+      <line x1="414" y1="146" x2="434" y2="174"/>
+      <line x1="414" y1="202" x2="434" y2="174"/>
+      <line x1="414" y1="174" x2="442" y2="174" marker-end="url(#arrow)"/>
+      <line x1="518" y1="174" x2="536" y2="174" marker-end="url(#arrow)"/>
+      <line x1="592" y1="174" x2="610" y2="174" marker-end="url(#arrow)"/>
+      <line x1="720" y1="174" x2="738" y2="174" marker-end="url(#arrow)"/>
+      <!-- row 2 arrows -->
+      <line x1="176" y1="256" x2="194" y2="256" marker-end="url(#arrow)"/>
+      <line x1="270" y1="256" x2="298" y2="242" marker-end="url(#arrow)"/>
+      <line x1="270" y1="256" x2="298" y2="270" marker-end="url(#arrow)"/>
+      <line x1="414" y1="242" x2="434" y2="256"/>
+      <line x1="414" y1="270" x2="434" y2="256"/>
+      <line x1="434" y1="256" x2="442" y2="256" marker-end="url(#arrow)"/>
+      <line x1="498" y1="256" x2="516" y2="256" marker-end="url(#arrow)"/>
+      <line x1="572" y1="256" x2="590" y2="256" marker-end="url(#arrow)"/>
+      <line x1="706" y1="256" x2="730" y2="256" marker-end="url(#arrow)"/>
+    </g>
+
+    <text x="52" y="178" font-size="12" font-weight="600" fill="#57606a">attention</text>
+    <text x="52" y="260" font-size="12" font-weight="600" fill="#57606a">FFN</text>
+
+    <g fill="#ffffff" stroke="#57606a">
+      <rect x="130" y="152" width="46" height="44" rx="5"/>
+      <rect x="194" y="152" width="76" height="44" rx="5"/>
+      <rect x="442" y="152" width="76" height="44" rx="5"/>
+      <rect x="536" y="152" width="56" height="44" rx="5"/>
+      <rect x="610" y="152" width="110" height="44" rx="5"/>
+      <rect x="130" y="234" width="46" height="44" rx="5"/>
+      <rect x="194" y="234" width="76" height="44" rx="5"/>
+      <rect x="442" y="234" width="56" height="44" rx="5"/>
+      <rect x="516" y="234" width="56" height="44" rx="5"/>
+      <!-- conv 1x1 boxes -->
+      <rect x="328" y="134" width="56" height="24" rx="3"/>
+      <rect x="328" y="162" width="56" height="24" rx="3"/>
+      <rect x="328" y="190" width="56" height="24" rx="3"/>
+      <rect x="768" y="162" width="56" height="24" rx="3"/>
+      <rect x="328" y="230" width="56" height="24" rx="3"/>
+      <rect x="328" y="258" width="56" height="24" rx="3"/>
+      <rect x="620" y="244" width="56" height="24" rx="3"/>
+    </g>
+    <g fill="#ffebe9" stroke="#cf222e">
+      <rect x="298" y="134" width="28" height="24" rx="3"/><rect x="386" y="134" width="28" height="24" rx="3"/>
+      <rect x="298" y="162" width="28" height="24" rx="3"/><rect x="386" y="162" width="28" height="24" rx="3"/>
+      <rect x="298" y="190" width="28" height="24" rx="3"/><rect x="386" y="190" width="28" height="24" rx="3"/>
+      <rect x="738" y="162" width="28" height="24" rx="3"/><rect x="826" y="162" width="28" height="24" rx="3"/>
+      <rect x="298" y="230" width="28" height="24" rx="3"/><rect x="386" y="230" width="28" height="24" rx="3"/>
+      <rect x="298" y="258" width="28" height="24" rx="3"/><rect x="386" y="258" width="28" height="24" rx="3"/>
+      <rect x="590" y="244" width="28" height="24" rx="3"/><rect x="678" y="244" width="28" height="24" rx="3"/>
+    </g>
+    <g font-size="12" text-anchor="middle" fill="#cf222e" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="312" y="150">cvt</text><text x="400" y="150">cvt</text>
+      <text x="312" y="178">cvt</text><text x="400" y="178">cvt</text>
+      <text x="312" y="206">cvt</text><text x="400" y="206">cvt</text>
+      <text x="752" y="178">cvt</text><text x="840" y="178">cvt</text>
+      <text x="312" y="246">cvt</text><text x="400" y="246">cvt</text>
+      <text x="312" y="274">cvt</text><text x="400" y="274">cvt</text>
+      <text x="604" y="260">cvt</text><text x="692" y="260">cvt</text>
+    </g>
+    <g font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="356" y="150">q_proj</text>
+      <text x="356" y="178">k_proj</text>
+      <text x="356" y="206">v_proj</text>
+      <text x="796" y="178">o_proj</text>
+      <text x="356" y="246">gate</text>
+      <text x="356" y="274">up</text>
+      <text x="648" y="260">down</text>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="153" y="179">ADD</text>
+      <text x="232" y="179">RMSNorm</text>
+      <text x="480" y="179">QK-norm</text>
+      <text x="564" y="179">RoPE</text>
+      <text x="665" y="179">Attention</text>
+      <text x="153" y="261">ADD</text>
+      <text x="232" y="261">RMSNorm</text>
+      <text x="470" y="261">SiLU</text>
+      <text x="544" y="261">MUL</text>
+    </g>
+    <text x="736" y="260" font-size="12" fill="#57606a">do następnego bloku</text>
+    <text x="52" y="306" font-size="12" fill="#57606a">Każdy cvt to pełne przejście po aktywacjach bez obliczeń. Kolejne otaczały też attention, RoPE, normy i dodanie residualu (tu nierysowane).</text>
+
+    <!-- AFTER panel -->
+    <rect x="32" y="330" width="896" height="226" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="356" font-size="16" font-weight="600" fill="#1a7f37">Po: FuseTransformerC4, NC4HW4 przez cały blok</text>
+    <rect x="632" y="342" width="30" height="20" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="670" y="357" font-size="12" fill="#57606a">= op scalony, jedno przejście po danych</text>
+
+    <g stroke="#57606a" stroke-width="1.5" fill="none">
+      <line x1="270" y1="412" x2="328" y2="384" marker-end="url(#arrow)"/>
+      <line x1="270" y1="412" x2="328" y2="412" marker-end="url(#arrow)"/>
+      <line x1="270" y1="412" x2="328" y2="440" marker-end="url(#arrow)"/>
+      <line x1="384" y1="384" x2="434" y2="412"/>
+      <line x1="384" y1="440" x2="434" y2="412"/>
+      <line x1="384" y1="412" x2="442" y2="412" marker-end="url(#arrow)"/>
+      <line x1="592" y1="412" x2="610" y2="412" marker-end="url(#arrow)"/>
+      <line x1="720" y1="412" x2="768" y2="412" marker-end="url(#arrow)"/>
+      <line x1="270" y1="494" x2="328" y2="480" marker-end="url(#arrow)"/>
+      <line x1="270" y1="494" x2="328" y2="508" marker-end="url(#arrow)"/>
+      <line x1="384" y1="480" x2="434" y2="494"/>
+      <line x1="384" y1="508" x2="434" y2="494"/>
+      <line x1="434" y1="494" x2="442" y2="494" marker-end="url(#arrow)"/>
+      <line x1="572" y1="494" x2="620" y2="494" marker-end="url(#arrow)"/>
+      <line x1="676" y1="494" x2="730" y2="494" marker-end="url(#arrow)"/>
+    </g>
+
+    <text x="52" y="416" font-size="12" font-weight="600" fill="#57606a">attention</text>
+    <text x="52" y="498" font-size="12" font-weight="600" fill="#57606a">FFN</text>
+
+    <g fill="#dafbe1" stroke="#1a7f37">
+      <rect x="130" y="390" width="140" height="44" rx="5"/>
+      <rect x="442" y="390" width="150" height="44" rx="5"/>
+      <rect x="130" y="472" width="140" height="44" rx="5"/>
+      <rect x="442" y="472" width="130" height="44" rx="5"/>
+    </g>
+    <g fill="#ffffff" stroke="#57606a">
+      <rect x="610" y="390" width="110" height="44" rx="5"/>
+      <rect x="328" y="372" width="56" height="24" rx="3"/>
+      <rect x="328" y="400" width="56" height="24" rx="3"/>
+      <rect x="328" y="428" width="56" height="24" rx="3"/>
+      <rect x="768" y="400" width="56" height="24" rx="3"/>
+      <rect x="328" y="468" width="56" height="24" rx="3"/>
+      <rect x="328" y="496" width="56" height="24" rx="3"/>
+      <rect x="620" y="482" width="56" height="24" rx="3"/>
+    </g>
+    <g font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="356" y="388">q_proj</text>
+      <text x="356" y="416">k_proj</text>
+      <text x="356" y="444">v_proj</text>
+      <text x="796" y="416">o_proj</text>
+      <text x="356" y="484">gate</text>
+      <text x="356" y="512">up</text>
+      <text x="648" y="498">down</text>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="200" y="408" font-weight="600">ADD + RMSNorm</text>
+      <text x="517" y="408" font-weight="600">RoPE + QK-norm</text>
+      <text x="665" y="408">Attention</text>
+      <text x="200" y="490" font-weight="600">ADD + RMSNorm</text>
+    </g>
+    <text x="507" y="490" font-size="12" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">MUL_SILU</text>
+    <g font-size="12" text-anchor="middle" fill="#57606a">
+      <text x="200" y="426">zwraca sumę i normę</text>
+      <text x="517" y="426">Q, K wprost z C4</text>
+      <text x="665" y="426">V, wynik w C4</text>
+      <text x="200" y="508">zwraca sumę i normę</text>
+      <text x="507" y="508">SiLU(gate)·up</text>
+    </g>
+    <text x="736" y="498" font-size="12" fill="#57606a">do ADD + RMSNorm</text>
+    <text x="736" y="514" font-size="12" fill="#57606a">następnego bloku</text>
+    <text x="52" y="544" font-size="12" fill="#57606a">Bez cvt: konwolucje 1×1 czytają i zapisują [⌈C/pack⌉, tokeny, pack], pack 4 w FP32 na NEON, 8 w FP16 na Arm82.</text>
+
+    <text x="32" y="580" font-size="12" fill="#57606a">Graf C4 domyślnie od commitu ea43f492; dla Qwen3.5 obowiązkowy, bo LinearAttention wymaga projekcji qkv/z/b/a w C4.</text>
+    <text x="32" y="600" font-size="12" fill="#57606a">Commity i PR nie podają pomiarów. Model z grafem C4 wymaga nowej wersji silnika MNN.</text>
+  </g>
+</svg>

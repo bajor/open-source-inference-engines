@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 608" width="960" height="608" role="img" aria-labelledby="title desc">
+  <title id="title">T25. Disk embedding: wiersze embeddingów czytane z pliku zamiast tablicy w pamięci</title>
+  <desc id="desc">U góry MNN DiskEmbedding: na każdy token odczyt jednego wiersza kwantyzowanego lm_head z pliku wag i dekwantyzacja do fp32, w pamięci zostają tylko skale. Na dole llama.cpp b12110: token_embd w zmapowanym GGUF, get_rows wczytuje tylko strony dotkniętych wierszy.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="608" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">MNN czyta wiersze embeddingów z pliku; llama.cpp ma to samo przez mmap</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Schematycznie: trzy tokeny promptu, token a powtórzony. Commity i PR nie podają pomiarów.</text>
+
+    <!-- Panel A: MNN -->
+    <rect x="32" y="88" width="896" height="238" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="112" font-size="15" font-weight="600" fill="#0969da">MNN DiskEmbedding (PR #3087, HEAD): na token odczyt jednego wiersza z pliku wag</text>
+    <rect x="52" y="146" width="88" height="26" rx="4" fill="#ffffff" stroke="#57606a"/>
+    <text x="96" y="164" font-size="12" text-anchor="middle">token a</text>
+    <rect x="52" y="182" width="88" height="26" rx="4" fill="#ffffff" stroke="#57606a"/>
+    <text x="96" y="200" font-size="12" text-anchor="middle">token b</text>
+    <rect x="52" y="218" width="88" height="26" rx="4" fill="#ffffff" stroke="#57606a"/>
+    <text x="96" y="236" font-size="12" text-anchor="middle">token a</text>
+    <line x1="140" y1="159" x2="170" y2="159" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="140" y1="195" x2="170" y2="195" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="140" y1="231" x2="170" y2="231" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="172" y="136" width="160" height="118" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="182" y="158" font-size="13" font-weight="600">DiskEmbedding</text>
+    <text x="182" y="176" font-size="12">::embedding</text>
+    <text x="182" y="200" font-size="12">na token: seek_read</text>
+    <text x="182" y="218" font-size="12" fill="#57606a">(FileLoader albo</text>
+    <text x="182" y="236" font-size="12" fill="#57606a">memcpy z .mpack)</text>
+    <line x1="332" y1="195" x2="362" y2="195" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="364" y="128" width="240" height="134" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="376" y="148" font-size="13" font-weight="600">llm.mnn.weight</text>
+    <text x="376" y="166" font-size="12" fill="#57606a">lm_head q8/q4 (tie_embeddings)</text>
+    <rect x="376" y="174" width="216" height="14" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="376" y="188" width="216" height="14" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="384" y="199" font-size="12">wiersz a</text>
+    <rect x="376" y="202" width="216" height="14" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="376" y="216" width="216" height="14" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="376" y="230" width="216" height="14" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="384" y="241" font-size="12">wiersz b</text>
+    <rect x="376" y="244" width="216" height="14" fill="#ffffff" stroke="#d0d7de"/>
+    <line x1="604" y1="195" x2="640" y2="195" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="642" y="136" width="140" height="118" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="652" y="158" font-size="13" font-weight="600">dekwantyzacja</text>
+    <text x="652" y="176" font-size="12">q8/q4/q3/q2,</text>
+    <text x="652" y="194" font-size="12">fp16/bf16 → fp32</text>
+    <text x="652" y="218" font-size="12" fill="#9a6700">skale mAlpha</text>
+    <text x="652" y="236" font-size="12" fill="#9a6700">w pamięci (fp32)</text>
+    <line x1="782" y1="195" x2="804" y2="195" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="806" y="136" width="110" height="118" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="861" y="154" font-size="12" font-weight="600" text-anchor="middle">wyjście fp32</text>
+    <rect x="818" y="162" width="86" height="24" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="861" y="178" font-size="12" text-anchor="middle">wiersz a</text>
+    <rect x="818" y="192" width="86" height="24" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="861" y="208" font-size="12" text-anchor="middle">wiersz b</text>
+    <rect x="818" y="222" width="86" height="24" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="861" y="238" font-size="12" text-anchor="middle">kopia a</text>
+    <text x="52" y="284" font-size="12" fill="#9a6700">W pamięci zostają skale: V × (hidden / blok) × 4 B; interpretacja: V = 40 000, hidden 1 024, blok 32 → 5,12 MB (na kanał 0,16 MB).</text>
+    <text x="52" y="301" font-size="12" fill="#57606a">lm_head i tak jest w pamięci dla projekcji wyjściowej: DiskEmbedding oszczędza drugą tablicę V × hidden, nie pierwszą.</text>
+    <text x="52" y="318" font-size="12" fill="#57606a">Powtórzony token: kopia pierwszego wystąpienia (TRY_CACHE_TOKEN). Bez tie_embeddings: osobny plik bf16/int8/int4.</text>
+
+    <!-- Panel B: llama.cpp b12110 -->
+    <rect x="32" y="338" width="896" height="254" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="362" font-size="15" font-weight="600">llama.cpp b12110 (unpolar): mmap GGUF, get_rows dotyka tylko stron swoich wierszy</text>
+    <rect x="52" y="396" width="88" height="26" rx="4" fill="#ffffff" stroke="#57606a"/>
+    <text x="96" y="414" font-size="12" text-anchor="middle">token a</text>
+    <rect x="52" y="432" width="88" height="26" rx="4" fill="#ffffff" stroke="#57606a"/>
+    <text x="96" y="450" font-size="12" text-anchor="middle">token b</text>
+    <rect x="52" y="468" width="88" height="26" rx="4" fill="#ffffff" stroke="#57606a"/>
+    <text x="96" y="486" font-size="12" text-anchor="middle">token a</text>
+    <line x1="140" y1="409" x2="170" y2="409" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="140" y1="445" x2="170" y2="445" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="140" y1="481" x2="170" y2="481" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="172" y="386" width="160" height="118" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="252" y="408" font-size="12" font-weight="600" text-anchor="middle">GGML_OP_GET_ROWS</text>
+    <text x="182" y="430" font-size="12">czyta wiersze</text>
+    <text x="182" y="448" font-size="12">tokenów promptu</text>
+    <text x="182" y="468" font-size="12" fill="#57606a">z tok_embd, bez</text>
+    <text x="182" y="486" font-size="12" fill="#57606a">kopii tablicy</text>
+    <line x1="332" y1="445" x2="362" y2="445" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="364" y="378" width="240" height="134" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="376" y="398" font-size="13" font-weight="600">model GGUF, mmap</text>
+    <text x="376" y="416" font-size="12" fill="#57606a">tok_embd Q8_0 = output</text>
+    <rect x="376" y="424" width="14" height="28" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="376" y="452" width="14" height="28" fill="#ffffff" stroke="#57606a" stroke-dasharray="3 2"/>
+    <rect x="376" y="480" width="14" height="28" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="394" y="424" width="198" height="14" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="394" y="438" width="198" height="14" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="402" y="449" font-size="12">wiersz a</text>
+    <rect x="394" y="452" width="198" height="14" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="394" y="466" width="198" height="14" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="394" y="480" width="198" height="14" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="402" y="491" font-size="12">wiersz b</text>
+    <rect x="394" y="494" width="198" height="14" fill="#ffffff" stroke="#d0d7de"/>
+    <line x1="604" y1="445" x2="640" y2="445" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="642" y="386" width="140" height="118" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="652" y="408" font-size="13" font-weight="600">dekwantyzacja</text>
+    <text x="652" y="426" font-size="12">Q8_0 w get_rows</text>
+    <text x="652" y="450" font-size="12" fill="#1a7f37">skale w blokach</text>
+    <text x="652" y="468" font-size="12" fill="#1a7f37">w pliku, bez</text>
+    <text x="652" y="486" font-size="12" fill="#1a7f37">osobnej tablicy</text>
+    <line x1="782" y1="445" x2="804" y2="445" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="806" y="386" width="110" height="118" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="861" y="404" font-size="12" font-weight="600" text-anchor="middle">wyjście f32</text>
+    <rect x="818" y="412" width="86" height="24" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="861" y="428" font-size="12" text-anchor="middle">wiersz a</text>
+    <rect x="818" y="442" width="86" height="24" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="861" y="458" font-size="12" text-anchor="middle">wiersz b</text>
+    <rect x="818" y="472" width="86" height="24" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="861" y="488" font-size="12" text-anchor="middle">wiersz a</text>
+    <text x="52" y="532" font-size="12" fill="#57606a">Pasek przy wierszach: zielony = strona wczytana przy pierwszym dotknięciu, biały przerywany = nietknięta, poza pamięcią.</text>
+    <text x="52" y="549" font-size="12" fill="#1a7f37">Ledger iOS liczy wszystkie zmapowane wagi jako 1,0 MB (raport llama.cpp, T5).</text>
+    <text x="52" y="566" font-size="12" fill="#57606a">output to ten sam tensor (TENSOR_DUPLICATED): projekcja wyjściowa dotyka całej tablicy, ale to czyste strony z pliku.</text>
+    <text x="52" y="583" font-size="12" fill="#9a6700">Interpretacja: DiskEmbedding dodałby tu tablicę skal fp32 liczoną w phys_footprint i wywołanie systemowe na token.</text>
+  </g>
+</svg>

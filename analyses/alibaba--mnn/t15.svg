@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 612" width="960" height="612" role="img" aria-labelledby="title desc">
+  <title id="title">T15. Planowanie pamięci przy resize: bufory STATIC i DYNAMIC, alokator Defer i chunked prefill</title>
+  <desc id="desc">U góry dwa alokatory backendu (STATIC na wagi, DYNAMIC na feature mapy) i plan areny DYNAMIC przy resize, w którym wyjście kolejnego opu bierze offset zwolnionego tensora; na dole chunked prefill: z chunk = 0 arena rośnie z całym promptem, z chunk = C z jednym blokiem. Schematycznie.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="612" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Feature mapy w jednej arenie planowanej przy resize; chunk ją ogranicza</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Schematycznie, bez skali. Jeden backend; resize liczy kształty dla bieżącej długości promptu.</text>
+
+    <!-- Panel A: two allocators -->
+    <rect x="32" y="88" width="300" height="262" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="114" font-size="15" font-weight="600">Dwa alokatory na backend</text>
+    <rect x="52" y="130" width="260" height="70" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="66" y="152" font-size="14" font-weight="600">STATIC</text>
+    <text x="66" y="170" font-size="12">wagi i stałe</text>
+    <text x="66" y="188" font-size="12" fill="#57606a">przydział przy ładowaniu modelu</text>
+    <rect x="52" y="212" width="260" height="70" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="66" y="234" font-size="14" font-weight="600" fill="#0969da">DYNAMIC</text>
+    <text x="66" y="252" font-size="12">feature mapy i scratch opów</text>
+    <text x="66" y="270" font-size="12" fill="#57606a">jedna arena z planu przy resize</text>
+    <text x="52" y="306" font-size="12" font-weight="600" fill="#1a7f37">PR #2580: pamięć średnio −19.13%</text>
+    <text x="52" y="322" font-size="12" fill="#57606a">na modelach wewnętrznych MNN,</text>
+    <text x="52" y="338" font-size="12" fill="#57606a">bez nazw modeli i sprzętu</text>
+
+    <!-- Panel B: arena plan -->
+    <rect x="346" y="88" width="582" height="262" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <line x1="312" y1="247" x2="372" y2="247" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="366" y="114" font-size="15" font-weight="600">Plan areny DYNAMIC przy resize (DeferBufferAllocator)</text>
+    <text x="392" y="228" font-size="12" fill="#57606a" text-anchor="middle" transform="rotate(-90 392 228)">offset w arenie</text>
+    <line x1="404" y1="168" x2="404" y2="280" stroke="#57606a"/>
+    <line x1="404" y1="280" x2="744" y2="280" stroke="#57606a"/>
+    <text x="438" y="296" font-size="12" text-anchor="middle">op1</text>
+    <text x="506" y="296" font-size="12" text-anchor="middle">op2</text>
+    <text x="574" y="296" font-size="12" text-anchor="middle">op3</text>
+    <text x="642" y="296" font-size="12" text-anchor="middle">op4</text>
+    <text x="710" y="296" font-size="12" text-anchor="middle">op5</text>
+    <text x="574" y="134" font-size="12" fill="#57606a" text-anchor="middle">kolejność wykonania →</text>
+    <!-- slot A: y 244-278, slot B: y 208-242, slot C: y 180-206 -->
+    <rect x="406" y="244" width="134" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="473" y="266" font-size="12" text-anchor="middle">t1</text>
+    <rect x="474" y="208" width="134" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="541" y="230" font-size="12" text-anchor="middle">t2</text>
+    <rect x="542" y="180" width="66" height="26" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="575" y="198" font-size="12" text-anchor="middle">scratch</text>
+    <rect x="542" y="244" width="134" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="609" y="266" font-size="12" text-anchor="middle">t3</text>
+    <rect x="610" y="208" width="134" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="677" y="230" font-size="12" text-anchor="middle">t4</text>
+    <rect x="678" y="244" width="66" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="711" y="266" font-size="12" text-anchor="middle">t5</text>
+    <line x1="608" y1="160" x2="560" y2="178" stroke="#9a6700" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <text x="612" y="158" font-size="12" fill="#9a6700">scratch op3: tylko na czas opu</text>
+    <path d="M756,180 L764,180 L764,278 L756,278" fill="none" stroke="#0969da" stroke-width="1.5"/>
+    <text x="774" y="216" font-size="12" font-weight="600" fill="#0969da">apply(): jedna</text>
+    <text x="774" y="232" font-size="12" font-weight="600" fill="#0969da">arena = szczyt</text>
+    <text x="774" y="248" font-size="12" font-weight="600" fill="#0969da">zajętości</text>
+    <text x="774" y="270" font-size="12" fill="#1a7f37">zielone: offset</text>
+    <text x="774" y="286" font-size="12" fill="#1a7f37">po zwolnionym</text>
+    <text x="366" y="320" font-size="12" fill="#57606a">Wyjście dostaje offset przy swoim opie, wejście wraca, gdy licznik użyć = 0.</text>
+    <text x="366" y="337" font-size="12" fill="#57606a">MemNode przy resize → compute() nadaje offsety → apply() przydziela arenę.</text>
+
+    <!-- Panel C: chunked prefill -->
+    <rect x="32" y="364" width="896" height="182" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="390" font-size="15" font-weight="600">Chunked prefill (PR #3906): chunk ogranicza tokeny jednego forward, więc i arenę</text>
+    <text x="260" y="414" font-size="12" fill="#57606a">forward po tokenach promptu</text>
+    <text x="650" y="414" font-size="12" fill="#57606a">arena DYNAMIC (interpretacja)</text>
+    <text x="52" y="438" font-size="13" font-weight="600">chunk = 0 (domyślnie)</text>
+    <text x="52" y="454" font-size="12" fill="#57606a">cały prompt naraz</text>
+    <rect x="260" y="424" width="360" height="32" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="440" y="445" font-size="12" text-anchor="middle">1 forward: cały prompt (N tokenów)</text>
+    <rect x="650" y="427" width="250" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="662" y="445" font-size="12" font-weight="600" fill="#cf222e">rośnie z N</text>
+    <text x="52" y="486" font-size="13" font-weight="600">chunk = C, chunk_limits</text>
+    <text x="52" y="502" font-size="12" fill="#57606a">bloki po C tokenów</text>
+    <rect x="260" y="472" width="84" height="32" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="302" y="493" font-size="12" text-anchor="middle">C</text>
+    <rect x="348" y="472" width="84" height="32" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="390" y="493" font-size="12" text-anchor="middle">C</text>
+    <rect x="436" y="472" width="84" height="32" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="478" y="493" font-size="12" text-anchor="middle">C</text>
+    <rect x="524" y="472" width="56" height="32" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="552" y="493" font-size="12" text-anchor="middle">reszta</text>
+    <rect x="580" y="472" width="40" height="32" rx="4" fill="#f6f8fa" stroke="#9a6700" stroke-dasharray="4 3"/>
+    <text x="600" y="493" font-size="12" fill="#9a6700" text-anchor="middle">zera</text>
+    <rect x="650" y="475" width="70" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="732" y="493" font-size="12" font-weight="600" fill="#1a7f37">rośnie tylko z C</text>
+    <text x="260" y="522" font-size="12" fill="#57606a">każdy blok: forwardRaw z własną maską, dopisuje się do KV cache; zera dopełniają resztę do chunk_limits</text>
+    <text x="52" y="538" font-size="12" fill="#9a6700">Koszt: każdy blok czyta wszystkie wagi od nowa, dopełnienie liczy zerowe tokeny, decode musi zmieścić się w jednym bloku.</text>
+
+    <text x="32" y="574" font-size="12" fill="#57606a">Resize cache (PR #2839): Session_Resize_Check → warmup onForward → Session_Resize_Fix → normal onForward.</text>
+    <text x="32" y="592" font-size="12" fill="#57606a">Opy o niezmiennym kształcie dostają własny alokator i nie są planowane ponownie; Attention planuje zawsze.</text>
+  </g>
+</svg>

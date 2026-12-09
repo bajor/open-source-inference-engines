@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 636" width="960" height="636" role="img" aria-labelledby="title desc">
+  <title id="title">T24. Ładowanie: binarny tokenizer bez kopiowania, regiony plików i paczka jednoplikowa</title>
+  <desc id="desc">Po lewej słownik z tokenizer.txt: osobny std::string na token, mapa haszująca napisów i mapa par napisów dla merge'ów; po prawej .mtok: tekst raz w buforze binary_buf_, tablice referencji i posortowane klucze uint64 merge'ów. Niżej szacunek bajtów na token i merge z tekstu techniki oraz układ paczki .mpack.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="636" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Słownik .mtok: jeden bufor i posortowane tablice zamiast napisów i map</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Schematycznie. Commit b1d06d68b336: „20x+ loading speedup” (bez sprzętu i modelu); pamięci nie mierzy.</text>
+
+    <!-- Left: tokenizer.txt -->
+    <rect x="32" y="88" width="432" height="304" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="112" font-size="15" font-weight="600" fill="#cf222e">tokenizer.txt: parsowany przy każdym starcie</text>
+    <text x="52" y="136" font-size="13">id → napis: osobny std::string na token</text>
+    <rect x="52" y="144" width="56" height="24" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="80" y="161" font-size="12" text-anchor="middle">string</text>
+    <rect x="114" y="144" width="56" height="24" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="142" y="161" font-size="12" text-anchor="middle">string</text>
+    <rect x="176" y="144" width="56" height="24" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="204" y="161" font-size="12" text-anchor="middle">string</text>
+    <rect x="238" y="144" width="56" height="24" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="266" y="161" font-size="12" text-anchor="middle">string</text>
+    <rect x="300" y="144" width="56" height="24" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="328" y="161" font-size="12" text-anchor="middle">string</text>
+    <text x="366" y="161" font-size="13">…</text>
+
+    <text x="52" y="194" font-size="13">napis → id: unordered_map&lt;string, int&gt;</text>
+    <rect x="52" y="202" width="28" height="24" fill="#ffffff" stroke="#57606a"/>
+    <rect x="52" y="226" width="28" height="24" fill="#ffffff" stroke="#57606a"/>
+    <rect x="52" y="250" width="28" height="24" fill="#ffffff" stroke="#57606a"/>
+    <line x1="80" y1="214" x2="98" y2="214" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <rect x="100" y="204" width="96" height="20" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <line x1="166" y1="204" x2="166" y2="224" stroke="#cf222e"/>
+    <text x="133" y="218" font-size="12" text-anchor="middle">napis</text>
+    <text x="181" y="218" font-size="12" text-anchor="middle">id</text>
+    <line x1="196" y1="214" x2="214" y2="214" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <rect x="216" y="204" width="96" height="20" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <line x1="282" y1="204" x2="282" y2="224" stroke="#cf222e"/>
+    <text x="249" y="218" font-size="12" text-anchor="middle">napis</text>
+    <text x="297" y="218" font-size="12" text-anchor="middle">id</text>
+    <line x1="80" y1="238" x2="98" y2="238" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <rect x="100" y="228" width="96" height="20" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <line x1="166" y1="228" x2="166" y2="248" stroke="#cf222e"/>
+    <text x="133" y="242" font-size="12" text-anchor="middle">napis</text>
+    <text x="181" y="242" font-size="12" text-anchor="middle">id</text>
+    <line x1="80" y1="262" x2="98" y2="262" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <rect x="100" y="252" width="96" height="20" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <line x1="166" y1="252" x2="166" y2="272" stroke="#cf222e"/>
+    <text x="133" y="266" font-size="12" text-anchor="middle">napis</text>
+    <text x="181" y="266" font-size="12" text-anchor="middle">id</text>
+    <text x="326" y="232" font-size="12" fill="#57606a">węzeł: druga</text>
+    <text x="326" y="248" font-size="12" fill="#57606a">kopia napisu</text>
+
+    <text x="52" y="298" font-size="13">merge'e: mapa haszująca par napisów → rank</text>
+    <rect x="52" y="306" width="28" height="24" fill="#ffffff" stroke="#57606a"/>
+    <line x1="80" y1="318" x2="98" y2="318" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <rect x="100" y="308" width="150" height="20" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <line x1="152" y1="308" x2="152" y2="328" stroke="#cf222e"/>
+    <line x1="204" y1="308" x2="204" y2="328" stroke="#cf222e"/>
+    <text x="126" y="322" font-size="12" text-anchor="middle">napis</text>
+    <text x="178" y="322" font-size="12" text-anchor="middle">napis</text>
+    <text x="227" y="322" font-size="12" text-anchor="middle">rank</text>
+    <line x1="250" y1="318" x2="268" y2="318" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <rect x="270" y="308" width="150" height="20" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <line x1="322" y1="308" x2="322" y2="328" stroke="#cf222e"/>
+    <line x1="374" y1="308" x2="374" y2="328" stroke="#cf222e"/>
+    <text x="296" y="322" font-size="12" text-anchor="middle">napis</text>
+    <text x="348" y="322" font-size="12" text-anchor="middle">napis</text>
+    <text x="397" y="322" font-size="12" text-anchor="middle">rank</text>
+    <text x="52" y="354" font-size="12" fill="#57606a">pre-tokenizacja: std::regex</text>
+    <text x="52" y="378" font-size="13" font-weight="600" fill="#cf222e">kopie napisów i węzły map na stercie</text>
+
+    <!-- Right: .mtok -->
+    <rect x="496" y="88" width="432" height="304" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="516" y="112" font-size="15" font-weight="600" fill="#1a7f37">.mtok: tekst raz, w jednym buforze</text>
+    <text x="516" y="134" font-size="12" fill="#57606a">binary_buf_: reszta pliku jednym odczytem, po napisie</text>
+    <rect x="516" y="142" width="124" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <line x1="546" y1="142" x2="546" y2="166" stroke="#1a7f37"/>
+    <line x1="610" y1="142" x2="610" y2="166" stroke="#1a7f37"/>
+    <text x="531" y="158" font-size="12" text-anchor="middle">len</text>
+    <text x="578" y="158" font-size="12" text-anchor="middle">napis</text>
+    <text x="625" y="158" font-size="12" text-anchor="middle">id</text>
+    <rect x="640" y="142" width="124" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <line x1="670" y1="142" x2="670" y2="166" stroke="#1a7f37"/>
+    <line x1="734" y1="142" x2="734" y2="166" stroke="#1a7f37"/>
+    <text x="655" y="158" font-size="12" text-anchor="middle">len</text>
+    <text x="702" y="158" font-size="12" text-anchor="middle">napis</text>
+    <text x="749" y="158" font-size="12" text-anchor="middle">id</text>
+    <rect x="764" y="142" width="124" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <line x1="794" y1="142" x2="794" y2="166" stroke="#1a7f37"/>
+    <line x1="858" y1="142" x2="858" y2="166" stroke="#1a7f37"/>
+    <text x="779" y="158" font-size="12" text-anchor="middle">len</text>
+    <text x="826" y="158" font-size="12" text-anchor="middle">napis</text>
+    <text x="873" y="158" font-size="12" text-anchor="middle">id</text>
+    <text x="896" y="159" font-size="13">…</text>
+
+    <rect x="516" y="210" width="36" height="22" fill="#ffffff" stroke="#0969da"/>
+    <text x="534" y="225" font-size="12" text-anchor="middle">0</text>
+    <rect x="556" y="210" width="36" height="22" fill="#ffffff" stroke="#0969da"/>
+    <text x="574" y="225" font-size="12" text-anchor="middle">1</text>
+    <rect x="596" y="210" width="36" height="22" fill="#ffffff" stroke="#0969da"/>
+    <text x="614" y="225" font-size="12" text-anchor="middle">2</text>
+    <text x="638" y="225" font-size="13">…</text>
+    <line x1="534" y1="210" x2="700" y2="167" stroke="#0969da" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <line x1="574" y1="210" x2="578" y2="167" stroke="#0969da" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <line x1="614" y1="210" x2="824" y2="167" stroke="#0969da" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <text x="670" y="220" font-size="12">id_to_token_: StringRef</text>
+    <text x="670" y="235" font-size="12" fill="#57606a">wskaźnik + len u16, id → napis</text>
+
+    <rect x="516" y="258" width="36" height="22" fill="#ffffff" stroke="#0969da"/>
+    <text x="534" y="273" font-size="12" text-anchor="middle">e0</text>
+    <rect x="556" y="258" width="36" height="22" fill="#ffffff" stroke="#0969da"/>
+    <text x="574" y="273" font-size="12" text-anchor="middle">e1</text>
+    <rect x="596" y="258" width="36" height="22" fill="#ffffff" stroke="#0969da"/>
+    <text x="614" y="273" font-size="12" text-anchor="middle">e2</text>
+    <text x="638" y="273" font-size="13">…</text>
+    <text x="670" y="268" font-size="12">sorted_vocab_: VocabEntry</text>
+    <text x="670" y="283" font-size="12" fill="#57606a">napis → id: std::lower_bound</text>
+
+    <rect x="516" y="306" width="84" height="22" fill="#ffffff" stroke="#0969da"/>
+    <line x1="556" y1="306" x2="556" y2="328" stroke="#0969da"/>
+    <text x="536" y="321" font-size="12" text-anchor="middle">u64</text>
+    <text x="578" y="321" font-size="12" text-anchor="middle">rank</text>
+    <rect x="604" y="306" width="84" height="22" fill="#ffffff" stroke="#0969da"/>
+    <line x1="644" y1="306" x2="644" y2="328" stroke="#0969da"/>
+    <text x="624" y="321" font-size="12" text-anchor="middle">u64</text>
+    <text x="666" y="321" font-size="12" text-anchor="middle">rank</text>
+    <text x="696" y="321" font-size="13">…</text>
+    <text x="724" y="321" font-size="12">sorted_merges_</text>
+    <text x="516" y="348" font-size="12" fill="#57606a">klucz = (id1 &lt;&lt; 32) | id2; find_merge szuka binarnie po id</text>
+    <text x="516" y="378" font-size="12" fill="#57606a">pre-tokenizacja: ręczny skaner Unicode, bez std::regex</text>
+
+    <!-- Strip 1: bytes per entry (interpretation from the text) -->
+    <rect x="32" y="404" width="896" height="116" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="426" font-size="13" font-weight="600">Interpretacja z tekstu (libc++ arm64): bajty struktur słownika, llama.cpp b12110 wobec .mtok</text>
+    <text x="52" y="461" font-size="13">na token</text>
+    <rect x="150" y="438" width="336" height="14" fill="#cf222e"/>
+    <text x="494" y="450" font-size="12">ok. 112 B (32 + 56 + 24), b12110</text>
+    <rect x="150" y="456" width="96" height="14" fill="#1a7f37"/>
+    <text x="254" y="468" font-size="12">32 B + tekst raz, .mtok</text>
+    <text x="52" y="499" font-size="13">na merge</text>
+    <rect x="150" y="478" width="240" height="14" fill="#cf222e"/>
+    <text x="398" y="490" font-size="12">ok. 80 B, b12110</text>
+    <rect x="150" y="496" width="84" height="14" fill="#1a7f37"/>
+    <text x="242" y="508" font-size="12">28 B, .mtok</text>
+    <text x="640" y="470" font-size="12" fill="#57606a">Słupki od zera, 3 px na bajt.</text>
+    <text x="640" y="486" font-size="12" fill="#57606a">Układ b12110 dokumentacja MNN</text>
+    <text x="640" y="502" font-size="12" fill="#57606a">przypisuje staremu tokenizer.txt.</text>
+
+    <!-- Strip 2: .mpack -->
+    <text x="32" y="548" font-size="13" font-weight="600">Paczka .mpack (PR #5136): katalog wpisów z Adler-32, zasoby wyrównane do 16384 B</text>
+    <rect x="32" y="560" width="80" height="28" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="72" y="579" font-size="12" text-anchor="middle">katalog</text>
+    <rect x="112" y="560" width="100" height="28" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="162" y="579" font-size="12" text-anchor="middle">konfiguracja</text>
+    <rect x="212" y="560" width="70" height="28" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="247" y="579" font-size="12" text-anchor="middle">graf</text>
+    <rect x="282" y="560" width="90" height="28" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="327" y="579" font-size="12" text-anchor="middle">tokenizer</text>
+    <rect x="372" y="560" width="300" height="28" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="522" y="579" font-size="12" text-anchor="middle">wagi: region czytany na żądanie</text>
+    <rect x="672" y="560" width="256" height="28" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="800" y="579" font-size="12" text-anchor="middle">embeddingi: region</text>
+    <text x="32" y="612" font-size="12" fill="#57606a">Regiony: Module::load i setExternalFile z offset i length (PR #5103), odczyt fseeko/fread, nie mmap. Długości schematycznie.</text>
+  </g>
+</svg>

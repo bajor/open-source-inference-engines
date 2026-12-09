@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T9. KV cache: KVCacheManager, KV int8 i TurboQuant TQ3/TQ4</title>
+  <desc id="desc">U góry bufory K i V jednej warstwy attention: rezerwa 64 tokenów po prompcie i rozszerzenie o kolejne 64 z kopią do nowych buforów; na dole bity na wartość dla FP16, KV int8, TQ4 i TQ3 oraz rozmiary KV unpolar dla 6 warstw attention (12,6 MB dziś, ok. 6,8 MB w int8).</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">KV rośnie po 64 tokeny; int8 i TurboQuant zmniejszają bity na wartość</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Jeden CPUKVCacheManager na warstwę attention, K i V w osobnych buforach STATIC. Długości buforów schematycznie.</text>
+
+    <!-- Panel A: layout and growth -->
+    <rect x="32" y="84" width="896" height="220" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="110" font-size="16" font-weight="600">Układ i przyrost buforów jednej warstwy</text>
+    <text x="52" y="129" font-size="12" fill="#57606a">Typ elementu to typ backendu: FP16 na Arm82 przy precision low, inaczej F32.</text>
+
+    <text x="52" y="154" font-size="13" font-weight="600">onAlloc: prompt + 64 (mExpandChunk)</text>
+    <text x="52" y="182" font-size="14" font-weight="600">K</text>
+    <rect x="80" y="164" width="168" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="164" y="182" font-size="12" text-anchor="middle">prompt</text>
+    <rect x="248" y="164" width="56" height="26" fill="#ffffff" stroke="#0969da" stroke-dasharray="4 3"/>
+    <text x="276" y="182" font-size="12" text-anchor="middle">+64</text>
+    <text x="52" y="216" font-size="14" font-weight="600">V</text>
+    <rect x="80" y="198" width="56" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="136" y="198" width="56" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="192" y="198" width="56" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="248" y="198" width="56" height="26" fill="#ffffff" stroke="#0969da" stroke-dasharray="4 3"/>
+    <text x="108" y="216" font-size="12" text-anchor="middle">64</text>
+    <text x="164" y="216" font-size="12" text-anchor="middle">64</text>
+    <text x="220" y="216" font-size="12" text-anchor="middle">64</text>
+    <text x="276" y="216" font-size="12" text-anchor="middle">64</text>
+
+    <text x="372" y="186" font-size="12" fill="#9a6700" text-anchor="middle">brak miejsca</text>
+    <line x1="316" y1="194" x2="434" y2="194" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="440" y="154" font-size="13" font-weight="600">expandKVCacheInMem: nowe bufory, kopia głowica po głowicy</text>
+    <rect x="440" y="164" width="224" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="552" y="182" font-size="12" text-anchor="middle">skopiowane K</text>
+    <rect x="664" y="164" width="56" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="692" y="182" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="middle">+64</text>
+    <rect x="440" y="198" width="56" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="496" y="198" width="56" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="552" y="198" width="56" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="608" y="198" width="56" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="664" y="198" width="56" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="468" y="216" font-size="12" text-anchor="middle">64</text>
+    <text x="524" y="216" font-size="12" text-anchor="middle">64</text>
+    <text x="580" y="216" font-size="12" text-anchor="middle">64</text>
+    <text x="636" y="216" font-size="12" text-anchor="middle">64</text>
+    <text x="692" y="216" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="middle">+64</text>
+    <text x="736" y="186" font-size="12" font-weight="600" fill="#cf222e">koszt: stary i nowy bufor</text>
+    <text x="736" y="204" font-size="12" font-weight="600" fill="#cf222e">warstwy naraz, aż do</text>
+    <text x="736" y="222" font-size="12" font-weight="600" fill="#cf222e">końca kopii</text>
+
+    <text x="52" y="250" font-size="12">K: od razu operand B GEMM [maxLen/hP, D/lP, hP, lP]</text>
+    <text x="52" y="268" font-size="12">V: bloki po 64 tokeny; wiersze dopisuje onUpdateKV</text>
+    <text x="52" y="286" font-size="12" fill="#57606a">kvcache_mmap: KV warstwy w pliku w tmp_path</text>
+    <text x="440" y="250" font-size="12">PR #5154: najpierw oba nowe bufory, V realokowane tylko</text>
+    <text x="440" y="268" font-size="12">przy zmianie liczby bloków. Wcześniej nowy V przy każdym</text>
+    <text x="440" y="286" font-size="12" fill="#57606a">rozszerzeniu: „+190MB peak RSS on -qa 1 t1 pg4096”</text>
+
+    <!-- Panel B: bits per value -->
+    <rect x="32" y="318" width="528" height="310" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="344" font-size="16" font-weight="600">Rozmiar wartości KV według trybu</text>
+    <text x="52" y="362" font-size="12" fill="#57606a">tryb = attention_mode % 8 (domyślnie 8: flash, tryb 0). Słupki od zera.</text>
+    <text x="52" y="388" font-size="13">0: FP16</text>
+    <rect x="200" y="374" width="200" height="18" fill="#8c959f"/>
+    <text x="408" y="388" font-size="12" font-weight="600">16 bitów</text>
+    <text x="52" y="422" font-size="13">1, 2: K int8</text>
+    <rect x="200" y="408" width="104" height="18" fill="#1a7f37"/>
+    <text x="312" y="422" font-size="12" font-weight="600" fill="#1a7f37">ok. 0,52 × FP16*</text>
+    <text x="52" y="456" font-size="13">2: V int8</text>
+    <rect x="200" y="442" width="112" height="18" fill="#1a7f37"/>
+    <text x="320" y="456" font-size="12" font-weight="600" fill="#1a7f37">ok. 0,56 × FP16*</text>
+    <text x="52" y="490" font-size="13">5, 6: TQ4</text>
+    <rect x="200" y="476" width="56.25" height="18" fill="#0969da"/>
+    <text x="264" y="490" font-size="12" font-weight="600" fill="#0969da">4,5 bita, 16 centroidów</text>
+    <text x="52" y="524" font-size="13">3, 4: TQ3</text>
+    <rect x="200" y="510" width="43.75" height="18" fill="#0969da"/>
+    <text x="252" y="524" font-size="12" font-weight="600" fill="#0969da">3,5 bita, 8 centroidów</text>
+    <text x="52" y="554" font-size="12" fill="#57606a">* interpretacja dla 2 głowic KV × 256. QKᵀ i P·V: GEMM int8.</text>
+    <text x="52" y="572" font-size="12" fill="#57606a">TQ: blok 32 wartości, rms FP16, Walsh-Hadamard; attention bez GEMM.</text>
+    <text x="52" y="590" font-size="12" fill="#9a6700">Dokumentacja: KV-INT8 prawie bez straty; TQ4 ponad 30% mniej</text>
+    <text x="52" y="608" font-size="12" fill="#9a6700">pamięci, zalecane od 4B; modele &lt; 1B tracą wyraźnie więcej.</text>
+
+    <!-- Panel C: unpolar -->
+    <rect x="576" y="318" width="352" height="310" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="596" y="344" font-size="16" font-weight="600">unpolar: 6 warstw attention</text>
+    <text x="596" y="362" font-size="12" fill="#57606a">b12110: stałe n_ctx (1 024 komórki), F16</text>
+    <text x="596" y="386" font-size="13">Dziś, ledger iOS</text>
+    <rect x="596" y="392" width="163.8" height="16" fill="#cf222e"/>
+    <text x="768" y="405" font-size="12" font-weight="600" fill="#cf222e">12,6 MB</text>
+    <text x="596" y="428" font-size="13">KV int8 w układzie MNN*</text>
+    <rect x="596" y="434" width="88.4" height="16" fill="#1a7f37"/>
+    <text x="692" y="447" font-size="12" font-weight="600" fill="#1a7f37">ok. 6,8 MB (ok. −5,8 MB)</text>
+    <text x="596" y="470" font-size="13">Układ MNN, element 1 000 tokenów*</text>
+    <rect x="596" y="476" width="171.6" height="16" fill="#8c959f"/>
+    <text x="776" y="489" font-size="12" font-weight="600">ok. 13,2 MB</text>
+    <text x="596" y="512" font-size="13">Układ MNN, element 64 tokeny*</text>
+    <rect x="596" y="518" width="20.8" height="16" fill="#8c959f"/>
+    <text x="625" y="531" font-size="12" font-weight="600">ok. 1,6 MB</text>
+    <text x="596" y="556" font-size="12" fill="#57606a">* interpretacja (rachunki z notatek), 13 px na MB</text>
+    <text x="596" y="574" font-size="12" fill="#9a6700">Szczyt wyznacza najdłuższy element</text>
+    <text x="596" y="592" font-size="12" fill="#9a6700">(957 tokenów): rozmiar na żądanie nie daje</text>
+    <text x="596" y="610" font-size="12" fill="#9a6700">marginesu. TurboQuant odpada (0,8B &lt; 1B).</text>
+  </g>
+</svg>

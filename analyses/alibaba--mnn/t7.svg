@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T7. Jedna binarka ze wszystkimi wariantami ISA i wykrywanie cech CPU w czasie działania</title>
+  <desc id="desc">Jedna statyczna binarka arm64 zawiera kernele bazowe, sdot, i8mm i SME2 zakodowane jako słowa .inst; przy starcie MNNGetCPUInfo czyta hw.optional.arm.FEAT_* przez sysctlbyname, a tablica funkcji jest nadpisywana po kolei wariantami, które CPU obsługuje. Na dole wcześniejsze rozwiązania (flaga -march na cały obiekt, lista hw.cpufamily) i koszty.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="42" font-size="20" font-weight="600">Jedna binarka z kernelami każdego ISA, wybór po odczycie cech CPU</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">MNN na arm64; iOS: jeden statyczny MNN.framework. Commity i PR nie podają pomiarów.</text>
+
+    <!-- Column 1: build -->
+    <rect x="32" y="80" width="284" height="306" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="105" font-size="15" font-weight="600">1. Kompilacja: baza armv8-a</text>
+    <text x="48" y="123" font-size="12" fill="#57606a">rozszerzenia jako słowa .inst w asm;</text>
+    <text x="48" y="139" font-size="12" fill="#57606a">-march tylko dla plików backendu FP16</text>
+    <rect x="48" y="150" width="252" height="224" rx="8" fill="#ffffff" stroke="#57606a" stroke-dasharray="5 3"/>
+    <text x="60" y="169" font-size="13" font-weight="600">MNN.framework (arm64)</text>
+    <rect x="60" y="178" width="228" height="30" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="72" y="198" font-size="13">kernele bazowe NEON</text>
+    <rect x="60" y="214" width="228" height="46" rx="6" fill="#f6f8fa" stroke="#0969da"/>
+    <text x="72" y="232" font-size="13">sdot (ARMv8.2)</text>
+    <text x="72" y="250" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#0969da">.inst 0x4f80e068 // sdot</text>
+    <rect x="60" y="266" width="228" height="46" rx="6" fill="#f6f8fa" stroke="#0969da"/>
+    <text x="72" y="284" font-size="13">smmla (i8mm, ARMv8.6)</text>
+    <text x="72" y="302" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#0969da">.inst 0x4e88a46c // smmla</text>
+    <rect x="60" y="318" width="228" height="46" rx="6" fill="#f6f8fa" stroke="#0969da"/>
+    <text x="72" y="336" font-size="13">SME2 (Armv9)</text>
+    <text x="72" y="354" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#0969da">.inst 0xd503477f // smstart</text>
+
+    <line x1="316" y1="233" x2="336" y2="233" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- Column 2: detection -->
+    <rect x="338" y="80" width="276" height="306" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="354" y="105" font-size="15" font-weight="600">2. Start: MNNGetCPUInfo()</text>
+    <text x="354" y="123" font-size="12" fill="#57606a">raz, wypełnia globalny MNNCPUInfo</text>
+    <rect x="354" y="134" width="244" height="120" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="366" y="152" font-size="13" font-weight="600">Apple: sysctlbyname</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <text x="366" y="170">hw.optional.arm.</text>
+      <text x="378" y="186">FEAT_DotProd</text>
+      <text x="378" y="202">FEAT_I8MM, FEAT_SME2</text>
+      <text x="378" y="218">FEAT_FP16, FEAT_FHM</text>
+      <text x="366" y="238">hw.perflevel0.physicalcpu</text>
+    </g>
+    <rect x="354" y="262" width="244" height="42" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="366" y="279" font-size="13" font-weight="600">albo Linux</text>
+    <text x="366" y="296" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">getauxval(AT_HWCAP, AT_HWCAP2)</text>
+    <line x1="476" y1="304" x2="476" y2="320" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="354" y="322" width="244" height="50" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="366" y="340" font-size="13" font-weight="600" fill="#0969da">MNNCPUInfo, np. A17 Pro</text>
+    <text x="366" y="360" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">dot=1 i8mm=1 sme2=0</text>
+
+    <line x1="614" y1="233" x2="634" y2="233" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- Column 3: function table -->
+    <rect x="636" y="80" width="292" height="306" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="652" y="105" font-size="15" font-weight="600">3. Tablica CoreInt8Functions</text>
+    <text x="652" y="123" font-size="12" fill="#57606a">wpis GEMM int8 nadpisywany po kolei</text>
+    <rect x="652" y="134" width="260" height="38" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="664" y="150" font-size="13" fill="#57606a">wariant bazowy NEON</text>
+    <text x="664" y="165" font-size="12" fill="#57606a">nadpisany</text>
+    <line x1="700" y1="172" x2="700" y2="190" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="712" y="186" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">jeśli dot=1</text>
+    <rect x="652" y="192" width="260" height="38" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="664" y="208" font-size="13" fill="#57606a">wariant sdot</text>
+    <text x="664" y="223" font-size="12" fill="#57606a">nadpisany</text>
+    <line x1="700" y1="230" x2="700" y2="248" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="712" y="244" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">jeśli i8mm=1</text>
+    <rect x="652" y="250" width="260" height="38" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="664" y="266" font-size="13" font-weight="600" fill="#1a7f37">wariant i8mm (smmla)</text>
+    <text x="664" y="281" font-size="12">używany na tym CPU</text>
+    <line x1="700" y1="288" x2="700" y2="306" stroke="#57606a" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <text x="712" y="302" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">sme2=0: bez zmiany</text>
+    <rect x="652" y="308" width="260" height="38" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="5 3"/>
+    <text x="664" y="324" font-size="13" fill="#57606a">wariant SME2</text>
+    <text x="664" y="339" font-size="12" fill="#57606a">w binarce, nieużywany</text>
+    <text x="652" y="370" font-size="12" fill="#57606a">Executory czytają ją przy pakowaniu wag.</text>
+
+    <!-- Earlier approaches -->
+    <rect x="32" y="400" width="440" height="78" rx="8" fill="#ffffff" stroke="#cf222e"/>
+    <text x="48" y="421" font-size="13" font-weight="600" fill="#cf222e">Wcześniej, 2020: flaga na cały obiekt</text>
+    <text x="48" y="439" font-size="12">sdot tylko z -march=armv8.2-a+dotprod dla całego</text>
+    <text x="48" y="455" font-size="12">MNNARM64, domyślnie wyłączony; potem kernel jako</text>
+    <text x="48" y="471" font-size="12">.inst, bez flagi</text>
+    <rect x="488" y="400" width="440" height="78" rx="8" fill="#ffffff" stroke="#cf222e"/>
+    <text x="504" y="421" font-size="13" font-weight="600" fill="#cf222e">Do lipca 2024 na Apple: lista hw.cpufamily</text>
+    <text x="504" y="439" font-size="12">A14, M1, A15, A16 z M2, A17 Pro: każdy nowy chip = PR;</text>
+    <text x="504" y="455" font-size="12">nieznany chip, np. M3, bez kerneli fp16, sdot, i8mm</text>
+    <text x="504" y="471" font-size="12" fill="#57606a">(interpretacja); potem hw.optional.arm.FEAT_*</text>
+
+    <text x="32" y="504" font-size="12" fill="#9a6700">Koszty: binarka zawiera wszystkie warianty; układ spakowanych wag zależy od ISA urządzenia, więc cache wag nie przenosi się.</text>
+    <text x="32" y="522" font-size="12" fill="#9a6700">Błędy wykrywania: i8mm na Linuksie czytany z AT_HWCAP zamiast AT_HWCAP2 (PR #3169); SME2 na Linuksie przez dzień niewykrywany.</text>
+    <text x="32" y="540" font-size="12" fill="#57606a">Kolejność nadpisywania: bazowy → sdot → i8mm → SME2 (MNNCoreFunctionInit, MNNCoreInt8FunctionInit). Przykład A17 Pro według list MNN.</text>
+  </g>
+</svg>

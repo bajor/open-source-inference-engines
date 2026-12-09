@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T18. Metal: flash attention w prefillu, pomijanie trójkąta causal i pamięć KV</title>
+  <desc id="desc">Po lewej siatka kafelków macierzy wyników QKᵀ z maską causal: liczone są tylko kafelki pod przekątną, kafelki nad nią są pomijane. Po prawej plan tras prefillu w HEAD (FA-TC, FA-SG, trzy etapy z buforami wyników), a na dole zmierzone zyski pomijania trójkąta na M4 Pro i M5 oraz miejsce MacBooka Air M4.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Kafelki nad przekątną causal pomijane, trasa wybierana przed alokacją KV</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Prefill na Metalu z maską causal. Siatka kafelków i bloki schematycznie; liczby z playbooków MNN.</text>
+
+    <!-- Left: tile grid -->
+    <rect x="32" y="86" width="320" height="332" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="15" font-weight="600">Wyniki QKᵀ, maska causal</text>
+    <text x="48" y="128" font-size="12" fill="#57606a">wiersze: kafelki Q, kolumny: KV; schematycznie</text>
+    <rect x="49" y="145" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="71" y="145" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="93" y="145" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="115" y="145" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="137" y="145" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="159" y="145" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="181" y="145" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="203" y="145" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="49" y="167" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="71" y="167" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="93" y="167" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="115" y="167" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="137" y="167" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="159" y="167" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="181" y="167" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="203" y="167" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="49" y="189" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="71" y="189" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="93" y="189" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="115" y="189" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="137" y="189" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="159" y="189" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="181" y="189" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="203" y="189" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="49" y="211" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="71" y="211" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="93" y="211" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="115" y="211" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="137" y="211" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="159" y="211" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="181" y="211" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="203" y="211" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="49" y="233" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="71" y="233" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="93" y="233" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="115" y="233" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="137" y="233" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="159" y="233" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="181" y="233" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="203" y="233" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="49" y="255" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="71" y="255" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="93" y="255" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="115" y="255" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="137" y="255" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="159" y="255" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="181" y="255" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="203" y="255" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="49" y="277" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="71" y="277" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="93" y="277" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="115" y="277" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="137" y="277" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="159" y="277" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="181" y="277" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="203" y="277" width="20" height="20" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="49" y="299" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="71" y="299" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="93" y="299" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="115" y="299" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="137" y="299" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="159" y="299" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="181" y="299" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="203" y="299" width="20" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="238" y="158" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">CAUSAL_TRI</text>
+    <text x="238" y="176" font-size="12">kafelki tylko pod</text>
+    <text x="238" y="192" font-size="12">przekątną, wybór</text>
+    <text x="238" y="208" font-size="12">po indeksie</text>
+    <text x="238" y="230" font-size="12" font-weight="600" fill="#1a7f37">pp512: −48%</text>
+    <text x="238" y="246" font-size="12" fill="#1a7f37">kafelków</text>
+    <text x="238" y="276" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">CAUSAL_BOUND</text>
+    <text x="238" y="294" font-size="12">softmax i AV</text>
+    <text x="238" y="310" font-size="12">tylko po</text>
+    <text x="238" y="326" font-size="12">prefiksie causal</text>
+    <rect x="48" y="334" width="12" height="12" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="66" y="345" font-size="12">liczone</text>
+    <rect x="128" y="334" width="12" height="12" fill="none" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <text x="146" y="345" font-size="12">pominięte</text>
+    <text x="48" y="374" font-size="12">Ścieżka trzyetapowa (2502b11);</text>
+    <text x="48" y="392" font-size="12">pomijanie tylko z <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">DEFAULT_MASK</tspan> (47a656e)</text>
+
+    <!-- Right: route plan -->
+    <rect x="368" y="86" width="560" height="332" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="384" y="110" font-size="15" font-weight="600">Trasy prefillu w HEAD (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">_resolvePlan</tspan>)</text>
+    <rect x="384" y="122" width="528" height="46" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="396" y="141" font-size="13" font-weight="600" fill="#0969da">Fused prefill tylko, gdy:</text>
+    <text x="396" y="159" font-size="12">FP16 (precision ≠ high), maska causal, KV w pamięci, bez sinks</text>
+    <line x1="470" y1="168" x2="470" y2="190" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="654" y1="168" x2="654" y2="190" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="832" y1="168" x2="832" y2="190" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="840" y="184" font-size="12" fill="#57606a">inaczej</text>
+
+    <rect x="384" y="192" width="172" height="130" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="394" y="212" font-size="13" font-weight="600" fill="#0969da">FA-TC</text>
+    <text x="394" y="228" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">prefill_flash_attn_tc</text>
+    <text x="394" y="248" font-size="12">GPU z tensor API</text>
+    <text x="394" y="264" font-size="12">od 64 tokenów,</text>
+    <text x="394" y="280" font-size="12">head_dim 64/128/256;</text>
+    <text x="394" y="296" font-size="12">przy 256: 2 simdgroups</text>
+    <text x="394" y="314" font-size="12" fill="#57606a">Q, K, V do rejestrów</text>
+
+    <rect x="568" y="192" width="172" height="130" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="578" y="212" font-size="13" font-weight="600" fill="#1a7f37">FA-SG</text>
+    <text x="578" y="228" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">prefill_flash_attn_sg</text>
+    <text x="578" y="248" font-size="12">GPU bez tensor API</text>
+    <text x="578" y="264" font-size="12">od 64 tokenów dla 256,</text>
+    <text x="578" y="280" font-size="12">inaczej od 512 albo 1024</text>
+    <text x="578" y="298" font-size="12" fill="#57606a">Q w threadgroup,</text>
+    <text x="578" y="314" font-size="12" fill="#57606a">P jako half</text>
+
+    <rect x="752" y="192" width="160" height="176" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="762" y="212" font-size="13" font-weight="600" fill="#cf222e">trzy etapy (reszta)</text>
+    <text x="762" y="228" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">prefill_qk</text>
+    <text x="762" y="243" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">→ softmax</text>
+    <text x="762" y="258" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">→ prefill_qkv</text>
+    <text x="762" y="276" font-size="12">z <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">CAUSAL_TRI</tspan></text>
+    <text x="762" y="291" font-size="12">i <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">CAUSAL_BOUND</tspan></text>
+    <text x="762" y="312" font-size="12" fill="#cf222e">bufory <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mTempQK</tspan></text>
+    <text x="762" y="327" font-size="12" fill="#cf222e">i <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mTempSoftMax</tspan>,</text>
+    <text x="762" y="344" font-size="12">0.6B pp2048: po</text>
+    <text x="762" y="359" font-size="12">128 MiB na warstwę</text>
+
+    <rect x="384" y="334" width="356" height="32" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="396" y="355" font-size="12">KV int8 w obu (4994cf4), wyniki QK skalowane w F32</text>
+
+    <text x="384" y="392" font-size="12">Trasa wybierana przed <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">handleKVAllocMemory()</tspan> (c751ba3);</text>
+    <text x="384" y="408" font-size="12" fill="#57606a">wcześniej scratch ze starą flagą: „GBs at 4K context on multi-B models”</text>
+
+    <!-- Bottom: numbers -->
+    <rect x="32" y="432" width="896" height="194" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="48" y="456" font-size="13" font-weight="600">Pomijanie trójkąta w ścieżce trzyetapowej: zysk prefillu</text>
+    <text x="48" y="474" font-size="12" fill="#57606a">playbook 2502b11: M4 Pro, -fa 0, pary naprzemienne, rep=3; tok/s</text>
+    <text x="48" y="496" font-size="12">0.6B pp512</text>
+    <rect x="168" y="485" width="25.8" height="14" fill="#1a7f37"/>
+    <text x="199.8" y="496" font-size="12">4879.4 → 5088.1 (+4.3%)</text>
+    <text x="48" y="518" font-size="12">0.6B pp2048</text>
+    <rect x="168" y="507" width="106.8" height="14" fill="#1a7f37"/>
+    <text x="280.8" y="518" font-size="12">3689.0 → 4346.9 (+17.8%)</text>
+    <text x="48" y="540" font-size="12">4B pp512</text>
+    <rect x="168" y="529" width="8.4" height="14" fill="#1a7f37"/>
+    <text x="182.4" y="540" font-size="12">686.1 → 695.6 (+1.4%)</text>
+    <text x="48" y="562" font-size="12">4B pp2048</text>
+    <rect x="168" y="551" width="38.4" height="14" fill="#1a7f37"/>
+    <text x="212.4" y="562" font-size="12">610.3 → 649.2 (+6.4%)</text>
+    <text x="48" y="584" font-size="12">M5: 0.6B pp2048</text>
+    <rect x="168" y="573" width="233.4" height="14" fill="#1a7f37"/>
+    <text x="407.4" y="584" font-size="12">+38.9%</text>
+    <text x="48" y="610" font-size="12" fill="#57606a">Słupki: zysk w %, od zera (6 px = 1%). Dla M5 playbook podaje tylko %.</text>
+
+    <line x1="560" y1="444" x2="560" y2="614" stroke="#d0d7de"/>
+    <text x="576" y="456" font-size="13" font-weight="600">Stara fused FA → trzy etapy z pomijaniem</text>
+    <text x="576" y="474" font-size="12">Qwen3-0.6B pp512: 4947.6 → 5088.1 (+2.8%)</text>
+    <text x="576" y="490" font-size="12">pp3312: FA kernel 414 ms, QK+AV+softmax 362 ms</text>
+    <text x="576" y="514" font-size="13" font-weight="600" fill="#9a6700">Podłogowy Mac: MacBook Air M4 (gen 16)</text>
+    <text x="576" y="532" font-size="12">HEAD: 6 warstw attention qwen35 (head_dim 256)</text>
+    <text x="576" y="548" font-size="12">→ FA-TC od 64 tokenów; FA-TC bez pomiarów MNN</text>
+    <text x="576" y="566" font-size="12">MacBook Air, ta sama zmiana FA (e1b8a9c):</text>
+    <text x="576" y="582" font-size="12">+5.8% (rep=5, 1 proces), +17.7% (6 par procesów)</text>
+    <text x="576" y="598" font-size="12" fill="#57606a">różnicę przypisano dławieniu termicznemu</text>
+    <text x="576" y="614" font-size="12">b12110 na M4: FA na simdgroup, pomija bloki -INF</text>
+  </g>
+</svg>

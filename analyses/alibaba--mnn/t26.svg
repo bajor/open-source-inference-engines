@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T26. Kwantyzacja przy eksporcie: HQQ, AWQ, SmoothQuant, OmniQuant, skale FP16 i wagi W2/W3</title>
+  <desc id="desc">Algorytmy eksportu (HQQ, AWQ, SmoothQuant, OmniQuant) wybierają inne kody, skale i punkty zera w tym samym formacie bloku, więc ładowanie i kernele czasu działania się nie zmieniają; skale FP16 zmieniają zapis skal, a W2 i W3 wymagały nowych kerneli. Na dole przepustowość GEMV decode dla W8, W4, W3 i W2 z PR #4487.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="42" font-size="20" font-weight="600">Algorytmy eksportu zmieniają tylko kody i skale wag, kernel zostaje ten sam</text>
+    <text x="32" y="66" font-size="13" fill="#57606a">Wszystko przed uruchomieniem modelu. Domyślny eksport: 4 bity, blok 64, wagi asymetryczne (bez --sym).</text>
+
+    <!-- Export panel -->
+    <rect x="32" y="80" width="608" height="238" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="104" font-size="15" font-weight="600">Eksport: llmexport i MNNConvert</text>
+    <text x="48" y="122" font-size="12" fill="#57606a">algorytm wybiera kody q, skale s i punkty zera z każdego bloku</text>
+
+    <rect x="48" y="186" width="110" height="48" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="60" y="206" font-size="13">Wagi modelu</text>
+    <text x="60" y="223" font-size="12" fill="#57606a">float</text>
+    <line x1="158" y1="210" x2="174" y2="210" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="176" y="134" width="264" height="172" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="188" y="152" font-size="12" fill="#57606a">Algorytm (flaga eksportu):</text>
+    <text x="188" y="174" font-size="13" fill="#57606a">bez flagi: min/max, zaokrąglenie</text>
+    <text x="188" y="198" font-size="13"><tspan font-weight="600">--hqq</tspan>: optymalizuje s i z grupy</text>
+    <text x="188" y="222" font-size="13"><tspan font-weight="600">--awq</tspan> (AWQ)</text>
+    <text x="188" y="246" font-size="13"><tspan font-weight="600">--smooth</tspan> (SmoothQuant) *</text>
+    <text x="188" y="270" font-size="13"><tspan font-weight="600">--omni</tspan> (OmniQuant) *</text>
+    <text x="188" y="294" font-size="12" fill="#9a6700">* przenoszą zakres aktywacji do wag</text>
+    <line x1="440" y1="210" x2="464" y2="210" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="466" y="150" width="158" height="140" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="478" y="170" font-size="13" font-weight="600">Plik: blok 64 wag</text>
+    <rect x="478" y="180" width="134" height="20" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="545" y="195" font-size="12" text-anchor="middle">q: 64 × 4 bity</text>
+    <rect x="478" y="206" width="64" height="20" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="510" y="221" font-size="12" text-anchor="middle">s FP16</text>
+    <rect x="548" y="206" width="64" height="20" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="580" y="221" font-size="12" text-anchor="middle">z FP16</text>
+    <text x="478" y="250" font-size="12" font-weight="600" fill="#1a7f37">ten sam format</text>
+    <text x="478" y="266" font-size="12" fill="#1a7f37">dla każdego</text>
+    <text x="478" y="282" font-size="12" fill="#1a7f37">algorytmu</text>
+
+    <!-- Runtime panel -->
+    <rect x="656" y="80" width="272" height="238" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="672" y="104" font-size="15" font-weight="600">Czas działania</text>
+    <text x="672" y="122" font-size="12" fill="#57606a">ten sam kod dla każdego algorytmu</text>
+    <line x1="624" y1="168" x2="670" y2="168" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="672" y="140" width="240" height="48" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="684" y="160" font-size="13" font-weight="600">Ładowanie</text>
+    <text x="684" y="177" font-size="12" fill="#57606a">przepakowanie wag, skale → float</text>
+    <line x1="792" y1="188" x2="792" y2="206" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="672" y="208" width="240" height="64" rx="6" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="684" y="228" font-size="13" font-weight="600" fill="#1a7f37">Kernele int8 bez zmian</text>
+    <text x="684" y="245" font-size="12">dynamiczna kwantyzacja aktywacji,</text>
+    <text x="684" y="261" font-size="12">skale i poprawki raz na blok</text>
+    <text x="672" y="300" font-size="12" fill="#57606a">kernel nie zależy od algorytmu eksportu</text>
+
+    <!-- Format changes -->
+    <rect x="32" y="330" width="260" height="190" rx="10" fill="#ffffff" stroke="#0969da"/>
+    <text x="48" y="354" font-size="14" font-weight="600" fill="#0969da">Skale FP16 w pliku</text>
+    <text x="48" y="372" font-size="12" fill="#57606a">--scale_bit, domyślnie 16</text>
+    <text x="48" y="396" font-size="12">Mniejszy plik; przy ładowaniu</text>
+    <text x="48" y="412" font-size="12">skale zamieniane na float,</text>
+    <text x="48" y="428" font-size="12">więc początkowo pamięć bez zmian.</text>
+    <text x="48" y="452" font-size="12">Później FP16 także w pamięci:</text>
+    <text x="48" y="468" font-size="12">backend FP16, wagi asymetryczne</text>
+    <text x="48" y="484" font-size="12">4- lub 8-bitowe.</text>
+
+    <rect x="304" y="330" width="256" height="190" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="320" y="354" font-size="14" font-weight="600" fill="#9a6700">Wyjątek: W2 i W3</text>
+    <text x="320" y="372" font-size="12" fill="#57606a">--quant_bit 2 albo 3</text>
+    <text x="320" y="396" font-size="12">Nowe kernele 2- i 3-bitowe: kody</text>
+    <text x="320" y="412" font-size="12">bez znaku, przesunięcie w z.</text>
+    <text x="320" y="428" font-size="12">Wymagają i8mm i FP16.</text>
+    <text x="320" y="452" font-size="12">Na sdot tylko kafel 1 tokenu:</text>
+    <text x="320" y="468" font-size="12">prefill wolny. ARMv8.0: wagi</text>
+    <text x="320" y="484" font-size="12">rozwinięte do int8.</text>
+
+    <!-- Bars -->
+    <rect x="576" y="330" width="352" height="190" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="592" y="354" font-size="14" font-weight="600">PR #4487: decode GEMV, GB/s</text>
+    <text x="592" y="372" font-size="12" fill="#57606a">LinearRoofline 4096×14336, M-Mac, 4 wątki</text>
+    <text x="592" y="397" font-size="13">W8</text>
+    <rect x="630" y="384" width="180.0" height="17" fill="#57606a"/>
+    <text x="816" y="397" font-size="12">109.4</text>
+    <text x="592" y="421" font-size="13">W4</text>
+    <rect x="630" y="408" width="165.7" height="17" fill="#57606a"/>
+    <text x="802" y="421" font-size="12">100.7</text>
+    <text x="592" y="445" font-size="13">W3</text>
+    <rect x="630" y="432" width="82.6" height="17" fill="#9a6700"/>
+    <text x="719" y="445" font-size="12">50.2 (wcześniej 41.3)</text>
+    <text x="592" y="469" font-size="13">W2</text>
+    <rect x="630" y="456" width="106.1" height="17" fill="#9a6700"/>
+    <text x="743" y="469" font-size="12">64.5</text>
+    <text x="592" y="494" font-size="12" fill="#57606a">Szczyt RSS przy przepakowaniu:</text>
+    <text x="592" y="510" font-size="12" fill="#57606a">W2: 2.71 → 1.56 GB, W3: 2.60 → 1.40 GB</text>
+
+    <text x="32" y="548" font-size="12" fill="#9a6700">Dla HQQ, AWQ, SmoothQuant i OmniQuant commity nie podają pomiarów dokładności.</text>
+    <text x="32" y="566" font-size="12" fill="#57606a">HQQ nie potrzebuje danych kalibracyjnych, ale wydłuża eksport. SmoothQuant i OmniQuant zmieniają wagi (głównie eksport na NPU),</text>
+    <text x="32" y="584" font-size="12" fill="#57606a">więc wynik trzeba walidować jak nowy model. Słupki od zera, wspólna skala.</text>
+  </g>
+</svg>
