@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T26. Narzut grafu na CUDA: CUDA graphs, fuzje opów i mniej kopii</title>
+  <desc id="desc">Oś czasu fragmentu warstwy przy generowaniu tokenu, z torem CPU i torem GPU. Przed zmianami CPU uruchamia każdy kernel osobno, GPU czeka między krótkimi kernelami i liczy dodatkową kopię cont; po zmianach jedno wywołanie odtwarza nagrany CUDA graph, a złączone kernele idą jeden za drugim.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Decode na GPU: graf nagrany raz i odtwarzany, mniej kerneli i kopii</text>
+    <text x="32" y="68" fill="#57606a">Fragment jednej warstwy przy generowaniu tokenu: CPU uruchamia kernele, GPU je liczy (schematycznie, bez skali).</text>
+
+    <!-- legend -->
+    <g font-size="12">
+      <rect x="32" y="82" width="12" height="12" fill="#ddf4ff" stroke="#0969da"/><text x="50" y="93">uruchomienie kernela na CPU</text>
+      <rect x="236" y="82" width="12" height="12" fill="#0969da"/><text x="254" y="93">kernel</text>
+      <rect x="318" y="82" width="12" height="12" fill="#cf222e"/><text x="336" y="93">kopia ggml_cont</text>
+      <rect x="452" y="82" width="12" height="12" fill="#1a7f37"/><text x="470" y="93">kernel po fuzji</text>
+      <rect x="584" y="82" width="12" height="12" fill="#ffebe9" stroke="#cf222e"/><text x="602" y="93">GPU czeka</text>
+    </g>
+
+    <!-- before -->
+    <text x="32" y="128" font-size="16" font-weight="600" fill="#cf222e">Przed: każdy kernel uruchamiany osobno</text>
+    <text x="32" y="158">CPU (host)</text>
+    <text x="32" y="192">GPU</text>
+    <g fill="#ddf4ff" stroke="#0969da">
+      <rect x="140" y="142" width="84" height="22"/><rect x="228" y="142" width="84" height="22"/>
+      <rect x="316" y="142" width="84" height="22"/><rect x="404" y="142" width="84" height="22"/>
+      <rect x="492" y="142" width="84" height="22"/><rect x="580" y="142" width="84" height="22"/>
+      <rect x="668" y="142" width="84" height="22"/><rect x="756" y="142" width="84" height="22"/>
+    </g>
+    <g fill="#ffebe9" stroke="#cf222e">
+      <rect x="280" y="176" width="34" height="22"/><rect x="368" y="176" width="34" height="22"/>
+      <rect x="456" y="176" width="34" height="22"/><rect x="544" y="176" width="34" height="22"/>
+      <rect x="632" y="176" width="34" height="22"/><rect x="720" y="176" width="34" height="22"/>
+      <rect x="808" y="176" width="34" height="22"/>
+    </g>
+    <g fill="#0969da">
+      <rect x="226" y="176" width="54" height="22"/><rect x="314" y="176" width="54" height="22"/>
+      <rect x="402" y="176" width="54" height="22"/><rect x="578" y="176" width="54" height="22"/>
+      <rect x="666" y="176" width="54" height="22"/><rect x="754" y="176" width="54" height="22"/>
+      <rect x="842" y="176" width="54" height="22"/>
+    </g>
+    <rect x="490" y="176" width="54" height="22" fill="#cf222e"/>
+    <g font-size="12" fill="#ffffff">
+      <text x="236" y="191">add</text><text x="324" y="191">norm</text><text x="412" y="191">Q</text>
+      <text x="500" y="191">cont</text><text x="588" y="191">rope</text><text x="676" y="191">up</text>
+      <text x="764" y="191">gate</text><text x="852" y="191">act</text>
+    </g>
+    <line x1="896" y1="136" x2="896" y2="204" stroke="#1f2328" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="140" y="222" fill="#57606a">GPU czeka na każde kolejne uruchomienie; cont kopiuje Q przed RoPE; act = unary(gate) · up.</text>
+
+    <!-- after -->
+    <text x="32" y="262" font-size="16" font-weight="600" fill="#1a7f37">Po: nagrany CUDA graph odtwarzany jednym wywołaniem, kernele po fuzji</text>
+    <text x="32" y="292">CPU (host)</text>
+    <text x="32" y="326">GPU</text>
+    <rect x="140" y="276" width="124" height="22" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="148" y="291" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">cudaGraphLaunch</text>
+    <text x="280" y="292" fill="#57606a">wątek wolny do następnego tokenu</text>
+    <rect x="226" y="310" width="84" height="22" fill="#1a7f37"/>
+    <rect x="312" y="310" width="54" height="22" fill="#0969da"/>
+    <rect x="368" y="310" width="54" height="22" fill="#0969da"/>
+    <rect x="424" y="310" width="120" height="22" fill="#1a7f37"/>
+    <g font-size="12" fill="#ffffff">
+      <text x="236" y="325">add+norm</text><text x="322" y="325">Q</text><text x="378" y="325">rope</text>
+      <text x="434" y="325">up·unary(gate)</text>
+    </g>
+    <line x1="544" y1="270" x2="544" y2="338" stroke="#1f2328" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="896" y1="270" x2="896" y2="338" stroke="#1f2328" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="548" y1="321" x2="892" y2="321" stroke="#1a7f37" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="558" y="314" fill="#1a7f37">token kończy się wcześniej</text>
+    <text x="140" y="356" fill="#57606a">add + RMS_NORM (PR #852) i up · unary(gate) w MMVQ (PR #864) to po jednym kernelu; RoPE czyta widok (PR #66).</text>
+    <text x="140" y="376" fill="#57606a">Graf nagrany raz (PR #689), potem odtwarzany; kluczem jest pierwszy węzeł; GPU sprzed Ampere go nie nagrywają.</text>
+
+    <!-- numbers -->
+    <rect x="32" y="394" width="896" height="188" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="418">PR #1177 (2x3090, Qwen3-30B-A3B Q8_0, split mode graph, N_KV 0): TG 109,09 (main) i 151,72 (main z -sas) → 167,82 t/s,</text>
+    <text x="52" y="438">prefill 6584,32 → 6443,64. Fuzje: PR #852 „1-2% TG performance gains”, PR #864 ok. 3% TG dla MoE i ~1% dla gęstych,</text>
+    <text x="52" y="458">PR #868 (RTX-4080, GPT-OSS-20B) razem z wcześniejszymi „a 10+% boost in TG performance”.</text>
+    <text x="52" y="478">W prefillu narzut uruchomień jest pomijalny: „kernel launch overhead is negligible for PP” (PR #852).</text>
+    <text x="52" y="498">Mniej kopii: PR #66 (RTX-4080) „6-7% speedup of PP-512(Phi-3.5-mini)”; PR #2132 (openPangu, 2x3090 + Ryzen-3995WX):</text>
+    <text x="52" y="518">„~60% better PP and ~15% better TG for short context”, na samym CPU „~10% better PP and ~6% better TG”.</text>
+    <text x="52" y="544" fill="#9a6700">Koszty: wyciek VRAM „~80 MiB every ~256 generated tokens” (naprawa: stały workspace cuBLAS, PR #2803); bez limitu</text>
+    <text x="52" y="564" fill="#9a6700">po 100 żądaniach 7297 grafów, z poprawką 135 (PR #2715); fuzje wyłączone domyślnie na 6 dni (PR #903, PR #939).</text>
+  </g>
+</svg>

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 576" width="960" height="576" role="img" aria-labelledby="title desc">
+  <title id="title">T20. Lepsza kwantyzacja istniejących typów, reguły per tensor i importance matrix szacowana z wag</title>
+  <desc id="desc">Przepływ llama-quantize dla jednego tensora: wagi i imatrix, przepis typów, kwantyzator typu z wyszukiwaniem WMSE, fudge factor skali i plik GGUF. Pod spodem wzory imatrix szacowanej z wag i wyszukiwania WMSE, wyjątek Q8_0, którego te zmiany prawie nie dotyczą, oraz zmierzone PPL.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="576" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Te same typy, mniejszy błąd: kwantyzator, przepis typów i imatrix</text>
+    <text x="32" y="68" fill="#57606a">llama-quantize offline, jeden tensor wag; format typów się nie zmienia (schematycznie).</text>
+
+    <!-- flow -->
+    <g>
+      <rect x="32" y="84" width="190" height="56" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="44" y="106" font-weight="600">1. wagi + imatrix</text>
+      <text x="44" y="126" font-size="12" fill="#57606a">średni kwadrat aktywacji</text>
+      <rect x="246" y="84" width="190" height="56" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="258" y="106" font-weight="600">2. przepis typów</text>
+      <text x="258" y="126" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">--custom-q "regex=typ"</text>
+      <rect x="460" y="84" width="170" height="56" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="472" y="106" font-weight="600">3. kwantyzator typu</text>
+      <text x="472" y="126" font-size="12" fill="#57606a">skale i kwanty bloków</text>
+      <rect x="654" y="84" width="170" height="56" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="666" y="106" font-weight="600">4. fudge factor</text>
+      <text x="666" y="126" font-size="12" fill="#57606a">× zapisana skala bloku</text>
+      <rect x="848" y="84" width="80" height="56" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="860" y="106" font-weight="600">GGUF</text>
+      <text x="860" y="126" font-size="12" fill="#57606a">plik</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="222" y1="112" x2="244" y2="112" marker-end="url(#arrow)"/>
+      <line x1="436" y1="112" x2="458" y2="112" marker-end="url(#arrow)"/>
+      <line x1="630" y1="112" x2="652" y2="112" marker-end="url(#arrow)"/>
+      <line x1="824" y1="112" x2="846" y2="112" marker-end="url(#arrow)"/>
+    </g>
+    <text x="32" y="162" fill="#57606a">2: --custom-q bierze pierwsze dopasowanie („the first match is taken”); do tego flagi typów dla klas tensorów (PR #91).</text>
+    <text x="32" y="182" fill="#57606a">4: np. IQ2_K 1,03 i IQ1_S 1,125; przeniesione z dekwantyzacji CUDA do kwantyzatorów (PR #81), flaga --fudge-factors (PR #2361).</text>
+
+    <!-- details -->
+    <rect x="32" y="198" width="280" height="168" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="46" y="222" font-weight="600" fill="#0969da">1. imatrix szacowana z wag</text>
+    <text x="46" y="242" fill="#57606a">PR #2862, bez tekstu kalibracyjnego:</text>
+    <text x="46" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">c_j = średnia_i x_ij²</text>
+    <text x="46" y="288" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">I_j = 2 + c_j / ⟨x²⟩</text>
+    <text x="46" y="312">osobne wzory dla ffn_up, ffn_gate</text>
+    <text x="46" y="332">i ffn_down; połączenie z policzoną</text>
+    <text x="46" y="352">imatrix to „pure Numerology”</text>
+
+    <rect x="328" y="198" width="330" height="168" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="342" y="222" font-weight="600" fill="#1a7f37">3. wyszukiwanie WMSE (PR #295, #302)</text>
+    <text x="342" y="246" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">max F = (Σ w·x·q)² / Σ w·q²</text>
+    <text x="342" y="270">kwant z największym |g_j| przesuwa o jeden</text>
+    <text x="342" y="290">poziom, dopóki F rośnie:</text>
+    <text x="342" y="312" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">g_j = 2·d·w_j·(x_j − d·q_j)</text>
+    <text x="342" y="336" fill="#57606a">Q4_0, Q5_0, Q6_0, Q4_1, Q5_1, k-quants,</text>
+    <text x="342" y="354" fill="#57606a">IQ4_NL, IQ4_XS i IQ3_K</text>
+
+    <rect x="674" y="198" width="254" height="168" rx="10" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="688" y="222" font-weight="600" fill="#9a6700">Q8_0: prawie bez zmian</text>
+    <text x="688" y="246">quantize_q8_0() pomija imatrix</text>
+    <text x="688" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">(void)quant_weights;</text>
+    <text x="688" y="290">i zaokrągla ze skalą amax/127</text>
+    <text x="688" y="310">na blok 32 wag. Od PR #2361</text>
+    <text x="688" y="330">skala × fudge factor typu Q6_0,</text>
+    <text x="688" y="350">domyślnie 1,0, więc bez zmian.</text>
+
+    <!-- numbers -->
+    <rect x="32" y="382" width="896" height="174" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="406" font-weight="600">PR #2862 (LLaMA-3.1-8B, bf16 7,3231): PPL zależnie od imatrix</text>
+    <g>
+      <text x="52" y="428" fill="#57606a">typ</text><text x="150" y="428" fill="#57606a">połączona</text><text x="260" y="428" fill="#57606a">policzona</text><text x="370" y="428" fill="#57606a">szacowana</text><text x="480" y="428" fill="#57606a">brak</text>
+      <text x="52" y="448">iq2_k</text><text x="150" y="448">11,795</text><text x="260" y="448">11,881</text><text x="370" y="448">16,465</text><text x="480" y="448" fill="#cf222e">160,19</text>
+      <text x="52" y="468">iq4_k</text><text x="150" y="468">7,4550</text><text x="260" y="468">7,4652</text><text x="370" y="468">7,4823</text><text x="480" y="468" fill="#cf222e">7,5696</text>
+    </g>
+    <text x="600" y="428" fill="#57606a">Szacowana imatrix przydaje się bez tekstu</text>
+    <text x="600" y="448" fill="#57606a">kalibracyjnego, najbardziej przy 2 bitach.</text>
+    <text x="52" y="496">PR #295 (L3-8B Q4_0; main / PR 12557 llama.cpp / ten PR): PPL 7,7039 / 7,5873 / 7,6132, czas 17,4 / 46,2 / 23,6 s.</text>
+    <text x="52" y="518">PR #2361 (Qwen-3.8-27B, przepis UD-IQ2_XXS): PPL 9,0961 w ik, 8,3610 u Unsloth, 9,1980 w llama.cpp; po strojeniu 8,0716.</text>
+    <text x="52" y="542" fill="#9a6700">Bez imatrix nowe kwantyzatory mogą wypaść gorzej (PR #295: „imatrix based quantization is now the standard”).</text>
+  </g>
+</svg>

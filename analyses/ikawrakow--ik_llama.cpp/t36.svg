@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T36. Flagi buildu: dotprod na ARM, AVX-512 i ręczne flagi architektury</title>
+  <desc id="desc">Przepływ od flag kompilatora przez makra cech procesora do kerneli w binarce, osobno dla ARM i x86. Na ARM kod iqk powstaje tylko przy __ARM_FEATURE_DOTPROD, a bez niego cały wypada z buildu; na x86 __AVX2__ daje kernele AVX2, a pięć makr AVX-512 daje ścieżkę HAVE_FANCY_SIMD.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Flagi kompilatora decydują, które kernele iqk w ogóle są w binarce</text>
+    <text x="32" y="68" fill="#57606a">Wybór przy kompilacji (iqk_config.h), bez dispatchu w czasie działania; GGML_IQK_MUL_MAT (domyślnie ON) tylko włącza iqk.</text>
+
+    <g font-weight="600" fill="#57606a">
+      <text x="32" y="98">Flagi w buildzie (CMake)</text>
+      <text x="420" y="98">Makra kompilatora</text>
+      <text x="644" y="98">Co jest w binarce</text>
+    </g>
+
+    <!-- ARM -->
+    <text x="32" y="124" font-size="15" font-weight="600" fill="#0969da">ARM (AArch64)</text>
+    <rect x="32" y="132" width="356" height="48" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="44" y="152">GGML_NATIVE: GCC -march=native (PR #2094),</text>
+    <text x="44" y="170">clang poza Apple -mcpu=native (PR #2881)</text>
+    <rect x="32" y="188" width="356" height="48" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="44" y="208">ręcznie: GGML_ARCH_FLAGS (PR #347), np.</text>
+    <text x="44" y="226" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">-march=armv8.2-a+dotprod+fp16<tspan font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13"> (PR #922)</tspan></text>
+    <rect x="32" y="244" width="356" height="48" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="44" y="264">Apple: CMake nie dodaje -march ani -mcpu,</text>
+    <text x="44" y="282">zostaje domyślny cel kompilatora</text>
+
+    <rect x="420" y="176" width="192" height="40" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="516" y="201" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">__ARM_FEATURE_DOTPROD</text>
+    <text x="420" y="240" font-size="12" fill="#9a6700">Apple: zależy od</text>
+    <text x="420" y="256" font-size="12" fill="#9a6700">domyślnego celu</text>
+
+    <rect x="644" y="132" width="284" height="48" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="656" y="152"><tspan font-weight="600" fill="#1a7f37">jest:</tspan> IQK_IMPLEMENT, cały iqk</text>
+    <text x="656" y="170" fill="#57606a">GEMM, Flash Attention, v_silu …</text>
+    <rect x="644" y="196" width="284" height="66" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="656" y="216"><tspan font-weight="600" fill="#cf222e">brak:</tspan> cały iqk poza buildem;</text>
+    <text x="656" y="234" fill="#57606a">reszta kodu odwołuje się do niego:</text>
+    <text x="656" y="252" fill="#57606a">„undeclared identifier” (PR #2094)</text>
+
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="388" y1="156" x2="416" y2="187" marker-end="url(#arrow)"/>
+      <line x1="388" y1="212" x2="416" y2="199" marker-end="url(#arrow)"/>
+      <line x1="388" y1="268" x2="416" y2="210" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+      <line x1="612" y1="190" x2="640" y2="160" marker-end="url(#arrow)"/>
+      <line x1="612" y1="204" x2="640" y2="226" marker-end="url(#arrow)"/>
+    </g>
+
+    <!-- x86 -->
+    <text x="32" y="326" font-size="15" font-weight="600" fill="#0969da">x86-64</text>
+    <rect x="32" y="334" width="356" height="48" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="44" y="354">GGML_NATIVE=ON</text>
+    <text x="44" y="372" fill="#57606a">amd64 z FreeBSD: dopiero od PR #2842</text>
+    <rect x="32" y="390" width="356" height="48" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="44" y="410">+ cztery -DGGML_AVX512*=ON</text>
+    <text x="44" y="428" fill="#57606a">skrypty build-zen (PR #1734)</text>
+    <rect x="32" y="446" width="356" height="48" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="44" y="466">MSVC: rozszerzenia AVX-512 sondowane</text>
+    <text x="44" y="484" fill="#57606a">programem testowym (PR #2430)</text>
+
+    <rect x="420" y="338" width="192" height="40" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="516" y="363" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">__AVX2__</text>
+    <rect x="420" y="422" width="192" height="40" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="516" y="447" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">AVX512F VNNI VL BW DQ</text>
+
+    <rect x="644" y="338" width="284" height="40" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="656" y="363"><tspan font-weight="600" fill="#1a7f37">jest:</tspan> IQK_IMPLEMENT, kernele AVX2</text>
+    <rect x="644" y="394" width="284" height="40" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="656" y="419"><tspan font-weight="600" fill="#1a7f37">jest:</tspan> HAVE_FANCY_SIMD, AVX-512</text>
+    <rect x="644" y="446" width="284" height="48" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="656" y="466"><tspan font-weight="600" fill="#cf222e">brak:</tspan> zostają wolniejsze kernele AVX2</text>
+    <text x="656" y="484" font-size="12" fill="#57606a">interpretacja, np. MSVC bez sondy</text>
+
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="388" y1="358" x2="416" y2="358" marker-end="url(#arrow)"/>
+      <line x1="612" y1="358" x2="640" y2="358" marker-end="url(#arrow)"/>
+      <line x1="388" y1="414" x2="416" y2="436" marker-end="url(#arrow)"/>
+      <line x1="388" y1="470" x2="416" y2="449" marker-end="url(#arrow)"/>
+      <line x1="612" y1="436" x2="640" y2="416" marker-end="url(#arrow)"/>
+      <line x1="612" y1="450" x2="640" y2="468" marker-end="url(#arrow)"/>
+    </g>
+
+    <!-- bottom -->
+    <rect x="32" y="512" width="896" height="112" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="536" fill="#9a6700">Odwrotnie: binarka z rozszerzeniem pada na CPU bez niego, więc GGML_AVXVNNI jest domyślnie OFF (PR #2116).</text>
+    <text x="52" y="558">Sprawdzenie buildu: baner „HAVE_FANCY_SIMD is defined” i liczba vpdpbusd w objdump -d (PR #1734).</text>
+    <text x="52" y="580">Dla dotprod na ARM i flag AVX-512 commity i PR nie podają pomiarów szybkości.</text>
+    <text x="52" y="604" font-size="12" fill="#57606a">Inne: natywna architektura CUDA (PR #280): „Speeds up CUDA build time 3X”; kompresja fatbinów (PR #1110): ggml 1,5 GB → poniżej 300 MB.</text>
+  </g>
+</svg>

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T30. Scalone wagi Q, K i V: jedno mnożenie zamiast trzech</title>
+  <desc id="desc">Bez -mqkv te same aktywacje cur idą do trzech osobnych mnożeń przez wq, wk i wv. Z -mqkv loader kopiuje Q, K i V do jednego tensora wqkv i graf liczy jedno mnożenie, ale scalony tensor nie leży w pliku, więc mmap zostaje wyłączony dla całego modelu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="40" font-size="20" font-weight="600">Q, K i V z jednego GEMM zamiast trzech; ceną jest kopia wag bez mmap</text>
+    <text x="32" y="64" fill="#57606a">Projekcje jednej warstwy attention; -mqkv (--merge-qkv) domyślnie wyłączone. Szerokości macierzy schematycznie.</text>
+
+    <!-- before -->
+    <rect x="32" y="82" width="430" height="272" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="108" font-size="15" font-weight="600" fill="#cf222e">Bez -mqkv: 3 × MUL_MAT</text>
+    <rect x="52" y="148" width="110" height="84" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="64" y="178" font-weight="600">cur</text>
+    <text x="64" y="198" font-size="12" fill="#57606a">aktywacje</text>
+    <text x="64" y="214" font-size="12" fill="#57606a">po normie</text>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="162" y1="180" x2="214" y2="142" marker-end="url(#arrow)"/>
+      <line x1="162" y1="190" x2="214" y2="190" marker-end="url(#arrow)"/>
+      <line x1="162" y1="200" x2="214" y2="238" marker-end="url(#arrow)"/>
+    </g>
+    <rect x="216" y="120" width="226" height="40" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="228" y="145">MUL_MAT: wq · cur → Q</text>
+    <rect x="216" y="170" width="226" height="40" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="228" y="195">MUL_MAT: wk · cur → K</text>
+    <rect x="216" y="220" width="226" height="40" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="228" y="245">MUL_MAT: wv · cur → V</text>
+    <text x="52" y="300">GPU: 3 uruchomienia kernela</text>
+    <text x="52" y="320">CPU: 3 kwantyzacje cur i 3 bariery</text>
+    <text x="52" y="340" font-size="12" fill="#57606a">PR #796: 3 MUL_MAT na jednej kwantyzacji cur (zysk do 1%)</text>
+
+    <!-- after -->
+    <rect x="498" y="82" width="430" height="272" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="518" y="108" font-size="15" font-weight="600" fill="#1a7f37">Z -mqkv (PR #878): 1 × MUL_MAT</text>
+    <rect x="518" y="148" width="110" height="84" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="530" y="178" font-weight="600">cur</text>
+    <text x="530" y="198" font-size="12" fill="#57606a">aktywacje</text>
+    <text x="530" y="214" font-size="12" fill="#57606a">po normie</text>
+    <line x1="628" y1="190" x2="674" y2="190" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="676" y="148" width="232" height="84" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="688" y="172">MUL_MAT: wqkv · cur</text>
+    <rect x="688" y="182" width="92" height="22" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="780" y="182" width="52" height="22" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="832" y="182" width="52" height="22" fill="#ddf4ff" stroke="#0969da"/>
+    <g font-size="12" text-anchor="middle">
+      <text x="734" y="198">wq</text>
+      <text x="806" y="198">wk</text>
+      <text x="858" y="198">wv</text>
+    </g>
+    <text x="688" y="222" font-size="12" fill="#57606a">wq, wk, wv to widoki wqkv</text>
+    <line x1="786" y1="232" x2="786" y2="250" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="688" y="252" width="92" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="780" y="252" width="52" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="832" y="252" width="52" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <g font-size="12" text-anchor="middle">
+      <text x="734" y="269">Q</text>
+      <text x="806" y="269">K</text>
+      <text x="858" y="269">V</text>
+    </g>
+    <text x="518" y="269" font-size="12" fill="#57606a">jeden tensor wyniku</text>
+    <text x="518" y="300">GPU: 1 uruchomienie kernela</text>
+    <text x="518" y="320">CPU: 1 kwantyzacja cur i 1 bariera</text>
+    <text x="518" y="340" font-size="12" fill="#57606a">V innego typu: scalone tylko Q i K (wqk, PR #892)</text>
+
+    <!-- cost -->
+    <rect x="32" y="368" width="896" height="96" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="392" font-size="14" font-weight="600" fill="#9a6700">Koszt: wqkv to nowa kopia wag, więc loader wyłącza mmap dla całego modelu</text>
+    <text x="52" y="421">plik GGUF</text>
+    <rect x="140" y="404" width="110" height="24" fill="#ffffff" stroke="#57606a"/>
+    <rect x="250" y="404" width="44" height="24" fill="#eaeef2" stroke="#d0d7de"/>
+    <rect x="294" y="404" width="60" height="24" fill="#ffffff" stroke="#57606a"/>
+    <rect x="354" y="404" width="44" height="24" fill="#eaeef2" stroke="#d0d7de"/>
+    <rect x="398" y="404" width="60" height="24" fill="#ffffff" stroke="#57606a"/>
+    <g font-size="12">
+      <text x="150" y="420">attn_q</text>
+      <text x="258" y="420" fill="#57606a">luka</text>
+      <text x="302" y="420">attn_k</text>
+      <text x="362" y="420" fill="#57606a">luka</text>
+      <text x="406" y="420">attn_v</text>
+    </g>
+    <line x1="464" y1="416" x2="540" y2="416" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="480" y="408" font-size="12" fill="#57606a">kopia</text>
+    <rect x="548" y="404" width="110" height="24" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="658" y="404" width="60" height="24" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="718" y="404" width="60" height="24" fill="#ddf4ff" stroke="#0969da"/>
+    <g font-size="12" text-anchor="middle">
+      <text x="603" y="420">wq</text>
+      <text x="688" y="420">wk</text>
+      <text x="748" y="420">wv</text>
+    </g>
+    <text x="790" y="421">RAM: wqkv</text>
+    <text x="52" y="450" font-size="12" fill="#57606a">loader: „…the merged tensor cannot be memory mapped to the model file (as there are gaps between the Q, K, V tensors)”</text>
+
+    <!-- numbers -->
+    <rect x="32" y="478" width="896" height="126" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="502">PR #878: „~4% speedup for TG with Qwen3-30B-A3B fully loaded on the GPU”, inne architektury „typically in the 1-2% range”.</text>
+    <text x="52" y="522">PR #892 (RTX 4080, Qwen3-30B-A3B, V w Q4_K, scalone Q i K): S_TG 250,83 → 261,09 t/s, S_PP 7468,21 → 7492,72.</text>
+    <text x="52" y="542">PR #941 (DeepSeek-Lite na GPU, latentne Q i K w MLA): „1.5-2% benefit for TG performance”.</text>
+    <text x="52" y="566" fill="#9a6700">Zysk dotyczy decode na GPU: PP „sub-percent, if any”; jedyny pomiar na CPU (Kimi-K2-Thinking): 12,7 t/s bez -mqkv, 12,6 z nim.</text>
+    <text x="52" y="588" fill="#1a7f37">Lepiej scalać przy konwersji: tensor leży w pliku w jednym kawałku i mmap działa (llama.cpp: --fuse-qkv, attn_qkv).</text>
+  </g>
+</svg>

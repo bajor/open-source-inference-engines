@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T4. Nowe typy wag IQK i Q6_0: nieliniowe siatki, skale bloków i skala na wiersz</title>
+  <desc id="desc">Układ wiersza dla IQ2_K–IQ6_K (super-blok 256 wag ze skalą fp16 i skalami bloków) i dla serii _KS (bloki po 32 wagi i jedna skala float na początku wiersza) oraz dekodowanie kwantu jako indeksu w tablicy int8 trzymanej w rejestrze, z bitem extra przesuwającym siatkę. Pod spodem bity na wagę typów z PR-ów i zmierzone zyski jakości i szybkości.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Kwant IQK to indeks w tablicy int8, która mieści się w rejestrze</text>
+    <text x="32" y="68" fill="#57606a">Układ jednego wiersza wag i dekodowanie kwantu (schematycznie, szerokości pól nie oddają bajtów).</text>
+
+    <!-- left: row layouts -->
+    <rect x="32" y="84" width="458" height="214" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="14" font-weight="600">IQ2_K–IQ6_K: super-blok 256 wag, skala fp16</text>
+    <g>
+      <rect x="48" y="120" width="62" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="56" y="138">d fp16</text>
+      <rect x="110" y="120" width="56" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="118" y="138">extra</text>
+      <rect x="166" y="120" width="104" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="174" y="138">skale bloków</text>
+      <rect x="270" y="120" width="150" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="278" y="138">indeksy 256 wag</text>
+      <rect x="420" y="120" width="44" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="432" y="138">…</text>
+    </g>
+    <text x="48" y="166" fill="#57606a">bloki po 16 wag, każdy z własną skalą; bit extra na blok</text>
+
+    <text x="48" y="198" font-size="14" font-weight="600">Seria _KS: bloki po 32 wagi, skala float na wiersz</text>
+    <g>
+      <rect x="48" y="208" width="112" height="26" fill="#ddf4ff" stroke="#0969da"/><text x="56" y="226">skala wiersza</text>
+      <rect x="160" y="208" width="76" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="168" y="226">blok 32</text>
+      <rect x="236" y="208" width="76" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="244" y="226">blok 32</text>
+      <rect x="312" y="208" width="76" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="320" y="226">blok 32</text>
+      <rect x="388" y="208" width="44" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="400" y="226">…</text>
+    </g>
+    <text x="48" y="256" fill="#57606a">PR #61: row_meta_size bajtów na początku wiersza, które</text>
+    <text x="48" y="276" fill="#57606a">ggml_row_size() dolicza do ne*ts/bs; „This is a breaking change.”</text>
+
+    <!-- right: decoding -->
+    <rect x="506" y="84" width="422" height="214" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="522" y="110" font-size="14" font-weight="600">Dekodowanie kwantu IQ4_K</text>
+    <text x="522" y="130" fill="#57606a">tablica iq4k_values: 16 wartości int8 w jednym rejestrze</text>
+    <text x="522" y="158">extra = 0</text>
+    <line x1="596" y1="153" x2="912" y2="153" stroke="#d0d7de" stroke-width="2"/>
+    <g fill="#0969da">
+      <circle cx="605" cy="153" r="3.5"/><circle cx="636" cy="153" r="3.5"/><circle cx="663" cy="153" r="3.5"/><circle cx="687" cy="153" r="3.5"/>
+      <circle cx="707" cy="153" r="3.5"/><circle cx="723" cy="153" r="3.5"/><circle cx="736" cy="153" r="3.5"/><circle cx="747" cy="153" r="3.5"/>
+      <circle cx="758" cy="153" r="3.5"/><circle cx="770" cy="153" r="3.5"/><circle cx="784" cy="153" r="3.5"/><circle cx="801" cy="153" r="3.5"/>
+      <circle cx="821" cy="153" r="3.5"/><circle cx="844" cy="153" r="3.5"/><circle cx="870" cy="153" r="3.5"/><circle cx="899" cy="153" r="3.5"/>
+    </g>
+    <text x="522" y="184">extra = 1</text>
+    <line x1="596" y1="179" x2="912" y2="179" stroke="#d0d7de" stroke-width="2"/>
+    <g fill="#9a6700">
+      <circle cx="612" cy="179" r="3.5"/><circle cx="643" cy="179" r="3.5"/><circle cx="670" cy="179" r="3.5"/><circle cx="694" cy="179" r="3.5"/>
+      <circle cx="714" cy="179" r="3.5"/><circle cx="730" cy="179" r="3.5"/><circle cx="743" cy="179" r="3.5"/><circle cx="754" cy="179" r="3.5"/>
+      <circle cx="765" cy="179" r="3.5"/><circle cx="777" cy="179" r="3.5"/><circle cx="791" cy="179" r="3.5"/><circle cx="808" cy="179" r="3.5"/>
+      <circle cx="828" cy="179" r="3.5"/><circle cx="851" cy="179" r="3.5"/><circle cx="877" cy="179" r="3.5"/><circle cx="906" cy="179" r="3.5"/>
+    </g>
+    <text x="522" y="206" fill="#57606a">nieliniowa siatka; extra = 1 przesuwa ją o kilka jednostek</text>
+    <rect x="522" y="218" width="100" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="532" y="238">indeks 4 bit</text>
+    <line x1="622" y1="233" x2="650" y2="233" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="652" y="218" width="130" height="30" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="662" y="238">odczyt z rejestru</text>
+    <line x1="782" y1="233" x2="810" y2="233" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="812" y="218" width="100" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="822" y="238">waga int8</text>
+    <text x="522" y="270">vqtbl1q_s8 (NEON), _mm256_shuffle_epi8 (AVX2),</text>
+    <text x="522" y="288">potem zwykły iloczyn int8 z aktywacjami</text>
+
+    <!-- bpw axis -->
+    <text x="32" y="328" font-size="14" font-weight="600">Bity na wagę (bpw) podane w PR-ach</text>
+    <line x1="80" y1="378" x2="880" y2="378" stroke="#57606a" stroke-width="1.5"/>
+    <g fill="#57606a" font-size="12" text-anchor="middle">
+      <line x1="80" y1="374" x2="80" y2="382" stroke="#57606a"/><text x="80" y="398">2</text>
+      <line x1="240" y1="374" x2="240" y2="382" stroke="#57606a"/><text x="240" y="398">3</text>
+      <line x1="400" y1="374" x2="400" y2="382" stroke="#57606a"/><text x="400" y="398">4</text>
+      <line x1="560" y1="374" x2="560" y2="382" stroke="#57606a"/><text x="560" y="398">5</text>
+      <line x1="720" y1="374" x2="720" y2="382" stroke="#57606a"/><text x="720" y="398">6</text>
+      <line x1="880" y1="374" x2="880" y2="382" stroke="#57606a"/><text x="880" y="398">7 bpw</text>
+    </g>
+    <g fill="#0969da">
+      <circle cx="110" cy="378" r="5"/><circle cx="190" cy="378" r="5"/><circle cx="270" cy="378" r="5"/><circle cx="400" cy="378" r="5"/>
+      <circle cx="440" cy="378" r="5"/><circle cx="480" cy="378" r="5"/><circle cx="600" cy="378" r="5"/><circle cx="800" cy="378" r="5"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="110" y="364">IQ2_KS 2,1875</text>
+      <text x="270" y="364">IQ3_KS 3,1875</text>
+      <text x="400" y="364">IQ4_KSS 4,0</text>
+      <text x="482" y="364">IQ4_K 4,5</text>
+      <text x="600" y="364">IQ5_KS 5,25</text>
+      <text x="800" y="364">Q6_0 6,5</text>
+      <text x="190" y="346">IQ2_KL 2,6875</text>
+      <text x="440" y="346">IQ4_KS 4,25</text>
+    </g>
+    <line x1="190" y1="350" x2="190" y2="372" stroke="#57606a"/>
+    <line x1="440" y1="350" x2="440" y2="372" stroke="#57606a"/>
+
+    <!-- numbers -->
+    <rect x="32" y="414" width="896" height="146" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="438">PR #6 (LLaMA-3.1-8B): PPL IQ4_K o 1,77% ponad fp16, Q4_K_S tego samego rozmiaru o 2,88%.</text>
+    <text x="52" y="460">PR #83, IQ4_XS → IQ4_KS (błąd PPL): LLaMA-3.1-8B 2,82% → 2,68%, Gemma-2-27B-Instruct 1,23% → 0,72%.</text>
+    <text x="52" y="482">Dyskusja nr 8, PP-512 na Ryzen-7950X (LLaMA 8B): IQ3_S w llama.cpp 28,04, IQ3_S w forku 96,28, IQ3_K 180,77 t/s.</text>
+    <text x="52" y="504">PR #85 (CPU M2-Max, LLaMA-3.1-8B), IQ2_XS → IQ2_KS: pp512 46,86 → 72,27 t/s, tg128 18,83 → 34,50 t/s.</text>
+    <text x="52" y="532" fill="#9a6700">Formaty tylko tego forka: b12110 nie ma typów IQK ani Q6_0; kwantyzacja IQ2_KS LLaMA-3.1-8B trwa 270 s (Ryzen-7950X).</text>
+  </g>
+</svg>

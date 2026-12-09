@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T6. Attention na CPU w iqk: FlashAttention z kafelkami, kwantyzowany K·Q i split-K przy decode</title>
+  <desc id="desc">Po lewej prefill: bloki zapytań przechodzą przez bloki KV z online softmax, a w HEAD liczone są także bloki w pełni zamaskowane. Po prawej decode: cache KV podzielony między wątki, częściowe wyniki łączone po barierze przeskalowaniem log-sum-exp. Pod spodem kwantyzowany K·Q, precyzja fp16 na NEON i zmierzone zyski.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Kafelki Q × KV z online softmax; przy decode KV dzielone między wątki</text>
+    <text x="32" y="68" fill="#57606a">Jedna głowa attention na CPU, kod w iqk_flash_attn.cpp i fa/iqk_fa_templates.h (schematycznie, bez skali).</text>
+
+    <!-- prefill tiles -->
+    <rect x="32" y="84" width="438" height="312" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="15" font-weight="600">Prefill: blok Q przechodzi przez bloki KV</text>
+    <text x="48" y="130" fill="#57606a">q_step: 64, 32 lub 16 przy n_kv ≥ 512, poniżej od 8 do 1</text>
+    <text x="48" y="150" fill="#57606a">k_step: 128, 64 lub 32; n_kv dopełniane do 256</text>
+    <g>
+      <rect x="64" y="164" width="40" height="26" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="104" y="164" width="40" height="26" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="144" y="164" width="40" height="26" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="184" y="164" width="40" height="26" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="224" y="164" width="40" height="26" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="264" y="164" width="40" height="26" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="64" y="190" width="40" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="104" y="190" width="40" height="26" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="144" y="190" width="40" height="26" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="184" y="190" width="40" height="26" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="224" y="190" width="40" height="26" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="264" y="190" width="40" height="26" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="64" y="216" width="40" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="104" y="216" width="40" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="144" y="216" width="40" height="26" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="184" y="216" width="40" height="26" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="224" y="216" width="40" height="26" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="264" y="216" width="40" height="26" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="64" y="242" width="40" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="104" y="242" width="40" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="144" y="242" width="40" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="184" y="242" width="40" height="26" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="224" y="242" width="40" height="26" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="264" y="242" width="40" height="26" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="64" y="268" width="40" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="104" y="268" width="40" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="144" y="268" width="40" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="184" y="268" width="40" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="224" y="268" width="40" height="26" fill="#fff8c5" stroke="#9a6700"/>
+      <rect x="264" y="268" width="40" height="26" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="64" y="294" width="40" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="104" y="294" width="40" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="144" y="294" width="40" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="184" y="294" width="40" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="224" y="294" width="40" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <rect x="264" y="294" width="40" height="26" fill="#fff8c5" stroke="#9a6700"/>
+    </g>
+    <rect x="62" y="240" width="244" height="30" fill="none" stroke="#0969da" stroke-width="2.5"/>
+    <line x1="308" y1="255" x2="332" y2="255" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="334" y="211" width="122" height="88" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <g font-size="12">
+      <text x="344" y="233">jeden blok Q</text>
+      <text x="344" y="251">FlashMS: max</text>
+      <text x="344" y="269">i suma w fp32</text>
+      <text x="344" y="287">FlashQKV: P·V</text>
+    </g>
+    <g font-size="12">
+      <rect x="48" y="332" width="14" height="12" fill="#dafbe1" stroke="#1a7f37"/><text x="68" y="343">potrzebne</text>
+      <rect x="148" y="332" width="14" height="12" fill="#fff8c5" stroke="#9a6700"/><text x="168" y="343">przekątna maski</text>
+      <rect x="288" y="332" width="14" height="12" fill="#ffebe9" stroke="#cf222e"/><text x="308" y="343">zamaskowane</text>
+    </g>
+    <text x="48" y="366" fill="#cf222e">W HEAD liczone są wszystkie bloki KV, też zamaskowane:</text>
+    <text x="48" y="384" fill="#cf222e">PR #1935 wyłączył pomijanie z PR #797.</text>
+
+    <!-- decode split-K -->
+    <rect x="490" y="84" width="438" height="312" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600">Decode: KV dzielone między wątki</text>
+    <text x="506" y="130" fill="#57606a">split-K: PR #243, #332, #1212; 2–7 tokenów: PR #3005</text>
+    <rect x="506" y="144" width="406" height="46" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="518" y="162">Q: głowy zapytań jednej głowy KV to wiersze</text>
+    <text x="518" y="180">jednego wywołania, więc K·Q to mały GEMM</text>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="554" y1="190" x2="554" y2="212" marker-end="url(#arrow)"/>
+      <line x1="656" y1="190" x2="656" y2="212" marker-end="url(#arrow)"/>
+      <line x1="758" y1="190" x2="758" y2="212" marker-end="url(#arrow)"/>
+      <line x1="860" y1="190" x2="860" y2="212" marker-end="url(#arrow)"/>
+    </g>
+    <g>
+      <rect x="506" y="214" width="96" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/><text x="530" y="233">wątek 0</text>
+      <rect x="608" y="214" width="96" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/><text x="632" y="233">wątek 1</text>
+      <rect x="710" y="214" width="96" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/><text x="734" y="233">wątek 2</text>
+      <rect x="812" y="214" width="96" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/><text x="836" y="233">wątek 3</text>
+    </g>
+    <text x="506" y="260" font-size="12" fill="#57606a">każdy wątek liczy swoją część cache KV</text>
+    <g>
+      <rect x="506" y="270" width="96" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="532" y="288">m, s, o</text>
+      <rect x="608" y="270" width="96" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="634" y="288">m, s, o</text>
+      <rect x="710" y="270" width="96" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="736" y="288">m, s, o</text>
+      <rect x="812" y="270" width="96" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="838" y="288">m, s, o</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="554" y1="296" x2="600" y2="322" marker-end="url(#arrow)"/>
+      <line x1="656" y1="296" x2="676" y2="322" marker-end="url(#arrow)"/>
+      <line x1="758" y1="296" x2="740" y2="322" marker-end="url(#arrow)"/>
+      <line x1="860" y1="296" x2="816" y2="322" marker-end="url(#arrow)"/>
+    </g>
+    <rect x="560" y="324" width="298" height="30" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="574" y="344">bariera, potem łączenie log-sum-exp</text>
+    <text x="506" y="380" font-size="12" fill="#57606a">m: maksimum, s: suma, o: częściowe P·V (schematycznie 4 wątki)</text>
+
+    <!-- quantized K·Q and precision -->
+    <rect x="32" y="410" width="438" height="96" rx="10" fill="#ffffff" stroke="#0969da"/>
+    <text x="48" y="432" font-size="14" font-weight="600" fill="#0969da">Kwantyzowany K·Q (PR #51, #173, #1215)</text>
+    <text x="48" y="454">K w Q8_0 i in.: Q kwantyzowane per blok (NEON: Q8_0),</text>
+    <text x="48" y="474">K·Q liczą kernele int8 (SDOT), V w fp16 na ARM;</text>
+    <text x="48" y="494">od 8 tokenów K przepakowany do Q8_0_R8 co wywołanie</text>
+
+    <rect x="490" y="410" width="438" height="96" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="506" y="432" font-size="14" font-weight="600" fill="#9a6700">Precyzja na NEON przy K w F16</text>
+    <text x="506" y="454">Q w fp16, K·Q akumulowane w float16x8_t, P·V</text>
+    <text x="506" y="474">w float16_t; x86 liczy w fp32. Wyniki K·Q i softmax</text>
+    <text x="506" y="494">w fp32 od PR #49, bo fp16 psuło LLaMA-3.1-8B.</text>
+
+    <!-- numbers -->
+    <rect x="32" y="520" width="896" height="106" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="544">PR #32 (Ryzen-7950X, LLaMA-3.1-8B): „about 24% at 32k tokens”. PR #49 (M2 Max, 2k): FA ok. 4% szybsze niż bez FA.</text>
+    <text x="52" y="566">PR #51 (NEON, Gemma2-2b, cache Q8_0): PP-8192 228 t/s z kwantyzowanym K·Q wobec 178 t/s po konwersji do fp16.</text>
+    <text x="52" y="588">PR #351 (M2 Max, LLaMA-3.1-8B Q4_0, KV Q8_0, PP512): N_KV=0 127,16 → 126,88 t/s, N_KV=7680 79,93 → 82,21 t/s.</text>
+    <text x="52" y="610">PR #1212 (Ryzen 3995WX, 64 wątki, GLM-4.7-Flash, TG przy 32k): „70% (f16 KV cache) or 36% (Q8_0 KV cache)”.</text>
+  </g>
+</svg>

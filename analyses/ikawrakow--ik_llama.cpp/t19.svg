@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 616" width="960" height="616" role="img" aria-labelledby="title desc">
+  <title id="title">T19. Typy ternarne i 1-bitowe: Bitnet, TriLM, Bonsai, Prism i Q2_0</title>
+  <desc id="desc">Układ bloku IQ1_BN: 64 wagi ternarne w czterech grupach po 16, każda w trzech bajtach po 5 tritów, a szesnaste tryty wszystkich grup w trzynastym bajcie, razem 13 B i 1,625 bpw. Pod spodem wzór, który dla wag ±1 zamienia iloczyn na sumy, oś bitów na wagę typów ternarnych i 1-bitowych oraz zmierzone przyspieszenia.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="616" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Wagi ternarne po 5 w bajcie: 64 wagi IQ1_BN w 13 bajtach (1,625 bpw)</text>
+    <text x="32" y="68" fill="#57606a">Bitnet b1.58, TriLM i Falcon3-1.58bit mają wagi {−1, 0, 1}, Bonsai wagi 1-bitowe. Komórka = 1 bajt, tryty przykładowe.</text>
+
+    <!-- IQ1_BN block -->
+    <rect x="32" y="84" width="896" height="130" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="108" font-size="14" font-weight="600">Blok IQ1_BN w HEAD: 64 wagi w 4 grupach po 16</text>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="132" y="130">grupa 1: 15 tritów</text>
+      <text x="312" y="130">grupa 2: 15 tritów</text>
+      <text x="492" y="130">grupa 3: 15 tritów</text>
+      <text x="672" y="130">grupa 4: 15 tritów</text>
+      <text x="828" y="130" fill="#0969da">bajt 13</text>
+    </g>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <rect x="48" y="136" width="56" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="57" y="153">+0−+0</text>
+      <rect x="104" y="136" width="56" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="113" y="153">0−−+0</text>
+      <rect x="160" y="136" width="56" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="169" y="153">+00−+</text>
+      <rect x="228" y="136" width="56" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="237" y="153">−+0+0</text>
+      <rect x="284" y="136" width="56" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="293" y="153">00+−−</text>
+      <rect x="340" y="136" width="56" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="349" y="153">+−0+0</text>
+      <rect x="408" y="136" width="56" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="417" y="153">0+−0+</text>
+      <rect x="464" y="136" width="56" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="473" y="153">−0++0</text>
+      <rect x="520" y="136" width="56" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="529" y="153">+0−0−</text>
+      <rect x="588" y="136" width="56" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="597" y="153">0−+0+</text>
+      <rect x="644" y="136" width="56" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="653" y="153">+−00+</text>
+      <rect x="700" y="136" width="56" height="26" fill="#ffffff" stroke="#d0d7de"/><text x="709" y="153">0+0−−</text>
+      <rect x="800" y="136" width="56" height="26" fill="#ddf4ff" stroke="#0969da"/><text x="809" y="153">+0−0</text>
+    </g>
+    <text x="48" y="184">Bajt mieści 5 tritów (3^5 = 243 wartości), więc 4 × 3 bajty + 1 bajt na 16. tryt każdej grupy = 13 B na 64 wagi, czyli 1,625 bpw.</text>
+    <text x="48" y="204" fill="#57606a">IQ2_BN: tryt na 2 bitach (2,0 bpw). Obie mają skalę wiersza (PR #106) i aktywacje Q8_K64; kernele działają bez konwersji kafelków.</text>
+
+    <!-- +-1 arithmetic -->
+    <rect x="32" y="228" width="448" height="188" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="252" font-size="14" font-weight="600">Wagi ±1: Bonsai Q1_0_G128 (PR #1570)</text>
+    <text x="48" y="274" fill="#57606a">1 bit na wagę i 16-bitowa skala na 128 wag = 1,125 bpw</text>
+    <rect x="48" y="286" width="416" height="36" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="60" y="309" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14">Σ w·q = 2 · Σ(bit = 1) q − Σ q</text>
+    <text x="48" y="344">iloczyn z aktywacjami int8 sprowadza się do sum;</text>
+    <text x="48" y="364">Σ q to suma bloku aktywacji, liczona raz. W R8 (PR #2541)</text>
+    <text x="48" y="384">8 przeplecionych wierszy dzieli jeden blok aktywacji.</text>
+
+    <!-- bpw axis -->
+    <rect x="496" y="228" width="432" height="188" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="512" y="252" font-size="14" font-weight="600">Bity na wagę (bpw) według PR-ów</text>
+    <line x1="530" y1="342" x2="900" y2="342" stroke="#57606a" stroke-width="1.5"/>
+    <g stroke="#57606a">
+      <line x1="530" y1="338" x2="530" y2="346"/><line x1="678" y1="338" x2="678" y2="346"/><line x1="826" y1="338" x2="826" y2="346"/>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="530" y="361">1</text><text x="678" y="361">1,5</text><text x="826" y="361">2</text>
+    </g>
+    <line x1="702" y1="333" x2="702" y2="352" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="702" y="404" font-size="12" fill="#9a6700" text-anchor="middle">linia przerywana: tryt niesie ok. 1,58 bita</text>
+    <g fill="#0969da">
+      <circle cx="567" cy="342" r="5"/><circle cx="715" cy="342" r="5"/><circle cx="752" cy="342" r="5"/><circle cx="826" cy="342" r="5"/><circle cx="863" cy="342" r="5"/>
+    </g>
+    <g stroke="#57606a"><line x1="752" y1="348" x2="752" y2="370"/><line x1="863" y1="348" x2="863" y2="370"/></g>
+    <g font-size="12" text-anchor="middle">
+      <text x="567" y="326">Q1_0_G128 1,125</text>
+      <text x="715" y="326">IQ1_BN 1,625</text>
+      <text x="826" y="326">IQ2_BN 2,0</text>
+      <text x="752" y="384">PTQ1_0 1,75</text>
+      <text x="863" y="384">PQ2_0 2,125</text>
+    </g>
+    <text x="512" y="274" fill="#57606a">PTQ1_0 i PQ2_0 (Prism, PR #2550): skala na 128 wag</text>
+
+    <!-- numbers -->
+    <rect x="32" y="430" width="896" height="166" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="454">PR #13 (TriLM-3.9B, PP-512, TQ2_0 z PR-8151 llama.cpp → IQ2_TN): M2-Max 79,15 → 206,60 t/s (2,610),</text>
+    <text x="52" y="476">Ryzen-7950X 276,74 → 429,97 t/s (1,553). PR #124 (Bitnet-1.58b-3B, PP-512, IQ2_BN → IQ2_BN_R4): M2-Max 246,57 → 304,68.</text>
+    <text x="52" y="498">PR #168 (Ryzen-7950X, Falcon3-7B-1.58bit): I2_S z BitNet Microsoftu pp512 187,90, tg128 23,39; IQ2_BN z -rtr 1: 465,85 i 28,03.</text>
+    <text x="52" y="520">PR #2541 (CPU M2-Max, Bonsai-4B, Q1_0_G128 → R8, 8 wątków): pp512 126,63 → 259,51 t/s, tg64 56,00 → 78,78 t/s.</text>
+    <text x="52" y="548" fill="#9a6700">Zapis jest bezstratny tylko dla modeli trenowanych z takimi wagami; zwykły model trzeba by kwantyzować stratnie.</text>
+    <text x="52" y="570" fill="#57606a">Format się zmieniał: osobny tensor skali porzucono, a po PR #61 modele IQ1_TN i IQ2_TN trzeba było rekwantyzować.</text>
+  </g>
+</svg>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T11. Fused delta-net na CPU: rekurencja Gated DeltaNet w dwóch przejściach po stanie</title>
+  <desc id="desc">Dla każdego tokenu i głowy kernel CPU w llama.cpp b12110 przechodzi po stanie 128 na 128 cztery razy: skalowanie, iloczyn z k, aktualizacja i iloczyn z q. Kernel ik_llama.cpp liczy oba iloczyny w jednym przejściu po starym stanie, łączy skalowanie z aktualizacją i wylicza wyjście algebraicznie.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Ten sam stan, ta sama matematyka: 2 przejścia po S na token zamiast 4</text>
+    <text x="32" y="70" font-size="13" fill="#57606a">Stan głowy S: 128 × 128 F32 = 64 KiB. Na każdy token prefillu i każdą głowę (schematycznie, bez skali czasu).</text>
+
+    <!-- left -->
+    <rect x="32" y="88" width="430" height="356" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="118" font-size="16" font-weight="600" fill="#cf222e">llama.cpp b12110: 4 przejścia</text>
+    <g font-size="13">
+      <rect x="52" y="134" width="390" height="50" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="64" y="155">1. S ← exp(g) · S</text>
+      <text x="64" y="174" fill="#57606a">ggml_vec_scale_f32: odczyt i zapis całego S</text>
+      <rect x="52" y="192" width="390" height="50" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="64" y="213">2. δ ← β · (v − Sᵀk)</text>
+      <text x="64" y="232" fill="#57606a">128 × ggml_vec_dot_f32: odczyt S</text>
+      <rect x="52" y="250" width="390" height="50" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="64" y="271">3. S ← S + k δᵀ</text>
+      <text x="64" y="290" fill="#57606a">128 × ggml_vec_mad_f32: odczyt i zapis S</text>
+      <rect x="52" y="308" width="390" height="50" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="64" y="329">4. out ← Sᵀq · scale</text>
+      <text x="64" y="348" fill="#57606a">128 × ggml_vec_dot_f32: odczyt S</text>
+    </g>
+    <text x="52" y="390" font-size="14" font-weight="600" fill="#cf222e">4 odczyty i 2 zapisy każdego elementu S</text>
+    <text x="52" y="414" font-size="13" fill="#57606a">ops.cpp, ggml_compute_forward_gated_delta_net_one_chunk</text>
+
+    <!-- right -->
+    <rect x="498" y="88" width="430" height="356" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="518" y="118" font-size="16" font-weight="600" fill="#1a7f37">ik_llama.cpp: 2 przejścia</text>
+    <g font-size="13">
+      <rect x="518" y="134" width="390" height="70" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="530" y="155">1. a ← S·k oraz b ← S·q w jednej pętli</text>
+      <text x="530" y="174" fill="#57606a">jeden odczyt starego S daje oba iloczyny</text>
+      <text x="530" y="193" fill="#57606a">(k·q liczone osobno: 128 mnożeń)</text>
+      <rect x="518" y="214" width="390" height="50" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="530" y="235">v_new ← β · (v − d · a),  d = exp(g)</text>
+      <text x="530" y="254" fill="#57606a">wektor 128 liczb, bez dotykania S</text>
+      <rect x="518" y="274" width="390" height="50" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="530" y="295">out ← d · scale · b + v_new · (k·q) · scale</text>
+      <text x="530" y="314" fill="#57606a">wyjście z algebry, bez trzeciego przejścia</text>
+      <rect x="518" y="334" width="390" height="50" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="530" y="355">2. S ← d · S + v_new kᵀ (przycięte do ±1e6)</text>
+      <text x="530" y="374" fill="#57606a">skalowanie złączone z aktualizacją</text>
+    </g>
+    <text x="518" y="410" font-size="14" font-weight="600" fill="#1a7f37">2 odczyty i 1 zapis każdego elementu S</text>
+    <text x="518" y="432" font-size="13" fill="#57606a">iqk_mul_mat.cpp, iqk_fused_delta_net_neon_impl</text>
+
+    <!-- bottom -->
+    <rect x="32" y="456" width="896" height="144" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="482" font-size="13">PR #1315 (Ryzen 3995WX, Qwen3-Next IQ4_XS, wobec poprzedniej ścieżki forka): pp512 323,56 → 402,95 t/s,</text>
+    <text x="52" y="502" font-size="13">tg128 23,69 → 31,05 t/s; „the fused delta-net outperforms the chunked version for u_batch &lt;= 512”.</text>
+    <text x="52" y="522" font-size="13">PR #1361 (wersja NEON, M2 Max): +2–3%.</text>
+    <text x="52" y="552" font-size="13" fill="#9a6700">Liczba przejść po stanie to odczyt kodu, nie pomiar: nikt nie porównał tych dwóch kerneli na tym samym CPU Apple.</text>
+    <text x="52" y="574" font-size="13" fill="#57606a">Poza przycięciem stanu w ik obie wersje liczą to samo; różni się kolejność sumowania liczb zmiennoprzecinkowych.</text>
+  </g>
+</svg>

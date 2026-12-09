@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 636" width="960" height="636" role="img" aria-labelledby="title desc">
+  <title id="title">T14. CUDA: kwantyzowany GEMM (MMQ) i GEMV (MMVQ) dla typów forka i dla MoE</title>
+  <desc id="desc">Przed: wagi w typach forka szły w prefillu przez dekwantyzację do fp16 i cuBLAS. Po: każdy typ dostaje tylko własny loader kafelka, który rozpakowuje bloki do int8 dla istniejącego kernela MMQ; pod spodem szybsze loadery i zmiany dla MoE z liczbami z PR-ów.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="636" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Nowy typ wag w MMQ to tylko loader kafelka; kernel int8 jest wspólny</text>
+    <text x="32" y="68" fill="#57606a">Prefill na CUDA dla typów forka. Do 8 tokenów liczy MMVQ (mat-vec na aktywacjach Q8_1), powyżej MMQ (GEMM int8 w kafelkach).</text>
+
+    <!-- left: before -->
+    <rect x="32" y="84" width="430" height="272" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="112" font-size="16" font-weight="600" fill="#cf222e">Przed: dekwantyzacja i cuBLAS</text>
+    <rect x="52" y="130" width="390" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="64" y="148">wagi w typie forka</text>
+    <text x="64" y="166" fill="#57606a">IQ2_K–IQ6_K, IQ*_KS, potem _R4</text>
+    <rect x="52" y="194" width="390" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="64" y="212">dekwantyzacja do fp16</text>
+    <text x="64" y="230" fill="#57606a">osobny krok przed cuBLAS</text>
+    <rect x="52" y="258" width="390" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="64" y="276">cuBLAS GEMM w fp16</text>
+    <text x="64" y="294" fill="#cf222e">DeepSeek: fp16 dawało NaN-y (PR #261)</text>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="247" y1="174" x2="247" y2="192" marker-end="url(#arrow)"/>
+      <line x1="247" y1="238" x2="247" y2="256" marker-end="url(#arrow)"/>
+    </g>
+    <text x="52" y="328" fill="#57606a">PR #261 dodał obejście: cuBLAS w bf16</text>
+    <text x="52" y="346" fill="#57606a">(GGML_CUDA_IQK_FORCE_BF16)</text>
+
+    <!-- right: after -->
+    <rect x="498" y="84" width="430" height="272" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="518" y="112" font-size="16" font-weight="600" fill="#1a7f37">Po: MMQ z loaderem kafelka per typ</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <rect x="518" y="128" width="180" height="28" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="528" y="146">load_tiles_iq4_k</text>
+      <rect x="518" y="164" width="180" height="28" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="528" y="182">load_tiles_iq5_k</text>
+      <rect x="518" y="200" width="180" height="28" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="528" y="218">load_tiles_iq2_ks</text>
+    </g>
+    <rect x="518" y="236" width="180" height="28" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="528" y="254" font-size="12">… każdy typ forka</text>
+    <rect x="734" y="146" width="174" height="76" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="746" y="168">istniejący kernel</text>
+    <text x="746" y="187">MMQ z llama.cpp</text>
+    <text x="746" y="206" fill="#57606a">GEMM int8, kafelki</text>
+    <rect x="734" y="236" width="174" height="28" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="746" y="254" font-size="12">aktywacje</text>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="698" y1="142" x2="732" y2="166" marker-end="url(#arrow)"/>
+      <line x1="698" y1="178" x2="732" y2="180" marker-end="url(#arrow)"/>
+      <line x1="698" y1="214" x2="732" y2="198" marker-end="url(#arrow)"/>
+      <line x1="698" y1="250" x2="732" y2="214" marker-end="url(#arrow)"/>
+      <line x1="821" y1="236" x2="821" y2="224" marker-end="url(#arrow)"/>
+    </g>
+    <text x="518" y="292">PR #417, PR #418 (RTX-4080, LLaMA-3.1-8B, prefill):</text>
+    <text x="518" y="310">IQ4_K–IQ6_K „in the range of 15%”, IQ2_KS „~35%”</text>
+    <text x="518" y="328">szybciej niż dekwantyzacja i cuBLAS</text>
+
+    <text x="32" y="380" fill="#57606a">W HEAD ggml_cuda_should_use_mmq wybiera MMQ zawsze na GPU z int8 MMA (od Turinga); P100 bez __dp4a dekwantyzuje do f32.</text>
+
+    <!-- bottom left: faster loaders -->
+    <rect x="32" y="396" width="430" height="198" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="420" font-size="15" font-weight="600">Szybszy loader kafelka</text>
+    <text x="52" y="442">PR #713: tablica 16 wartości przez __byte_perm zamiast</text>
+    <text x="52" y="460">8 zależnych odczytów; IQ4_NL pp1024 7692,93 → 8597,81 t/s</text>
+    <rect x="52" y="474" width="104" height="44" rx="5" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="62" y="492" font-size="12">blok 16</text>
+    <text x="62" y="509" font-size="12" fill="#57606a">skala d₁</text>
+    <rect x="166" y="474" width="104" height="44" rx="5" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="176" y="492" font-size="12">blok 16</text>
+    <text x="176" y="509" font-size="12" fill="#57606a">skala d₂</text>
+    <line x1="270" y1="496" x2="302" y2="496" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="304" y="474" width="138" height="44" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="314" y="492" font-size="12">blok 32 × int8</text>
+    <text x="314" y="509" font-size="12" fill="#57606a">skala większego</text>
+    <text x="52" y="540">PR #2574: para bloków po 16 liczona jak Q8_0,</text>
+    <text x="52" y="558">IQ4_K --pure +9,5% pp512; „The other is rounded,</text>
+    <text x="52" y="576">with a maximum error of 0.52 LSB.”</text>
+
+    <!-- bottom right: MoE -->
+    <rect x="498" y="396" width="430" height="198" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="518" y="420" font-size="15" font-weight="600">MoE: mało tokenów na eksperta</text>
+    <text x="518" y="442">PR #557, batch 4096: „experts will process on average</text>
+    <text x="518" y="460">just 128 tokens”. PR #248: GEMV (MMVQ) dla ekspertów.</text>
+    <text x="518" y="484">PR #728 (mmq_id z mainline): mniej uruchomień kerneli;</text>
+    <text x="518" y="502">pp4096, ubatch 128: 1783,77 → 3088,74 t/s (1,732),</text>
+    <text x="518" y="520">ubatch 4096: bez zmian (1,000)</text>
+    <text x="518" y="544">PR #3102 (kafelki według granic ekspertów, pp2048):</text>
+    <text x="518" y="562">Qwen4-35B-A3B na GB10 2042 → 2281 (+11,7%),</text>
+    <text x="518" y="580">gęsty Qwen2.5-Coder-7B 5086 → 5085 (0,0%)</text>
+
+    <text x="32" y="618" fill="#9a6700">Koszt: każdy typ to osobne instancje szablonów i dłuższy build; rekwantyzacja z PR #2574 jest stratna (KLD rośnie).</text>
+  </g>
+</svg>

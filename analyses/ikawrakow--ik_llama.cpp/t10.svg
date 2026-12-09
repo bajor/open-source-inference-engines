@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 632" width="960" height="632" role="img" aria-labelledby="title desc">
+  <title id="title">T10. Split mode graph: tensor parallelism na wielu GPU z redukcjami i asynchronicznym grafem</title>
+  <desc id="desc">Jedna warstwa podzielona między dwa GPU: każde liczy swoje głowy attention z własną częścią KV cache i swój wycinek FFN, a dwie redukcje ADD sumują częściowe wyniki. Pod spodem schematyczna oś czasu jednego tokenu dla -sm layer i -sm graph oraz zmierzone PP-2048 z PR #1106.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="632" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Każda warstwa na wszystkich GPU naraz, dwie redukcje na warstwę</text>
+    <text x="32" y="68" fill="#57606a">Split mode graph na 2 GPU, jedna warstwa (schematycznie). Podział wag jak w Megatron-LM.</text>
+
+    <!-- device split -->
+    <text x="32" y="123" font-size="14" font-weight="600" fill="#0969da">GPU 0</text>
+    <text x="32" y="195" font-size="14" font-weight="600" fill="#0969da">GPU 1</text>
+    <g>
+      <rect x="124" y="92" width="108" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="136" y="114">wq, wk, wv</text><text x="136" y="132" fill="#57606a">swoje głowy</text>
+      <rect x="252" y="92" width="100" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="264" y="114">attention</text><text x="264" y="132" fill="#57606a">swoje KV</text>
+      <rect x="372" y="92" width="98" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="384" y="114">wo</text><text x="384" y="132" fill="#57606a">część wejść</text>
+      <rect x="594" y="92" width="108" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="606" y="114">up, gate</text><text x="606" y="132" fill="#57606a">część n_ff</text>
+      <rect x="722" y="92" width="98" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="734" y="114">down</text><text x="734" y="132" fill="#57606a">część wejść</text>
+
+      <rect x="124" y="164" width="108" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="136" y="186">wq, wk, wv</text><text x="136" y="204" fill="#57606a">swoje głowy</text>
+      <rect x="252" y="164" width="100" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="264" y="186">attention</text><text x="264" y="204" fill="#57606a">swoje KV</text>
+      <rect x="372" y="164" width="98" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="384" y="186">wo</text><text x="384" y="204" fill="#57606a">część wejść</text>
+      <rect x="594" y="164" width="108" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="606" y="186">up, gate</text><text x="606" y="204" fill="#57606a">część n_ff</text>
+      <rect x="722" y="164" width="98" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="734" y="186">down</text><text x="734" y="204" fill="#57606a">część wejść</text>
+
+      <rect x="490" y="92" width="84" height="124" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="500" y="132">REDUCE</text><text x="500" y="150">(ADD)</text>
+      <text x="500" y="172" font-size="12" fill="#57606a">suma na</text>
+      <text x="500" y="188" font-size="12" fill="#57606a">oba GPU</text>
+      <rect x="840" y="92" width="84" height="124" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="850" y="132">REDUCE</text><text x="850" y="150">(ADD)</text>
+      <text x="850" y="172" font-size="12" fill="#57606a">suma na</text>
+      <text x="850" y="188" font-size="12" fill="#57606a">oba GPU</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="232" y1="118" x2="250" y2="118" marker-end="url(#arrow)"/>
+      <line x1="352" y1="118" x2="370" y2="118" marker-end="url(#arrow)"/>
+      <line x1="470" y1="118" x2="488" y2="118" marker-end="url(#arrow)"/>
+      <line x1="574" y1="118" x2="592" y2="118" marker-end="url(#arrow)"/>
+      <line x1="702" y1="118" x2="720" y2="118" marker-end="url(#arrow)"/>
+      <line x1="820" y1="118" x2="838" y2="118" marker-end="url(#arrow)"/>
+      <line x1="232" y1="190" x2="250" y2="190" marker-end="url(#arrow)"/>
+      <line x1="352" y1="190" x2="370" y2="190" marker-end="url(#arrow)"/>
+      <line x1="470" y1="190" x2="488" y2="190" marker-end="url(#arrow)"/>
+      <line x1="574" y1="190" x2="592" y2="190" marker-end="url(#arrow)"/>
+      <line x1="702" y1="190" x2="720" y2="190" marker-end="url(#arrow)"/>
+      <line x1="820" y1="190" x2="838" y2="190" marker-end="url(#arrow)"/>
+    </g>
+    <text x="32" y="242" fill="#57606a">wq, wk, wv, ffn_up i ffn_gate dzielone po wyjściach, wo i ffn_down po wejściach, normy powielone, KV cache po głowach KV;</text>
+    <text x="32" y="260" fill="#57606a">każde GPU liczy swoją gałąź, a ggml_reduce(..., GGML_OP_ADD) sumuje częściowe wyniki.</text>
+
+    <!-- one token timeline -->
+    <rect x="32" y="276" width="430" height="206" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="300" font-size="15" font-weight="600">Jeden token, schematycznie</text>
+    <text x="52" y="324" font-weight="600" fill="#cf222e">-sm layer: GPU liczą po kolei</text>
+    <g font-size="12">
+      <text x="52" y="346">GPU 0</text><text x="52" y="368">GPU 1</text>
+      <rect x="112" y="333" width="160" height="18" fill="#0969da"/>
+      <rect x="272" y="333" width="160" height="18" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="112" y="355" width="160" height="18" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="272" y="355" width="160" height="18" fill="#0969da"/>
+      <text x="122" y="346" fill="#ffffff">1. połowa warstw</text>
+      <text x="282" y="346" fill="#cf222e">czeka</text>
+      <text x="122" y="368" fill="#cf222e">czeka</text>
+      <text x="282" y="368" fill="#ffffff">2. połowa warstw</text>
+    </g>
+    <text x="52" y="404" font-weight="600" fill="#1a7f37">-sm graph: oba GPU na każdej warstwie</text>
+    <g font-size="12">
+      <text x="52" y="426">GPU 0</text><text x="52" y="448">GPU 1</text>
+    </g>
+    <g fill="#1a7f37">
+      <rect x="112" y="413" width="24" height="18"/><rect x="140" y="413" width="24" height="18"/>
+      <rect x="168" y="413" width="24" height="18"/><rect x="196" y="413" width="24" height="18"/>
+      <rect x="224" y="413" width="24" height="18"/><rect x="252" y="413" width="24" height="18"/>
+      <rect x="112" y="435" width="24" height="18"/><rect x="140" y="435" width="24" height="18"/>
+      <rect x="168" y="435" width="24" height="18"/><rect x="196" y="435" width="24" height="18"/>
+      <rect x="224" y="435" width="24" height="18"/><rect x="252" y="435" width="24" height="18"/>
+    </g>
+    <g fill="#1f2328">
+      <rect x="136" y="411" width="4" height="44"/><rect x="164" y="411" width="4" height="44"/>
+      <rect x="192" y="411" width="4" height="44"/><rect x="220" y="411" width="4" height="44"/>
+      <rect x="248" y="411" width="4" height="44"/><rect x="276" y="411" width="4" height="44"/>
+      <rect x="296" y="427" width="4" height="14"/>
+    </g>
+    <text x="308" y="439" font-size="12">REDUCE</text>
+    <text x="52" y="472" fill="#57606a">przy jednym tokenie w -sm layer jedno GPU zawsze czeka</text>
+
+    <!-- PR #1106 bars -->
+    <rect x="498" y="276" width="430" height="206" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="518" y="300" font-size="15" font-weight="600">PP-2048, N_KV 0 (PR #1106)</text>
+    <text x="518" y="320" fill="#57606a">2×3090, Qwen3-14B Q4_0, t/s</text>
+    <text x="518" y="343">ik graph</text>
+    <rect x="632" y="330" width="200" height="18" fill="#1a7f37"/>
+    <text x="838" y="343">5253,37</text>
+    <text x="518" y="369">ik layer</text>
+    <rect x="632" y="356" width="125" height="18" fill="#57606a"/>
+    <text x="763" y="369">3280,56</text>
+    <text x="518" y="395">llama.cpp layer</text>
+    <rect x="632" y="382" width="121" height="18" fill="#57606a"/>
+    <text x="759" y="395">3167,48</text>
+    <text x="518" y="421">llama.cpp row</text>
+    <rect x="632" y="408" width="62" height="18" fill="#cf222e"/>
+    <text x="700" y="421">1616,40</text>
+    <text x="518" y="450">przy 40k tokenów graph wyprzedza layer</text>
+    <text x="518" y="468">o „77% (PP) and 53% (TG)”</text>
+
+    <!-- notes -->
+    <rect x="32" y="496" width="896" height="122" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="518">Redukcja (PR #1080): NCCL przy 2 GPU albo poniżej 32 wierszy; od 32 wierszy ring reduce-scatter + all-gather (PR #1092).</text>
+    <text x="52" y="538">Host: -mea (własny bufor wejść każdego splitu, PR #1067) i -sas (osobny wątek kolejkujący kernele na każde GPU, PR #1089).</text>
+    <text x="52" y="558">Nie zawsze szybciej: PR #1292 (Qwen3-Next) graph 1793,52 / 80,91 wobec layer 2283,81 / 110,51 t/s (PP / TG);</text>
+    <text x="52" y="578">PR #1051 (4×3090, LLaMA-3-70B): layer 751,01 / 22,49, graph 548,93 / 23,70, --max-gpu 2: 862,43 / 27,03 t/s.</text>
+    <text x="52" y="602" fill="#9a6700">Tylko CUDA (na CPU GGML_OP_REDUCE kończy się GGML_ABORT); redukcja w f16 dała perplexity „NaN” (GPT-OSS-120B, PR #1154).</text>
+  </g>
+</svg>

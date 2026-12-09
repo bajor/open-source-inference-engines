@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T31. Pamięć i ładowanie: bez duplikatów wag, huge pages, pinned memory i równoległe wczytywanie</title>
+  <desc id="desc">Paski w skali: bufor CPU modelu Qwen3.5-4B BF16 przed i po usunięciu kopii token_embd jako głowy wyjścia oraz czas wczytania 479,57 GiB jednym wątkiem i pulą wątków. Obok kroki alokacji pinned memory: anonimowe mmap, opcjonalne huge pages, wypełnienie stron i rejestracja w CUDA zamiast cudaMallocHost.</desc>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Mniej RAM i krótsze ładowanie: bez duplikatu token_embd, z pulą wątków</text>
+    <text x="32" y="68" fill="#57606a">Paski w jednej skali w obrębie każdego panelu; liczby z PR-ów ik_llama.cpp.</text>
+
+    <!-- duplicate output head -->
+    <rect x="32" y="84" width="896" height="190" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="108" font-size="15" font-weight="600">Bufor CPU po wczytaniu Qwen3.5-4B BF16 (PR #2976, --no-mmap -c 4096, tylko CPU)</text>
+    <text x="48" y="144" font-weight="600" fill="#cf222e">Przed</text>
+    <rect x="200" y="124" width="521.2" height="30" fill="#eaeef2" stroke="#8c959f"/>
+    <text x="212" y="144">wagi modelu, w tym token_embd</text>
+    <rect x="721.2" y="124" width="78.8" height="30" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="760.6" y="144" font-size="12" text-anchor="middle">kopia</text>
+    <text x="812" y="144" font-weight="600">9236,17 MiB</text>
+    <text x="48" y="190" font-weight="600" fill="#1a7f37">Po</text>
+    <rect x="200" y="170" width="521.2" height="30" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="212" y="190">te same wagi; głowa wyjścia = tensor token_embd</text>
+    <text x="733" y="190" font-weight="600">8023,67 MiB</text>
+    <text x="48" y="224" font-size="12">Bez output.weight głowa wyjścia była kopią token_embd (TENSOR_DUPLICATED); teraz create_tensor zwraca model.tok_embd,</text>
+    <text x="48" y="242" font-size="12">gdy wejście i wyjście są w tym samym kontekście (ładowanie tylko na CPU); z wyjściem na GPU kopia zostaje.</text>
+    <text x="48" y="260" font-size="12" fill="#57606a">RSS po wczytaniu 9537 → 8324 MB, „greedy output identical, tg unchanged”; oszczędność dotyczy tylko ładowania bez mmap.</text>
+
+    <!-- parallel loading -->
+    <rect x="32" y="286" width="440" height="212" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="310" font-size="15" font-weight="600">Wczytanie 479,57 GiB do RAM (PR #2057)</text>
+    <text x="48" y="328" font-size="12" fill="#57606a">EPYC 7742, 8 dysków NVMe, Kimi-K2.7</text>
+    <text x="48" y="354" font-size="12">jeden wątek: „pingponging between IO and CPU”</text>
+    <rect x="48" y="362" width="380" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="416" y="380" font-weight="600" text-anchor="end">955 s</text>
+    <text x="48" y="412" font-size="12">pula LLAMA_LOAD_THREADS wątków (domyślnie 8)</text>
+    <rect x="48" y="420" width="162.7" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="198" y="438" font-weight="600" text-anchor="end">409 s</text>
+    <text x="222" y="438" font-size="12">„from 0.7G/s to 5G/s”</text>
+    <text x="48" y="468" font-size="12" fill="#57606a">PR #2675 (GB10, model 83 GiB, zintegrowane GPU):</text>
+    <text x="48" y="486" font-size="12" fill="#57606a">main „not ready after 600 s”, PR 15,4 s</text>
+
+    <!-- pinned memory -->
+    <rect x="488" y="286" width="440" height="212" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="504" y="310" font-size="15" font-weight="600">Pinned memory dla CUDA (PR #1988, Linux)</text>
+    <text x="504" y="332" font-size="12" fill="#cf222e">Przed: cudaMallocHost, alokacja w sterowniku</text>
+    <text x="504" y="352" font-size="12" fill="#1a7f37">Po: alokacja i wypełnienie poza sterownikiem</text>
+    <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <rect x="504" y="360" width="408" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="514" y="375">1. mmap anonimowe</text>
+      <rect x="504" y="386" width="408" height="22" rx="4" fill="#ffffff" stroke="#9a6700" stroke-dasharray="4 3"/>
+      <text x="514" y="401">2. MADV_HUGEPAGE, tylko z GGML_CUDA_HOST_MALLOC_THP</text>
+      <rect x="504" y="412" width="408" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="514" y="427">3. MADV_POPULATE_WRITE (wypełnienie stron)</text>
+      <rect x="504" y="438" width="408" height="22" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="514" y="453">4. cudaHostRegister</text>
+    </g>
+    <text x="504" y="482" font-size="12">Kimi K2.6: „a 2x speedup over plain cudaMallocHost”</text>
+
+    <!-- notes -->
+    <rect x="32" y="510" width="896" height="108" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="48" y="532">THP w kroku 2 (PR #2010): 32 GiB na Ryzen 9950X 3,0 → 1,5 s, ale 435 GiB na EPYC 7742 163,9 → 939,2 s.</text>
+    <text x="48" y="554">-thp dla wag (PR #278, MAP_HUGETLB): TG +0,5–1% (Ryzen-7950X), ok. 20% wolniej (Ryzen-5975WX), ponad +12% (Xeon 6980P).</text>
+    <text x="48" y="576">PR #2979: skala eksperta wpisana w skale bloków wag przy ładowaniu, bez opu skalowania w grafie Inkling 2.</text>
+    <text x="48" y="600" fill="#9a6700">Pula wątków przy split mode graph podniosła szczyt RAM (łata: PR #2102); na Macu PR #2057 nie był testowany.</text>
+  </g>
+</svg>

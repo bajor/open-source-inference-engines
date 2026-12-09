@@ -18,7 +18,7 @@ wzór dla własnego silnika z bramki G1; MLX Swift LM i ANEMLL po stronie Apple.
 Pozostałe silniki zostają w swoich kategoriach w dawnej kolejności.
 
 - [x] [llama.cpp](ggml-org--llama.cpp.md) — `ggml-org/llama.cpp` — 2026-12-09, HEAD `a4e4ef8`
-- [ ] ik_llama.cpp — `ikawrakow/ik_llama.cpp`
+- [x] [ik_llama.cpp](ikawrakow--ik_llama.cpp.md) — `ikawrakow/ik_llama.cpp` — 2026-12-09, HEAD `6b7f597`
 - [ ] MNN — `alibaba/MNN`
 - [ ] mllm — `UbiquitousLearning/mllm`
 - [ ] ExecuTorch — `pytorch/executorch`

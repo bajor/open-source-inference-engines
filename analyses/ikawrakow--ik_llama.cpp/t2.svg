@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 590" width="960" height="590" role="img" aria-labelledby="title desc">
+  <title id="title">T2. Typy z przeplecionymi wierszami _R4, _R8 i _R16 oraz repack wag przy ładowaniu (-rtr)</title>
+  <desc id="desc">Układ pamięci ośmiu wierszy Q8_0 wiersz po wierszu i ten sam blok w Q8_0_R8: najpierw skale ośmiu wierszy, potem kwanty przeplatane po 4 bajty, tak że jeden rejestr trzyma 4 wiersze i jedna instrukcja liczy ich sumy. Pod spodem trzy sposoby uzyskania tego układu: -rtr bez mmap, plik z llama-quantize --repack i przeplot kafelka w locie.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="590" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Przeplecione wiersze: jedna instrukcja liczy sumy 4 wierszy naraz</text>
+    <text x="32" y="68" fill="#57606a">Pierwszy blok wierszy r0–r7; _R4 i _R16 układają tak samo 4 albo 16 wierszy (schematycznie, bez skali bajtów).</text>
+
+    <!-- left: row-wise -->
+    <rect x="32" y="84" width="360" height="256" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="15" font-weight="600" fill="#cf222e">Q8_0: wiersz po wierszu</text>
+    <g font-size="12">
+      <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+        <text x="48" y="136">r0</text><text x="48" y="157">r1</text><text x="48" y="178">r2</text><text x="48" y="199">r3</text>
+        <text x="48" y="220">r4</text><text x="48" y="241">r5</text><text x="48" y="262">r6</text><text x="48" y="283">r7</text>
+      </g>
+      <rect x="76" y="123" width="26" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="84" y="136">d</text>
+      <rect x="102" y="123" width="170" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="112" y="136">32 × int8</text>
+      <rect x="76" y="144" width="26" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="84" y="157">d</text>
+      <rect x="102" y="144" width="170" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="112" y="157">32 × int8</text>
+      <rect x="76" y="165" width="26" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="84" y="178">d</text>
+      <rect x="102" y="165" width="170" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="112" y="178">32 × int8</text>
+      <rect x="76" y="186" width="26" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="84" y="199">d</text>
+      <rect x="102" y="186" width="170" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="112" y="199">32 × int8</text>
+      <rect x="76" y="207" width="26" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="84" y="220">d</text>
+      <rect x="102" y="207" width="170" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="112" y="220">32 × int8</text>
+      <rect x="76" y="228" width="26" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="84" y="241">d</text>
+      <rect x="102" y="228" width="170" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="112" y="241">32 × int8</text>
+      <rect x="76" y="249" width="26" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="84" y="262">d</text>
+      <rect x="102" y="249" width="170" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="112" y="262">32 × int8</text>
+      <rect x="76" y="270" width="26" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="84" y="283">d</text>
+      <rect x="102" y="270" width="170" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="112" y="283">32 × int8</text>
+      <text x="282" y="136" fill="#57606a">d | 32 × …</text>
+      <text x="282" y="283" fill="#57606a">d | 32 × …</text>
+    </g>
+    <text x="48" y="310" fill="#cf222e">akumulator na parę (wiersz, token), redukcja</text>
+    <text x="48" y="328" fill="#cf222e">pozioma i osobna skala każdego wiersza</text>
+
+    <line x1="394" y1="206" x2="450" y2="206" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- right: interleaved -->
+    <rect x="452" y="84" width="476" height="256" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="468" y="110" font-size="15" font-weight="600" fill="#1a7f37">Q8_0_R8: jeden blok na 8 wierszy</text>
+    <text x="468" y="130" fill="#57606a">rozmiar 8 bloków Q8_0; repack_q8_0 tylko przestawia bajty</text>
+    <g font-size="12">
+      <text x="468" y="159">skale</text>
+      <rect x="530" y="146" width="44" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="540" y="159">d0</text>
+      <rect x="576" y="146" width="44" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="586" y="159">d1</text>
+      <rect x="622" y="146" width="44" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="632" y="159">d2</text>
+      <rect x="668" y="146" width="44" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="678" y="159">d3</text>
+      <rect x="714" y="146" width="44" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="724" y="159">d4</text>
+      <rect x="760" y="146" width="44" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="770" y="159">d5</text>
+      <rect x="806" y="146" width="44" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="816" y="159">d6</text>
+      <rect x="852" y="146" width="44" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="862" y="159">d7</text>
+
+      <text x="468" y="193">kwanty</text>
+      <rect x="530" y="180" width="44" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="540" y="193">r0</text>
+      <rect x="576" y="180" width="44" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="586" y="193">r1</text>
+      <rect x="622" y="180" width="44" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="632" y="193">r2</text>
+      <rect x="668" y="180" width="44" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="678" y="193">r3</text>
+      <rect x="714" y="180" width="44" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="724" y="193">r4</text>
+      <rect x="760" y="180" width="44" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="770" y="193">r5</text>
+      <rect x="806" y="180" width="44" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="816" y="193">r6</text>
+      <rect x="852" y="180" width="44" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="862" y="193">r7</text>
+      <text x="468" y="215" fill="#57606a">po 4 B</text>
+      <rect x="530" y="202" width="44" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="540" y="215">r0</text>
+      <rect x="576" y="202" width="44" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="586" y="215">r1</text>
+      <rect x="622" y="202" width="44" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="632" y="215">r2</text>
+      <rect x="668" y="202" width="44" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="678" y="215">r3</text>
+      <rect x="714" y="202" width="44" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="724" y="215">r4</text>
+      <rect x="760" y="202" width="44" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="770" y="215">r5</text>
+      <rect x="806" y="202" width="44" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="816" y="215">r6</text>
+      <rect x="852" y="202" width="44" height="18" fill="#ffffff" stroke="#d0d7de"/><text x="862" y="215">r7</text>
+      <text x="530" y="238" fill="#57606a">… kolejne 4 bajty każdego wiersza, do końca bloku</text>
+    </g>
+    <rect x="527" y="177" width="188" height="24" rx="3" fill="none" stroke="#0969da" stroke-width="2.5"/>
+    <text x="468" y="264" fill="#0969da">Niebieska ramka: jeden rejestr wag, po 4 B z wierszy r0–r3.</text>
+    <text x="468" y="286">vdotq_laneq_s32 mnoży go przez 4 B aktywacji rozgłoszone</text>
+    <text x="468" y="306">na lane'y: każdy lane zbiera sumę innego wiersza, bez redukcji</text>
+    <text x="468" y="326">poziomej, a skale 4 wierszy ładuje jeden wektor.</text>
+
+    <!-- how the layout is obtained -->
+    <rect x="32" y="356" width="288" height="100" rx="8" fill="#ffffff" stroke="#cf222e"/>
+    <text x="46" y="380" font-size="14" font-weight="600" fill="#cf222e">-rtr (domyślnie wyłączone)</text>
+    <text x="46" y="402">repack w miejscu po załadowaniu;</text>
+    <text x="46" y="422">wyłącza mmap, więc cały model</text>
+    <text x="46" y="442">trafia do pamięci anonimowej</text>
+
+    <rect x="336" y="356" width="288" height="100" rx="8" fill="#ffffff" stroke="#0969da"/>
+    <text x="350" y="380" font-size="14" font-weight="600" fill="#0969da">llama-quantize --repack</text>
+    <text x="350" y="402">przepleciony GGUF zapisany offline</text>
+    <text x="350" y="422">(PR #272), ładowany przez mmap;</text>
+    <text x="350" y="442">typu Q8_0_R8 nie ma w b12110</text>
+
+    <rect x="640" y="356" width="288" height="100" rx="8" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="654" y="380" font-size="14" font-weight="600" fill="#1a7f37">przeplot kafelka w locie</text>
+    <text x="654" y="402">osobna technika, wagi zostają w mmap;</text>
+    <text x="654" y="422">M2 Max: Q8_0 84,5 → 128,7 t/s,</text>
+    <text x="654" y="442">Q8_0_R8 na stałe: 131 t/s (PR #546)</text>
+
+    <!-- numbers -->
+    <rect x="32" y="472" width="896" height="98" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="496">PR #120, #178 (M2 Max, LLaMA-3.1-8B, pp512): Q8_0 83,69 → Q8_0_R4 112,95 t/s (1,350); 8 wierszy: „138 t/s vs 132.5 t/s”.</text>
+    <text x="52" y="518">PR #141 (M2 Max, pp512): Q8_0_R4 → Q8_K_R8 128,29 → 172,52 t/s (1,345); Q8_K_R8 ma jedną skalę na 256 wag wiersza.</text>
+    <text x="52" y="546" fill="#9a6700">x86: -rtr spowalniał prefill typów bez konwertera w locie (Xeon 6240, Q5_0: 71,077 → 40,071 t/s) aż do PR #2448.</text>
+  </g>
+</svg>

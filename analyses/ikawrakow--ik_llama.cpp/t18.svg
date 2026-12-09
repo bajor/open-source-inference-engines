@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T18. Speculative decoding: modele draft, n-gram i suffix, MTP, DFlash i DSpark</title>
+  <desc id="desc">Oś czasu decode bez spekulacji, gdzie każde przejście modelu daje jeden token, i ze spekulacją, gdzie tani drafter proponuje kilka tokenów, a jedno przejście modelu docelowego przyjmuje zgodny prefiks i dokłada własny token. Pod spodem cztery rodzaje drafterów w ik_llama.cpp, zmierzone zyski i straty oraz koszt w prefillu.</desc>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Drafter zgaduje kilka tokenów, model sprawdza je w jednym przejściu</text>
+    <text x="32" y="68" fill="#57606a">Decode przy batchu 1: każde przejście modelu docelowego czyta wszystkie wagi (schematycznie, bez skali).</text>
+
+    <!-- legend -->
+    <g font-size="12">
+      <rect x="32" y="82" width="12" height="12" fill="#0969da"/><text x="50" y="93">przejście modelu docelowego</text>
+      <rect x="248" y="82" width="12" height="12" fill="#ddf4ff" stroke="#0969da"/><text x="266" y="93">drafter</text>
+      <rect x="340" y="82" width="12" height="12" fill="#dafbe1" stroke="#1a7f37"/><text x="358" y="93">token z draftu, przyjęty</text>
+      <rect x="530" y="82" width="12" height="12" fill="#ffffff" stroke="#0969da"/><text x="548" y="93">token od modelu docelowego</text>
+    </g>
+
+    <!-- without speculation -->
+    <text x="32" y="122" font-size="14" font-weight="600" fill="#cf222e">Bez spekulacji</text>
+    <text x="32" y="143">model docelowy</text>
+    <g fill="#0969da">
+      <rect x="170" y="128" width="120" height="22"/><rect x="294" y="128" width="120" height="22"/>
+      <rect x="418" y="128" width="120" height="22"/><rect x="542" y="128" width="120" height="22"/>
+    </g>
+    <g font-size="12" fill="#ffffff">
+      <text x="180" y="143">przejście</text><text x="304" y="143">przejście</text>
+      <text x="428" y="143">przejście</text><text x="552" y="143">przejście</text>
+    </g>
+    <g fill="#ffffff" stroke="#0969da">
+      <rect x="217" y="156" width="26" height="20" rx="3"/><rect x="341" y="156" width="26" height="20" rx="3"/>
+      <rect x="465" y="156" width="26" height="20" rx="3"/><rect x="589" y="156" width="26" height="20" rx="3"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="230" y="171">1</text><text x="354" y="171">2</text><text x="478" y="171">3</text><text x="602" y="171">4</text>
+    </g>
+    <text x="690" y="143" fill="#57606a">jeden token na przejście</text>
+
+    <!-- with speculation -->
+    <text x="32" y="206" font-size="14" font-weight="600" fill="#1a7f37">Ze spekulacją</text>
+    <text x="32" y="229">drafter</text>
+    <text x="32" y="259">model docelowy</text>
+    <rect x="170" y="214" width="56" height="22" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="180" y="229" font-size="12">draft</text>
+    <rect x="228" y="244" width="120" height="22" fill="#0969da"/>
+    <text x="238" y="259" font-size="12" fill="#ffffff">weryfikacja</text>
+    <rect x="352" y="214" width="56" height="22" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="362" y="229" font-size="12">draft</text>
+    <rect x="410" y="244" width="120" height="22" fill="#0969da"/>
+    <text x="420" y="259" font-size="12" fill="#ffffff">weryfikacja</text>
+    <g fill="#dafbe1" stroke="#1a7f37">
+      <rect x="230" y="272" width="26" height="20" rx="3"/><rect x="259" y="272" width="26" height="20" rx="3"/>
+      <rect x="412" y="272" width="26" height="20" rx="3"/><rect x="441" y="272" width="26" height="20" rx="3"/>
+      <rect x="470" y="272" width="26" height="20" rx="3"/>
+    </g>
+    <g fill="#ffffff" stroke="#0969da">
+      <rect x="288" y="272" width="26" height="20" rx="3"/><rect x="499" y="272" width="26" height="20" rx="3"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="243" y="287">1</text><text x="272" y="287">2</text><text x="301" y="287">3</text>
+      <text x="425" y="287">4</text><text x="454" y="287">5</text><text x="483" y="287">6</text><text x="512" y="287">7</text>
+    </g>
+    <text x="232" y="208" font-size="12" fill="#cf222e">reszta draftu odrzucona</text>
+    <text x="414" y="208" font-size="12" fill="#cf222e">reszta draftu odrzucona</text>
+    <text x="690" y="259" fill="#57606a">kilka tokenów na przejście</text>
+    <text x="32" y="316" fill="#57606a">Jedno przejście sprawdza cały draft w batchu: przyjmuje najdłuższy zgodny prefiks i dokłada własny następny token.</text>
+    <text x="32" y="334" fill="#57606a">W modelach hybrydowych odrzucony draft wymaga cofnięcia stanu rekurencyjnego (osobna technika).</text>
+
+    <!-- drafters -->
+    <g>
+      <rect x="32" y="346" width="212" height="108" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="44" y="368" font-weight="600">Model draft</text>
+      <text x="44" y="388">PR #645 (port z upstream):</text>
+      <text x="44" y="406">osobny llama_context,</text>
+      <text x="44" y="424">do n_draft tokenów, stop</text>
+      <text x="44" y="442">przy top-1 &lt; p_min</text>
+      <rect x="260" y="346" width="212" height="108" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="272" y="368" font-weight="600">n-gram i suffix</text>
+      <text x="272" y="388">PR #1261, PR #1646:</text>
+      <text x="272" y="406">ciąg, który w kontekście</text>
+      <text x="272" y="424">nastąpił po ostatnich N</text>
+      <text x="272" y="442">tokenach; bez modelu</text>
+      <rect x="488" y="346" width="212" height="108" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="500" y="368" font-weight="600">MTP</text>
+      <text x="500" y="388">PR #1270, PR #1698:</text>
+      <text x="500" y="406">blok NextN modelu</text>
+      <text x="500" y="424">proponuje token k+1</text>
+      <text x="500" y="442">ze stanu ukrytego h_k</text>
+      <rect x="716" y="346" width="212" height="108" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="728" y="368" font-weight="600">DFlash i DSpark</text>
+      <text x="728" y="388">PR #1970, PR #2280:</text>
+      <text x="728" y="406">cechy warstw modelu jako</text>
+      <text x="728" y="424">K/V cross-attention, do</text>
+      <text x="728" y="442">block_size − 1 tokenów</text>
+    </g>
+    <text x="32" y="474" fill="#57606a">--spec-autotune (PR #1595): n_max i p_min metodą epsilon-greedy; --spec-stage (PR #1789): najpierw n-gramy i suffix.</text>
+
+    <!-- numbers -->
+    <rect x="32" y="486" width="430" height="142" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="508" font-size="14" font-weight="600">TG t/s, PR #1970 (CUDA, Qwen 27B)</text>
+    <g font-size="12">
+      <text x="52" y="530">bez spekulacji</text>
+      <rect x="160" y="518" width="104" height="16" fill="#57606a"/><text x="270" y="530">36,4</text>
+      <text x="52" y="552">MTP</text>
+      <rect x="160" y="540" width="200" height="16" fill="#1a7f37"/><text x="366" y="552">70,1</text>
+      <text x="52" y="574">DFlash</text>
+      <rect x="160" y="562" width="175" height="16" fill="#1a7f37"/><text x="341" y="574">61,4</text>
+    </g>
+    <text x="52" y="598">PR #1261 (GLM-4.7): 10,25 → z modelem draft 16,36</text>
+    <text x="52" y="616">PR #1810 (CPU, Qwen3.6-27B, MTP): 7,7 → 19,5 (2,5×)</text>
+
+    <rect x="498" y="486" width="430" height="142" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="518" y="508" font-size="14" font-weight="600" fill="#9a6700">Straty i koszt w prefillu</text>
+    <text x="518" y="530">MTP na GLM 4.5 Air: 11,12 → 4,71 t/s (PR #1270)</text>
+    <text x="518" y="548">DSpark łącznie: 14,679 → 12,789 t/s (PR #2280)</text>
+    <text x="518" y="572">PP z MTP niższy o „20-50%”, po PR #1741 nadal</text>
+    <text x="518" y="590">„about 10% lower than without MTP”</text>
+    <text x="518" y="614">PR #3061 (DFlash): PP 2576,4 → 2278,8, TG 33,4 → 62,9</text>
+  </g>
+</svg>

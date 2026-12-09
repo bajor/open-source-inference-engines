@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T21. MXFP4, NVFP4_KS i FP8 jako typy wag oraz natywne W4A4 na Blackwellu</title>
+  <desc id="desc">Układ bajtów wiersza wag w formatach MXFP4, NVFP4 z llama.cpp, NVFP4_KS ze skalą wiersza oraz FP8 E4M3 ze skalą wiersza albo skalą na 128 wartości, z bitami pojedynczej wartości E2M1 i E4M3. Pod spodem ścieżka W4A4 na SM120 i SM121: aktywacje kwantyzowane do NVFP4 i mnożone z wagami NVFP4_KS na tensor cores FP4.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Wagi FP4 i FP8 bez rekwantyzacji, a na Blackwellu W4A4 na tensor cores FP4</text>
+    <text x="32" y="68" fill="#57606a">Jeden wiersz wag w pamięci: FP4 w skali 1 B = 11 px, FP8 skrócone (schematycznie).</text>
+    <rect x="610" y="58" width="14" height="12" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="630" y="68">skala bloku</text>
+    <rect x="726" y="58" width="14" height="12" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="746" y="68">skala wiersza</text>
+    <rect x="852" y="58" width="14" height="12" fill="#ffffff" stroke="#57606a"/>
+    <text x="872" y="68">dane</text>
+
+    <!-- byte layouts -->
+    <rect x="32" y="80" width="896" height="284" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+
+    <!-- MXFP4 -->
+    <text x="48" y="108" font-weight="600">MXFP4</text>
+    <text x="48" y="125" font-size="12" fill="#57606a">PR #682</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="184" y="96" width="11" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="195" y="96" width="176" height="26" fill="#ffffff" stroke="#57606a"/>
+      <text x="283" y="113">32 × E2M1</text>
+      <rect x="371" y="96" width="11" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="382" y="96" width="176" height="26" fill="#ffffff" stroke="#57606a"/>
+      <text x="470" y="113">32 × E2M1</text>
+      <text x="574" y="113">…</text>
+    </g>
+    <text x="660" y="108" font-size="12">E8M0 + 32 × E2M1 = 17 B, 4,25 bpw;</text>
+    <text x="660" y="125" font-size="12" fill="#57606a">blok bez wyrównania nawet do 2 B</text>
+
+    <!-- NVFP4 mainline -->
+    <text x="48" y="154" font-weight="600">NVFP4</text>
+    <text x="48" y="171" font-size="12" fill="#57606a">llama.cpp</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="184" y="142" width="11" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="195" y="142" width="11" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="206" y="142" width="11" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="217" y="142" width="11" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="228" y="142" width="352" height="26" fill="#ffffff" stroke="#57606a"/>
+      <line x1="316" y1="142" x2="316" y2="168" stroke="#d0d7de"/>
+      <line x1="404" y1="142" x2="404" y2="168" stroke="#d0d7de"/>
+      <line x1="492" y1="142" x2="492" y2="168" stroke="#d0d7de"/>
+      <text x="272" y="159">16 × E2M1</text>
+      <text x="360" y="159">16 × E2M1</text>
+      <text x="448" y="159">16 × E2M1</text>
+      <text x="536" y="159">16 × E2M1</text>
+      <text x="596" y="159">…</text>
+    </g>
+    <text x="660" y="154" font-size="12">skale UE4M3 + 64 × E2M1 = 36 B;</text>
+    <text x="660" y="171" font-size="12" fill="#cf222e">skala FP32: tensor .scale, po matmul</text>
+
+    <!-- NVFP4_KS -->
+    <text x="48" y="200" font-weight="600">NVFP4_KS</text>
+    <text x="48" y="217" font-size="12" fill="#57606a">PR #2858</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="184" y="188" width="44" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="206" y="205">F32</text>
+      <rect x="228" y="188" width="11" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="239" y="188" width="11" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="250" y="188" width="11" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="261" y="188" width="11" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="272" y="188" width="352" height="26" fill="#ffffff" stroke="#57606a"/>
+      <line x1="360" y1="188" x2="360" y2="214" stroke="#d0d7de"/>
+      <line x1="448" y1="188" x2="448" y2="214" stroke="#d0d7de"/>
+      <line x1="536" y1="188" x2="536" y2="214" stroke="#d0d7de"/>
+      <text x="316" y="205">16 × E2M1</text>
+      <text x="404" y="205">16 × E2M1</text>
+      <text x="492" y="205">16 × E2M1</text>
+      <text x="580" y="205">16 × E2M1</text>
+      <text x="640" y="205">…</text>
+    </g>
+    <text x="660" y="200" font-size="12" fill="#1a7f37">skala FP32 tensora jako skala wiersza,</text>
+    <text x="660" y="217" font-size="12" fill="#57606a">jak w IQ4_KS; bloki jak w llama.cpp</text>
+
+    <!-- F8_E4M3_KS -->
+    <text x="48" y="246" font-weight="600">F8_E4M3_KS</text>
+    <text x="48" y="263" font-size="12" fill="#57606a">PR #2918</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="184" y="234" width="44" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="206" y="251">F32</text>
+      <rect x="228" y="234" width="352" height="26" fill="#ffffff" stroke="#57606a"/>
+      <text x="404" y="251">E4M3, 1 B na wartość, do końca wiersza</text>
+    </g>
+    <text x="660" y="246" font-size="12">skala F32 na wiersz;</text>
+    <text x="660" y="263" font-size="12" fill="#57606a">CPU w8a8: E4M3 → Q8_0 tablicą bajtów</text>
+
+    <!-- F8_E4M3_B128 -->
+    <text x="48" y="292" font-weight="600">F8_E4M3_B128</text>
+    <text x="48" y="309" font-size="12" fill="#57606a">PR #2918</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="184" y="280" width="44" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="206" y="297">F32</text>
+      <rect x="228" y="280" width="176" height="26" fill="#ffffff" stroke="#57606a"/>
+      <text x="316" y="297">128 × E4M3</text>
+      <rect x="404" y="280" width="44" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="426" y="297">F32</text>
+      <rect x="448" y="280" width="132" height="26" fill="#ffffff" stroke="#57606a"/>
+      <text x="514" y="297">128 × E4M3</text>
+      <text x="596" y="297">…</text>
+    </g>
+    <text x="660" y="292" font-size="12">skala na każde 128 wartości;</text>
+    <text x="660" y="309" font-size="12" fill="#57606a">--fp8-precision auto|w8a16|w8a8</text>
+
+    <!-- bits of one value -->
+    <text x="48" y="340" font-weight="600">Bity jednej wartości:</text>
+    <text x="214" y="340" font-size="12" font-weight="600">E2M1</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">
+      <rect x="258" y="322" width="26" height="26" fill="#ffffff" stroke="#57606a"/>
+      <rect x="284" y="322" width="26" height="26" fill="#ffffff" stroke="#57606a"/>
+      <rect x="310" y="322" width="26" height="26" fill="#ffffff" stroke="#57606a"/>
+      <rect x="336" y="322" width="26" height="26" fill="#ffffff" stroke="#57606a"/>
+      <text x="271" y="340">S</text><text x="297" y="340">E</text><text x="323" y="340">E</text><text x="349" y="340">M</text>
+    </g>
+    <text x="386" y="340" font-size="12" font-weight="600">E4M3</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">
+      <rect x="430" y="322" width="26" height="26" fill="#ffffff" stroke="#57606a"/>
+      <rect x="456" y="322" width="26" height="26" fill="#ffffff" stroke="#57606a"/>
+      <rect x="482" y="322" width="26" height="26" fill="#ffffff" stroke="#57606a"/>
+      <rect x="508" y="322" width="26" height="26" fill="#ffffff" stroke="#57606a"/>
+      <rect x="534" y="322" width="26" height="26" fill="#ffffff" stroke="#57606a"/>
+      <rect x="560" y="322" width="26" height="26" fill="#ffffff" stroke="#57606a"/>
+      <rect x="586" y="322" width="26" height="26" fill="#ffffff" stroke="#57606a"/>
+      <rect x="612" y="322" width="26" height="26" fill="#ffffff" stroke="#57606a"/>
+      <text x="443" y="340">S</text><text x="469" y="340">E</text><text x="495" y="340">E</text><text x="521" y="340">E</text>
+      <text x="547" y="340">E</text><text x="573" y="340">M</text><text x="599" y="340">M</text><text x="625" y="340">M</text>
+    </g>
+    <text x="660" y="333" font-size="12" fill="#57606a">S znak, E wykładnik, M mantysa;</text>
+    <text x="660" y="350" font-size="12" fill="#57606a">E8M0: sam wykładnik, UE4M3: bez znaku</text>
+
+    <!-- W4A4 path -->
+    <rect x="32" y="376" width="896" height="128" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="398" font-size="14" font-weight="600">Natywne W4A4 na SM120/SM121 (PR #2868), gdy waga ma .input_scale z checkpointu</text>
+    <rect x="48" y="410" width="96" height="46" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="60" y="429">aktywacje</text>
+    <text x="60" y="447" font-size="12" fill="#57606a">prefill</text>
+    <rect x="168" y="410" width="140" height="46" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="180" y="429" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">quantize_nvfp4</text>
+    <text x="180" y="447" font-size="12" fill="#57606a">do NVFP4, nvfp4.cu</text>
+    <rect x="332" y="410" width="212" height="46" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="344" y="429" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">mul_mat_nvfp4</text>
+    <text x="344" y="447" font-size="12" fill="#57606a">tensor cores FP4, epilog SiLU</text>
+    <rect x="568" y="410" width="144" height="46" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="580" y="429">wagi NVFP4_KS</text>
+    <text x="580" y="447" font-size="12" fill="#57606a">z pliku lub z MXFP4</text>
+    <rect x="736" y="410" width="176" height="46" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="748" y="429">MXFP4 → NVFP4_KS</text>
+    <text x="748" y="447" font-size="12" fill="#57606a">przy ładowaniu</text>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="144" y1="433" x2="166" y2="433" marker-end="url(#arrow)"/>
+      <line x1="308" y1="433" x2="330" y2="433" marker-end="url(#arrow)"/>
+      <line x1="568" y1="433" x2="546" y2="433" marker-end="url(#arrow)"/>
+      <line x1="736" y1="433" x2="714" y2="433" marker-end="url(#arrow)"/>
+    </g>
+    <text x="48" y="476" font-size="12" fill="#57606a">--nvfp4-precision auto|w4a4|int8; jeden kernel dla MMQ i MMQ-ID (fused up/gate z SiLU); decode zostaje na MMVQ.</text>
+    <text x="48" y="494" font-size="12" fill="#57606a">PR #2880: konwersja dokładna, gdy rozpiętość wykładników bloków w wierszu wynosi najwyżej 17 (w gpt-oss 11); 6,1% bajtów więcej.</text>
+
+    <!-- numbers -->
+    <rect x="32" y="516" width="896" height="108" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="48" y="538">PR #2868 (GB10, Llama-3.1-8B NVFP4), W4A4 / llama.cpp / ik int8: pp16 551 / 581 / 502, pp512 7563 / 5708 / 3760 t/s.</text>
+    <text x="48" y="558">PR #2880 (GB10, Llama-3.1-8B MXFP4), int8 / W4A4 / llama.cpp: pp512 3990,03 / 7984,35 / 4942,90 t/s.</text>
+    <text x="48" y="578">PR #2858 (GB10, Qwen3-8B, bez imatrix), KLD: NVFP4_KS 0,0502, IQ4_KS 0,0500, Q4_0 0,0577, MXFP4 0,1061.</text>
+    <text x="48" y="604" fill="#9a6700">W4A4 podnosi KLD wobec BF16 z 0,039 do 0,072 i zyskuje dopiero przy dłuższych promptach; FP8 na Metalu liczy CPU.</text>
+  </g>
+</svg>

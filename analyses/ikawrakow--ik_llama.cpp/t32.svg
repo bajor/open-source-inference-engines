@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 632" width="960" height="632" role="img" aria-labelledby="title desc">
+  <title id="title">T32. Kompaktowany KV cache dla sliding window (--swa-compress)</title>
+  <desc id="desc">U góry pamięć jednej warstwy SWA w tej samej skali: 65536 wierszy bez flagi wobec 2688 z --swa-compress (openPangu, PR #2253). Niżej cykl w buforze C wierszy: okno przesuwa się w prawo, a gdy dojdzie do końca, najnowsze okno jest kopiowane na początek, bez zerowania reszty.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="632" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="40" font-size="20" font-weight="600">Bufor SWA na okno zamiast n_ctx; okno okresowo wraca na początek</text>
+    <text x="32" y="64" fill="#57606a">Jedna warstwa sliding window attention (SWA). W = n_swa (okno), C = liczba wierszy bufora. Flaga domyślnie wyłączona.</text>
+
+    <!-- memory to scale -->
+    <rect x="32" y="80" width="896" height="128" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="104" font-size="15" font-weight="600">Pamięć jednej warstwy SWA w skali (PR #2253: openPangu, -c 65536 -ub 2048, okno 512)</text>
+    <text x="52" y="137" font-weight="600" fill="#cf222e">Bez --swa-compress</text>
+    <rect x="212" y="120" width="688" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="222" y="138">65536 wierszy (n_ctx), z czego maska pokazuje tylko ostatnie 512</text>
+    <rect x="894.6" y="120" width="5.4" height="26" fill="#0969da"/>
+    <line x1="897" y1="160" x2="897" y2="149" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="888" y="162" font-size="12" fill="#0969da" text-anchor="end">okno 512</text>
+    <text x="52" y="185" font-weight="600" fill="#1a7f37">Z --swa-compress</text>
+    <rect x="212" y="168" width="28.2" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="250" y="186">2688 wierszy (pierwsza wersja PR: 3200, „a 20.48x reduction”)</text>
+    <text x="900" y="186" font-size="12" fill="#57606a" text-anchor="end">oba paski w tej samej skali</text>
+
+    <!-- compaction cycle -->
+    <rect x="32" y="220" width="896" height="242" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="244" font-size="15" font-weight="600">Cykl kompaktacji w buforze C wierszy (schematycznie)</text>
+    <text x="212" y="265" font-size="12" fill="#57606a">C = sinki + n_swa + max(n_ubatch, 256), wyrównane do paddingu KV (llama_swa_compact_rows())</text>
+    <g stroke="#57606a" stroke-width="1.2">
+      <line x1="212" y1="276" x2="692" y2="276"/>
+      <line x1="212" y1="272" x2="212" y2="280"/>
+      <line x1="692" y1="272" x2="692" y2="280"/>
+    </g>
+
+    <text x="52" y="292" font-weight="600">1. dopisywanie</text>
+    <text x="52" y="307" font-size="12" fill="#57606a">okno idzie w prawo</text>
+    <rect x="212" y="282" width="48" height="24" fill="#ffffff" stroke="#57606a"/>
+    <rect x="260" y="282" width="96" height="24" fill="#eaeef2" stroke="#d0d7de"/>
+    <rect x="356" y="282" width="160" height="24" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="516" y="282" width="176" height="24" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="4 3"/>
+    <g font-size="12">
+      <text x="220" y="298">sinki</text>
+      <text x="268" y="298" fill="#57606a">poza oknem</text>
+      <text x="364" y="298">okno W</text>
+      <text x="524" y="298" fill="#57606a">wolne: zapas na ubatch</text>
+    </g>
+    <text x="704" y="292" font-size="12" fill="#57606a">offset odczytu wyrównany do</text>
+    <text x="704" y="307" font-size="12" fill="#57606a">paddingu KV: graph reuse nie</text>
+    <text x="704" y="322" font-size="12" fill="#57606a">buduje grafu co token</text>
+
+    <text x="52" y="332" font-weight="600">2. koniec bufora</text>
+    <text x="52" y="347" font-size="12" fill="#57606a">okno na samym końcu</text>
+    <rect x="212" y="322" width="48" height="24" fill="#ffffff" stroke="#57606a"/>
+    <rect x="260" y="322" width="272" height="24" fill="#eaeef2" stroke="#d0d7de"/>
+    <rect x="532" y="322" width="160" height="24" fill="#ddf4ff" stroke="#0969da"/>
+    <g font-size="12">
+      <text x="220" y="338">sinki</text>
+      <text x="268" y="338" fill="#57606a">poza oknem: maska ich nie pokazuje</text>
+      <text x="540" y="338">okno W</text>
+    </g>
+
+    <path d="M612,347 V366 H340 V381" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="622" y="370" font-size="12">kopia okna na początek, co C − W tokenów</text>
+
+    <text x="52" y="394" font-weight="600">3. po kompaktacji</text>
+    <text x="52" y="409" font-size="12" fill="#57606a">okno znów na początku</text>
+    <rect x="212" y="384" width="48" height="24" fill="#ffffff" stroke="#57606a"/>
+    <rect x="260" y="384" width="160" height="24" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="420" y="384" width="272" height="24" fill="#eaeef2" stroke="#d0d7de"/>
+    <g font-size="12">
+      <text x="220" y="400">sinki</text>
+      <text x="268" y="400">okno W</text>
+      <text x="428" y="400" fill="#57606a">stare wiersze, bez zerowania</text>
+    </g>
+
+    <text x="52" y="434" font-size="12" fill="#57606a">Okno zawsze leży w ciągłym zakresie wierszy, więc attention czyta je jednym widokiem (ring cache z PR #2171 odrzucony).</text>
+    <text x="52" y="452" font-size="12" fill="#57606a">„content outside the SWA window is irrelevant (as long as there are only finite values)” (ikawrakow w review)</text>
+
+    <!-- numbers -->
+    <rect x="32" y="476" width="896" height="142" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="500">PR #2253: KV 2018,22 → 917,78 MiB; PP +0,20%, TG +0,54% przy dryfie +0,03% / +0,42%, czyli „indistinguishable”.</text>
+    <text x="52" y="520">PR #2266 (DeepSeek-V4-Flash, okno 128): surowe K 731,00 → 17,13 MiB przy 32K; 768K kontekstu w 11441 MiB na RTX 4070.</text>
+    <text x="52" y="540">PR #2378 (gemma4, tylko CPU, -c 262144): KV 56320 → 5720 MiB; decode 14,7 → 15,0 t/s; wyjście greedy identyczne bajt w bajt.</text>
+    <text x="52" y="560">PR #2462 (Gemma4-31B): kopia na GPU (najwyżej 4 kroki) zamiast przez hosta; bez niej TG spadało „by about 6%” od N_KV 2048.</text>
+    <text x="52" y="584" fill="#9a6700">Tylko jedna sekwencja (n_seq_max &gt; 1 odrzucone); context shift i zapis stanu całego kontekstu zablokowane.</text>
+    <text x="52" y="604" fill="#57606a">Każda kompaktacja kopiuje okno: koszt na token ∝ W / (PAD(W + n_ubatch + zapas) − W).</text>
+  </g>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T12. Reszta warstwy Gated DeltaNet na CPU: konwolucja SIMD z SiLU, mniej kopii, stan w miejscu</title>
+  <desc id="desc">Przepływ danych w warstwie Gated DeltaNet na CPU przed i po zmianach w ik_llama.cpp. Po zmianach konwolucja jest wektorowa i złączona z SiLU, znika kopia cont, bramka wyjścia jest jednym opem, a op delta-net zapisuje stan prosto do pamięci rekurencyjnej.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Mniej przejść po aktywacjach wokół rekurencji: każda zmiana to 1–5% prefillu</text>
+    <text x="32" y="68" fill="#57606a">Kolejne opy jednej warstwy od lewej do prawej (schematycznie). Czerwone ramki: osobny op z własnym przejściem i barierą.</text>
+
+    <!-- before row -->
+    <text x="32" y="104" font-size="16" font-weight="600" fill="#cf222e">Przed</text>
+    <g>
+      <rect x="32" y="116" width="96" height="62" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="42" y="140">concat</text><text x="42" y="160" fill="#57606a">stan + tokeny</text>
+      <rect x="146" y="116" width="96" height="62" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="156" y="140">SSM_CONV</text><text x="156" y="160" fill="#57606a">skalarnie</text>
+      <rect x="260" y="116" width="80" height="62" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="270" y="140">SiLU</text><text x="270" y="160" fill="#57606a">osobno</text>
+      <rect x="358" y="116" width="80" height="62" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="368" y="140">cont</text><text x="368" y="160" fill="#57606a">Q, K</text>
+      <rect x="456" y="116" width="80" height="62" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="466" y="140">L2 norm</text><text x="466" y="160" fill="#57606a">Q, K</text>
+      <rect x="554" y="116" width="96" height="62" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="564" y="140">delta-net</text><text x="564" y="160" fill="#57606a">rekurencja</text>
+      <rect x="668" y="116" width="96" height="62" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="678" y="140">kopia stanu</text><text x="678" y="160" fill="#57606a">do pamięci</text>
+      <rect x="782" y="116" width="146" height="62" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="792" y="140">silu(z), potem</text><text x="792" y="160" fill="#57606a">mul z normą</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="128" y1="147" x2="144" y2="147" marker-end="url(#arrow)"/>
+      <line x1="242" y1="147" x2="258" y2="147" marker-end="url(#arrow)"/>
+      <line x1="340" y1="147" x2="356" y2="147" marker-end="url(#arrow)"/>
+      <line x1="438" y1="147" x2="454" y2="147" marker-end="url(#arrow)"/>
+      <line x1="536" y1="147" x2="552" y2="147" marker-end="url(#arrow)"/>
+      <line x1="650" y1="147" x2="666" y2="147" marker-end="url(#arrow)"/>
+      <line x1="764" y1="147" x2="780" y2="147" marker-end="url(#arrow)"/>
+    </g>
+
+    <!-- after row -->
+    <text x="32" y="232" font-size="16" font-weight="600" fill="#1a7f37">Po (HEAD)</text>
+    <g>
+      <rect x="32" y="244" width="96" height="62" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="42" y="268">concat</text><text x="42" y="288" fill="#57606a">w miejscu</text>
+      <rect x="146" y="244" width="194" height="62" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="156" y="268">SSM_CONV SIMD + SiLU</text><text x="156" y="288" fill="#57606a">SiLU w rejestrach</text>
+      <rect x="358" y="244" width="178" height="62" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="368" y="268">permutacja, L2 norm</text><text x="368" y="288" fill="#57606a">bez cont</text>
+      <rect x="554" y="244" width="210" height="62" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="564" y="268">delta-net zapisuje stan</text><text x="564" y="288" fill="#57606a">prosto w slot pamięci</text>
+      <rect x="782" y="244" width="146" height="62" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="792" y="268">fused_mul_unary</text><text x="792" y="288" fill="#57606a">norma · silu(z)</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="128" y1="275" x2="144" y2="275" marker-end="url(#arrow)"/>
+      <line x1="340" y1="275" x2="356" y2="275" marker-end="url(#arrow)"/>
+      <line x1="536" y1="275" x2="552" y2="275" marker-end="url(#arrow)"/>
+      <line x1="764" y1="275" x2="780" y2="275" marker-end="url(#arrow)"/>
+    </g>
+    <text x="32" y="336" fill="#57606a">Osiem kroków (dziewięć opów) zamienia się w pięć; samą rekurencję delta-net opisuje osobna technika.</text>
+
+    <!-- numbers -->
+    <rect x="32" y="356" width="896" height="224" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="384" font-size="15" font-weight="600">Zmierzone zmiany (CPU, duże modele Qwen3-Next i Qwen3.5, nie 0,8B)</text>
+    <text x="52" y="412">concat na CPU (#1276, Ryzen 3995WX, Qwen3-Next): PP-512 240 → 260 t/s</text>
+    <text x="52" y="436">SSM_CONV wektorowa na AVX2 (#1400): 3–5% PP dla Qwen3.5 i Qwen3-Next</text>
+    <text x="52" y="460">SSM_CONV z SiLU: x86 „almost 4%” (#1421), NEON na M2 Max 2–3% PP (#1425)</text>
+    <text x="52" y="484">L2 norm bez cont (#1429): 1–2% na CPU; niecągłe v, g, beta (#1447): 1–2%</text>
+    <text x="52" y="508">sigmoid + mul w jednym opie (#2783, Qwen3.8-Next): 2–3% PP na CPU</text>
+    <text x="52" y="532">stan zapisywany w miejscu (#1777, #2251): 1–2% TG z MTP; #2251 bez pomiarów</text>
+    <text x="52" y="560" fill="#9a6700">Pułapka: fuzja w miejscu wymaga sprawdzenia, czy alokator nie położył wyjścia na wejściu (#1440, #1443, #2881).</text>
+  </g>
+</svg>

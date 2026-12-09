@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T23. Narzut wątków na CPU: bariery, isb w pętli czekania na ARM i równy podział pracy</title>
+  <desc id="desc">Oś czasu czterech wątków liczących dwa kolejne węzły grafu. Przed zmianami jeden wątek nie dostaje pracy, a po węźle, który nic nie liczy, wątki i tak czekają na barierze. Po zmianach praca jest podzielona równo, a bariera po węźle no-op znika.</desc>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Mniej czekania na barierach: równe porcje pracy i brak bariery po no-opie</text>
+    <text x="32" y="68" fill="#57606a">Cztery wątki, dwa kolejne węzły grafu: MUL_MAT, potem VIEW, który nic nie liczy (schematycznie, bez skali).</text>
+
+    <!-- legend -->
+    <rect x="600" y="84" width="16" height="12" fill="#1a7f37"/><text x="622" y="95">praca</text>
+    <rect x="680" y="84" width="16" height="12" fill="#ffebe9" stroke="#cf222e"/><text x="702" y="95">czekanie</text>
+    <line x1="790" y1="82" x2="790" y2="98" stroke="#1f2328" stroke-width="2"/><text x="798" y="95">bariera</text>
+
+    <!-- before -->
+    <text x="32" y="124" font-size="16" font-weight="600" fill="#cf222e">Przed</text>
+    <g>
+      <text x="32" y="152">wątek 0</text><text x="32" y="180">wątek 1</text><text x="32" y="208">wątek 2</text><text x="32" y="236">wątek 3</text>
+      <rect x="110" y="140" width="250" height="16" fill="#1a7f37"/>
+      <rect x="110" y="168" width="250" height="16" fill="#1a7f37"/>
+      <rect x="110" y="196" width="214" height="16" fill="#1a7f37"/>
+      <rect x="324" y="196" width="36" height="16" fill="#ffebe9" stroke="#cf222e"/>
+      <rect x="110" y="224" width="250" height="16" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="150" y="236" fill="#cf222e">brak przydzielonych wierszy</text>
+      <line x1="362" y1="134" x2="362" y2="246" stroke="#1f2328" stroke-width="2"/>
+      <rect x="366" y="140" width="80" height="100" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="376" y="186">VIEW:</text><text x="376" y="204">czekanie</text>
+      <line x1="448" y1="134" x2="448" y2="246" stroke="#1f2328" stroke-width="2"/>
+      <rect x="452" y="140" width="120" height="16" fill="#1a7f37"/>
+      <rect x="452" y="168" width="120" height="16" fill="#1a7f37"/>
+      <rect x="452" y="196" width="120" height="16" fill="#1a7f37"/>
+      <rect x="452" y="224" width="120" height="16" fill="#1a7f37"/>
+      <text x="470" y="132" fill="#57606a">następny op</text>
+    </g>
+
+    <!-- after -->
+    <text x="32" y="292" font-size="16" font-weight="600" fill="#1a7f37">Po</text>
+    <g>
+      <text x="32" y="320">wątek 0</text><text x="32" y="348">wątek 1</text><text x="32" y="376">wątek 2</text><text x="32" y="404">wątek 3</text>
+      <rect x="110" y="308" width="188" height="16" fill="#1a7f37"/>
+      <rect x="110" y="336" width="188" height="16" fill="#1a7f37"/>
+      <rect x="110" y="364" width="188" height="16" fill="#1a7f37"/>
+      <rect x="110" y="392" width="188" height="16" fill="#1a7f37"/>
+      <line x1="300" y1="302" x2="300" y2="414" stroke="#1f2328" stroke-width="2"/>
+      <rect x="304" y="308" width="120" height="16" fill="#1a7f37"/>
+      <rect x="304" y="336" width="120" height="16" fill="#1a7f37"/>
+      <rect x="304" y="364" width="120" height="16" fill="#1a7f37"/>
+      <rect x="304" y="392" width="120" height="16" fill="#1a7f37"/>
+      <text x="442" y="342">reszta wierszy podzielona po tokenach (#2829),</text>
+      <text x="442" y="362">VIEW pominięty bez bariery (#19)</text>
+    </g>
+
+    <!-- spin loop note -->
+    <rect x="600" y="122" width="328" height="128" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="614" y="146" font-weight="600">Pętla czekania na ARM</text>
+    <text x="614" y="170" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">while (!gotowe) { odczyt atomowy;</text>
+    <text x="614" y="188" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">                 isb; }</text>
+    <text x="614" y="212" fill="#57606a">ik: isb (commit 5992d265), b12110: yield;</text>
+    <text x="614" y="232" fill="#57606a">bez niej M2 Max zwalniał przy 8 wątkach</text>
+
+    <!-- numbers -->
+    <rect x="32" y="432" width="896" height="108" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="458">#19 (model 99M, M2 Max, 8 wątków): tg128 992,83 → 1096,47 t/s; pp512 7642,81 → 7680,29 t/s.</text>
+    <text x="52" y="480">#238 (DeepSeek-Lite, TG na CPU): bariery to ok. 7% czasu grafu. #2829 (24 wątki): +1,7% pp512, +1,6% tg32.</text>
+    <text x="52" y="506" fill="#9a6700">Zysk rośnie, gdy model maleje, a wątków przybywa; b12110 pomija już bariery po no-opach.</text>
+    <text x="52" y="526" fill="#57606a">Kolejność i długości pasków ilustrują mechanizm, nie pomiar.</text>
+  </g>
+</svg>

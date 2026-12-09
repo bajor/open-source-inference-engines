@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T24. Router MoE: fuzja softmax i top-k, routing grupowy i Smart Expert Reduction</title>
+  <desc id="desc">Pięć węzłów routera MoE (SOFT_MAX, RESHAPE, ARGSORT, VIEW, GET_ROWS) zastąpionych jednym przebiegem z częściowym sortowaniem; pod spodem próg Smart Expert Reduction na posortowanych prawdopodobieństwach ekspertów i routing grupowy -ger. Ramka na dole mówi, że w HEAD opcja -ser od 2025-10-19 nie zmienia obliczeń.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Router MoE w jednym przebiegu; próg SER w HEAD już nie działa</text>
+    <text x="32" y="68" fill="#57606a">Router jednego tokenu: N logitów ekspertów → k wybranych ekspertów z wagami (schematycznie).</text>
+
+    <!-- panel A: router fusion -->
+    <rect x="32" y="84" width="896" height="170" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="108" font-size="15" font-weight="600">Fuzja softmax i top-k (PR #789 CUDA, PR #794 CPU)</text>
+    <text x="52" y="140" font-size="14" font-weight="600" fill="#cf222e">Przed</text>
+    <text x="52" y="158" fill="#57606a">5 węzłów</text>
+    <rect x="150" y="120" width="132" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="162" y="138">SOFT_MAX</text>
+    <text x="162" y="155" font-size="12" fill="#57606a">p dla wszystkich N</text>
+    <rect x="306" y="120" width="120" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="318" y="138">RESHAPE</text>
+    <text x="318" y="155" font-size="12" fill="#57606a">zmiana kształtu</text>
+    <rect x="450" y="120" width="160" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="462" y="138">ARGSORT</text>
+    <text x="462" y="155" font-size="12" fill="#cf222e">sortuje wszystkich N</text>
+    <rect x="634" y="120" width="110" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="646" y="138">VIEW</text>
+    <text x="646" y="155" font-size="12" fill="#57606a">k pierwszych</text>
+    <rect x="768" y="120" width="136" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="780" y="138">GET_ROWS</text>
+    <text x="780" y="155" font-size="12" fill="#57606a">wagi wybranych k</text>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="282" y1="142" x2="304" y2="142" marker-end="url(#arrow)"/>
+      <line x1="426" y1="142" x2="448" y2="142" marker-end="url(#arrow)"/>
+      <line x1="610" y1="142" x2="632" y2="142" marker-end="url(#arrow)"/>
+      <line x1="744" y1="142" x2="766" y2="142" marker-end="url(#arrow)"/>
+    </g>
+    <text x="52" y="196" font-size="14" font-weight="600" fill="#1a7f37">Po</text>
+    <text x="52" y="214" fill="#57606a">1 przebieg</text>
+    <rect x="150" y="176" width="754" height="44" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="162" y="194">CUDA: jeden kernel. CPU, bez nowego opu: wykonawca grafu rozpoznaje ten ciąg i woła iqk_topk_moe,</text>
+    <text x="162" y="212" fill="#1a7f37">który std::partial_sort wybiera k z N i liczy softmax tylko dla nich, z mianownikiem z całego wiersza</text>
+    <text x="52" y="242">PR #789 (CUDA, pełny offload): TG 3–6%. PR #794 (CPU): PP i TG 2–3% dla większości MoE. PR #840: kolejne wzorce, 1–2%.</text>
+
+    <!-- panel B: SER -->
+    <rect x="32" y="268" width="438" height="280" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="292" font-size="15" font-weight="600">SER: -ser Kmin,t (PR #239)</text>
+    <text x="52" y="312" fill="#57606a">Kmin najlepszych zawsze, dalsi do K tylko gdy pᵢ &gt; t·p₀;</text>
+    <text x="52" y="330" fill="#57606a">pominięte sloty: id −1; t = 0 to oryginalny model</text>
+    <g>
+      <rect x="70" y="344" width="36" height="88" fill="#1a7f37"/>
+      <rect x="132" y="364" width="36" height="68" fill="#1a7f37"/>
+      <rect x="194" y="376" width="36" height="56" fill="#1a7f37"/>
+      <rect x="256" y="384" width="36" height="48" fill="#1a7f37"/>
+      <rect x="318" y="390" width="36" height="42" fill="#1a7f37"/>
+      <rect x="380" y="408" width="36" height="24" fill="#ffebe9" stroke="#cf222e"/>
+      <line x1="60" y1="432" x2="426" y2="432" stroke="#57606a"/>
+      <line x1="60" y1="397" x2="420" y2="397" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="424" y="401" fill="#9a6700">t·p₀</text>
+    </g>
+    <g text-anchor="middle">
+      <text x="88" y="450">p₀</text>
+      <text x="150" y="450">p₁</text>
+      <text x="212" y="450">p₂</text>
+      <text x="274" y="450">p₃</text>
+      <text x="336" y="450">p₄</text>
+      <text x="398" y="450">p₅</text>
+      <text x="181" y="476" fill="#1a7f37">Kmin = 4: zawsze</text>
+      <text x="336" y="476" fill="#1a7f37">liczony</text>
+      <text x="398" y="476" fill="#cf222e">id −1</text>
+    </g>
+    <path d="M70,456 V462 H292 V456" fill="none" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="52" y="500">RTX-4080, Kmin = 4, t = 0,4: „12% TG performance boost”</text>
+    <text x="52" y="519">hybryda CPU/GPU, 5 ekspertów zamiast 6: TG „nearly 20%”</text>
+    <text x="52" y="538" fill="#9a6700">SER zmienia model: mniej ekspertów to wyższe PPL</text>
+
+    <!-- panel C: -ger -->
+    <rect x="490" y="268" width="438" height="280" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="510" y="292" font-size="15" font-weight="600">-ger: routing grupowy (PR #836, PR #838)</text>
+    <text x="510" y="312" fill="#57606a">tylko BailingMoeV2 i V3 (Ling, Ring), domyślnie wyłączony</text>
+    <g font-size="12">
+      <rect x="508" y="324" width="92" height="76" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="518" y="342">grupa 1</text>
+      <rect x="518" y="352" width="14" height="14" fill="#1a7f37"/>
+      <rect x="538" y="352" width="14" height="14" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="558" y="352" width="14" height="14" fill="#1a7f37"/>
+      <rect x="578" y="352" width="14" height="14" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="518" y="390" fill="#1a7f37">zostaje</text>
+      <rect x="610" y="324" width="92" height="76" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="4 3"/>
+      <text x="620" y="342" fill="#57606a">grupa 2</text>
+      <rect x="620" y="352" width="14" height="14" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="640" y="352" width="14" height="14" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="660" y="352" width="14" height="14" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="680" y="352" width="14" height="14" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="620" y="390" fill="#57606a">odrzucona</text>
+      <rect x="712" y="324" width="92" height="76" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="722" y="342">grupa 3</text>
+      <rect x="722" y="352" width="14" height="14" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="742" y="352" width="14" height="14" fill="#1a7f37"/>
+      <rect x="762" y="352" width="14" height="14" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="782" y="352" width="14" height="14" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="722" y="390" fill="#1a7f37">zostaje</text>
+      <rect x="814" y="324" width="92" height="76" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="4 3"/>
+      <text x="824" y="342" fill="#57606a">grupa 4</text>
+      <rect x="824" y="352" width="14" height="14" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="844" y="352" width="14" height="14" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="864" y="352" width="14" height="14" fill="#f6f8fa" stroke="#d0d7de"/>
+      <rect x="884" y="352" width="14" height="14" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="824" y="390" fill="#57606a">odrzucona</text>
+    </g>
+    <text x="510" y="424">wynik grupy = suma jej 2 najwyższych p; zostaje</text>
+    <text x="510" y="442">n_used_groups grup, top-k tylko w nich (zielone)</text>
+    <text x="510" y="468">PPL (Ling-mini-2.0, PR #836): standardowy 13,4016,</text>
+    <text x="510" y="486">-ger 13,5730, wersja z PR 16063 do llama.cpp 34,9221</text>
+    <text x="510" y="512">CUDA, standardowy → -ger (PR #838):</text>
+    <text x="510" y="530">PP 13527,88 → 13270,44 t/s, TG 396,98 → 376,95</text>
+
+    <!-- warning -->
+    <rect x="32" y="562" width="896" height="70" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="52" y="584" font-size="14" font-weight="600" fill="#9a6700">SER w HEAD nic nie robi od 2025-10-19 (commit 7a41b3b1f577, PR #840)</text>
+    <text x="52" y="603">llm_build_moe_ffn woła ggml_top_k zamiast ggml_top_k_thresh, a -ser jest nadal parsowany i wypisywany w logu</text>
+    <text x="52" y="621">(ser = %d, %g). Żaden builder grafu nie woła ggml_top_k_thresh; żaden commit ani PR tego nie ogłasza.</text>
+  </g>
+</svg>

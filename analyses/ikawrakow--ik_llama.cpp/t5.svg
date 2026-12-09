@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 576" width="960" height="576" role="img" aria-labelledby="title desc">
+  <title id="title">T5. Trellis quants IQ1_KT–IQ4_KT i Gyro: kod kratowy z całkowitoliczbowym generatorem</title>
+  <desc id="desc">Dekoder IQ2_KT: 16-bitowy indeks grupy mnożony przez kolejne potęgi stałej ka, maskowany i sumowany po bajtach daje od razu 8 wag int8 w rejestrze, bez tablicy kodowej. Obok formaty KT z liczbą bitów na grupę oraz PPL typów KT i _KS na wspólnej skali, z której widać, że KT wygrywa wyraźnie tylko przy ok. 2 bpw.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="576" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Wagi KT liczone z indeksu w rejestrach, bez tablicy kodowej w pamięci</text>
+    <text x="32" y="68" fill="#57606a">Dekoder IQ2_KT w HEAD (Trellis3): z 16-bitowego indeksu grupy powstaje 8 wag naraz, po jednej w lane'ie SIMD.</text>
+
+    <!-- decoder pipeline -->
+    <g>
+      <rect x="32" y="84" width="136" height="56" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="44" y="106">indeks grupy</text>
+      <text x="44" y="126" fill="#57606a">16 bitów</text>
+      <rect x="200" y="84" width="180" height="56" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="212" y="106">× ka, ka², ka³, …</text>
+      <text x="212" y="126" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">ka = 0xCBAC1FED</text>
+      <rect x="412" y="84" width="150" height="56" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="424" y="106" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">&amp; 0x3f3f3f3f</text>
+      <text x="424" y="126" fill="#57606a">maska bajtów</text>
+      <rect x="594" y="84" width="170" height="56" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="606" y="106">suma 4 bajtów − 126</text>
+      <text x="606" y="126" fill="#57606a">dpbusd albo maddubs</text>
+      <rect x="796" y="84" width="132" height="56" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="808" y="106">8 wag int8</text>
+      <text x="808" y="126" fill="#57606a">w rejestrze</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="168" y1="112" x2="198" y2="112" marker-end="url(#arrow)"/>
+      <line x1="380" y1="112" x2="410" y2="112" marker-end="url(#arrow)"/>
+      <line x1="562" y1="112" x2="592" y2="112" marker-end="url(#arrow)"/>
+      <line x1="764" y1="112" x2="794" y2="112" marker-end="url(#arrow)"/>
+    </g>
+    <text x="32" y="166" fill="#57606a">Dalej skala bloku 32 wag i skala float wiersza. Koszt przechodzi na kwantyzator, który szuka indeksu każdej grupy</text>
+    <text x="32" y="186" fill="#57606a">(QuantizerIQKT: klastry punktów, szukanie tylko w najbliższym klastrze). Prefill na ARM: kafelki konwertowane do Q8_0_R8.</text>
+
+    <!-- formats -->
+    <rect x="32" y="204" width="448" height="186" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="230" font-size="14" font-weight="600">Formaty KT: jeden indeks na grupę wag</text>
+    <g>
+      <text x="48" y="256" fill="#57606a">typ</text><text x="132" y="256" fill="#57606a">indeks</text><text x="464" y="256" fill="#57606a" text-anchor="end">bpw</text>
+      <line x1="48" y1="264" x2="464" y2="264" stroke="#d0d7de"/>
+      <text x="48" y="284" font-weight="600">IQ1_KT</text><text x="132" y="284">13 bitów na 8 wag (PR #616)</text><text x="464" y="284" text-anchor="end">1,75</text>
+      <text x="48" y="306" font-weight="600">IQ2_KT</text><text x="132" y="306">16 bitów na 8 wag</text><text x="464" y="306" text-anchor="end">2,125</text>
+      <text x="48" y="328" font-weight="600">IQ3_KT</text><text x="132" y="328">16 bitów modułu na 8 wag</text><text x="464" y="328" text-anchor="end">3,125</text>
+      <text x="132" y="346" fill="#57606a">i bit znaku na każdą wagę</text>
+      <text x="48" y="368" font-weight="600">IQ4_KT</text><text x="132" y="368">15 bitów na 4 wagi</text><text x="464" y="368" text-anchor="end">4,0</text>
+    </g>
+
+    <!-- PPL bars -->
+    <rect x="496" y="204" width="432" height="186" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="512" y="230" font-size="14" font-weight="600">PPL KT i _KS (PR #2862, LLaMA-3.1-8B)</text>
+    <text x="512" y="250" fill="#57606a">imatrix; niżej = lepiej</text>
+    <text x="697" y="250" font-size="12" fill="#9a6700">bf16: 7,3231</text>
+    <text x="912" y="250" fill="#57606a" text-anchor="end">słupki od zera</text>
+    <line x1="693" y1="256" x2="693" y2="386" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <g font-size="12">
+      <text x="512" y="275">iq2_kt</text><rect x="572" y="265" width="217" height="13" fill="#0969da"/><text x="795" y="275">13,128</text>
+      <text x="512" y="292">iq2_ks</text><rect x="572" y="282" width="254" height="13" fill="#8c959f"/><text x="832" y="292">15,390</text>
+      <text x="512" y="319">iq3_kt</text><rect x="572" y="309" width="137" height="13" fill="#0969da"/><text x="742" y="319">8,2851</text>
+      <text x="512" y="336">iq3_ks</text><rect x="572" y="326" width="136" height="13" fill="#8c959f"/><text x="742" y="336">8,2207</text>
+      <text x="512" y="363">iq4_kt</text><rect x="572" y="353" width="125" height="13" fill="#0969da"/><text x="742" y="363">7,5797</text>
+      <text x="512" y="380">iq4_ks</text><rect x="572" y="370" width="124" height="13" fill="#8c959f"/><text x="742" y="380">7,5065</text>
+    </g>
+
+    <!-- numbers -->
+    <rect x="32" y="406" width="896" height="154" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="430">PR #113 (LLaMA-v2-7B, kontekst 4096): QTIP 2 bpw PPL 6,82, IQ2_KT 6,36 „at the expense of using 0.125 bpw more bits”.</text>
+    <text x="52" y="452">PR #529, iq4_kt: TG na AVX2 13,6 wobec 8,4 t/s z trellisem f16 i arytmetyką f32; na NEON TG 9,4 wobec 6,6 t/s.</text>
+    <text x="52" y="474">Gyro (PR #2812): TQ2_T ma tablicę kodową 4096 wpisów; pierwszą wersję na CPU spowalniała m.in. potrzeba</text>
+    <text x="52" y="494">„to load values from a large LUT (unlike *_KT Trellis quants where the weights are computed directly)”.</text>
+    <text x="52" y="520" fill="#9a6700">TG słabe na NEON (PR #616); iq2_kt na Metalu „very slow. It seems Apple Silicon cannot quickly add 4 8-bit ints” (PR #529).</text>
+    <text x="52" y="542" fill="#57606a">Interpretacja z tekstu: KT wygrywa wyraźnie tylko przy ok. 2 bpw; IQ4_KS ma PPL niższe o 0,07 przy 0,25 bpw więcej.</text>
+  </g>
+</svg>

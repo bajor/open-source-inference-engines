@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T35. Optymalizacje pod konkretne modele: DeepSeek-V4, Qwen3.8, Gemma4 i Inkling2</title>
+  <desc id="desc">Tabela zmian pod pojedyncze architektury w ik_llama.cpp: dla każdego modelu numer PR, co zmienia w grafie lub kernelu i zmierzony efekt. Największy zysk daje przycięcie wierszy w Gemma4, a każda zmiana działa tylko dla swojej architektury.</desc>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="40" font-size="20" font-weight="600">Poprawki pod jeden model: mniej opów, mniej wierszy, prostszy kernel</text>
+    <text x="32" y="64" fill="#57606a">Zmiany z PR i ich pomiary. Kolor efektu: zielony to zysk, czerwony to wolniej, szary to brak liczby w tekście.</text>
+
+    <g font-size="12" font-weight="600" fill="#57606a">
+      <text x="52" y="96">Model, PR</text>
+      <text x="222" y="96">Co się zmienia</text>
+      <text x="612" y="96">Zmierzony efekt</text>
+    </g>
+    <line x1="32" y1="104" x2="928" y2="104" stroke="#d0d7de"/>
+
+    <rect x="32" y="108" width="896" height="56" fill="#f6f8fa"/>
+    <rect x="32" y="164" width="896" height="56" fill="#ffffff"/>
+    <rect x="32" y="220" width="896" height="56" fill="#f6f8fa"/>
+    <rect x="32" y="276" width="896" height="56" fill="#ffffff"/>
+    <rect x="32" y="332" width="896" height="56" fill="#f6f8fa"/>
+    <rect x="32" y="388" width="896" height="56" fill="#ffffff"/>
+    <rect x="32" y="444" width="896" height="56" fill="#f6f8fa"/>
+
+    <!-- model column -->
+    <g font-weight="600">
+      <text x="52" y="132">Gemma4</text>
+      <text x="52" y="188">Qwen3.8, CUDA</text>
+      <text x="52" y="244">openPangu</text>
+      <text x="52" y="300">Qwen3.8, CPU</text>
+      <text x="52" y="356">Inkling2</text>
+      <text x="52" y="412">DeepSeek, V4</text>
+      <text x="52" y="468">Raon-1</text>
+    </g>
+    <g font-size="12" fill="#57606a">
+      <text x="52" y="151">PR #2837</text>
+      <text x="52" y="207">PR #2373</text>
+      <text x="52" y="263">PR #2115, #2168</text>
+      <text x="52" y="319">PR #2777</text>
+      <text x="52" y="375">PR #2971, #3024</text>
+      <text x="52" y="431">PR #928, #2179, #2198</text>
+      <text x="52" y="487">PR #2799</text>
+    </g>
+
+    <!-- change column -->
+    <text x="222" y="132">warstwy od n_layer_kv_from_start nie zapisują KV,</text>
+    <text x="222" y="188">hc_*_inject liczone prostym kernelem („31 LoC”)</text>
+    <text x="222" y="244">op Sinkhorna zamiast ok. 240 mikro-opów na warstwę</text>
+    <text x="222" y="300">kwantyzacja aktywacji MoE na wszystkich wątkach</text>
+    <text x="222" y="356">op clip zamiast łańcucha 9 opów</text>
+    <text x="222" y="412">concat złączony z kopią do K cache (-cuda fusion=1)</text>
+    <text x="222" y="468">prefill przez MLA3</text>
+    <g font-size="12" fill="#57606a">
+      <text x="222" y="151">więc strumień, pozycje i maski tylko dla n_outputs wierszy</text>
+      <text x="222" y="207">zamiast cuBLAS dla małych macierzy F32 [10240 × 4]</text>
+      <text x="222" y="263">op latentnej attention po [prefiks | latentny cache]</text>
+      <text x="222" y="319">hc_inject po mix_down; cache RoPE tylko dla tokenów wątku</text>
+      <text x="222" y="375">op mix: K^T softmax(QK/sqrt(d)) bez transpozycji i cont</text>
+      <text x="222" y="431">batch 1 bez kopii; V4: krótszy graf, RoPE bez concat</text>
+      <text x="222" y="487">pomiar: CPU, 4 wątki, prompt 128 tokenów</text>
+    </g>
+
+    <!-- effect column -->
+    <g font-weight="600" fill="#1a7f37">
+      <text x="612" y="132">pp256 102,4 → 402,6 t/s (×3,9)</text>
+      <text x="612" y="188">TG ~15% szybciej, przy 64k ok. 10%</text>
+      <text x="612" y="244">węzły grafu 27907 → 13463</text>
+      <text x="612" y="300">pp512 +5,7% łącznie</text>
+      <text x="612" y="356">PP ok. 2% (clip) i ok. 5% (mix)</text>
+    </g>
+    <text x="612" y="412" fill="#57606a">brak liczb w tekście</text>
+    <text x="612" y="468" font-weight="600" fill="#cf222e">MLA3 44,67 t/s, MLA1 50,23 t/s</text>
+    <g font-size="12" fill="#57606a">
+      <text x="612" y="151">pp64 ×2,8, pp1024 ×2,9; CPU, Gemma-4 E2B</text>
+      <text x="612" y="207">2× RTX 3090 + Ryzen-3995WX, UD-IQ4_XS</text>
+      <text x="612" y="263">TG 11,89 → 13,16 t/s (N_KV 0, RTX 4070)</text>
+      <text x="612" y="319">każda z trzech zmian ok. 1,5–2% (Xeon 6248R)</text>
+      <text x="612" y="375">CPU; TG przy clip w granicach szumu</text>
+      <text x="612" y="487">„Short prompts do not benefit”</text>
+    </g>
+
+    <!-- cost -->
+    <rect x="32" y="514" width="896" height="68" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="540" fill="#9a6700">Każda zmiana działa dla jednej architektury, a nowy op potrzebuje kernela w każdym backendzie.</text>
+    <text x="52" y="562" fill="#57606a">PR #2848: „Sadly, Xing-4 is the only model that benefits from this micro-optimization.”</text>
+  </g>
+</svg>

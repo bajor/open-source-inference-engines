@@ -473,3 +473,73 @@ technique = "T75. Tokenizer i słownik: szybsze ładowanie słownika i tokenizac
 fit = "partial"
 reason = "Szybsze ładowanie słownika jest już w b12110, a przyspieszenia tokenizacji z HEAD dają poniżej 1 ms na element. Pozycji vocabulary 14,7 MB nie zmniejsza żaden commit, więc trzeba ją najpierw rozłożyć pomiarem (karta O12)."
 commits = ["e37e69dcc3d52f21222a63cafed2a71b3f6b53c6", "824eaecf486f5ce0070f71501094b60f3cd70864", "2a487782f2f218bc6c01e1f366a7e73f002faf08", "a43d06ef90598b075210208f4f21a2a6f00e05d4"]
+
+[[optimization]]
+engine = "ikawrakow/ik_llama.cpp"
+technique = "T1. Biblioteka kerneli iqk_mul_mat: GEMM i GEMV dla skwantyzowanych wag na AVX2, AVX-512 i NEON"
+fit = "partial"
+reason = "Z biblioteki unpolar potrzebuje tylko ścieżki Q8_0 na NEON: obok przepakowania w locie mały kernel dla końcówek ubatchy poniżej 32 tokenów i LM head; kod wymaga dotprod w buildzie i poprawek precyzji skal z 2026 roku (karty O06, O07)."
+commits = ["d434b4751a9c4e4e3245a7cf0e7be8ede41048d3", "d47e1c63b36b8f4d379e1e68496457d284ad6202", "c5b5773bed338c5f3b985d277764a4d780b83d42"]
+
+[[optimization]]
+engine = "ikawrakow/ik_llama.cpp"
+technique = "T3. Przepakowanie kafelków wag w locie do typu z przeplecionymi wierszami przed GEMM prefillu"
+fit = "high"
+reason = "Liczy prefill Q8_0 na int8 (SDOT) prosto ze zmapowanych wag z buforem kafelka rzędu kilkudziesięciu KB na wątek zamiast dekwantyzacji do F32 dla Accelerate (26,9 MB scratch); na M2 Max Q8_0 PP-512 wzrósł z 84,45 do 128,63 t/s. Karty O06 i O07."
+commits = ["bdf1b3449399f07fa585034def1ecfb64d7fe2c9", "23ac6434590e85acde36f09d6e22bdca18ae6153", "d3ca8c23cfc27ab7c735e9c648cb908b4438cff5"]
+
+[[optimization]]
+engine = "ikawrakow/ik_llama.cpp"
+technique = "T6. Attention na CPU w iqk: FlashAttention z kafelkami, kwantyzowany K·Q i split-K przy decode"
+fit = "partial"
+reason = "FA liczy 6 warstw attention qwen35, ale b12110 ma już kafelkowy FA w F32; ik akumuluje na NEON w fp16, a do zmierzenia zostają K·Q na int8 przy KV w Q8_0 i kafle dla ubatchy pytania poniżej 64 tokenów (karty O08, O11)."
+commits = ["dd524755079b66be13849fabff856aadfd95a53b", "e25c2e7ec22bbd68c6ae998c5011fc49ac41c5da", "1e44bdf6e5415e462bd9a3367261ab5dab872bf1"]
+
+[[optimization]]
+engine = "ikawrakow/ik_llama.cpp"
+technique = "T8. Fuzja ffn_up i ffn_gate z aktywacją w jednym opie: MoE (-fmoe), gęste FFN (-fug) i -muge"
+fit = "partial"
+reason = "Gęste FFN qwen35 spełnia warunki fuzji up i gate z SiLU: jedna kwantyzacja aktywacji i jedna bariera zamiast dwóch, z kernelem NEON dla Q8_0; b12110 tego nie ma, ale zysk 2-3 procent PP pojawi się dopiero po karcie O07."
+commits = ["b50efcc9d2de9fee33e0597174327ee08dbe510a", "8de297b7958964abddadc3613717ce16c3ea30dd"]
+
+[[optimization]]
+engine = "ikawrakow/ik_llama.cpp"
+technique = "T11. Fused delta-net na CPU: rekurencja Gated DeltaNet w dwóch przejściach po stanie"
+fit = "high"
+reason = "Ten op liczy 18 z 24 warstw qwen35 w każdym prefillu na iOS; kernel ik czyta każdy element stanu dwa razy na token, kernel CPU w b12110 cztery razy, a na CPU op fused wygrał z formą chunked dla ubatchy do 512 tokenów. Karta O08."
+commits = ["c77ec4b8b80ada495c40d888cc52e40c14bac547", "f27678d39b7b518740b5f22e82e474637cab0711", "277fc1d26f52fb7dfa1266c76f51e7c75899469c"]
+
+[[optimization]]
+engine = "ikawrakow/ik_llama.cpp"
+technique = "T12. Reszta warstwy Gated DeltaNet na CPU: konwolucja SIMD z SiLU, mniej kopii, stan w miejscu"
+fit = "partial"
+reason = "Dotyczy 18 warstw GDN qwen35: wektorowa SSM_CONV z SiLU, bramka wyjścia jednym opem i zapis stanu bez kopii, których b12110 na CPU nie ma; zmierzone zyski to 1-5 procent PP na dużych modelach, więc najpierw profil per op (karta O08)."
+commits = ["46018f89edd3e58c60aa8b0207d46448c4c4c7aa", "f8d95f127974b251155e29ef0b0d78572b82f78e", "af4e0cbdb6c0f7778a149d1b92539df0f960d938"]
+
+[[optimization]]
+engine = "ikawrakow/ik_llama.cpp"
+technique = "T13. Typy KV cache: Q8_KV, IQ4_NL, Q6_0, Q4_0 z dopasowaną skalą, mieszany KV i rotacja Hadamarda"
+fit = "partial"
+reason = "KV cache to 12,6 MB w 6 warstwach attention; K i V w Q8_0 zwolniłyby ok. 5,9 MB, co b12110 już umie razem z rotacją Hadamarda, a ik dokłada pomiary PPL i K·Q na int8 w FA; dryf odczytów trzeba sprawdzić w granicy 0,01 (karty O11, O10)."
+commits = ["1140b4568d9b3cb6caba3aeb9cc3e16de357365c", "18fdd80eaf3885a19bc0735b597189fd55d65e31", "b9a2ce4677a76b3f221a8daec987ec9ec1d97ce6"]
+
+[[optimization]]
+engine = "ikawrakow/ik_llama.cpp"
+technique = "T22. Fuzje i wektoryzacja operacji na CPU: RMSNorm z wagą, SwiGLU, unary(x)·y, FMA i tanh"
+fit = "partial"
+reason = "Działa na ścieżce CPU qwen35: b12110 ma już RMSNorm z wagą i SwiGLU jako jeden op, więc do przeniesienia zostają fuzje sigmoid i SiLU z mnożeniem w bramkach attention i GDN oraz podział wierszy normy między wątki; zyski 1-7 procent zmierzono na innych modelach (karty O08, O12)."
+commits = ["d5aa49b93bd89bc5c7c4b3ff5cdef448ca7c8d60", "439009621202cbded4d059e9a3aa833b3cba86d4", "aa053205e8c908f744de4be26e37f9ce3472f30b"]
+
+[[optimization]]
+engine = "ikawrakow/ik_llama.cpp"
+technique = "T23. Narzut wątków na CPU: bariery, isb w pętli czekania na ARM i równy podział pracy"
+fit = "partial"
+reason = "Model 0,8B na 4 wątkach ma krótkie opy, więc bariery ważą; b12110 pomija już bariery po no-opach, a tanie eksperymenty to isb zamiast yield w pętli czekania na ARM i równy podział małych macierzy między wątki (karta O05)."
+commits = ["5992d2652bb7abd89f526dd2988162a29bcf32b3", "a58853bf5ee978886e9ab6919c13d61dca25ed26", "9c312c2585c0420436b365378a5107832a777a61"]
+
+[[optimization]]
+engine = "ikawrakow/ik_llama.cpp"
+technique = "T36. Flagi buildu: dotprod na ARM, AVX-512 i ręczne flagi architektury"
+fit = "partial"
+reason = "Na ARM kod iqk istnieje tylko z dotprod, a slice iOS unpolar jest budowany z GGML_NATIVE=OFF bez GGML_CPU_ARM_ARCH; każdy port z forka wymaga flagi z karty O06, a dodanie fp16 zmienia w b12110 akumulację F16, więc odczyty trzeba sprawdzić w granicy 0,01."
+commits = ["fb986198527a0627dcde85de3d250dfb8a111006", "da415658d3520247b3e01591a85e65d820570284", "9da557ca4a02f7f7c404daff9d1e1c29d764cd5f"]

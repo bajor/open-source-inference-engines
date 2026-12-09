@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T37. llama-sweep-bench: pomiar PP i TG w funkcji zapełnienia KV cache</title>
+  <desc id="desc">Po lewej jeden krok pętli sweep-bench przy głębokości n_kv: tokeny TG liczone po jednym i usuwane z cache, potem batch PP, który zostaje i zwiększa n_kv. Po prawej schematyczne krzywe S_PP i S_TG malejące wraz z zapełnieniem KV cache, bez liczb.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">PP i TG mierzone przy każdym zapełnieniu KV cache, nie tylko przy pustym</text>
+    <text x="32" y="68" fill="#57606a">llama-bench daje zwykle pp512 i tg128 przy pustym cache; sweep-bench powtarza oba pomiary co n_ubatch komórek KV.</text>
+
+    <!-- left: one step of the loop -->
+    <rect x="32" y="86" width="420" height="306" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="14" font-weight="600">Pętla: n_kv = 0, n_ubatch, 2·n_ubatch, … do n_ctx</text>
+    <text x="48" y="130" font-size="12" fill="#57606a">jeden wiersz tabeli przy głębokości n_kv (schematycznie)</text>
+
+    <text x="48" y="156">1. TG: tg tokenów po jednym (domyślnie n_ubatch/4, -n)</text>
+    <rect x="48" y="164" width="352" height="24" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="48" y="164" width="152" height="24" fill="#d0d7de"/>
+    <text x="124" y="180" text-anchor="middle" font-size="12">n_kv</text>
+    <rect x="200" y="164" width="19" height="24" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="227" y="180" font-size="12" fill="#cf222e">tg</text>
+
+    <text x="48" y="214">2. <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">llama_kv_cache_seq_rm(ctx, 0, n_kv, -1)</tspan></text>
+    <text x="48" y="230" font-size="12" fill="#57606a">bez cofania cache: zapis i odtworzenie stanu (PR #2273)</text>
+    <rect x="48" y="238" width="352" height="24" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="48" y="238" width="152" height="24" fill="#d0d7de"/>
+    <text x="124" y="254" text-anchor="middle" font-size="12">n_kv</text>
+    <rect x="200" y="238" width="19" height="24" fill="#ffffff" stroke="#cf222e" stroke-dasharray="3 2"/>
+    <text x="227" y="254" font-size="12" fill="#cf222e">usunięte</text>
+
+    <text x="48" y="288">3. PP: jeden batch n_ubatch tokenów, zostaje w cache</text>
+    <rect x="48" y="296" width="352" height="24" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="48" y="296" width="152" height="24" fill="#d0d7de"/>
+    <text x="124" y="312" text-anchor="middle" font-size="12">n_kv</text>
+    <rect x="200" y="296" width="76" height="24" fill="#1a7f37"/>
+    <text x="238" y="312" text-anchor="middle" font-size="12" fill="#ffffff">n_ubatch</text>
+    <text x="400" y="336" text-anchor="end" font-size="12" fill="#57606a">n_ctx</text>
+
+    <text x="48" y="360" fill="#0969da">potem n_kv += n_ubatch i następny wiersz</text>
+    <text x="48" y="380" font-size="12" fill="#57606a">logity tylko dla ostatniego tokenu batcha PP</text>
+
+    <!-- right: schematic curves -->
+    <rect x="468" y="86" width="460" height="306" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="484" y="110" font-size="14" font-weight="600">Wynik: prędkość w funkcji N_KV (schematycznie)</text>
+    <text x="484" y="128" font-size="12" fill="#57606a">koszt attention rośnie z N_KV, więc obie prędkości spadają</text>
+    <g stroke="#57606a" stroke-width="1.2">
+      <line x1="540" y1="140" x2="540" y2="236"/><line x1="540" y1="236" x2="904" y2="236"/>
+      <line x1="540" y1="254" x2="540" y2="336"/><line x1="540" y1="336" x2="904" y2="336"/>
+    </g>
+    <text x="484" y="158" font-weight="600" fill="#1a7f37">S_PP</text>
+    <text x="484" y="176" font-size="12" fill="#57606a">t/s</text>
+    <text x="484" y="272" font-weight="600" fill="#0969da">S_TG</text>
+    <text x="484" y="290" font-size="12" fill="#57606a">t/s</text>
+
+    <polyline points="568,152 648,160 728,169 808,178 888,188" fill="none" stroke="#1a7f37" stroke-width="2"/>
+    <g fill="#1a7f37">
+      <circle cx="568" cy="152" r="4"/><circle cx="648" cy="160" r="4"/><circle cx="728" cy="169" r="4"/>
+      <circle cx="808" cy="178" r="4"/><circle cx="888" cy="188" r="4"/>
+    </g>
+    <circle cx="568" cy="198" r="4" fill="#ffffff" stroke="#cf222e" stroke-width="2"/>
+    <text x="580" y="224" font-size="12" fill="#cf222e">bez -wb: 1. wiersz z rozgrzewką (CUDA, PR #375)</text>
+
+    <polyline points="568,264 648,277 728,290 808,303 888,316" fill="none" stroke="#0969da" stroke-width="2"/>
+    <g fill="#0969da">
+      <circle cx="568" cy="264" r="4"/><circle cx="648" cy="277" r="4"/><circle cx="728" cy="290" r="4"/>
+      <circle cx="808" cy="303" r="4"/><circle cx="888" cy="316" r="4"/>
+    </g>
+
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="568" y="352">0</text><text x="648" y="352">n_ubatch</text><text x="728" y="352">2·n_ubatch</text><text x="808" y="352">…</text>
+    </g>
+    <text x="904" y="376" text-anchor="end" font-size="12" fill="#57606a">N_KV: komórki KV zajęte przed pomiarem →</text>
+
+    <!-- bottom -->
+    <rect x="32" y="408" width="896" height="212" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="432">Wiersz wyniku (markdown albo <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">--output-format jsonl</tspan>, wykres z sweep-bench-plot.py):</text>
+    <text x="52" y="454" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">| PP | TG | N_KV | T_PP s | S_PP t/s | T_TG s | S_TG t/s |</text>
+    <text x="52" y="480">Opcje: -wb rozgrzewka pełnym ubatchem (PR #375), powtórzenia (PR #1176), --sweep-stride N i --sweep-memory</text>
+    <text x="52" y="500">(RSS HWM i przyrost VRAM, PR #2273), tekst z -f zamiast losowych tokenów (PR #2754), sweep-bench-tune.py (PR #3008).</text>
+    <text x="52" y="526">PR #2754 (i7 + RTX 4070, DeepSeek-V2-Lite IQ4_XS): losowe tokeny dają PP „6 to 12% lower than real text at every depth”,</text>
+    <text x="52" y="546">bo eksperci MoE zależą od tokenów; Llama 3.1 8B: ten sam TG, PP w granicy 1% na każdej głębokości.</text>
+    <text x="52" y="572">PR #2273 (RTX 4070): --sweep-stride 2 skrócił cały sweep z 15564,19 ms do 9197,98 ms przy tym samym czasie prefillu.</text>
+    <text x="52" y="598" fill="#9a6700">Każdy wiersz liczy TG przed PP, więc długi sweep trwa; bez -wb pierwszy wiersz zawiera rozgrzewkę.</text>
+  </g>
+</svg>

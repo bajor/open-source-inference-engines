@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 624" width="960" height="624" role="img" aria-labelledby="title desc">
+  <title id="title">T8. Fuzja ffn_up i ffn_gate z aktywacją w jednym opie: MoE (-fmoe), gęste FFN (-fug) i -muge</title>
+  <desc id="desc">Przepływ danych FFN z bramką przed fuzją i po niej. Przed: dwa węzły MUL_MAT kwantyzują to samo wejście, każdy kończy się barierą i zapisuje tensor F32, który węzeł z aktywacją zaraz czyta; po fuzji jeden op kwantyzuje wejście raz i dla każdego kafelka liczy gate z aktywacją do bufora 4 KiB na stosie, a potem up prosto do wyniku.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="624" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Up, gate i aktywacja w jednym opie: jedna kwantyzacja, jedna bariera</text>
+    <text x="32" y="68" fill="#57606a">Gęste FFN z bramką (LLM_FFN_PAR) na CPU, schematycznie. W MoE ten sam kernel liczy każdego eksperta (MOE_FUSED_UP_GATE).</text>
+
+    <!-- before -->
+    <text x="32" y="104" font-size="16" font-weight="600" fill="#cf222e">Przed: trzy węzły grafu ggml</text>
+    <rect x="32" y="150" width="92" height="52" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="42" y="172">wejście x</text>
+    <text x="42" y="191" fill="#57606a">F32</text>
+    <rect x="150" y="118" width="228" height="52" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="162" y="139">MUL_MAT up</text>
+    <text x="162" y="158" fill="#57606a">kwantyzuje x, potem bariera</text>
+    <rect x="150" y="182" width="228" height="52" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="162" y="203">MUL_MAT gate</text>
+    <text x="162" y="222" fill="#57606a">znowu kwantyzuje x, bariera</text>
+    <rect x="406" y="118" width="196" height="52" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="418" y="139">tensor up, F32</text>
+    <text x="418" y="158" fill="#57606a">n_ff × tokeny w pamięci</text>
+    <rect x="406" y="182" width="196" height="52" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="418" y="203">tensor gate, F32</text>
+    <text x="418" y="222" fill="#57606a">n_ff × tokeny w pamięci</text>
+    <rect x="630" y="118" width="160" height="116" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="642" y="146">unary(gate) · up</text>
+    <text x="642" y="168" fill="#57606a">osobny węzeł,</text>
+    <text x="642" y="187" fill="#57606a">czyta oba tensory</text>
+    <text x="642" y="206" fill="#57606a">z pamięci, bariera</text>
+    <rect x="818" y="150" width="110" height="52" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="830" y="172">wynik</text>
+    <text x="830" y="191" fill="#57606a">do ffn_down</text>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="124" y1="166" x2="148" y2="148" marker-end="url(#arrow)"/>
+      <line x1="124" y1="186" x2="148" y2="204" marker-end="url(#arrow)"/>
+      <line x1="378" y1="144" x2="404" y2="144" marker-end="url(#arrow)"/>
+      <line x1="378" y1="208" x2="404" y2="208" marker-end="url(#arrow)"/>
+      <line x1="602" y1="144" x2="628" y2="144" marker-end="url(#arrow)"/>
+      <line x1="602" y1="208" x2="628" y2="208" marker-end="url(#arrow)"/>
+      <line x1="790" y1="176" x2="816" y2="176" marker-end="url(#arrow)"/>
+    </g>
+    <text x="32" y="260" fill="#cf222e">Ten sam x kwantyzowany dwa razy, bariera po każdym węźle, a up i gate trafiają do pamięci tylko po to,</text>
+    <text x="32" y="280" fill="#cf222e">żeby je zaraz odczytać. W MoE każde mul_mat_id szuka tych samych ekspertów od nowa.</text>
+
+    <!-- after -->
+    <text x="32" y="322" font-size="16" font-weight="600" fill="#1a7f37">Po: jeden op FUSED_UP_GATE (gęste, -fug) albo MOE_FUSED_UP_GATE (-fmoe)</text>
+    <rect x="32" y="366" width="92" height="52" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="42" y="388">wejście x</text>
+    <text x="42" y="407" fill="#57606a">F32</text>
+    <rect x="150" y="366" width="152" height="52" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="162" y="387">kwantyzacja x raz</text>
+    <text x="162" y="406" fill="#57606a">jedna bariera</text>
+    <rect x="328" y="336" width="462" height="112" rx="8" fill="#f6f8fa" stroke="#1a7f37"/>
+    <text x="344" y="356" fill="#57606a">pętla po kafelkach: 64 wiersze wag × do 16 tokenów</text>
+    <rect x="344" y="368" width="128" height="62" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="356" y="392">1. kafelek gate</text>
+    <text x="356" y="412" fill="#57606a">+ aktywacja</text>
+    <rect x="496" y="368" width="146" height="62" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="508" y="392" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">float tmp[64*16]</text>
+    <text x="508" y="412" fill="#57606a">4 KiB na stosie</text>
+    <rect x="666" y="368" width="110" height="62" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="678" y="392">2. kafelek up</text>
+    <text x="678" y="412" fill="#57606a">× tmp</text>
+    <rect x="818" y="366" width="110" height="52" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="830" y="388">wynik</text>
+    <text x="830" y="407" fill="#57606a">do ffn_down</text>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="124" y1="392" x2="148" y2="392" marker-end="url(#arrow)"/>
+      <line x1="302" y1="392" x2="326" y2="392" marker-end="url(#arrow)"/>
+      <line x1="472" y1="399" x2="494" y2="399" marker-end="url(#arrow)"/>
+      <line x1="642" y1="399" x2="664" y2="399" marker-end="url(#arrow)"/>
+      <line x1="776" y1="399" x2="816" y2="399" marker-end="url(#arrow)"/>
+    </g>
+    <text x="32" y="472" fill="#1a7f37">Wynik up jest od razu mnożony w miejscu: nie ma tensorów pośrednich, x jest kwantyzowany raz, bariera jest jedna.</text>
+
+    <!-- numbers -->
+    <rect x="32" y="490" width="896" height="116" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="514">PR #229 (MoE, DeepSeek-Lite): CPU PP ~3–4%, TG 1–2%; CUDA PP ok. 26%, TG 7% (RTX-4080, PP-512: 3450 → 4400 t/s).</text>
+    <text x="52" y="535">PR #741 (gęste FFN, LLaMA-3-8B, jedyny pomiar -fug): PP ~2,5%, TG ~0,6%. PR #864 (CUDA, batch 1): TG ~3% MoE, ~1% gęste.</text>
+    <text x="52" y="556">PR #112: suma wyjść ekspertów jednym opem MULTI_ADD, TG +7% (Granite-1B-MoE, RTX-4080).</text>
+    <text x="52" y="577">PR #1137 (-muge, up i gate ekspertów scalone przy ładowaniu): „~7% (GPT-OSS) or ~10% (Qwe3-A30B-A3B) better PP”.</text>
+    <text x="52" y="596" fill="#9a6700">Wyników up i gate nie ma w grafie, więc imatrix ich nie widzi: przy liczeniu imatrix fuzję trzeba wyłączyć.</text>
+  </g>
+</svg>

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T28. Synchronizacje i kopie między backendami: mniej synchronizacji, kopie wejść splitów i RPC</title>
+  <desc id="desc">Oś czasu jednej porcji grafu na dwóch GPU z torem wątku hosta. Przed zmianami wątek kopiuje wejścia i synchronizuje backendy przed każdym splitem, więc czeka na GPU 0, zanim uruchomi GPU 1; po zmianach najpierw rozsyła kopie na oba GPU, kolejkuje oba splity i synchronizuje tylko backend, na którym coś zakolejkowano.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Wątek kolejkujący kernele nie stoi na zbędnych synchronizacjach</text>
+    <text x="32" y="68" fill="#57606a">Jedna porcja grafu na dwóch GPU; przed splitem scheduler kopiuje jego wejścia (schematycznie, bez skali).</text>
+
+    <!-- legend -->
+    <g font-size="12">
+      <rect x="32" y="82" width="12" height="12" fill="#ddf4ff" stroke="#0969da"/><text x="50" y="93">kopia wejść</text>
+      <rect x="140" y="82" width="12" height="12" fill="#cf222e"/><text x="158" y="93">synchronizacja: wątek czeka</text>
+      <rect x="342" y="82" width="12" height="12" fill="#d0d7de" stroke="#57606a"/><text x="360" y="93">kolejkowanie kerneli</text>
+      <rect x="502" y="82" width="12" height="12" fill="#0969da"/><text x="520" y="93">obliczenia GPU</text>
+      <rect x="632" y="82" width="12" height="12" fill="#ffebe9" stroke="#cf222e"/><text x="650" y="93">GPU czeka</text>
+    </g>
+
+    <!-- before -->
+    <text x="32" y="128" font-size="16" font-weight="600" fill="#cf222e">Przed: kopia, synchronizacja i kolejkowanie dla każdego GPU po kolei</text>
+    <text x="32" y="155">wątek hosta</text>
+    <text x="32" y="185">GPU 0</text>
+    <text x="32" y="215">GPU 1</text>
+    <rect x="170" y="140" width="44" height="22" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="214" y="140" width="36" height="22" fill="#cf222e"/>
+    <rect x="250" y="140" width="40" height="22" fill="#d0d7de" stroke="#57606a"/>
+    <rect x="290" y="140" width="44" height="22" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="334" y="140" width="206" height="22" fill="#cf222e"/>
+    <text x="344" y="155" font-size="12" fill="#ffffff">sync: czeka, aż GPU 0 skończy</text>
+    <rect x="540" y="140" width="40" height="22" fill="#d0d7de" stroke="#57606a"/>
+    <rect x="170" y="170" width="120" height="22" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="290" y="170" width="250" height="22" fill="#0969da"/>
+    <text x="300" y="185" font-size="12" fill="#ffffff">split, część GPU 0</text>
+    <rect x="170" y="200" width="410" height="22" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="180" y="215" font-size="12" fill="#cf222e">czeka na kopię i kernele</text>
+    <rect x="580" y="200" width="250" height="22" fill="#0969da"/>
+    <text x="590" y="215" font-size="12" fill="#ffffff">split, część GPU 1</text>
+    <line x1="830" y1="134" x2="830" y2="228" stroke="#1f2328" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="170" y="246" fill="#57606a">Synchronizacja przed każdym splitem, także backendu, na którym od ostatniej nic nie zakolejkowano.</text>
+
+    <!-- after -->
+    <text x="32" y="284" font-size="16" font-weight="600" fill="#1a7f37">Po: najpierw kopie na wszystkie GPU, potem kernele; sync tylko z needs_sync</text>
+    <text x="32" y="311">wątek hosta</text>
+    <text x="32" y="341">GPU 0</text>
+    <text x="32" y="371">GPU 1</text>
+    <rect x="170" y="296" width="44" height="22" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="214" y="296" width="44" height="22" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="258" y="296" width="40" height="22" fill="#d0d7de" stroke="#57606a"/>
+    <rect x="298" y="296" width="40" height="22" fill="#d0d7de" stroke="#57606a"/>
+    <text x="350" y="311" fill="#57606a">wątek wolny</text>
+    <rect x="170" y="326" width="128" height="22" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="298" y="326" width="250" height="22" fill="#0969da"/>
+    <text x="308" y="341" font-size="12" fill="#ffffff">split, część GPU 0</text>
+    <rect x="170" y="356" width="168" height="22" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="338" y="356" width="250" height="22" fill="#0969da"/>
+    <text x="348" y="371" font-size="12" fill="#ffffff">split, część GPU 1</text>
+    <line x1="588" y1="290" x2="588" y2="384" stroke="#1f2328" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="830" y1="290" x2="830" y2="384" stroke="#1f2328" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="592" y1="367" x2="826" y2="367" stroke="#1a7f37" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="604" y="358" fill="#1a7f37">porcja kończy się wcześniej</text>
+    <text x="170" y="402" fill="#57606a">needs_sync (PR #1049): sync tylko backendu z nową pracą; przed nadpisaniem wejść hosta zawsze (PR #1064).</text>
+    <text x="32" y="424">PR #1049 (4×3090, LLaMA-3-70B Q4_0): TG 21,50 → 23,32 t/s, „We see 7-8% TG performance improvement.”</text>
+    <text x="32" y="442">PR #1057 (4×3090; ścieżki porcji w HEAD już nie ma): GLM-4.5-AIR PP 1423,64 → 2488,38, TG 40,60 → 45,49 t/s.</text>
+
+    <!-- CPU-GPU copies -->
+    <rect x="32" y="456" width="430" height="130" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="478" font-size="15" font-weight="600">Kopie CPU ↔ GPU przy ekspertach na CPU</text>
+    <text x="52" y="498">Przed: kopia GPU → CPU czekała na koniec całej pracy</text>
+    <text x="52" y="515">GPU, a kopia CPU → GPU blokowała scheduler.</text>
+    <text x="52" y="535">Po: kopie asynchroniczne (PR #2904), cpy_all_inputs</text>
+    <text x="52" y="552">kopiuje wszystkie wejścia splitu naraz (PR #2921).</text>
+    <text x="52" y="572">TG +2–3%, potem TG +1–2% i PP +3–4% (Qwen3.8-Next)</text>
+
+    <!-- RPC -->
+    <rect x="498" y="456" width="430" height="130" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="518" y="478" font-size="15" font-weight="600">RPC (głównie porty z upstream)</text>
+    <text x="518" y="498">PR #480: bez czekania na pustą odpowiedź na</text>
+    <text x="518" y="515">RPC_CMD_SET_TENSOR, wysyłany „4 times per token”</text>
+    <text x="518" y="535">PR #2542 (graph reuse): graf z „about 500KB to 1.2MB”</text>
+    <text x="518" y="552">do „less than 1KB”</text>
+    <text x="518" y="572">PR #1024: kilka urządzeń na serwer; PR #2531: eventy</text>
+
+    <text x="32" y="606" fill="#9a6700">Poprawność zależy od miejsca każdej synchronizacji: PR #2921 psuł perplexity („Llama 3.1 8B: 5.86 → 102”), bo host nadpisywał</text>
+    <text x="32" y="624" fill="#9a6700">wejścia przed zakolejkowaną kopią (naprawy PR #2948, PR #2955); po PR #1049 bełkot przy overrides, revert i poprawka (PR #1064).</text>
+  </g>
+</svg>

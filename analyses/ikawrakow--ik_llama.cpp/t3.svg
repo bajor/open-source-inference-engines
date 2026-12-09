@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T3. Przepakowanie kafelków wag w locie do typu z przeplecionymi wierszami przed GEMM prefillu</title>
+  <desc id="desc">Bez przepakowania każdy iloczyn wiersza Q8_0 z kolumną aktywacji kończy się redukcją poziomą. Z przepakowaniem wątek kopiuje 32 wiersze wag do bufora Q8_0_R8, a jedna instrukcja SDOT liczy sumy częściowe czterech wierszy naraz dla wszystkich kolumn ubatcha.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Kafelek wag przepakowany w locie: zysk układu _R8 bez drugiej kopii wag</text>
+
+    <!-- left panel -->
+    <rect x="32" y="70" width="430" height="370" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="100" font-size="16" font-weight="600" fill="#cf222e">Bez przepakowania: Q8_0 × Q8_0</text>
+    <text x="52" y="124" font-size="13" fill="#57606a">wagi ze zmapowanego pliku, wiersz po wierszu</text>
+    <g font-size="12">
+      <rect x="52" y="140" width="250" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="62" y="158">wiersz 0: d | 32 × int8 | d | 32 × int8 …</text>
+      <rect x="52" y="172" width="250" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="62" y="190">wiersz 1: d | 32 × int8 | d | 32 × int8 …</text>
+      <rect x="52" y="204" width="250" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="62" y="222">wiersz 2: …</text>
+      <rect x="330" y="140" width="110" height="90" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="340" y="160">kolumna</text>
+      <text x="340" y="178">aktywacji</text>
+      <text x="340" y="196">(token, Q8_0)</text>
+    </g>
+    <line x1="177" y1="232" x2="177" y2="262" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="52" y="266" width="390" height="56" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="64" y="288" font-size="13">para (wiersz, kolumna): SDOT na 4 lane'ach,</text>
+    <text x="64" y="308" font-size="13">potem redukcja pozioma do jednej liczby</text>
+    <text x="52" y="350" font-size="13" fill="#57606a">każdy wynik płaci za sumowanie lane'ów,</text>
+    <text x="52" y="370" font-size="13" fill="#57606a">a skale bloków mnoży się osobno dla każdej pary</text>
+    <text x="52" y="412" font-size="13" font-weight="600" fill="#cf222e">M2 Max, PP-512, Q8_0: 84,45 t/s</text>
+
+    <!-- right panel -->
+    <rect x="498" y="70" width="430" height="370" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="518" y="100" font-size="16" font-weight="600" fill="#1a7f37">Z przepakowaniem w locie: Q8_0 → Q8_0_R8</text>
+    <text x="518" y="124" font-size="13" fill="#57606a">ubatch od 32 tokenów (ARM): kafelek 32 wierszy</text>
+    <rect x="518" y="140" width="170" height="58" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="528" y="162" font-size="12">32 wiersze Q8_0</text>
+    <text x="528" y="182" font-size="12">ze zmapowanego pliku</text>
+    <line x1="690" y1="169" x2="732" y2="169" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="736" y="140" width="172" height="58" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="746" y="162" font-size="12">bufor wątku Q8_0_R8</text>
+    <text x="746" y="182" font-size="12">ok. 35 KB przy 1024 kol.</text>
+    <text x="518" y="226" font-size="12" fill="#57606a">te same int8 i skale, inna kolejność bajtów (schematycznie):</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <rect x="518" y="236" width="44" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="526" y="253">w0</text>
+      <rect x="562" y="236" width="44" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="570" y="253">w1</text>
+      <rect x="606" y="236" width="44" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="614" y="253">w2</text>
+      <rect x="650" y="236" width="44" height="24" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="658" y="253">w3</text>
+    </g>
+    <text x="704" y="253" font-size="12">po 4 bajty z 4 wierszy = 16 B</text>
+    <line x1="606" y1="262" x2="606" y2="290" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="518" y="294" width="390" height="56" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="530" y="316" font-size="13">vdotq_laneq_s32: 4 bajty aktywacji × 4 wiersze,</text>
+    <text x="530" y="336" font-size="13">każdy lane zbiera sumę innego wiersza, bez redukcji</text>
+    <text x="518" y="374" font-size="13" fill="#57606a">ten sam kafelek mnoży wszystkie kolumny ubatcha,</text>
+    <text x="518" y="394" font-size="13" fill="#57606a">bufor jest nadpisywany przez następny kafelek</text>
+    <text x="518" y="420" font-size="13" font-weight="600" fill="#1a7f37">M2 Max, PP-512, Q8_0: 128,63 t/s (1,52×)</text>
+
+    <!-- bottom -->
+    <rect x="32" y="458" width="896" height="82" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="484" font-size="13">Źródło liczb: PR #546, LLaMA-3.1-8B na CPU M2 Max. Typ Q8_0_R8 zapisany w pliku daje 131 t/s,</text>
+    <text x="52" y="504" font-size="13">więc konwersja kafelka kosztuje niewiele (na Ryzen 7950X koszt repackingu oceniono na ok. 7% czasu GEMM, PR #531).</text>
+    <text x="52" y="524" font-size="13" fill="#9a6700">Wagi zostają w mapowaniu pliku; dodatkowa pamięć to tylko bufor jednego kafelka na wątek.</text>
+  </g>
+</svg>

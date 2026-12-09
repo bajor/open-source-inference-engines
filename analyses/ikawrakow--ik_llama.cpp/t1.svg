@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T1. Biblioteka kerneli iqk_mul_mat: GEMM i GEMV dla skwantyzowanych wag na AVX2, AVX-512 i NEON</title>
+  <desc id="desc">Przy vec_dot blok wiersza wag jest rozpakowywany osobno dla każdego tokenu prefillu; kernel iqk_mul_mat rozpakowuje go raz do rejestrów int8 i mnoży przez 1 do 8 kolumn aktywacji naraz. Pod spodem równy podział 9 tokenów na przebiegi 4 i 5 kolumn oraz zmierzone przyspieszenia.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Blok wag rozpakowany raz na 1–8 tokenów, a nie raz na każdy token</text>
+    <text x="32" y="68" fill="#57606a">Prefill na CPU: jeden blok wiersza wag (32 albo 256 wartości) i 8 tokenów ubatcha (schematycznie).</text>
+
+    <!-- left panel -->
+    <rect x="32" y="84" width="430" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="114" font-size="16" font-weight="600" fill="#cf222e">Bez iqk: vec_dot, wiersz × wiersz</text>
+    <text x="52" y="136" fill="#57606a">llama.cpp w punkcie rozwidlenia (21 czerwca 2024)</text>
+    <g>
+      <rect x="52" y="152" width="150" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="62" y="171">rozpakuj blok wag</text>
+      <text x="210" y="171">×</text>
+      <rect x="226" y="152" width="124" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="236" y="171">token 0</text>
+      <text x="360" y="171" fill="#57606a">= 1 liczba</text>
+
+      <rect x="52" y="188" width="150" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="62" y="207">rozpakuj blok wag</text>
+      <text x="210" y="207">×</text>
+      <rect x="226" y="188" width="124" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="236" y="207">token 1</text>
+      <text x="360" y="207" fill="#57606a">= 1 liczba</text>
+
+      <rect x="52" y="224" width="150" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="62" y="243">rozpakuj blok wag</text>
+      <text x="210" y="243">×</text>
+      <rect x="226" y="224" width="124" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="236" y="243">token 2</text>
+      <text x="360" y="243" fill="#57606a">= 1 liczba</text>
+
+      <text x="120" y="272" fill="#57606a">⋮</text>
+      <text x="282" y="272" fill="#57606a">⋮</text>
+
+      <rect x="52" y="284" width="150" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="62" y="303">rozpakuj blok wag</text>
+      <text x="210" y="303">×</text>
+      <rect x="226" y="284" width="124" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="236" y="303">token 7</text>
+      <text x="360" y="303" fill="#57606a">= 1 liczba</text>
+    </g>
+    <text x="52" y="342" font-size="14" font-weight="600" fill="#cf222e">8 tokenów = 8 rozpakowań tego samego bloku</text>
+    <text x="52" y="366" fill="#57606a">tinyBLAS kafelkował tylko F32, F16, Q8_0 i Q4_0</text>
+
+    <!-- right panel -->
+    <rect x="498" y="84" width="430" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="518" y="114" font-size="16" font-weight="600" fill="#1a7f37">Z iqk_mul_mat: blok × do 8 kolumn</text>
+    <text x="518" y="136" fill="#57606a">MulMat::prepare wybiera kernel per typ wag i ISA</text>
+    <rect x="518" y="152" width="390" height="48" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="530" y="172">Dequantizer: rozpakuj blok raz do rejestrów int8</text>
+    <text x="530" y="191" fill="#57606a">skale, bity i siatka typu, jeden wiersz wag</text>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="548" y1="200" x2="548" y2="230" marker-end="url(#arrow)"/>
+      <line x1="594" y1="200" x2="594" y2="230" marker-end="url(#arrow)"/>
+      <line x1="640" y1="200" x2="640" y2="230" marker-end="url(#arrow)"/>
+      <line x1="686" y1="200" x2="686" y2="230" marker-end="url(#arrow)"/>
+      <line x1="732" y1="200" x2="732" y2="230" marker-end="url(#arrow)"/>
+      <line x1="778" y1="200" x2="778" y2="230" marker-end="url(#arrow)"/>
+      <line x1="824" y1="200" x2="824" y2="230" marker-end="url(#arrow)"/>
+      <line x1="870" y1="200" x2="870" y2="230" marker-end="url(#arrow)"/>
+    </g>
+    <g>
+      <rect x="528" y="232" width="40" height="28" rx="4" fill="#ffffff" stroke="#0969da"/><text x="540" y="251">t0</text>
+      <rect x="574" y="232" width="40" height="28" rx="4" fill="#ffffff" stroke="#0969da"/><text x="586" y="251">t1</text>
+      <rect x="620" y="232" width="40" height="28" rx="4" fill="#ffffff" stroke="#0969da"/><text x="632" y="251">t2</text>
+      <rect x="666" y="232" width="40" height="28" rx="4" fill="#ffffff" stroke="#0969da"/><text x="678" y="251">t3</text>
+      <rect x="712" y="232" width="40" height="28" rx="4" fill="#ffffff" stroke="#0969da"/><text x="724" y="251">t4</text>
+      <rect x="758" y="232" width="40" height="28" rx="4" fill="#ffffff" stroke="#0969da"/><text x="770" y="251">t5</text>
+      <rect x="804" y="232" width="40" height="28" rx="4" fill="#ffffff" stroke="#0969da"/><text x="816" y="251">t6</text>
+      <rect x="850" y="232" width="40" height="28" rx="4" fill="#ffffff" stroke="#0969da"/><text x="862" y="251">t7</text>
+    </g>
+    <text x="518" y="284" fill="#57606a">kolumny aktywacji, skwantyzowane raz przed mnożeniem</text>
+    <text x="518" y="306" fill="#57606a">iloczyny int8: SDOT na NEON, maddubs i vpdpbusd na x86;</text>
+    <text x="518" y="326" fill="#57606a">8 kerneli na 1–8 kolumn (IQK_MAX_NY)</text>
+    <text x="518" y="356" font-size="14" font-weight="600" fill="#1a7f37">8 tokenów = 1 rozpakowanie bloku</text>
+    <text x="518" y="376" fill="#9a6700">brak kernela dla typu i ISA: powrót do vec_dot</text>
+
+    <!-- column split -->
+    <text x="32" y="414" font-size="14" font-weight="600">Równy podział kolumn (PR #71), ubatch z 9 tokenami</text>
+    <text x="32" y="443" fill="#cf222e">przed</text>
+    <rect x="96" y="428" width="192" height="22" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="106" y="443">przebieg 8 kolumn</text>
+    <rect x="292" y="428" width="24" height="22" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="300" y="443">1</text>
+    <text x="330" y="443" fill="#57606a">przebieg z 1 kolumną „is much slower”</text>
+    <text x="32" y="475" fill="#1a7f37">po</text>
+    <rect x="96" y="460" width="96" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="106" y="475">4 kolumny</text>
+    <rect x="196" y="460" width="120" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="206" y="475">5 kolumn</text>
+    <text x="330" y="475" fill="#57606a">żaden przebieg nie ma jednej kolumny</text>
+
+    <!-- numbers -->
+    <rect x="32" y="496" width="896" height="108" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="520">commit a9fa3b15 (Ryzen-7950X, LLaMA-3.1-8B, iq3_s): PP-512 28 → 96 t/s, TG-128 6,8 → 7,6 t/s (llama.cpp → iqk).</text>
+    <text x="52" y="541">PR #37 (M2 Max, LLaMA-3.1-8B, PP-512; llama.cpp z tinyBLAS → ik → PR): Q8_0 75,44 → 85,08 → 88,01 t/s (1,166×),</text>
+    <text x="52" y="562">Q4_0 65,45 → 72,88 → 87,22 t/s (1,333×). PR #1459 (AVX-VNNI, Qwen3.5-0.8B, pp512): Q8_0 317,44 → 403,36 t/s.</text>
+    <text x="52" y="588" fill="#9a6700">Koszt: ręczny kernel na każdy typ i ISA, ok. 35 tys. linii; iloczyn skal w fp16 dawał nrmse 2,6e-1 (ARM, PR #2503).</text>
+  </g>
+</svg>

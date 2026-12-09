@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 616" width="960" height="616" role="img" aria-labelledby="title desc">
+  <title id="title">T7. MLA i FlashMLA dla DeepSeeka: latentny KV cache, absorpcja macierzy i wersje 1–3</title>
+  <desc id="desc">Paski pamięci KV na token dla DeepSeekV3/R1: zwykła attention 610 kB, MLA 68,6 kB w fp16 i 36,5 kB w Q8_0. Pod nimi przepływ danych z latentnego cache: przy decode macierze wk_b i wv_b są wchłaniane i attention liczy się na latencie, a w prefillu latent jest rozpakowywany przez wkv_b do zwykłej attention.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="616" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">W cache tylko latent: decode liczy na nim, prefill go rozpakowuje</text>
+    <text x="32" y="68" fill="#57606a">DeepSeek V2/V3: K i V warstwy zapisane jako wspólny latent c^KV i część RoPE; schemat jednej warstwy attention.</text>
+
+    <!-- memory bars -->
+    <rect x="32" y="84" width="896" height="128" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="108" font-size="14" font-weight="600">KV cache na token, DeepSeekV3/R1 (PR #235), paski w skali</text>
+    <text x="48" y="135">zwykła attention, fp16</text>
+    <rect x="240" y="120" width="600.0" height="22" fill="#cf222e"/>
+    <text x="848.0" y="135">610 kB</text>
+    <text x="48" y="165">MLA (mla=2), fp16</text>
+    <rect x="240" y="150" width="67.5" height="22" fill="#1a7f37"/>
+    <text x="315.5" y="165">68,6 kB</text>
+    <text x="48" y="195">MLA (mla=2), Q8_0</text>
+    <rect x="240" y="180" width="35.9" height="22" fill="#1a7f37"/>
+    <text x="283.9" y="195">36,5 kB</text>
+    <text x="420" y="180" fill="#57606a">„12X less KV cache memory than standards attention”</text>
+
+    <!-- data flow -->
+    <rect x="32" y="226" width="896" height="248" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="48" y="300" width="164" height="100" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="60" y="322" font-weight="600">KV cache</text>
+    <text x="60" y="344">c^KV: 512 wartości</text>
+    <text x="60" y="364">k_pe (RoPE): 64</text>
+    <text x="60" y="384" fill="#57606a">na token i warstwę</text>
+
+    <text x="252" y="252" font-size="14" font-weight="600" fill="#1a7f37">Decode: absorpcja macierzy (mla=1, 2; mla=3 przy decode)</text>
+    <rect x="252" y="262" width="200" height="56" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="264" y="284">K·Q na latencie, Dk 576</text>
+    <text x="264" y="304" fill="#57606a">Q najpierw · wk_b głowy</text>
+    <rect x="476" y="262" width="210" height="56" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="488" y="284">P · latent jako V</text>
+    <text x="488" y="304" fill="#57606a">V: pierwsze 512 wartości</text>
+    <rect x="710" y="262" width="202" height="56" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="722" y="284">· wv_b</text>
+    <text x="722" y="304" fill="#57606a">wynik głowy</text>
+    <text x="252" y="340" font-size="12" fill="#57606a">z FA to FlashMLA na CPU (PR #240): Dk 576, Dv 512; split-K po KV przy decode (PR #243)</text>
+
+    <text x="252" y="370" font-size="14" font-weight="600" fill="#0969da">Prefill: rozpakowanie latentu (FlashMLA-2; mla=3 od 128 tokenów)</text>
+    <rect x="252" y="380" width="200" height="56" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="264" y="402">latent · wkv_b</text>
+    <text x="264" y="422" fill="#57606a">pełne K i V każdej głowy</text>
+    <rect x="476" y="380" width="210" height="56" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="488" y="402">zwykła attention</text>
+    <text x="488" y="422" fill="#57606a">Dk 192, Dv 128</text>
+    <rect x="710" y="380" width="202" height="56" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="722" y="412">wynik głowy</text>
+    <text x="252" y="458" font-size="12" fill="#57606a">PR #246: „1.8X the madds required by standard attention” zamiast 3,4× przy absorpcji w prefillu</text>
+
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="212" y1="330" x2="250" y2="296" marker-end="url(#arrow)"/>
+      <line x1="212" y1="372" x2="250" y2="404" marker-end="url(#arrow)"/>
+      <line x1="452" y1="290" x2="474" y2="290" marker-end="url(#arrow)"/>
+      <line x1="686" y1="290" x2="708" y2="290" marker-end="url(#arrow)"/>
+      <line x1="452" y1="408" x2="474" y2="408" marker-end="url(#arrow)"/>
+      <line x1="686" y1="408" x2="708" y2="408" marker-end="url(#arrow)"/>
+    </g>
+
+    <!-- numbers -->
+    <rect x="32" y="488" width="896" height="108" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="512">PR #235 (CPU): pp16384 272,56 t/s przy mla=0, 156,00 przy mla=1; tg64@pp8192 14,18 przy mla=2 wobec 22,98 przy mla=1.</text>
+    <text x="52" y="534">PR #246 (Ryzen-7950X, DeepSeek-Lite IQ4_NL, cache Q8_0): pp16384 170,66 → 269,01 t/s; zwykła attention z FA 400,24.</text>
+    <text x="52" y="556">PR #240 (DeepSeek-Lite, kontekst 65k): MLA bez FA KV 2713,50 MiB i bufor 2228,01 MiB, z FA 985,50 i 240,01 MiB.</text>
+    <text x="52" y="580" fill="#9a6700">mla=1 trzyma transponowaną kopię c^KV, mla=2 transponuje w grafie; próg 128 z PR #282, mla=3 domyślne od PR #943.</text>
+  </g>
+</svg>

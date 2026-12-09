@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T27. Backendy Metal i Vulkan: kernele dla typów forka, MoE i FlashAttention</title>
+  <desc id="desc">Tabela backendów forka: co CPU i CUDA, Metal, Vulkan i HIP mają w HEAD, a czego Metal nie obsługuje i oddaje do CPU. Obok słupki przepustowości prefillu MoE na Metalu przed i po PR #307 oraz oś czasu, na której widać, że build Metal przez ponad dwa miesiące nie offloadował żadnej warstwy.</desc>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Pełne wsparcie tylko na CPU i CUDA; Metal i Vulkan mają część kerneli forka</text>
+    <text x="32" y="68" fill="#57606a">Stan w HEAD (README, ggml-metal.m) i zmierzony zysk z kerneli MoE na Metalu; słupki i oś czasu w skali.</text>
+
+    <!-- backend table -->
+    <rect x="32" y="84" width="616" height="368" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <g font-size="12">
+      <text x="48" y="112" font-weight="600" fill="#57606a">Backend</text>
+      <text x="136" y="112" font-weight="600" fill="#1a7f37">ma w forku</text>
+      <text x="448" y="112" font-weight="600" fill="#cf222e">brak w backendzie</text>
+    </g>
+    <g stroke="#d0d7de">
+      <line x1="48" y1="122" x2="632" y2="122"/>
+      <line x1="48" y1="178" x2="632" y2="178"/>
+      <line x1="48" y1="304" x2="632" y2="304"/>
+      <line x1="48" y1="358" x2="632" y2="358"/>
+      <line x1="48" y1="412" x2="632" y2="412"/>
+    </g>
+    <text x="48" y="144" font-weight="600">CPU, CUDA</text>
+    <g font-size="12">
+      <text x="136" y="144">README (HEAD): jedyne „fully functional and performant compute backends”</text>
+      <text x="136" y="162" fill="#57606a">o ROCm, Vulkanie i Metalu prosi nie zgłaszać problemów</text>
+    </g>
+    <text x="48" y="200" font-weight="600">Metal</text>
+    <g font-size="12">
+      <text x="136" y="200">typy IQK, ternarne, trellis: mat-vec</text>
+      <text x="136" y="218">i dequantize; skala wiersza raz (PR #90)</text>
+      <text x="136" y="236">MoE: wiersze eksperta równolegle,</text>
+      <text x="136" y="254">suma prefiksowa (PR #112, #307)</text>
+      <text x="136" y="272">FA: K·Q w fp32 (PR #62), MLA (PR #310)</text>
+      <text x="136" y="290">Bitnet: float4, RoPE bez pow (po ~2%)</text>
+      <text x="448" y="200">DELTA_NET, SSM_CONV,</text>
+      <text x="448" y="218">L2_NORM;</text>
+      <text x="448" y="236">typy _R4–_R16, NVFP4_KS,</text>
+      <text x="448" y="254">FP8, IQ1_KT, IQ4_KT</text>
+      <text x="448" y="272" fill="#57606a">(IQ4_KT ma kernele,</text>
+      <text x="448" y="290" fill="#57606a">ale są wyłączone)</text>
+    </g>
+    <text x="48" y="326" font-weight="600">Vulkan</text>
+    <g font-size="12">
+      <text x="136" y="326">port mainline b5891 + 3 fuzje (PR #608)</text>
+      <text x="136" y="344">z typów IQK: IQ4_KS i IQ4_KT (PR #2332)</text>
+      <text x="448" y="326">pozostałe typy IQK</text>
+    </g>
+    <text x="48" y="380" font-weight="600">HIP</text>
+    <g font-size="12">
+      <text x="136" y="380">build naprawiony (PR #2339): „158 of 158</text>
+      <text x="136" y="398">HIP translation units failed to compile”</text>
+      <text x="448" y="380" fill="#57606a">brak danych</text>
+    </g>
+    <text x="48" y="436" font-size="12" fill="#9a6700">Interpretacja: opy bez kerneli Metal liczy CPU, więc hybryda Qwen 3.5 dzieli graf.</text>
+
+    <!-- MoE bars -->
+    <rect x="664" y="84" width="264" height="368" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="680" y="108" font-size="15" font-weight="600">MoE na Metalu (PR #307)</text>
+    <text x="680" y="126" font-size="12" fill="#57606a">M2 Max, DeepSeek-Lite Q8_0, pp512</text>
+    <g font-size="12">
+      <text x="680" y="154">ubatch 128</text>
+      <rect x="680" y="162" width="52.5" height="14" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="738" y="174">254,43</text>
+      <rect x="680" y="180" width="120.8" height="14" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="807" y="192">585,19 t/s</text>
+      <text x="680" y="220">ubatch 256</text>
+      <rect x="680" y="228" width="29.4" height="14" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="716" y="240">142,42</text>
+      <rect x="680" y="246" width="141.5" height="14" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="828" y="258">685,58 t/s</text>
+      <text x="680" y="286">ubatch 512</text>
+      <rect x="680" y="294" width="86.2" height="14" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="772" y="306">417,56</text>
+      <rect x="680" y="312" width="150" height="14" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="836" y="324">726,94</text>
+      <rect x="680" y="340" width="14" height="12" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="700" y="350">mainline</text>
+      <rect x="780" y="340" width="14" height="12" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="800" y="350">ik (PR)</text>
+      <text x="680" y="376" fill="#9a6700">TG „slightly lower than mainline”</text>
+      <text x="680" y="408">PR #112 (Granite-1B MoE):</text>
+      <text x="680" y="426">PP-512 156 → 890 t/s</text>
+    </g>
+
+    <!-- timeline -->
+    <rect x="32" y="464" width="896" height="88" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="486" font-weight="600">Metal w forku (oś w skali dni); na czerwono okres, gdy -ngl 99 offloadował 0 warstw</text>
+    <line x1="64" y1="516" x2="880" y2="516" stroke="#57606a" stroke-width="1.5"/>
+    <rect x="771.6" y="509" width="108.4" height="14" fill="#ffebe9" stroke="#cf222e"/>
+    <circle cx="64" cy="516" r="4" fill="#1f2328"/>
+    <circle cx="771.6" cy="516" r="4" fill="#1f2328"/>
+    <circle cx="880" cy="516" r="4" fill="#1f2328"/>
+    <g font-size="12">
+      <text x="56" y="540">3 kwietnia 2025: PR #307 i #310, ostatnia większa praca nad wydajnością</text>
+      <text x="766" y="504" text-anchor="end">30 lipca 2026: PR #2209</text>
+      <text x="888" y="540" text-anchor="end">12 października 2026: PR #2657</text>
+    </g>
+
+    <!-- notes -->
+    <rect x="32" y="564" width="896" height="60" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="48" y="588">PR #90 (M2 Max, LLaMA-3.1-8B, TG-128): IQ4_KS 48,4 → 52,5 t/s. Vulkan, PR #580 (RTX-4080, LLaMA-3.1-8B):</text>
+    <text x="48" y="608">„10-15% faster than mainline for a context of 16k tokens, even though there aren't any noticeable Vulkan optimizations”.</text>
+  </g>
+</svg>

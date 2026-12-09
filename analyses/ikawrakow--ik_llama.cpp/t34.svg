@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T34. Próbkowanie bez sortowania słownika, SIMD top-1 i kary tylko na oknie tokenów</title>
+  <desc id="desc">Pięć kroków próbkowania, które wcześniej przechodziły po całym słowniku na każdy token, i ich zamienniki w ik_llama.cpp: argmax z wiersza logitów, jedno wspólne sortowanie z kubełkami, dystrybuanta bez softmaksu, wyszukiwanie binarne i kary tylko dla tokenów z okna. Pod spodem czas na token w skali: próbkowanie spada z 15,34 do 0,59 ms przy ewaluacji około 9,3 ms.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328" font-size="13">
+    <text x="32" y="44" font-size="20" font-weight="600">Bez sortowania i softmaksu słownika: próbkowanie 15,34 → 0,59 ms na token</text>
+    <text x="32" y="68" fill="#57606a">Kroki na jeden wygenerowany token; słownik ma 150–250 tys. pozycji.</text>
+    <text x="32" y="94" font-weight="600" fill="#cf222e">Przed: każdy krok po całym słowniku</text>
+    <text x="418" y="94" font-weight="600" fill="#1a7f37">Po: jeden przebieg po wierszu albo praca na małym zbiorze</text>
+
+    <!-- rows -->
+    <g>
+      <rect x="32" y="106" width="348" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="44" y="125">wypełnienie tablicy kandydatów</text>
+      <text x="44" y="142" font-size="12" fill="#57606a">12 B na każdą pozycję słownika</text>
+      <rect x="418" y="106" width="510" height="44" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="430" y="125">temperatura 0: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">std::max_element</tspan> po wierszu logitów (PR #3001)</text>
+      <text x="430" y="142" font-size="12" fill="#57606a">greedy w spekulacji: argmax na AVX2 (PR #1761, #3022)</text>
+
+      <rect x="32" y="158" width="348" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="44" y="177">sortowanie kandydatów</text>
+      <text x="44" y="194" font-size="12" fill="#57606a">cały słownik</text>
+      <rect x="418" y="158" width="510" height="44" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="430" y="177">jedno sortowanie dla wszystkich samplerów (PR #1166)</text>
+      <text x="430" y="194" font-size="12" fill="#57606a">k ≤ 1024: std::sort albo partial_sort; wyżej 128 kubełków z [−10, 10]</text>
+
+      <rect x="32" y="210" width="348" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="44" y="229">pełny softmax</text>
+      <text x="44" y="246" font-size="12" fill="#57606a">exp i normalizacja każdej pozycji</text>
+      <rect x="418" y="210" width="510" height="44" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="430" y="229">bez softmaksu: maksimum i narastająca suma exp(l − max)</text>
+      <text x="430" y="246" font-size="12" fill="#57606a">jako dystrybuanta (PR #1187); top_n_sigma w jednym przejściu (PR #1417)</text>
+
+      <rect x="32" y="262" width="348" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="44" y="281" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">std::discrete_distribution</text>
+      <text x="44" y="298" font-size="12" fill="#57606a">budowany ze wszystkich pozycji</text>
+      <rect x="418" y="262" width="510" height="44" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="430" y="281"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">std::upper_bound</tspan> na przeskalowanej liczbie losowej</text>
+      <text x="430" y="298" font-size="12" fill="#57606a">wyszukiwanie binarne w dystrybuancie (PR #1187)</text>
+
+      <rect x="32" y="314" width="348" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="44" y="333">kary: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">unordered_map</tspan></text>
+      <text x="44" y="350" font-size="12" fill="#57606a">jedno wyszukiwanie na każdą pozycję</text>
+      <rect x="418" y="314" width="510" height="44" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="430" y="333">kary tylko dla tokenów z okna, wynik identyczny (PR #3001)</text>
+      <text x="430" y="350" font-size="12" fill="#57606a">adaptive_p: gęsty wektor n_vocab zamiast unordered_map (PR #1165)</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="382" y1="128" x2="414" y2="128" marker-end="url(#arrow)"/>
+      <line x1="382" y1="180" x2="414" y2="180" marker-end="url(#arrow)"/>
+      <line x1="382" y1="232" x2="414" y2="232" marker-end="url(#arrow)"/>
+      <line x1="382" y1="284" x2="414" y2="284" marker-end="url(#arrow)"/>
+      <line x1="382" y1="336" x2="414" y2="336" marker-end="url(#arrow)"/>
+    </g>
+
+    <!-- time per token -->
+    <rect x="32" y="372" width="896" height="104" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="394" font-weight="600">Czas na token w PR #1187 (GLM-4.7-Flash, słownik 154880), paski w skali</text>
+    <text x="48" y="424" font-weight="600" fill="#cf222e">Przed</text>
+    <rect x="136" y="408" width="264.2" height="24" fill="#eaeef2" stroke="#8c959f"/>
+    <text x="148" y="424" font-size="12">ewaluacja modelu, ok. 9,3 ms</text>
+    <rect x="400.2" y="408" width="435.8" height="24" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="412" y="424" font-size="12">próbkowanie: 15,34 ms</text>
+    <text x="48" y="458" font-weight="600" fill="#1a7f37">Po</text>
+    <rect x="136" y="442" width="264.2" height="24" fill="#eaeef2" stroke="#8c959f"/>
+    <text x="148" y="458" font-size="12">ewaluacja modelu, ok. 9,3 ms</text>
+    <rect x="400.2" y="442" width="16.8" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="426" y="458" font-size="12">próbkowanie: 0,59 ms („26X”)</text>
+
+    <!-- numbers -->
+    <rect x="32" y="488" width="896" height="112" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="48" y="510">PR #1165 (Qwen3-30B-A3B-Q8_0, adaptive_p): 10,02 → 0,58 (PR #1161) → 0,24 ms na token, ewaluacja 6,35 ms.</text>
+    <text x="48" y="532">PR #3001 (Xeon Phi 7210, Qwen3.5-4B BF16): z karami 6,99 → 7,78 t/s (+11,4%), greedy z wiersza 7,78 → 7,94 t/s.</text>
+    <text x="48" y="554">PR #3022 (Ryzen-7950X, n_vocab 250000): argmax w jednym przejściu 11,11 us wobec 13,91–23,82 us dla dwóch.</text>
+    <text x="48" y="580" fill="#9a6700">Ścieżki SIMD tylko dla AVX2; na ARM działa pętla skalarna i std::max_element.</text>
+  </g>
+</svg>
