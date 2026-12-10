@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T16. Stan prefiksu (fakty systemowe i narzędzia) przywracany przy reset zamiast liczenia od nowa</title>
+  <desc id="desc">Schemat: rozmowa zaczyna się od prefiksu z faktami systemowymi i schematami narzędzi, potem są tury. Reset bez zapisanego stanu liczy prefiks ponownie; od silnika 3.0.1 reset przywraca stan po prefiksie i od razu przyjmuje nową turę.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">reset() cofa rozmowę do stanu po prefiksie, a nie do zera (schematycznie)</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">366b43cd85: „Needle 3 engine 3.0.1: prefix state restored on reset”; llms.txt: „rewind the conversation, keep the tools loaded”</text>
+
+    <text x="32" y="106" font-size="14" font-weight="600">Rozmowa w silniku</text>
+    <rect x="32" y="118" width="300" height="40" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="182" y="143" font-size="13" text-anchor="middle">prefiks: fakty + schematy narzędzi</text>
+    <rect x="332" y="118" width="150" height="40" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="407" y="143" font-size="13" text-anchor="middle">tura 1</text>
+    <rect x="482" y="118" width="150" height="40" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="557" y="143" font-size="13" text-anchor="middle">tura 2</text>
+    <line x1="332" y1="108" x2="332" y2="168" stroke="#9a6700" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="340" y="182" font-size="12" fill="#9a6700">punkt zapisu stanu</text>
+
+    <text x="32" y="222" font-size="14" font-weight="600" fill="#cf222e">Bez zapisu: reset liczy prefiks od nowa (Interpretacja)</text>
+    <rect x="32" y="234" width="300" height="34" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="182" y="256" font-size="13" text-anchor="middle">prefill prefiksu ponownie</text>
+    <line x1="332" y1="251" x2="352" y2="251" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="356" y="234" width="150" height="34" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="431" y="256" font-size="13" text-anchor="middle">nowa tura</text>
+
+    <text x="32" y="306" font-size="14" font-weight="600" fill="#1a7f37">Silnik 3.0.1: reset przywraca stan po prefiksie</text>
+    <rect x="32" y="318" width="120" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="92" y="340" font-size="13" text-anchor="middle">przywróć</text>
+    <line x1="152" y1="335" x2="172" y2="335" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="176" y="318" width="150" height="34" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="251" y="340" font-size="13" text-anchor="middle">nowa tura</text>
+    <text x="360" y="332" font-size="13">Agent z wieloma zapytaniami (np. extract w pętli, T15)</text>
+    <text x="360" y="352" font-size="13">płaci za prefiks narzędzi raz na załadowanie, nie na rozmowę.</text>
+
+    <text x="32" y="396" font-size="12" fill="#57606a">Repozytorium zawiera tylko pin wersji silnika; kod C++ i pomiary nie są publiczne w tej historii. Długości bloków nie są w skali.</text>
+  </g>
+</svg>

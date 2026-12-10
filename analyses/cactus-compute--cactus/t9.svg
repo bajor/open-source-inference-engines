@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T9. MTP z weryfikacją: drafty z głowicy MTP i dokładne cofanie stanu Mamba</title>
+  <desc id="desc">Głowica MTP proponuje do kilku tokenów, model docelowy weryfikuje je w jednym przebiegu, a stan rekurencyjny Mamba jest zachowany sprzed bloku. Gdy wszystkie tokeny przejdą, zostaje stan końcowy; gdy któryś odpadnie, stan wraca do zapisu i prefiks zaakceptowanych tokenów jest liczony ponownie.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Cofanie stanu Mamba: zapis przed blokiem i ponowny skan prefiksu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cactus/mlx/models/nemotron_speculative.py, nemotron_verify.py, kernels/ssm_verify.metal; commit ae1a8dee46 (PR #191)</text>
+
+    <rect x="32" y="92" width="196" height="88" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="130" y="114" font-size="13" text-anchor="middle" font-weight="600">1. Głowica MTP</text>
+    <text x="130" y="134" font-size="12" text-anchor="middle">proponuje d₁, d₂, … (greedy)</text>
+    <text x="130" y="152" font-size="12" text-anchor="middle">stop, gdy p &lt; 0,8</text>
+    <text x="130" y="170" font-size="12" text-anchor="middle">budżet: 1 … 3 (start 2)</text>
+    <line x1="228" y1="136" x2="252" y2="136" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="256" y="92" width="336" height="88" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="424" y="114" font-size="13" text-anchor="middle" font-weight="600">2. Weryfikacja bloku w jednym przebiegu</text>
+    <text x="424" y="134" font-size="12" text-anchor="middle">Mamba: kernel ssm_verify (skan krótkiego bloku)</text>
+    <text x="424" y="152" font-size="12" text-anchor="middle">attention: KV dopisywane token po tokenie</text>
+    <text x="424" y="170" font-size="12" text-anchor="middle">zapis stanów Mamba sprzed bloku (before)</text>
+    <line x1="592" y1="136" x2="616" y2="136" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="620" y="92" width="308" height="88" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="774" y="114" font-size="13" text-anchor="middle" font-weight="600">3. Akceptacja prefiksu</text>
+    <text x="774" y="134" font-size="12" text-anchor="middle">dᵢ zostaje, dopóki równa się argmax modelu</text>
+    <text x="774" y="152" font-size="12" text-anchor="middle">emitowane: zaakceptowane + 1 token modelu</text>
+    <text x="774" y="170" font-size="12" text-anchor="middle">max 8 tokenów na weryfikację</text>
+
+    <text x="32" y="222" font-size="14" font-weight="600" fill="#1a7f37">4a. Wszystkie drafty przyjęte</text>
+    <rect x="32" y="234" width="120" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="92" y="259" font-size="12" text-anchor="middle">stan before</text>
+    <line x1="152" y1="254" x2="186" y2="254" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="190" y="234" width="150" height="40" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="265" y="259" font-size="12" text-anchor="middle">seed, d₁, d₂ (skan)</text>
+    <line x1="340" y1="254" x2="374" y2="254" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="378" y="234" width="170" height="40" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="463" y="259" font-size="12" text-anchor="middle">stan końcowy = nowy stan</text>
+    <text x="570" y="252" font-size="12">po 4 pełnych blokach z rzędu</text>
+    <text x="570" y="268" font-size="12">budżet draftu rośnie o 1</text>
+
+    <text x="32" y="316" font-size="14" font-weight="600" fill="#cf222e">4b. d₂ odrzucony</text>
+    <rect x="32" y="328" width="120" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="92" y="353" font-size="12" text-anchor="middle">stan before</text>
+    <line x1="152" y1="348" x2="186" y2="348" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="190" y="328" width="150" height="40" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="265" y="353" font-size="12" text-anchor="middle">seed, d₁, d₂ (skan)</text>
+    <line x1="340" y1="348" x2="374" y2="348" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="378" y="328" width="170" height="40" rx="6" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="463" y="345" font-size="12" text-anchor="middle">przywróć before,</text>
+    <text x="463" y="361" font-size="12" text-anchor="middle">KV: trim</text>
+    <line x1="548" y1="348" x2="582" y2="348" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="586" y="328" width="190" height="40" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="681" y="345" font-size="12" text-anchor="middle">ponowny skan: seed, d₁</text>
+    <text x="681" y="361" font-size="12" text-anchor="middle">→ dokładny stan</text>
+    <text x="790" y="345" font-size="12">budżet</text>
+    <text x="790" y="361" font-size="12">draftu = 1</text>
+
+    <text x="32" y="410" font-size="13">Kernel ssm_verify ma dwa tryby: SNAPSHOTS zapisuje stan po każdym tokenie (n kopii), bez SNAPSHOTS tylko stan końcowy.</text>
+    <text x="32" y="430" font-size="13">VerifyGraph używa trybu bez kopii i płaci ponownym skanem prefiksu tylko wtedy, gdy blok jest odrzucony (VerificationState.commit).</text>
+    <text x="32" y="452" font-size="13">Domyślnie: 3 tokeny draftu, min_draft_prob 0,8, prefill po 4 tokeny; tylko greedy, inne samplery wracają do zwykłego mlx_lm.</text>
+    <text x="32" y="496" font-size="12" fill="#57606a">PR #191: wynik z MTP „exactly matches the previous 103-token response”; commity nie podają przyspieszenia MTP.</text>
+  </g>
+</svg>

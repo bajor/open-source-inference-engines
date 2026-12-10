@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T17. Wybór kernela dotprod w czasie działania w jednej binarce silnika</title>
+  <desc id="desc">Schemat: jedna binarka zawiera ścieżkę iloczynów int8 z instrukcją SDOT i ścieżkę zapasową; przy starcie silnik sprawdza cechy CPU i wybiera ścieżkę. Bez tego binarka musi być zbudowana pod najsłabszy obsługiwany CPU albo w wielu wariantach.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jedna binarka na platformę, kernel wybierany po cechach CPU (schematycznie)</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">commit eb57267f71: „Pin engine 2.0.1: runtime dotprod dispatch”; README Needle 3: silnik poniżej 1 MB na każdą platformę</text>
+
+    <rect x="32" y="100" width="210" height="70" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="137" y="126" font-size="13" text-anchor="middle" font-weight="600">start silnika</text>
+    <text x="137" y="146" font-size="12" text-anchor="middle">odczyt cech CPU</text>
+    <text x="137" y="162" font-size="12" text-anchor="middle" fill="#57606a">(sposób nieznany z repo)</text>
+    <line x1="242" y1="122" x2="300" y2="104" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="242" y1="150" x2="300" y2="170" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="304" y="80" width="300" height="48" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="454" y="101" font-size="13" text-anchor="middle">jest dotprod: iloczyny int8 przez SDOT</text>
+    <text x="454" y="118" font-size="12" text-anchor="middle" fill="#57606a">4 iloczyny int8 na lane w jednej instrukcji</text>
+    <rect x="304" y="146" width="300" height="48" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="454" y="167" font-size="13" text-anchor="middle">brak dotprod: ścieżka zapasowa</text>
+    <text x="454" y="184" font-size="12" text-anchor="middle" fill="#57606a">np. mnożenia 16-bitowe i sumowanie (NEON)</text>
+
+    <text x="640" y="112" font-size="13">Binarki na 17 platform, m.in.</text>
+    <text x="640" y="130" font-size="13">ios-arm64, android-arm64, linux-arm64,</text>
+    <text x="640" y="148" font-size="13">linux-armv7, wasm (fetch.py, PLATFORMS);</text>
+    <text x="640" y="166" font-size="13">jedna binarka nie może zakładać, że</text>
+    <text x="640" y="184" font-size="13">każdy ARM64 ma dotprod.</text>
+
+    <text x="32" y="240" font-size="14" font-weight="600">Alternatywy bez wyboru w czasie działania</text>
+    <rect x="32" y="254" width="430" height="70" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="48" y="278" font-size="13">build pod najsłabszy CPU (bez dotprod):</text>
+    <text x="48" y="298" font-size="13">szybkie instrukcje nieużywane na nowszych układach</text>
+    <rect x="490" y="254" width="438" height="70" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="506" y="278" font-size="13">wiele wariantów biblioteki ładowanych dynamicznie:</text>
+    <text x="506" y="298" font-size="13">niemożliwe w statycznie linkowanym slice iOS</text>
+
+    <text x="32" y="366" font-size="13">Interpretacja: bloki z prawej i dolne alternatywy opisują problem ogólnie; Cactus publikuje tylko nazwę zmiany, nie jej kod ani pomiar.</text>
+    <text x="32" y="396" font-size="12" fill="#57606a">Schemat bez skali. Opis instrukcji SDOT jest wiedzą ogólną o ARMv8.2, nie z repozytorium Cactus.</text>
+  </g>
+</svg>

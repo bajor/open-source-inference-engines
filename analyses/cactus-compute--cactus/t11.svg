@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">T11. Dekodowanie w skompilowanych segmentach: warstwy Mamba i MoE w mx.compile, attention poza grafem</title>
+  <desc id="desc">Pasek warstw Nemotron-H podzielony na segmenty: ciągi warstw Mamba i MoE są kompilowane razem, ze stanem rekurencyjnym jako argumentem i wynikiem, a warstwy attention z KV cache działają poza grafem. Ścieżka działa tylko dla jednego tokenu i niewypełnionego cache.</desc>
+  <rect width="960" height="430" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Stałe kształty kompiluj, indeksowane I/O zostaw na zewnątrz</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cactus/mlx/models/nemotron_decode.py (DecodeGraph), nemotron.py (_can_decode); ae1a8dee46 (PR #191), 02a44ebbcd (PR #197)</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">Warstwy modelu (schematycznie): M = Mamba, E = MoE, * = attention</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="32" y="120" width="250" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="157" y="142">segment 1: mx.compile</text>
+      <text x="157" y="162" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">M E M E M E</text>
+      <rect x="290" y="120" width="70" height="56" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="325" y="142">*</text>
+      <text x="325" y="162" font-size="12">KV cache</text>
+      <rect x="368" y="120" width="250" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="493" y="142">segment 2: mx.compile</text>
+      <text x="493" y="162" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">M E M E M E</text>
+      <rect x="626" y="120" width="70" height="56" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="661" y="142">*</text>
+      <text x="661" y="162" font-size="12">KV cache</text>
+      <text x="716" y="152">…</text>
+      <rect x="740" y="120" width="188" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="834" y="142">finish: mx.compile</text>
+      <text x="834" y="162" font-size="12">norm_f + lm_head</text>
+    </g>
+
+    <text x="32" y="214" font-size="13">Segment Mamba/MoE dostaje stany rekurencyjne jako argumenty i zwraca nowe: kształty są stałe, więc graf kompiluje się raz.</text>
+    <text x="32" y="236" font-size="13">Attention zostaje poza grafem, bo KV cache rośnie i jest indeksowany (update_and_fetch); embedding też jest poza grafem.</text>
+
+    <text x="32" y="280" font-size="14" font-weight="600">Kiedy ta ścieżka działa (CQModel._can_decode)</text>
+    <rect x="32" y="294" width="420" height="74" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="48" y="318" font-size="13">wejście o kształcie (1, 1): jeden token, jedna sekwencja</text>
+    <text x="48" y="338" font-size="13">cache zainicjowany, bez lengths i bez left_padding</text>
+    <text x="48" y="358" font-size="13">→ DecodeGraph (skompilowane segmenty)</text>
+    <rect x="476" y="294" width="452" height="74" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="492" y="318" font-size="13">prefill (wiele tokenów) → zwykły forward mlx_lm</text>
+    <text x="492" y="338" font-size="13">cache z paddingiem: od PR #197 też zwykły forward</text>
+    <text x="492" y="358" font-size="13">zamiast błędu, jedno sprawdzenie w obu wejściach</text>
+
+    <text x="32" y="408" font-size="12" fill="#57606a">Ten sam podział stosuje VerifyGraph dla bloków MTP (T9). Commity nie podają zysku z kompilacji.</text>
+  </g>
+</svg>

@@ -809,3 +809,45 @@ technique = "T61. Rozmiar binarki i stały narzut runtime"
 fit = "partial"
 reason = "Rozmiar kodu nie skraca elementu ani nie obniża piku, ale zwarta mapa tokenizera (16 MB do 2,6 MB) celuje w ten sam rodzaj pamięci co pozycja vocabulary 14,7 MB z ledgera iOS."
 commits = ["94dca7a598aed65e44b04fbab52504a96a878da2", "2570eec34c20db3aad6d06ba06cae304c58d39e1", "ad2f500c1693c5754414da25dc5627b685f9335e"]
+
+[[optimization]]
+engine = "cactus-compute/cactus"
+technique = "T7. Okno KV liczone ze stałego budżetu bajtów: warstwy lokalne, globalne i GQA z int8"
+fit = "partial"
+reason = "Rachunek bajtów na pozycję z KV 6 warstw attention i stałym stanem rekurencyjnym 40,4 MB wyznacza n_ctx i n_ubatch pod limitem 130 MB (karta O10); KV w 8 bitach to ok. 6 MB z 12,6 MB, a okno przesuwne wymagałoby treningu."
+commits = ["2deb4f58e55dc373aacd93b1f523123e8b8db210", "43f10729d818f3ae3cf3de5b2d7e422385877507", "f2710bfcf95f1ad21d44d239db994ed5279dbc50"]
+
+[[optimization]]
+engine = "cactus-compute/cactus"
+technique = "T8. GEMV na wagach CQ bez dekwantyzacji: aktywacja obracana raz, wagi zostają kodami"
+fit = "partial"
+reason = "Ta sama zasada co karta O07: przekształcić aktywację i liczyć na skwantyzowanych wagach zamiast dekwantyzować Q8_0 do F32, co usuwa 26,9 MB scratchu Accelerate; kernel Metal i kody CQ 1-4 bity się nie przenoszą."
+commits = ["ae1a8dee463912d383b49cd319f2a5cdc8690f91"]
+
+[[optimization]]
+engine = "cactus-compute/cactus"
+technique = "T10. Prefill bez logitów dla pozycji pośrednich: lm_head raz, na ostatniej pozycji"
+fit = "partial"
+reason = "Llama.cpp już liczy LM head tylko dla tokenów z flagą logitów, więc zysk jest tylko wtedy, gdy BasalRuntime prosi o logity całego promptu; LM head ma 40 000 wierszy, a n_outputs_max = 1 zdejmuje rezerwację bufora (karta O10)."
+commits = ["74a3e4431b88a0f5f8e0608cb0578d17f3139848"]
+
+[[optimization]]
+engine = "cactus-compute/cactus"
+technique = "T15. Model i rozwiązane wagi trzymane między wywołaniami zamiast budowania ich przy każdym żądaniu"
+fit = "partial"
+reason = "Rozgrzany proces jest o ok. 14 procent szybszy od świeżego (M27i); BasalRuntime powinien trzymać model i kontekst w procesie handlera między elementami i nie sprawdzać pliku modelu przy każdym żądaniu (karta O13)."
+commits = ["f72082a32059d1590dab24c19c5a0a172afcfc51", "f3fa4ca894974d3bd841d810487f254abc671c9e"]
+
+[[optimization]]
+engine = "cactus-compute/cactus"
+technique = "T16. Stan prefiksu (fakty systemowe i narzędzia) przywracany przy reset zamiast liczenia od nowa"
+fit = "partial"
+reason = "Szablon i system to 37 tokenów wspólnych dla każdego elementu, przy liniowym skalowaniu ok. 155 ms prefillu na iPhonie, ale kopia stanu po prefiksie wymaga trzeciej sekwencji ze stanem rekurencyjnym, na którą brakuje 11,1 MB marginesu; najpierw pomiar na Macu."
+commits = ["366b43cd8593fb520695c1bb89b9c3080762961b"]
+
+[[optimization]]
+engine = "cactus-compute/cactus"
+technique = "T17. Wybór kernela dotprod w czasie działania w jednej binarce silnika"
+fit = "partial"
+reason = "Odpowiada na problem karty O06: slice iOS z GGML_NATIVE=OFF prawdopodobnie nie używa dotprod ani i8mm, a silnik Cactus wybiera kernel dotprod w czasie działania; kodu nie ma, wzór jest w MNN, a zysk daje dopiero ścieżka int8 (karta O07)."
+commits = ["eb57267f713f9bda0638ba92f7602083e85a6b62"]

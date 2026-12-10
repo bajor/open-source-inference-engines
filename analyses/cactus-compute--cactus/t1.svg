@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">T1. Kwantyzacja CQ: obrót Hadamarda, norma grupy i codebook Lloyd-Max</title>
+  <desc id="desc">Grupa 128 wag jest obracana macierzą Walsha-Hadamarda, dzielona na normę FP16 i wektor jednostkowy, którego każda współrzędna dostaje indeks najbliższego poziomu Lloyd-Max. U dołu bity na wagę: FP16 16, CQ4 4,125, CQ2 2,125.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="470" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Grupa 128 wag: obrót Hadamarda, potem tylko norma FP16 i indeksy codebooka</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cactus/model/quantize.py (cq_quantize), cactus/model/export.py (_cq_pack); commity 43f10729d8 i d835fb487a</text>
+
+    <rect x="32" y="96" width="150" height="70" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="107" y="124" font-size="14" text-anchor="middle" font-weight="600">128 wag</text>
+    <text x="107" y="146" font-size="12" text-anchor="middle" fill="#57606a">jedna grupa wiersza</text>
+    <line x1="182" y1="131" x2="218" y2="131" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="222" y="96" width="170" height="70" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="307" y="124" font-size="14" text-anchor="middle" font-weight="600">r = w · H₁₂₈</text>
+    <text x="307" y="146" font-size="12" text-anchor="middle" fill="#57606a">Walsh-Hadamard 128 × 128</text>
+    <text x="307" y="160" font-size="12" text-anchor="middle" fill="#57606a">z normalizacją 1/√128</text>
+    <line x1="392" y1="118" x2="440" y2="104" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="392" y1="146" x2="440" y2="166" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="444" y="80" width="226" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="557" y="108" font-size="13" text-anchor="middle">norma ‖r‖₂ → FP16 (16 bitów)</text>
+    <rect x="444" y="140" width="226" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="557" y="162" font-size="13" text-anchor="middle">r / ‖r‖ → najbliższy poziom</text>
+    <text x="557" y="182" font-size="12" text-anchor="middle" fill="#57606a">Lloyd-Max dla N(0,1): 4 bity = 16</text>
+    <line x1="670" y1="103" x2="704" y2="122" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="670" y1="168" x2="704" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="708" y="96" width="222" height="70" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="819" y="122" font-size="14" text-anchor="middle" font-weight="600">zapis w .cact</text>
+    <text x="819" y="142" font-size="12" text-anchor="middle">indeksy: b bitów × 128 (LSB-first)</text>
+    <text x="819" y="158" font-size="12" text-anchor="middle">+ 1 norma FP16 na grupę</text>
+
+    <text x="32" y="232" font-size="14" font-weight="600">Odtworzenie w silniku</text>
+    <text x="32" y="254" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">w_group = (codebook_bits[idx] · norm) @ H</text>
+    <text x="500" y="254" font-size="13" fill="#57606a">codebook wspólny dla modelu (w nagłówku .cact)</text>
+
+    <text x="32" y="300" font-size="14" font-weight="600">Bity na wagę (wartości z formatu i z README Needle 3)</text>
+    <text x="32" y="334" font-size="13">FP16</text>
+    <rect x="230" y="320" width="640" height="22" fill="#cf222e" opacity="0.85"/>
+    <text x="878" y="336" font-size="13">16</text>
+    <text x="32" y="374" font-size="13">CQ4 (eksport lokalny)</text>
+    <rect x="230" y="360" width="165" height="22" fill="#0969da"/>
+    <text x="405" y="376" font-size="13">4,125 = 4 + 16/128</text>
+    <text x="32" y="414" font-size="13">CQ2 (model wysyłany)</text>
+    <rect x="230" y="400" width="85" height="22" fill="#1a7f37"/>
+    <text x="325" y="416" font-size="13">2,125: „Cactus Quants at 2.125 bits per weight”</text>
+    <text x="32" y="452" font-size="12" fill="#57606a">Skala pasków liniowa (16 bitów = 640 px). CQ2 powstaje na Cactus Platform; kod w repo pakuje tylko 4 bity (_cq_pack).</text>
+  </g>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">T15. Model i rozwiązane wagi trzymane między wywołaniami zamiast budowania ich przy każdym żądaniu</title>
+  <desc id="desc">Dwa pomiary z PR-ów: dziesięć ekstrakcji z dostrojonymi wagami spada z 1,7 do 0,6 sekundy, gdy agent i proces workera są reużywane; tura głosowa spada z około 0,7 sekundy do 0,05 sekundy od drugiej tury, gdy wagi mowy są rozwiązywane i haszowane raz na proces.</desc>
+  <rect width="960" height="470" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Stała praca na wywołanie znika, gdy model żyje dłużej niż jedno żądanie</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cactus/agent/text.py (extract, _shared), cactus/_worker.py; f72082a320 (PR #199), f3fa4ca894 (PR #211)</text>
+
+    <text x="32" y="106" font-size="14" font-weight="600">PR #199: dziesięć wywołań cactus.extract z dostrojonymi wagami</text>
+    <text x="32" y="138" font-size="13">przed</text>
+    <rect x="120" y="124" width="400" height="22" fill="#cf222e" opacity="0.85"/>
+    <text x="530" y="140" font-size="13">1,7 s: agent i proces workera od nowa co wywołanie</text>
+    <text x="32" y="172" font-size="13">po</text>
+    <rect x="120" y="158" width="141" height="22" fill="#1a7f37"/>
+    <text x="271" y="174" font-size="13">0,6 s: jeden agent na schemat i ustawienia, reset() między wywołaniami</text>
+    <text x="32" y="204" font-size="12" fill="#57606a">Do tego zamknięcie workera nie czeka na odpowiedź, która przy wyjściu nie przychodzi: znika 2 s przestoju na końcu procesu.</text>
+
+    <text x="32" y="250" font-size="14" font-weight="600">PR #211: tury głosowe na jednym agencie, silnik 4.1.4, macOS arm64, online</text>
+    <g font-size="13">
+      <text x="32" y="282">tura 1</text>
+      <rect x="120" y="268" width="300" height="18" fill="#cf222e" opacity="0.85"/>
+      <text x="430" y="282">0,75 s</text>
+      <rect x="120" y="288" width="300" height="18" fill="#1a7f37"/>
+      <text x="430" y="302">0,75 s (pierwsza tura nadal rozwiązuje wagi)</text>
+      <text x="32" y="336">tura 2</text>
+      <rect x="120" y="322" width="284" height="18" fill="#cf222e" opacity="0.85"/>
+      <text x="414" y="336">0,71 s</text>
+      <rect x="120" y="342" width="20" height="18" fill="#1a7f37"/>
+      <text x="150" y="356">0,05 s</text>
+      <text x="32" y="390">tura 3</text>
+      <rect x="120" y="376" width="272" height="18" fill="#cf222e" opacity="0.85"/>
+      <text x="402" y="390">0,68 s</text>
+      <rect x="120" y="396" width="20" height="18" fill="#1a7f37"/>
+      <text x="150" y="410">0,05 s</text>
+    </g>
+    <text x="560" y="336" font-size="13">Przed: każda tura budowała nowy Whistle:</text>
+    <text x="560" y="356" font-size="13">żądanie do Hugging Face po config.json</text>
+    <text x="560" y="376" font-size="13">i hasz archiwum 17 MB, pod blokadą silnika.</text>
+    <text x="560" y="396" font-size="13">Hub niedostępny: 10,1 s na turę → 0,05 s.</text>
+    <text x="32" y="450" font-size="12" fill="#57606a">Skale liniowe w panelach (1,7 s = 400 px; 0,75 s = 300 px). Czerwony = przed, zielony = po. Liczby z opisów PR-ów.</text>
+  </g>
+</svg>

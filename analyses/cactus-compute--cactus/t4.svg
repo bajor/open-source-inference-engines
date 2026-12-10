@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 524" width="960" height="524" role="img" aria-labelledby="title desc">
+  <title id="title">T4. Zagnieżdżone podsieci: ladder po głębokości i Matryoshka po szerokości</title>
+  <desc id="desc">Dwadzieścia bloków modelu i podsieci o głębokości 2, 4, 8, 12 i 20. Bloki dobiera bisekcja największej luki, zawsze z pierwszym i ostatnim blokiem, więc każda płytsza podsieć jest podzbiorem głębszej. U dołu wcześniejsza Matryoshka po szerokości.</desc>
+  <rect width="960" height="524" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jeden trening, wiele wdrażalnych modeli: każdy rung to podzbiór głębszego</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cactus/model/config.py (ladder_layer_indices, ladder_slice); f2710bfcf9, d06bafb90b; kolejność policzona z kodu HEAD dla 20 bloków</text>
+    <text x="32" y="98" font-size="13">blok:</text>
+    <text x="185" y="120" font-size="12" text-anchor="middle" fill="#57606a">0</text><text x="221" y="120" font-size="12" text-anchor="middle" fill="#57606a">1</text><text x="257" y="120" font-size="12" text-anchor="middle" fill="#57606a">2</text><text x="293" y="120" font-size="12" text-anchor="middle" fill="#57606a">3</text><text x="329" y="120" font-size="12" text-anchor="middle" fill="#57606a">4</text><text x="365" y="120" font-size="12" text-anchor="middle" fill="#57606a">5</text><text x="401" y="120" font-size="12" text-anchor="middle" fill="#57606a">6</text><text x="437" y="120" font-size="12" text-anchor="middle" fill="#57606a">7</text><text x="473" y="120" font-size="12" text-anchor="middle" fill="#57606a">8</text><text x="509" y="120" font-size="12" text-anchor="middle" fill="#57606a">9</text><text x="545" y="120" font-size="12" text-anchor="middle" fill="#57606a">10</text><text x="581" y="120" font-size="12" text-anchor="middle" fill="#57606a">11</text><text x="617" y="120" font-size="12" text-anchor="middle" fill="#57606a">12</text><text x="653" y="120" font-size="12" text-anchor="middle" fill="#57606a">13</text><text x="689" y="120" font-size="12" text-anchor="middle" fill="#57606a">14</text><text x="725" y="120" font-size="12" text-anchor="middle" fill="#57606a">15</text><text x="761" y="120" font-size="12" text-anchor="middle" fill="#57606a">16</text><text x="797" y="120" font-size="12" text-anchor="middle" fill="#57606a">17</text><text x="833" y="120" font-size="12" text-anchor="middle" fill="#57606a">18</text><text x="869" y="120" font-size="12" text-anchor="middle" fill="#57606a">19</text>
+    <text x="32" y="149" font-size="13">głębokość 2</text>
+    <rect x="170" y="130" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="206" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="242" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="278" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="314" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="350" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="386" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="422" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="458" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="494" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="530" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="566" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="602" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="638" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="674" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="710" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="746" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="782" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="818" y="130" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="854" y="130" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <text x="32" y="189" font-size="13">głębokość 4</text>
+    <rect x="170" y="170" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="206" y="170" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="242" y="170" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="278" y="170" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="314" y="170" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="350" y="170" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="386" y="170" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="422" y="170" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="458" y="170" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="494" y="170" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="530" y="170" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="566" y="170" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="602" y="170" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="638" y="170" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="674" y="170" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="710" y="170" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="746" y="170" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="782" y="170" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="818" y="170" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="854" y="170" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <text x="32" y="229" font-size="13">głębokość 8</text>
+    <rect x="170" y="210" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="206" y="210" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="242" y="210" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="278" y="210" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="314" y="210" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="350" y="210" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="386" y="210" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="422" y="210" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="458" y="210" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="494" y="210" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="530" y="210" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="566" y="210" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="602" y="210" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="638" y="210" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="674" y="210" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="710" y="210" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="746" y="210" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="782" y="210" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="818" y="210" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="854" y="210" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <text x="32" y="269" font-size="13">głębokość 12</text>
+    <rect x="170" y="250" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="206" y="250" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="242" y="250" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="278" y="250" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="314" y="250" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="350" y="250" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="386" y="250" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="422" y="250" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="458" y="250" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="494" y="250" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="530" y="250" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="566" y="250" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="602" y="250" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="638" y="250" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="674" y="250" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="710" y="250" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="746" y="250" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="782" y="250" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="818" y="250" width="30" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="854" y="250" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <text x="32" y="309" font-size="13">głębokość 20</text>
+    <rect x="170" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="206" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="242" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="278" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="314" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="350" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="386" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="422" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="458" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="494" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="530" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="566" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="602" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="638" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="674" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="710" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="746" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="782" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="818" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <rect x="854" y="290" width="30" height="28" rx="4" fill="#1a7f37" stroke="#1a7f37"/>
+    <text x="32" y="352" font-size="13">Kolejność doboru: 0, 19, 9, 14, 4, 6, 11, 16, 2, 7, 12, 17, … (bisekcja największej luki, przy remisie lewa).</text>
+    <text x="32" y="374" font-size="13">ladder_slice bierze wybrane bloki ze stosu wag, a nagłówek .cact niesie liczbę warstw (T3), więc ta sama binarka uruchamia każdy rung.</text>
+    <rect x="32" y="396" width="896" height="1" fill="#d0d7de"/>
+    <text x="32" y="424" font-size="14" font-weight="600">Wcześniej: Matryoshka po szerokości (marzec 2026)</text>
+    <rect x="32" y="438" width="320" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="32" y="438" width="160" height="22" fill="#0969da"/>
+    <text x="112" y="454" font-size="12" text-anchor="middle" fill="#ffffff">d_model′</text>
+    <text x="272" y="454" font-size="12" text-anchor="middle" fill="#57606a">reszta d_model</text>
+    <text x="370" y="454" font-size="13">export_submodel wycina d_model′ z pełnego checkpointu (fd873c30dd),</text>
+    <text x="370" y="474" font-size="13">FFN z zagnieżdżonymi szerokościami (9fbe8b484d)</text>
+    <text x="32" y="506" font-size="12" fill="#57606a">Zielony = blok w podsieci. README Needle 3: „every depth from 2 to 20 layers is a deployable model”, 29–121M parametrów.</text>
+  </g>
+</svg>

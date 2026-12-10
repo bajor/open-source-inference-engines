@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="title desc">
+  <title id="title">T10. Prefill bez logitów dla pozycji pośrednich: lm_head raz, na ostatniej pozycji</title>
+  <desc id="desc">Przed zmianą każdy 4-tokenowy kawałek prefillu liczył logity na cały słownik i embedding dwa razy; po zmianie kawałki liczą tylko stany ukryte, a lm_head działa raz na ostatniej pozycji promptu. Pomiar z PR #196 na Apple M3: 256 tokenów 28,53 do 11,48 ms, 1024 tokeny 117,90 do 42,66 ms.</desc>
+  <rect width="960" height="460" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Prompt nie potrzebuje logitów: lm_head tylko dla ostatniej pozycji</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cactus/mlx/models/nemotron_speculative.py (MTPDecoder.prefill); commit 74a3e4431b (PR #196)</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600" fill="#cf222e">Przed: każdy kawałek (4 tokeny) kończy się projekcją na słownik</text>
+    <g font-size="12">
+      <rect x="32" y="116" width="190" height="34" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="127" y="138" text-anchor="middle">kawałek 1: hidden + logits</text>
+      <rect x="232" y="116" width="190" height="34" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="327" y="138" text-anchor="middle">kawałek 2: hidden + logits</text>
+      <text x="442" y="138">…</text>
+      <rect x="470" y="116" width="190" height="34" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="565" y="138" text-anchor="middle">kawałek n: hidden + logits</text>
+      <rect x="32" y="152" width="190" height="10" fill="#cf222e"/>
+      <rect x="232" y="152" width="190" height="10" fill="#cf222e"/>
+      <rect x="470" y="152" width="190" height="10" fill="#cf222e"/>
+      <text x="680" y="138">+ embedding liczony drugi raz</text>
+      <text x="680" y="154">dla cache głowicy MTP</text>
+      <text x="680" y="172" fill="#cf222e">pasek: projekcja na słownik</text>
+    </g>
+
+    <text x="32" y="200" font-size="14" font-weight="600" fill="#1a7f37">Po: kawałki liczą tylko hidden, lm_head raz</text>
+    <g font-size="12">
+      <rect x="32" y="212" width="190" height="34" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="127" y="234" text-anchor="middle">kawałek 1: hidden</text>
+      <rect x="232" y="212" width="190" height="34" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="327" y="234" text-anchor="middle">kawałek 2: hidden</text>
+      <text x="442" y="234">…</text>
+      <rect x="470" y="212" width="190" height="34" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="565" y="234" text-anchor="middle">kawałek n: hidden</text>
+      <rect x="610" y="248" width="50" height="10" fill="#1a7f37"/>
+      <text x="680" y="234">lm_head(previous): 1 pozycja</text>
+      <text x="680" y="250">embedding raz, użyty dwa razy</text>
+      <text x="680" y="268" fill="#1a7f37">pasek: jedna projekcja</text>
+    </g>
+
+    <text x="32" y="300" font-size="14" font-weight="600">PR #196, Apple M3, kawałki po 4 tokeny, słownik 16K (izolowana praca usunięta)</text>
+    <text x="32" y="334" font-size="13">256 tokenów</text>
+    <rect x="150" y="320" width="190" height="20" fill="#cf222e" opacity="0.85"/>
+    <text x="350" y="335" font-size="13">28,53 ms</text>
+    <rect x="150" y="344" width="76" height="20" fill="#1a7f37"/>
+    <text x="236" y="359" font-size="13">11,48 ms (2,48×)</text>
+    <text x="32" y="394" font-size="13">1024 tokeny</text>
+    <rect x="150" y="380" width="786" height="20" fill="#cf222e" opacity="0.85"/>
+    <text x="840" y="395" font-size="13" fill="#ffffff">117,90 ms</text>
+    <rect x="150" y="404" width="284" height="20" fill="#1a7f37"/>
+    <text x="444" y="419" font-size="13">42,66 ms (2,76×)</text>
+    <text x="32" y="448" font-size="12" fill="#57606a">Skala liniowa (117,90 ms = 786 px). Autor PR: „gains on full model behavour will of course be smaller”.</text>
+  </g>
+</svg>

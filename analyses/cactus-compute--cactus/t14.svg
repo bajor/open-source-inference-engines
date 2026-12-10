@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T14. Resize i normalizacja obrazu w jednym kernelu Metal</title>
+  <desc id="desc">Przed: NumPy kopiuje obraz do float32 i robi resize osobno po kolumnach i wierszach, potem normalizację. Po: jeden kernel czyta piksele uint8 i zapisuje znormalizowane kanały CHW. Wykres czasu i pamięci z PR #195 dla trzech rozmiarów obrazu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jeden przebieg po pikselach: uint8 → bicubic → (x/255 − mean)/std → CHW</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cactus/mlx/vision.py (resize_bicubic, _bicubic_taps), kernels/bicubic_resize.metal; commit 44f8e0ec1e (PR #195)</text>
+
+    <g font-size="12" text-anchor="middle">
+      <text x="32" y="102" font-size="14" font-weight="600" text-anchor="start" fill="#cf222e">Przed (NumPy)</text>
+      <rect x="160" y="86" width="110" height="26" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="215" y="104">kopia float32</text>
+      <rect x="280" y="86" width="140" height="26" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="350" y="104">resize kolumn (pętla)</text>
+      <rect x="430" y="86" width="140" height="26" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="500" y="104">resize wierszy (pętla)</text>
+      <rect x="580" y="86" width="150" height="26" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="655" y="104">normalizacja, CHW</text>
+      <text x="32" y="142" font-size="14" font-weight="600" text-anchor="start" fill="#1a7f37">Po (Metal)</text>
+      <rect x="160" y="126" width="768" height="26" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="544" y="144">jeden wątek na piksel wyjścia: tapy z lru_cache, suma po wierszach i kolumnach, zapis CHW</text>
+    </g>
+
+    <text x="32" y="188" font-size="14" font-weight="600">Czas preprocessingu jednego obrazu (tablica RGB), PR #195</text>
+    <g font-size="12">
+      <text x="32" y="214">1920 × 1080</text>
+      <rect x="140" y="202" width="20" height="16" fill="#cf222e" opacity="0.85"/>
+      <text x="168" y="215">29,9 ms</text>
+      <rect x="140" y="220" width="2" height="16" fill="#1a7f37"/>
+      <text x="150" y="233">2,4 ms</text>
+      <text x="32" y="260">4032 × 3024</text>
+      <rect x="140" y="248" width="189" height="16" fill="#cf222e" opacity="0.85"/>
+      <text x="337" y="261">277,7 ms</text>
+      <rect x="140" y="266" width="4" height="16" fill="#1a7f37"/>
+      <text x="152" y="279">5,8 ms</text>
+      <text x="32" y="306">8000 × 6000</text>
+      <rect x="140" y="294" width="600" height="16" fill="#cf222e" opacity="0.85"/>
+      <text x="748" y="307">882,0 ms</text>
+      <rect x="140" y="312" width="14" height="16" fill="#1a7f37"/>
+      <text x="162" y="325">21,2 ms</text>
+    </g>
+
+    <text x="32" y="362" font-size="14" font-weight="600">Szczyt pamięci</text>
+    <g font-size="12">
+      <text x="32" y="388">4032 × 3024</text>
+      <rect x="140" y="376" width="215" height="16" fill="#cf222e" opacity="0.85"/>
+      <text x="363" y="389">325 MB</text>
+      <rect x="140" y="394" width="95" height="16" fill="#1a7f37"/>
+      <text x="243" y="407">144 MB</text>
+      <text x="32" y="434">8000 × 6000</text>
+      <rect x="140" y="422" width="600" height="16" fill="#cf222e" opacity="0.85"/>
+      <text x="748" y="435">909 MB</text>
+      <rect x="140" y="440" width="298" height="16" fill="#1a7f37"/>
+      <text x="446" y="453">451 MB</text>
+    </g>
+    <text x="32" y="484" font-size="12" fill="#57606a">Skale liniowe (czas: 882 ms = 600 px; pamięć: 909 MB = 600 px). Wynik zgodny z NumPy w granicy 2e-6. Czerwony = przed, zielony = po.</text>
+  </g>
+</svg>

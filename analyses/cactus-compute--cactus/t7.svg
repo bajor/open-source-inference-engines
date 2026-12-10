@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T7. Okno KV liczone ze stałego budżetu bajtów: warstwy lokalne, globalne i GQA z int8</title>
+  <desc id="desc">Budżet KV 11,5 MiB podzielony na 16 warstw lokalnych z oknem 1024, 5 miejsc engramu i 4 warstwy globalne, którym zostaje 3456 pozycji. Pod spodem koszt jednej pozycji w jednej warstwie: K 96 B, V 128 B i skale 28 B.</desc>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Okno KV z budżetu bajtów: 11,5 MiB daje warstwom globalnym 3456 pozycji</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">architecture.py (kv_budget_window); 2deb4f58e5 GQA, 43f10729d8 budżet, f2710bfcf9 okno 1024 i warstwy globalne</text>
+
+    <text x="32" y="106" font-size="14" font-weight="600">Budżet 12 058 624 B dla domyślnej konfiguracji z config.py (20 warstw, wyliczone z kodu HEAD)</text>
+    <rect x="32" y="120" width="880" height="44" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="32" y="120" width="301" height="44" fill="#0969da"/>
+    <text x="182" y="139" font-size="12" text-anchor="middle" fill="#ffffff">16 warstw lokalnych × 1024 poz.</text>
+    <text x="182" y="155" font-size="12" text-anchor="middle" fill="#ffffff">4 128 768 B</text>
+    <rect x="333" y="120" width="323" height="44" fill="#1a7f37"/>
+    <text x="494" y="139" font-size="12" text-anchor="middle" fill="#ffffff">5 miejsc engramu × 1024 poz.</text>
+    <text x="494" y="155" font-size="12" text-anchor="middle" fill="#ffffff">4 423 680 B</text>
+    <rect x="656" y="120" width="254" height="44" fill="#9a6700"/>
+    <text x="783" y="139" font-size="12" text-anchor="middle" fill="#ffffff">4 warstwy globalne × 3456 poz.</text>
+    <text x="783" y="155" font-size="12" text-anchor="middle" fill="#ffffff">3 483 648 B</text>
+    <text x="32" y="184" font-size="12" fill="#57606a">Reszta 22 528 B to zaokrąglenie okna w dół do wielokrotności 32. Skala pasków liniowa.</text>
+
+    <text x="32" y="226" font-size="14" font-weight="600">Jak liczy kv_budget_window</text>
+    <text x="32" y="250" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">fixed = (warstwy lokalne × 252 B + miejsca engramu × 864 B) × sliding_window</text>
+    <text x="32" y="272" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ctx   = (KV_BUDGET_BYTES − fixed) // (warstwy globalne × 252 B), w dół do × 32</text>
+    <text x="32" y="294" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ctx   = (12 058 624 − 8 552 448) // 1008 → 3478 → 3456</text>
+
+    <text x="32" y="338" font-size="14" font-weight="600">Jedna pozycja w jednej warstwie: 252 B</text>
+    <rect x="32" y="352" width="288" height="30" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="176" y="372" font-size="12" text-anchor="middle">K: 2 głowy KV × 48 = 96 B int8</text>
+    <rect x="320" y="352" width="384" height="30" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="512" y="372" font-size="12" text-anchor="middle">V: 2 głowy KV × 64 = 128 B int8</text>
+    <rect x="704" y="352" width="84" height="30" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="746" y="372" font-size="12" text-anchor="middle">skale 28 B</text>
+    <text x="800" y="372" font-size="12" fill="#57606a">(f32 na 32)</text>
+
+    <text x="32" y="414" font-size="13">GQA 12 : 2 (12 głów zapytań, 2 głowy KV) i qk_head_dim 48 mniejsze niż v_head_dim 64 zmniejszają K; KV w 8 bitach</text>
+    <text x="32" y="434" font-size="13">jest częścią treningu (T2), a jego szerokość zapisuje plik .cact (T3).</text>
+    <text x="32" y="464" font-size="12" fill="#57606a">Liczby wyliczone z funkcji kv_budget_window dla domyślnych wartości TransformerConfig; konfiguracja wysyłanego modelu może się różnić.</text>
+  </g>
+</svg>

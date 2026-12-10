@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450" role="img" aria-labelledby="title desc">
+  <title id="title">T13. Embedding jako gather z mapowanego pliku: na GPU trafiają tylko wiersze żądanych tokenów</title>
+  <desc id="desc">Tablica embeddingu w kodach CQ zostaje w zmapowanym pliku checkpointu. Dla każdego kroku kopiowane są tylko wiersze tokenów z wejścia, a kernel gather dekoduje je do bf16 z odwrotną transformatą Hadamarda.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="450" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Słownik zostaje w pliku: do GPU idą tylko wiersze tokenów z wejścia</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cactus/mlx/ops.py (CQEmbedding), checkpoint.py (Checkpoint.mapped_tensor), kernels/gather.metal; commit ae1a8dee46 (PR #191)</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">Plik cq-consolidated-v1 (mmap, tylko do odczytu)</text>
+    <rect x="32" y="116" width="300" height="250" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="182" y="136" font-size="12" text-anchor="middle" fill="#57606a">embedding.codes: N wierszy (słownik)</text>
+    <g fill="#ffffff" stroke="#d0d7de">
+      <rect x="48" y="148" width="268" height="18"/>
+      <rect x="48" y="170" width="268" height="18"/>
+      <rect x="48" y="192" width="268" height="18"/>
+      <rect x="48" y="214" width="268" height="18"/>
+      <rect x="48" y="236" width="268" height="18"/>
+      <rect x="48" y="258" width="268" height="18"/>
+      <rect x="48" y="280" width="268" height="18"/>
+      <rect x="48" y="302" width="268" height="18"/>
+      <rect x="48" y="324" width="268" height="18"/>
+    </g>
+    <rect x="48" y="170" width="268" height="18" fill="#1a7f37"/>
+    <rect x="48" y="258" width="268" height="18" fill="#1a7f37"/>
+    <rect x="48" y="302" width="268" height="18" fill="#1a7f37"/>
+    <text x="182" y="360" font-size="12" text-anchor="middle" fill="#57606a">+ norms, c, norm_scale: też widoki mmap</text>
+
+    <line x1="332" y1="236" x2="392" y2="236" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="362" y="226" font-size="12" text-anchor="middle">3 wiersze</text>
+
+    <rect x="396" y="190" width="220" height="92" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="506" y="214" font-size="13" text-anchor="middle" font-weight="600">kernel gather</text>
+    <text x="506" y="234" font-size="12" text-anchor="middle">cq_decode → odwrotna FWHT</text>
+    <text x="506" y="250" font-size="12" text-anchor="middle">× norma grupy, a, c (FP8)</text>
+    <text x="506" y="268" font-size="12" text-anchor="middle">32 wątki na grupę 128</text>
+    <line x1="616" y1="236" x2="676" y2="236" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="680" y="200" width="248" height="72" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="804" y="228" font-size="13" text-anchor="middle">3 × K w bf16</text>
+    <text x="804" y="248" font-size="12" text-anchor="middle" fill="#57606a">wejście pierwszej warstwy</text>
+
+    <text x="396" y="130" font-size="13">mapped_tensor: osobny widok mmap od strony</text>
+    <text x="396" y="148" font-size="13">wyrównanej do ALLOCATIONGRANULARITY,</text>
+    <text x="396" y="166" font-size="13">„does not retain the whole checkpoint”</text>
+
+    <text x="396" y="314" font-size="13">Inne macierze: kody kopiowane do pamięci MLX przy ładowaniu,</text>
+    <text x="396" y="332" font-size="13">zostają skompresowane (T8); gate routera jest dekodowany</text>
+    <text x="396" y="350" font-size="13">do bf16 raz (op.gather(mx.arange(n))).</text>
+
+    <text x="32" y="400" font-size="13">ID tokenów są sprawdzane na CPU (IndexError poza słownikiem), a rows / norms / c wybierane indeksowaniem NumPy po widoku mmap.</text>
+    <text x="32" y="432" font-size="12" fill="#57606a">Wiersze schematyczne. Commity nie podają, ile pamięci oszczędza ta ścieżka.</text>
+  </g>
+</svg>

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T2. QAT dopasowane do numeryki silnika: wagi CQ, aktywacje i KV w 8 bitach</title>
+  <desc id="desc">Forward w treningu używa wag po fake-quant CQ, aktywacji A8 oraz kluczy, wartości i zapytań A8, tak jak silnik; gradient omija zaokrąglenie (straight-through). U dołu oś czasu od INT4 w marcu 2026 do QAT w fine-tuningu i w backendzie MLX.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <marker id="arrowr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Trening widzi tę samą numerykę co silnik: W-CQ, A8, KV i Q w 8 bitach</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cactus/model/quantize.py: cq_ste, fake_quant_act, maybe_quant_kv, maybe_quant_query, head_weight</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">Forward</text>
+    <rect x="32" y="116" width="120" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="92" y="140" font-size="13" text-anchor="middle">wagi w</text>
+    <text x="92" y="158" font-size="12" text-anchor="middle" fill="#57606a">FP32 w treningu</text>
+    <line x1="152" y1="144" x2="186" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="190" y="116" width="170" height="56" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="275" y="140" font-size="13" text-anchor="middle">cq_quantize(w)</text>
+    <text x="275" y="158" font-size="12" text-anchor="middle" fill="#57606a">jak w .cact (T1)</text>
+    <line x1="360" y1="144" x2="394" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="398" y="116" width="200" height="56" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="498" y="140" font-size="13" text-anchor="middle">matmul z aktywacjami A8</text>
+    <text x="498" y="158" font-size="12" text-anchor="middle" fill="#57606a">fake_quant_act: 8 bitów, wiersz</text>
+    <line x1="598" y1="144" x2="632" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="636" y="116" width="180" height="56" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="726" y="140" font-size="13" text-anchor="middle">attention: K, V, Q</text>
+    <text x="726" y="158" font-size="12" text-anchor="middle" fill="#57606a">A8 na głowę (jak cache)</text>
+    <line x1="816" y1="144" x2="850" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="854" y="116" width="74" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="891" y="149" font-size="13" text-anchor="middle">loss</text>
+
+    <text x="110" y="214" font-size="14" font-weight="600">Backward (straight-through estimator)</text>
+    <path d="M 891 172 L 891 240 L 92 240 L 92 176" fill="none" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrowr)"/>
+    <text x="300" y="262" font-size="13" fill="#cf222e">gradient omija zaokrąglenie:</text>
+    <text x="490" y="262" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#cf222e">w + stop_gradient(q − w)</text>
+
+    <text x="32" y="312" font-size="14" font-weight="600">Ewolucja w historii main</text>
+    <line x1="48" y1="350" x2="920" y2="350" stroke="#d0d7de" stroke-width="2"/>
+    <g font-size="12">
+      <circle cx="60" cy="350" r="6" fill="#0969da"/>
+      <text x="60" y="334" text-anchor="middle">2026-03-01</text>
+      <text x="60" y="374" text-anchor="middle">INT4, grupa 32</text>
+      <text x="60" y="390" text-anchor="middle" fill="#57606a">1fa0059cab</text>
+      <circle cx="190" cy="350" r="6" fill="#0969da"/>
+      <text x="190" y="334" text-anchor="middle">2026-03-01</text>
+      <text x="190" y="374" text-anchor="middle">val ppl po INT4</text>
+      <text x="190" y="390" text-anchor="middle" fill="#57606a">d3ca772ef4</text>
+      <circle cx="320" cy="350" r="6" fill="#0969da"/>
+      <text x="320" y="334" text-anchor="middle">2026-04-01</text>
+      <text x="320" y="374" text-anchor="middle">opcja INT8</text>
+      <text x="320" y="390" text-anchor="middle" fill="#57606a">cef25b02d0</text>
+      <circle cx="450" cy="350" r="6" fill="#1a7f37"/>
+      <text x="450" y="334" text-anchor="middle">2026-08-10</text>
+      <text x="450" y="374" text-anchor="middle">CQ + A8 + KV</text>
+      <text x="450" y="390" text-anchor="middle" fill="#57606a">43f10729d8</text>
+      <circle cx="580" cy="350" r="6" fill="#1a7f37"/>
+      <text x="580" y="334" text-anchor="middle">2026-09-03</text>
+      <text x="580" y="374" text-anchor="middle">QAT w fine-tuningu</text>
+      <text x="580" y="390" text-anchor="middle" fill="#57606a">cd2f976426</text>
+      <circle cx="720" cy="350" r="6" fill="#1a7f37"/>
+      <text x="720" y="334" text-anchor="middle">2026-09-15</text>
+      <text x="720" y="374" text-anchor="middle">A8 dla K, V, Q</text>
+      <text x="720" y="390" text-anchor="middle" fill="#57606a">f2710bfcf9</text>
+      <circle cx="870" cy="350" r="6" fill="#1a7f37"/>
+      <text x="870" y="334" text-anchor="middle">2026-10-09</text>
+      <text x="870" y="374" text-anchor="middle">numeryka w MLX</text>
+      <text x="870" y="390" text-anchor="middle" fill="#57606a">ef3cf75432</text>
+    </g>
+    <text x="32" y="438" font-size="13">Kluczowa zasada z export.py: „a model quantized for one must be RUN at it”: kv_bits i kv_window są zapisane w pliku .cact,</text>
+    <text x="32" y="458" font-size="13">żeby silnik nie mógł uruchomić modelu w innej numeryce niż ta, z którą był trenowany.</text>
+    <text x="32" y="484" font-size="12" fill="#57606a">Kolory: niebieski = skalarne INT4/INT8 z marca i kwietnia, zielony = CQ od sierpnia 2026.</text>
+  </g>
+</svg>

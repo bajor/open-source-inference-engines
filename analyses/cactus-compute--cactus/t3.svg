@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">T3. Format .cact czytany w miejscu: mmap bez parsowania, wagi pre-transposed i layer-major</title>
+  <desc id="desc">Układ pliku .cact: nagłówek z geometrią, kv_window i kv_bits, codebooki, katalog tensorów bez nazw i bloby wyrównane do 64 bajtów, warstwa po warstwie. Silnik mapuje plik i wskazuje tensory pod offsetami, bez parsowania i kopiowania.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="470" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Plik, który silnik mapuje i czyta w miejscu: offset zamiast parsera</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cactus/model/export.py (docstring formatu); 43f10729d8 wprowadzenie, d638d1670f geometria w nagłówku, d835fb487a Needle 3</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">Układ bajtów (schematycznie, szerokości nie w skali)</text>
+    <rect x="32" y="116" width="140" height="58" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="102" y="138" font-size="12" text-anchor="middle" font-weight="600">nagłówek</text>
+    <text x="102" y="154" font-size="12" text-anchor="middle">geometria,</text>
+    <text x="102" y="168" font-size="12" text-anchor="middle">kv_window, kv_bits</text>
+    <rect x="172" y="116" width="100" height="58" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="222" y="142" font-size="12" text-anchor="middle">codebooki</text>
+    <text x="222" y="158" font-size="12" text-anchor="middle">f32</text>
+    <rect x="272" y="116" width="128" height="58" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="336" y="138" font-size="12" text-anchor="middle">katalog</text>
+    <text x="336" y="154" font-size="12" text-anchor="middle">bez nazw: dtype,</text>
+    <text x="336" y="168" font-size="12" text-anchor="middle">shape, offset, bits</text>
+    <rect x="400" y="116" width="96" height="58" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="448" y="150" font-size="12" text-anchor="middle">embedding</text>
+    <rect x="496" y="116" width="120" height="58" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="556" y="142" font-size="12" text-anchor="middle">warstwa 0</text>
+    <text x="556" y="158" font-size="12" text-anchor="middle">norm, q, k, v, …</text>
+    <rect x="616" y="116" width="120" height="58" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="676" y="142" font-size="12" text-anchor="middle">warstwa 1</text>
+    <text x="676" y="158" font-size="12" text-anchor="middle">norm, q, k, v, …</text>
+    <rect x="736" y="116" width="40" height="58" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="756" y="150" font-size="12" text-anchor="middle">…</text>
+    <rect x="776" y="116" width="74" height="58" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="813" y="142" font-size="12" text-anchor="middle">głowy</text>
+    <text x="813" y="158" font-size="12" text-anchor="middle">probe</text>
+    <rect x="850" y="116" width="78" height="58" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="889" y="142" font-size="12" text-anchor="middle">tokenizer</text>
+    <text x="889" y="158" font-size="12" text-anchor="middle">RAW</text>
+    <text x="400" y="194" font-size="12" fill="#1a7f37">bloby wyrównane do 64 B, layer-major: zbiór roboczy jednej warstwy jest ciągły</text>
+
+    <text x="32" y="236" font-size="14" font-weight="600">Macierz [out, in] po pre-transposition</text>
+    <rect x="32" y="250" width="300" height="96" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="32" y="250" width="300" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="182" y="267" font-size="12" text-anchor="middle">wiersz 0: grupy po 128 wzdłuż osi redukcji</text>
+    <line x1="32" y1="298" x2="332" y2="298" stroke="#d0d7de"/>
+    <line x1="32" y1="322" x2="332" y2="322" stroke="#d0d7de"/>
+    <text x="182" y="290" font-size="12" text-anchor="middle" fill="#57606a">wiersz 1</text>
+    <text x="182" y="314" font-size="12" text-anchor="middle" fill="#57606a">wiersz 2</text>
+    <text x="32" y="366" font-size="12" fill="#57606a">GEMV czyta jeden wiersz sekwencyjnie;</text>
+    <text x="32" y="382" font-size="12" fill="#57606a">grupy kwantyzacji biegną wzdłuż tej samej osi</text>
+
+    <text x="380" y="236" font-size="14" font-weight="600">Ładowanie</text>
+    <rect x="380" y="250" width="280" height="44" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="520" y="277" font-size="13" text-anchor="middle">bez: read → parse → transpose → copy</text>
+    <rect x="380" y="308" width="280" height="44" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="520" y="335" font-size="13" text-anchor="middle">z: mmap → wskaźnik = baza + offset</text>
+    <text x="380" y="378" font-size="12" fill="#57606a">„mmap or linked read-only section; no parsing”</text>
+
+    <text x="692" y="236" font-size="14" font-weight="600">Nagłówek niesie numerykę</text>
+    <text x="692" y="262" font-size="12">kv_bits: szerokość KV, z którą</text>
+    <text x="692" y="278" font-size="12">model był post-trenowany (8 = int8)</text>
+    <text x="692" y="302" font-size="12">kv_window: okno z treningu</text>
+    <text x="692" y="326" font-size="12">od d638d1670f: pełna geometria,</text>
+    <text x="692" y="342" font-size="12">więc jedna binarka silnika</text>
+    <text x="692" y="358" font-size="12">uruchamia każdy rung (T4)</text>
+
+    <text x="32" y="430" font-size="13">Wcześniej (43f10729d8) geometria była zaszyta w runtime („canon_config in needle_model.cpp”), a nagłówek miał 5 pól.</text>
+    <text x="32" y="452" font-size="12" fill="#57606a">Szerokości bloków ilustrują kolejność, nie rozmiary. Silnik C++ nie jest w repozytorium; opis pochodzi ze specyfikacji w export.py.</text>
+  </g>
+</svg>

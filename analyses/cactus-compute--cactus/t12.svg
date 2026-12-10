@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450" role="img" aria-labelledby="title desc">
+  <title id="title">T12. MoE w dwóch wywołaniach kernela: GEMV po indeksach ekspertów z ReLU do kwadratu w epilogu</title>
+  <desc id="desc">Przed: osobne kroki zbierania wag ekspertów, mnożenia, ReLU i kwadratu z zapisem pośrednim. Po: jedno wywołanie up dla wszystkich par token-ekspert, które czyta wiersze wybranego eksperta wprost z kodów CQ, podnosi wynik ReLU do kwadratu przed zapisem, i drugie wywołanie down.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="450" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Eksperci MoE: indeks w siatce kernela, aktywacja w epilogu, bez kopii wag</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">ops.py (CQExperts), kernels matvec_lut i matvec_int (EXPERTS, BROADCAST, TOPK, RELU2); ae1a8dee46 (PR #191)</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600" fill="#cf222e">Bez fuzji (schematycznie)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="116" width="150" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="107" y="143">zbierz wagi ekspertów</text>
+      <line x1="182" y1="138" x2="204" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="208" y="116" width="120" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="268" y="143">up: matmul</text>
+      <line x1="328" y1="138" x2="350" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="354" y="116" width="100" height="44" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="404" y="135">zapis h</text>
+      <text x="404" y="151">do pamięci</text>
+      <line x1="454" y1="138" x2="476" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="480" y="116" width="90" height="44" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="525" y="143">ReLU</text>
+      <line x1="570" y1="138" x2="592" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="596" y="116" width="90" height="44" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="641" y="143">kwadrat</text>
+      <line x1="686" y1="138" x2="708" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="712" y="116" width="120" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="772" y="143">down: matmul</text>
+    </g>
+
+    <text x="32" y="206" font-size="14" font-weight="600" fill="#1a7f37">Cactus MLX: dwa wywołania kernela CQ</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="32" y="218" width="184" height="72" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="124" y="240">router: gate zdekodowany</text>
+      <text x="124" y="256">do bf16 raz przy ładowaniu</text>
+      <text x="124" y="274">→ indices [token, top-k]</text>
+      <line x1="216" y1="254" x2="236" y2="254" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="240" y="218" width="410" height="72" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="445" y="240">up.matmul(x, indices, broadcast=True, relu2=True)</text>
+      <text x="445" y="258">siatka y = pary (token, ekspert); wiersz = ekspert · N + r</text>
+      <text x="445" y="276">ten sam x dla top-k ekspertów; max(v, 0)² przed zapisem</text>
+      <line x1="650" y1="254" x2="670" y2="254" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="674" y="218" width="254" height="72" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="801" y="240">down.matmul(h, indices)</text>
+      <text x="801" y="258">każda para ma własny wiersz h</text>
+      <text x="801" y="276">potem suma ważona (poza kernelem)</text>
+    </g>
+
+    <text x="32" y="330" font-size="13">Wagi wszystkich ekspertów leżą w jednej macierzy CQ (experts × N wierszy); kernel wybiera blok wierszy po indeksie,</text>
+    <text x="32" y="350" font-size="13">więc nic nie jest kopiowane ani dekwantyzowane (T8). Pośredni h jest zapisywany raz, już po aktywacji.</text>
+    <text x="32" y="372" font-size="13">ReLU² to aktywacja ekspertów Nemotron-H; flaga RELU2 jest parametrem szablonu kernela (if constexpr).</text>
+    <text x="32" y="412" font-size="12" fill="#57606a">Górny panel to ilustracja drogi bez fuzji, nie kod z repozytorium. Commity nie podają pomiarów tej fuzji;</text>
+    <text x="32" y="430" font-size="12" fill="#57606a">testuje ją tests/mlx_inference/test_fused_activation.py.</text>
+  </g>
+</svg>
