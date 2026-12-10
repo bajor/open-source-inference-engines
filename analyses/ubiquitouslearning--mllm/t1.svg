@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T1. Prefill na NPU Qualcomm i decode na CPU ze wspólnym KV cache</title>
+  <desc id="desc">Jedna warstwa dekodera w v1: projekcje i FFN w int8 na NPU, RoPE i attention we float na CPU, KV cache na CPU wspólny dla prefillu na NPU i decode na CPU z wagami Q4.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Mnożenia int8 na NPU, attention na CPU, wspólny KV cache</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Qwen1.5-1.8B w v1 (PR #112, #170); prefill w chunkach o stałym kształcie, decode osobnym modelem Q4_K na CPU.</text>
+    <rect x="32" y="84" width="896" height="256" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600" fill="#1f2328">Jedna warstwa w prefillu: 2 przejścia NPU ↔ CPU</text>
+    <text x="52" y="166" font-size="13" font-weight="600" fill="#1a7f37">NPU (HTP)</text>
+    <text x="52" y="246" font-size="13" font-weight="600" fill="#0969da">CPU</text>
+    <rect x="140" y="216" width="150" height="56" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="215.0" y="241.0" font-size="13" font-weight="600" text-anchor="middle">RMSNorm</text>
+    <text x="215.0" y="258.0" font-size="12" fill="#57606a" text-anchor="middle">kwantyzacja int8</text>
+    <rect x="270" y="136" width="150" height="56" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="345.0" y="161.0" font-size="13" font-weight="600" text-anchor="middle">q, k, v</text>
+    <text x="345.0" y="178.0" font-size="12" fill="#57606a" text-anchor="middle">LinearINT8</text>
+    <rect x="400" y="216" width="150" height="56" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="475.0" y="241.0" font-size="13" font-weight="600" text-anchor="middle">RoPE, KV cache</text>
+    <text x="475.0" y="258.0" font-size="12" fill="#57606a" text-anchor="middle">QKᵀ, softmax, ·V</text>
+    <rect x="560" y="136" width="160" height="56" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="640.0" y="161.0" font-size="13" font-weight="600" text-anchor="middle">o_proj + residual</text>
+    <text x="640.0" y="178.0" font-size="12" fill="#57606a" text-anchor="middle">RMSNorm, FFN int8</text>
+    <rect x="730" y="216" width="150" height="56" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="805.0" y="249.0" font-size="13" text-anchor="middle">następna warstwa</text>
+    <line x1="290" y1="244" x2="300" y2="194" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="420" y1="194" x2="440" y2="216" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="550" y1="244" x2="580" y2="194" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="720" y1="194" x2="760" y2="216" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="52" y="316" font-size="12" fill="#57606a">Wejścia i wyjścia grafów w pamięci rpcmem/ION współdzielonej z DSP: bez kopii między NPU a CPU (#179).</text>
+    <rect x="32" y="356" width="896" height="184" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="384" font-size="16" font-weight="600" fill="#1f2328">Jedno zapytanie: dwa modele, jeden KV cache</text>
+    <text x="52" y="418" font-size="13" font-weight="600">prefill:</text>
+    <rect x="130" y="400" width="100" height="30" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="180.0" y="420.0" font-size="12" text-anchor="middle">chunk 1</text>
+    <rect x="238" y="400" width="100" height="30" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="288.0" y="420.0" font-size="12" text-anchor="middle">chunk 2</text>
+    <rect x="346" y="400" width="100" height="30" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="396.0" y="420.0" font-size="12" text-anchor="middle">chunk 3</text>
+    <rect x="454" y="400" width="100" height="30" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="504.0" y="420.0" font-size="12" text-anchor="middle">chunk 4</text>
+    <text x="620" y="418" font-size="13" font-weight="600">decode:</text>
+    <rect x="690" y="400" width="50" height="30" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="715.0" y="420.0" font-size="12" text-anchor="middle">tok</text>
+    <rect x="746" y="400" width="50" height="30" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="771.0" y="420.0" font-size="12" text-anchor="middle">tok</text>
+    <rect x="802" y="400" width="50" height="30" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="827.0" y="420.0" font-size="12" text-anchor="middle">tok</text>
+    <rect x="858" y="400" width="50" height="30" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="883.0" y="420.0" font-size="12" text-anchor="middle">tok</text>
+    <rect x="300" y="462" width="360" height="36" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="480.0" y="485.0" font-size="13" text-anchor="middle">KV cache na CPU (F16 w v1, F32 w v2)</text>
+    <line x1="300" y1="434" x2="380" y2="462" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="720" y1="434" x2="600" y2="462" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="52" y="524" font-size="13" font-weight="600" fill="#1a7f37">PR #170: „up to 500+tokens/s prefilling speed” (Qwen1.5-1.8B, HTP V75; urządzenie niepodane).</text>
+  </g>
+</svg>

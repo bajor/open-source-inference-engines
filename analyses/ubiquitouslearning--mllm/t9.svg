@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T9. KV cache w natywnych głowicach KV, kernel GQA dla decode i projekcje zapisywane prosto do cache</title>
+  <desc id="desc">Cache z głowicami KV powielonymi do liczby głowic Q zajmuje osiem razy więcej niż cache w natywnych głowicach KV; kernel decode mapuje głowicę Q na głowicę KV bez kopii.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">KV cache w 2 głowicach zamiast 16: osiem razy mniej pamięci</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">MiniCPM5-1B: 16 głowic Q, 2 głowice KV, 24 warstwy, FP32, 2048 tokenów (PR #700).</text>
+    <rect x="32" y="84" width="896" height="170" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600" fill="#1f2328">Pamięć K+V przy 2048 tokenach (PR #700)</text>
+    <text x="52" y="140" font-size="13">powielone do H_Q</text>
+    <rect x="210" y="126" width="640" height="22" fill="#cf222e" stroke="none"/>
+    <text x="218" y="143" font-size="12" fill="#ffffff">[1, 16, 2048, 128] × 24 warstwy: ≈ 768 MiB</text>
+    <text x="52" y="186" font-size="13">natywne H_KV</text>
+    <rect x="210" y="172" width="80" height="22" fill="#1a7f37" stroke="none"/>
+    <text x="218" y="189" font-size="12" fill="#ffffff">≈ 96 MiB</text>
+    <text x="52" y="232" font-size="12" fill="#57606a">KVHeadStaticCache; Qwen3.5 w mllm nadal używa StaticCache z powielaniem (6 warstw attention).</text>
+    <rect x="32" y="270" width="440" height="186" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="298" font-size="16" font-weight="600" fill="#1f2328">GQA decode bez powielania</text>
+    <rect x="52" y="316" width="42" height="28" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="73.0" y="335.0" font-size="12" text-anchor="middle">Q0</text>
+    <rect x="102" y="316" width="42" height="28" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="123.0" y="335.0" font-size="12" text-anchor="middle">Q1</text>
+    <rect x="152" y="316" width="42" height="28" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="173.0" y="335.0" font-size="12" text-anchor="middle">Q2</text>
+    <rect x="202" y="316" width="42" height="28" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="223.0" y="335.0" font-size="12" text-anchor="middle">Q3</text>
+    <rect x="252" y="316" width="42" height="28" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="273.0" y="335.0" font-size="12" text-anchor="middle">Q4</text>
+    <rect x="302" y="316" width="42" height="28" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="323.0" y="335.0" font-size="12" text-anchor="middle">Q5</text>
+    <rect x="352" y="316" width="42" height="28" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="373.0" y="335.0" font-size="12" text-anchor="middle">Q6</text>
+    <rect x="402" y="316" width="42" height="28" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="423.0" y="335.0" font-size="12" text-anchor="middle">Q7</text>
+    <rect x="52" y="392" width="192" height="30" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="148.0" y="412.0" font-size="13" text-anchor="middle">KV 0</text>
+    <rect x="252" y="392" width="192" height="30" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="348.0" y="412.0" font-size="13" text-anchor="middle">KV 1</text>
+    <line x1="148" y1="346" x2="148" y2="392" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="348" y1="346" x2="348" y2="392" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="52" y="444" font-size="12" fill="#57606a">kv_head = q_head / 8; P·V wspólne dla grupy</text>
+    <rect x="488" y="270" width="440" height="186" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="298" font-size="16" font-weight="600" fill="#1f2328">Projekcje zapisywane do cache (#483)</text>
+    <rect x="508" y="316" width="120" height="40" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="568.0" y="341.0" font-size="13" text-anchor="middle">k_proj, v_proj</text>
+    <rect x="668" y="316" width="240" height="40" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="788.0" y="341.0" font-size="13" text-anchor="middle">widok na kolejne S wierszy cache</text>
+    <line x1="628" y1="336" x2="668" y2="336" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="508" y="388" font-size="12">GEMM pisze wynik prosto do slotu; RMSNorm i RoPE K</text>
+    <text x="508" y="406" font-size="12">działają in-place w cache. Tylko batch 1 i układ BSHD.</text>
+    <text x="508" y="436" font-size="12" fill="#57606a">Brak pomiarów dla tej zmiany.</text>
+  </g>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T14. Prefix cache: radix tree po tokenach, ZenFS na mmap i radix attention ze wskaźnikami na tokeny</title>
+  <desc id="desc">Radix tree po identyfikatorach tokenów trzyma w węzłach adresy slotów K i V na warstwę; sloty leżą w blobach ZenFS: pierwszy w RAM, kolejne w mmap anonimowym albo w pliku.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wspólny prefiks z drzewa, KV w blobach na mmap, attention po wskaźnikach</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">mllm/engine/prefix_cache i nn/lmcache (PR #457–#524); strona = 1 token; tylko KV, bez stanu GDN.</text>
+    <rect x="32" y="84" width="440" height="372" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600" fill="#1f2328">Radix tree po tokenach</text>
+    <rect x="182" y="124" width="140" height="34" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="252.0" y="146.0" font-size="13" text-anchor="middle">korzeń</text>
+    <rect x="62" y="202" width="180" height="40" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="152.0" y="219.0" font-size="13" font-weight="600" text-anchor="middle">[system prompt]</text>
+    <text x="152.0" y="236.0" font-size="12" fill="#57606a" text-anchor="middle">adresy K, V × warstwy</text>
+    <rect x="262" y="202" width="180" height="40" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="352.0" y="227.0" font-size="13" text-anchor="middle">[inny prefiks]</text>
+    <rect x="62" y="290" width="180" height="40" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="152.0" y="315.0" font-size="13" text-anchor="middle">[pytanie A]</text>
+    <rect x="262" y="290" width="180" height="40" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="352.0" y="315.0" font-size="13" text-anchor="middle">[pytanie B]</text>
+    <line x1="252" y1="158" x2="152" y2="202" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="252" y1="158" x2="352" y2="202" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="152" y1="242" x2="152" y2="290" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="152" y1="242" x2="352" y2="290" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="52" y="366" font-size="13">dopasowany prefiks: liczy się tylko sufiks</text>
+    <text x="52" y="388" font-size="12" fill="#57606a">klucze XXH64 po tokenach; LRU „Not support yet”</text>
+    <rect x="488" y="84" width="440" height="372" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="112" font-size="16" font-weight="600" fill="#1f2328">ZenFS: adres slotu [blob | page | lane]</text>
+    <text x="508" y="130" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">20 / 7 / 5 bitów → 4096 tokenów na blob</text>
+    <rect x="508" y="156" width="400" height="44" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="708.0" y="183.0" font-size="13" text-anchor="middle">blob 0: tensor w RAM</text>
+    <rect x="508" y="212" width="400" height="44" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="708.0" y="239.0" font-size="13" text-anchor="middle">blob 1: mmap anonimowy</text>
+    <rect x="508" y="268" width="400" height="44" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="708.0" y="295.0" font-size="13" text-anchor="middle">blob 2…n: plik blob_&lt;id&gt;.kv (mmap RW)</text>
+    <text x="508" y="340" font-size="12">bitmapa wolnych slotów (__builtin_ctzll),</text>
+    <text x="508" y="358" font-size="12">madvise WILLNEED i DONTNEED na token,</text>
+    <text x="508" y="376" font-size="12">index.json do odtworzenia stanu</text>
+    <text x="508" y="410" font-size="12" fill="#57606a">kernel radix attention czyta K, V przez</text>
+    <text x="508" y="428" font-size="12" fill="#57606a">tablicę wskaźników char* na token</text>
+  </g>
+</svg>

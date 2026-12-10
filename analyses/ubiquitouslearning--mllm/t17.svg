@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T17. Kernele element-wise: szablony NEON, aproksymacje exp i sigmoid oraz Highway z dispatchem na x86</title>
+  <desc id="desc">Na x86 jeden plik -inl.hpp kompiluje się raz na każdy cel SIMD, a tablica wskaźników wybiera wariant przy pierwszym wywołaniu; na ARM ten kod jest wyłączony i działają szablony NEON.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Dispatch SIMD w czasie działania tylko na x86, na ARM szablony NEON</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">kernel_dispatch.cpp z Google Highway (PR #561, #619) i arm/elementwise.hpp (PR #342, #343).</text>
+    <rect x="32" y="84" width="896" height="170" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600" fill="#1f2328">x86: Highway foreach_target</text>
+    <rect x="52" y="140" width="170" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="137.0" y="163.0" font-size="13" font-weight="600" text-anchor="middle">elewise-inl.hpp</text>
+    <text x="137.0" y="180.0" font-size="12" fill="#57606a" text-anchor="middle">jedno źródło</text>
+    <rect x="282" y="120" width="120" height="28" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="342.0" y="139.0" font-size="12" text-anchor="middle">SSE4</text>
+    <line x1="222" y1="166" x2="282" y2="134" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="282" y="154" width="120" height="28" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="342.0" y="173.0" font-size="12" text-anchor="middle">AVX2</text>
+    <line x1="222" y1="166" x2="282" y2="168" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="282" y="188" width="120" height="28" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="342.0" y="207.0" font-size="12" text-anchor="middle">AVX-512</text>
+    <line x1="222" y1="166" x2="282" y2="202" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="462" y="140" width="200" height="52" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="562.0" y="163.0" font-size="13" font-weight="600" text-anchor="middle">HWY_EXPORT</text>
+    <text x="562.0" y="180.0" font-size="12" fill="#57606a" text-anchor="middle">tablica wskaźników</text>
+    <line x1="402" y1="166" x2="462" y2="166" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="722" y="140" width="186" height="52" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="815.0" y="163.0" font-size="12" font-weight="600" text-anchor="middle">HWY_DYNAMIC_DISPATCH</text>
+    <text x="815.0" y="180.0" font-size="12" fill="#57606a" text-anchor="middle">wybór po CPUID</text>
+    <line x1="662" y1="166" x2="722" y2="166" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="52" y="240" font-size="12" fill="#57606a">używane w Qwen3 i Qwen3-MoE na x86; sigmoid i GELU w Highway nieeksportowane (martwy kod)</text>
+    <rect x="32" y="270" width="896" height="128" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="298" font-size="16" font-weight="600" fill="#1f2328">ARM (także iOS): ręczne szablony NEON</text>
+    <text x="52" y="320" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">__ew_loop&lt;ST, VT, ScalarOp, VectorOp, 4&gt;: pętla × 4, potem pojedyncze wektory, potem ogon</text>
+    <text x="52" y="348" font-size="13">exp z cephes (ncnn), sigmoid przez vrecpeq + 2 kroki Newtona, wątki przez GCD na Apple</text>
+    <text x="52" y="374" font-size="12" fill="#57606a">Brak pomiarów; ggml-cpu ma własne ggml_v_expf i ggml_v_silu.</text>
+  </g>
+</svg>

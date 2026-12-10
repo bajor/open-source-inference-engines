@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T4. QNN AOT: cały model jako statyczne grafy HTP kompilowane na hoście x86</title>
+  <desc id="desc">Na hoście x86 kalibracja, śledzenie modelu przy stałych kształtach i passy kompilują jeden plik kontekstu QNN; telefon uruchamia z niego graf prefillu (32 tokeny) i graf decode (1 token).</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Cały model jako dwa statyczne grafy HTP, skompilowane przed uruchomieniem</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Qwen3 w trybie AOT (PR #562–#624); kontekst 1024 tokenów, wspólne wagi obu grafów.</text>
+    <rect x="32" y="84" width="896" height="172" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600" fill="#0969da">Host x86 (offline)</text>
+    <rect x="52" y="128" width="196" height="60" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="150.0" y="155.0" font-size="13" font-weight="600" text-anchor="middle">PyTorch: kalibracja</text>
+    <text x="150.0" y="172.0" font-size="12" fill="#57606a" text-anchor="middle">QDQ, skale LPBQ</text>
+    <rect x="272" y="128" width="196" height="60" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="370.0" y="155.0" font-size="13" font-weight="600" text-anchor="middle">trace do MLLM IR</text>
+    <text x="370.0" y="172.0" font-size="12" fill="#57606a" text-anchor="middle">N = 32 i N = 1, CL = 1024</text>
+    <line x1="248" y1="158" x2="272" y2="158" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="492" y="128" width="196" height="60" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="590.0" y="155.0" font-size="13" font-weight="600" text-anchor="middle">passy</text>
+    <text x="590.0" y="172.0" font-size="12" fill="#57606a" text-anchor="middle">recipe, PTQ, split, lowering</text>
+    <line x1="468" y1="158" x2="492" y2="158" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="712" y="128" width="196" height="60" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="810.0" y="155.0" font-size="13" font-weight="600" text-anchor="middle">plik kontekstu QNN</text>
+    <text x="810.0" y="172.0" font-size="12" fill="#57606a" text-anchor="middle">qwen3-1.7B-lpbq.bin</text>
+    <line x1="688" y1="158" x2="712" y2="158" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="52" y="228" font-size="12" fill="#57606a">x86 libQnnHtp.so finalizuje graf dla opisu chipu docelowego (SM8650, HTP V75, VTCM 8 MB, burst)</text>
+    <rect x="32" y="272" width="896" height="172" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="300" font-size="16" font-weight="600" fill="#1a7f37">Telefon</text>
+    <rect x="52" y="316" width="250" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="177.0" y="341.0" font-size="13" font-weight="600" text-anchor="middle">graf model.0.s32</text>
+    <text x="177.0" y="358.0" font-size="12" fill="#57606a" text-anchor="middle">prefill: chunki po 32 tokeny</text>
+    <rect x="330" y="316" width="250" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="455.0" y="341.0" font-size="13" font-weight="600" text-anchor="middle">graf model.0.s1</text>
+    <text x="455.0" y="358.0" font-size="12" fill="#57606a" text-anchor="middle">decode: 1 token na wywołanie</text>
+    <rect x="608" y="316" width="300" height="56" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="758.0" y="341.0" font-size="13" font-weight="600" text-anchor="middle">CPU: maska, kopie KV, argmax</text>
+    <text x="758.0" y="358.0" font-size="12" fill="#57606a" text-anchor="middle">K jako [D, S]; graf zwraca tylko nowe wpisy</text>
+    <line x1="580" y1="344" x2="608" y2="344" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="52" y="404" font-size="12" fill="#57606a">wspólne wagi obu grafów w jednym kontekście (WEIGHT_SHARING_ENABLED)</text>
+    <rect x="32" y="460" width="896" height="76" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="52" y="488" font-size="14" font-weight="600" fill="#1a7f37">PR #624, SM8650, Qwen3 1.7B, w4a16kv8: „Prefill: 758.28 tps”, „Decode: 25.84 tps”.</text>
+    <text x="52" y="514" font-size="12" fill="#57606a">Interpretacja: wywołanie 32 tokenów ≈ 42 ms, wywołanie 1 tokenu ≈ 38,7 ms; koszt na HTP prawie nie rośnie z liczbą tokenów.</text>
+  </g>
+</svg>

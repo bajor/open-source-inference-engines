@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="title desc">
+  <title id="title">T10. Kernele z ggml i llamafile: bloki Q4_0 i Q8_0, tinyBLAS Q8_0 x Q8_0 i przeplatany GEMM Q4_0</title>
+  <desc id="desc">Aktywacje F32 są kwantyzowane do Q8_0 raz na mnożenie, a tinyBLAS mnoży bloki Q8_0 przez sdot w kaflach do 3x3; przeplatany GEMM Q4_0 ładuje wagi raz dla czterech tokenów.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="460" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Kernele wzięte z llama.cpp: aktywacje do Q8_0, iloczyny sdot w kaflach</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">PR #104: „copied from” llama.cpp (llamafile sgemm, PR #5780); w v2 ten sam kod w kernels/common.</text>
+    <rect x="32" y="84" width="896" height="186" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600" fill="#1f2328">tinyBLAS_Q0_ARM: Q8_0 × Q8_0</text>
+    <rect x="52" y="130" width="170" height="52" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="137.0" y="153.0" font-size="13" font-weight="600" text-anchor="middle">aktywacje F32</text>
+    <text x="137.0" y="170.0" font-size="12" fill="#57606a" text-anchor="middle">M tokenów</text>
+    <rect x="260" y="130" width="190" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="355.0" y="153.0" font-size="13" font-weight="600" text-anchor="middle">quantize_row_q8_0</text>
+    <text x="355.0" y="170.0" font-size="12" fill="#57606a" text-anchor="middle">bloki 32, skala fp16</text>
+    <rect x="488" y="130" width="200" height="52" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="588.0" y="153.0" font-size="13" font-weight="600" text-anchor="middle">kafel RM × RN ≤ 3 × 3</text>
+    <text x="588.0" y="170.0" font-size="12" fill="#57606a" text-anchor="middle">2 × sdot na blok, skala FMA</text>
+    <rect x="726" y="130" width="182" height="52" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="817.0" y="153.0" font-size="13" font-weight="600" text-anchor="middle">wagi Q8_0 z pliku</text>
+    <text x="817.0" y="170.0" font-size="12" fill="#57606a" text-anchor="middle">bez przepakowania</text>
+    <line x1="222" y1="156" x2="260" y2="156" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="450" y1="156" x2="488" y2="156" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="726" y1="156" x2="688" y2="156" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="52" y="232" font-size="12" fill="#57606a">Jeden blok aktywacji obsługuje najwyżej 3 wiersze wag; bez smmla. #502 naprawił w v2 przekazywanie</text>
+    <text x="52" y="250" font-size="12" fill="#57606a">aktywacji F32 zamiast skwantyzowanych do tego kernela.</text>
+    <rect x="32" y="286" width="896" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="314" font-size="16" font-weight="600" fill="#1f2328">Przeplatany GEMM Q4_0_4x4 (tylko Q4_0, w v2 bez wywołań)</text>
+    <rect x="52" y="332" width="54" height="26" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="79.0" y="350.0" font-size="12" text-anchor="middle">tok 0</text>
+    <rect x="114" y="332" width="54" height="26" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="141.0" y="350.0" font-size="12" text-anchor="middle">tok 1</text>
+    <rect x="176" y="332" width="54" height="26" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="203.0" y="350.0" font-size="12" text-anchor="middle">tok 2</text>
+    <rect x="238" y="332" width="54" height="26" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="265.0" y="350.0" font-size="12" text-anchor="middle">tok 3</text>
+    <text x="52" y="384" font-size="12">block_q8_0x4: 4 wiersze aktywacji przeplatane</text>
+    <rect x="420" y="326" width="220" height="38" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="530.0" y="342.0" font-size="13" font-weight="600" text-anchor="middle">block_q4_0x4</text>
+    <text x="530.0" y="359.0" font-size="12" fill="#57606a" text-anchor="middle">4 wiersze wag razem</text>
+    <line x1="300" y1="345" x2="420" y2="345" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="420" y="404" font-size="12" fill="#1a7f37">jedno załadowanie wag na 4 tokeny (asm: 16)</text>
+  </g>
+</svg>

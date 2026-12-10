@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T21. OpenCL i XNNPACK: kernele Q4_0 na GPU i statyczne podgrafy z wagami jako wejściami</title>
+  <desc id="desc">XNNPACK budował runtime przy każdym forward i pakował wagi będące stałymi; wagi jako zewnętrzne wejścia usuwają trwałą alokację na krok. OpenCL GEMM Q4_0 bez kafli w pamięci lokalnej.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Przebudowa runtime co krok kosztuje; wagi trzeba podać przez wskaźnik</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">XNNPACK w v1 (PR #152–#177, usunięty w #302) i OpenCL w v2 (PR #558, bez zmian od tego czasu).</text>
+    <rect x="32" y="84" width="896" height="176" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600" fill="#1f2328">XNNPACK: każdy forward</text>
+    <rect x="52" y="124" width="160" height="36" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="132.0" y="147.0" font-size="12" text-anchor="middle">define nodes</text>
+    <rect x="228" y="124" width="160" height="36" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="308.0" y="147.0" font-size="12" text-anchor="middle">create_runtime</text>
+    <line x1="212" y1="142" x2="228" y2="142" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="404" y="124" width="160" height="36" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="484.0" y="147.0" font-size="12" text-anchor="middle">reshape</text>
+    <line x1="388" y1="142" x2="404" y2="142" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="580" y="124" width="160" height="36" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="660.0" y="147.0" font-size="12" text-anchor="middle">setup</text>
+    <line x1="564" y1="142" x2="580" y2="142" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="756" y="124" width="160" height="36" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="836.0" y="147.0" font-size="12" text-anchor="middle">invoke</text>
+    <line x1="740" y1="142" x2="756" y2="142" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="52" y="186" width="420" height="48" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="262.0" y="207.0" font-size="12" font-weight="600" text-anchor="middle">przed #174: wagi jako stałe podgrafu</text>
+    <text x="262.0" y="224.0" font-size="12" fill="#57606a" text-anchor="middle">alokacja i pakowanie przy każdej przebudowie</text>
+    <rect x="488" y="186" width="420" height="48" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="698.0" y="207.0" font-size="12" font-weight="600" text-anchor="middle">po #174: wagi jako zewnętrzne wejścia</text>
+    <text x="698.0" y="224.0" font-size="12" fill="#57606a" text-anchor="middle">wskaźnik na bufor mllm, bez trwałej alokacji</text>
+    <rect x="32" y="276" width="896" height="120" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="304" font-size="16" font-weight="600" fill="#1f2328">OpenCL v2 (Adreno, Mali)</text>
+    <text x="52" y="324" font-size="13">GEMV Q4_0: grupa 128 wątków na wiersz wyjścia, redukcja w pamięci lokalnej</text>
+    <text x="52" y="348" font-size="13">GEMM Q4_0: wątek na element wyjścia, każda waga dekwantyzowana raz na token</text>
+    <text x="52" y="374" font-size="12" fill="#57606a">„This is an initial implementation” (docs); brak pomiarów</text>
+  </g>
+</svg>

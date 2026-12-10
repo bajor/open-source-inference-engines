@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">T11. Własne GEMM int8: per-tensor sdot w v1 oraz I8GEMM z bitspack u1-u7 w v2</title>
+  <desc id="desc">Bitspack upycha wartości 3-bitowe po 8 w trzech bajtach; kernel I8GEMM 1x8x16 ma jeden wiersz aktywacji, więc w prefillu każdy token od nowa czyta i rozpakowuje wagi.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="440" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Pakowanie bez dziur, ale każdy token od nowa czyta wszystkie wagi</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">v2: bitspack u1–u7 i I8GEMM z torchao (PR #437, #438); w HEAD bez wywołań. Schematycznie.</text>
+    <rect x="32" y="84" width="896" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600" fill="#1f2328">u3: 8 wartości w 3 bajtach</text>
+    <rect x="52" y="128" width="46" height="28" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="75.0" y="147.0" font-size="12" text-anchor="middle">v0</text>
+    <rect x="104" y="128" width="46" height="28" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="127.0" y="147.0" font-size="12" text-anchor="middle">v1</text>
+    <rect x="156" y="128" width="46" height="28" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="179.0" y="147.0" font-size="12" text-anchor="middle">v2</text>
+    <rect x="208" y="128" width="46" height="28" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="231.0" y="147.0" font-size="12" text-anchor="middle">v3</text>
+    <rect x="260" y="128" width="46" height="28" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="283.0" y="147.0" font-size="12" text-anchor="middle">v4</text>
+    <rect x="312" y="128" width="46" height="28" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="335.0" y="147.0" font-size="12" text-anchor="middle">v5</text>
+    <rect x="364" y="128" width="46" height="28" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="387.0" y="147.0" font-size="12" text-anchor="middle">v6</text>
+    <rect x="416" y="128" width="46" height="28" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="439.0" y="147.0" font-size="12" text-anchor="middle">v7</text>
+    <line x1="470" y1="142" x2="540" y2="142" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="560" y="124" width="106" height="36" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="613.0" y="139.0" font-size="13" font-weight="600" text-anchor="middle">bajt 0</text>
+    <text x="613.0" y="156.0" font-size="12" fill="#57606a" text-anchor="middle">8 bitów</text>
+    <rect x="676" y="124" width="106" height="36" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="729.0" y="139.0" font-size="13" font-weight="600" text-anchor="middle">bajt 1</text>
+    <text x="729.0" y="156.0" font-size="12" fill="#57606a" text-anchor="middle">8 bitów</text>
+    <rect x="792" y="124" width="106" height="36" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="845.0" y="139.0" font-size="13" font-weight="600" text-anchor="middle">bajt 2</text>
+    <text x="845.0" y="156.0" font-size="12" fill="#57606a" text-anchor="middle">8 bitów</text>
+    <text x="52" y="204" font-size="12" fill="#57606a">wartość + 2^(n−1) → bez znaku; pary v0–v5 w niskich 6 bitach, v6 i v7 rozłożone po wysokich bitach</text>
+    <rect x="32" y="250" width="896" height="166" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="278" font-size="16" font-weight="600" fill="#1f2328">Prefill z kaflem mr = 1</text>
+    <rect x="52" y="292" width="120" height="30" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="112.0" y="312.0" font-size="12" text-anchor="middle">token 0</text>
+    <line x1="172" y1="307" x2="300" y2="307" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="300" y="292" width="260" height="30" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="430.0" y="312.0" font-size="12" text-anchor="middle">rozpakuj i przeczytaj wszystkie wagi</text>
+    <rect x="52" y="330" width="120" height="30" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="112.0" y="350.0" font-size="12" text-anchor="middle">token 1</text>
+    <line x1="172" y1="345" x2="300" y2="345" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="300" y="330" width="260" height="30" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="430.0" y="350.0" font-size="12" text-anchor="middle">rozpakuj i przeczytaj wszystkie wagi</text>
+    <rect x="52" y="368" width="120" height="30" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="112.0" y="388.0" font-size="12" text-anchor="middle">token 2</text>
+    <line x1="172" y1="383" x2="300" y2="383" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="300" y="368" width="260" height="30" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="430.0" y="388.0" font-size="12" text-anchor="middle">rozpakuj i przeczytaj wszystkie wagi</text>
+    <text x="600" y="312" font-size="12">brak smmla i kafli wielowierszowych;</text>
+    <text x="600" y="330" font-size="12">v1 miał kafel 4 × 4 na sdot, ale z jedną</text>
+    <text x="600" y="348" font-size="12">skalą na tensor (#187), bez wywołań</text>
+  </g>
+</svg>

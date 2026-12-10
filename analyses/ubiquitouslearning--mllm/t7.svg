@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T7. Gated DeltaNet na CPU: dwa przejścia po wierszu stanu i równoległość po głowicach</title>
+  <desc id="desc">U góry porównanie kroku tokenu: llama.cpp b12110 przechodzi cztery razy po całym stanie głowicy, mllm dla każdego ze 128 wierszy robi dwa przejścia jedno po drugim, z q i k znormalizowanymi raz na token. Na dole 16 zadań głowic rozdzielonych na lane'y i czasy prefillu Qwen3.5-0.8B z PR #694.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wiersz stanu przechodzi przez L1 raz na token, a głowice liczą się równolegle</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Jedna głowica GDN, jeden token prefillu; stan 128 × 128 F32 = 64 KiB, wiersz 128 F32 = 512 B (Qwen3.5-0.8B). Schematycznie.</text>
+
+    <rect x="32" y="84" width="420" height="262" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600" fill="#cf222e">llama.cpp b12110: 4 przejścia po stanie</text>
+    <rect x="50" y="126" width="384" height="40" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="62" y="151" font-size="13">1. S ← exp(g)·S  (ggml_vec_scale_f32, 64 KiB)</text>
+    <rect x="50" y="172" width="384" height="40" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="62" y="197" font-size="13">2. δ = β·(v − Sᵀk)  (128 × ggml_vec_dot_f32)</text>
+    <rect x="50" y="218" width="384" height="40" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="62" y="243" font-size="13">3. S ← S + k ⊗ δ  (128 × ggml_vec_mad_f32)</text>
+    <rect x="50" y="264" width="384" height="40" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="62" y="289" font-size="13">4. out = Sᵀq · scale  (128 × ggml_vec_dot_f32)</text>
+    <text x="50" y="330" font-size="12" fill="#57606a">normalizacja L2 q i k: osobny op grafu przed rekurencją</text>
+
+    <rect x="476" y="84" width="452" height="262" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="494" y="112" font-size="16" font-weight="600" fill="#1a7f37">mllm: dla każdego ze 128 wierszy po kolei</text>
+    <rect x="494" y="128" width="96" height="160" fill="#ffffff" stroke="#57606a"/>
+    <line x1="494" y1="148" x2="590" y2="148" stroke="#d0d7de"/>
+    <line x1="494" y1="168" x2="590" y2="168" stroke="#d0d7de"/>
+    <rect x="494" y="188" width="96" height="20" fill="#ddf4ff" stroke="#0969da"/>
+    <line x1="494" y1="228" x2="590" y2="228" stroke="#d0d7de"/>
+    <line x1="494" y1="248" x2="590" y2="248" stroke="#d0d7de"/>
+    <line x1="494" y1="268" x2="590" y2="268" stroke="#d0d7de"/>
+    <text x="494" y="306" font-size="12" fill="#57606a">wiersz j = 512 B</text>
+    <text x="494" y="322" font-size="12" fill="#57606a">zostaje w L1</text>
+    <line x1="592" y1="198" x2="620" y2="168" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="592" y1="198" x2="620" y2="246" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="624" y="134" width="290" height="62" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="636" y="155" font-size="13" font-weight="600">A: decayAndDotNormalized</text>
+    <text x="636" y="173" font-size="12">s ← decay·s;  d = s · k̂</text>
+    <text x="636" y="189" font-size="12">δ = β·(v[j] − d)  (w rejestrze)</text>
+    <rect x="624" y="214" width="290" height="62" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="636" y="235" font-size="13" font-weight="600">B: updateAndDotNormalized</text>
+    <text x="636" y="253" font-size="12">s ← s + δ·k̂;  out[j] = s · q̂</text>
+    <text x="636" y="269" font-size="12">zapis s raz, wyjście bez drugiego przejścia</text>
+    <text x="624" y="300" font-size="12" fill="#57606a">k̂, q̂: L2 i 1/√d raz na token i głowicę;</text>
+    <text x="624" y="316" font-size="12" fill="#57606a">bramka −exp(A_log)·softplus(a+dt) w kernelu</text>
+    <text x="624" y="332" font-size="12" fill="#57606a">(commit 0310517c, kod w HEAD)</text>
+
+    <rect x="32" y="362" width="896" height="250" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="390" font-size="16" font-weight="600" fill="#0969da">Równoległość: zadania (batch, value_head) na lane'y, jedna bariera na warstwę</text>
+    <text x="50" y="414" font-size="13">16 zadań (0.8B, batch 1)</text>
+    <g font-size="11" fill="#1f2328">
+      <rect x="50" y="424" width="24" height="22" fill="#ffffff" stroke="#57606a"/><text x="56" y="439">0</text>
+      <rect x="76" y="424" width="24" height="22" fill="#ffffff" stroke="#57606a"/><text x="82" y="439">1</text>
+      <rect x="102" y="424" width="24" height="22" fill="#ffffff" stroke="#57606a"/><text x="108" y="439">2</text>
+      <rect x="128" y="424" width="24" height="22" fill="#ffffff" stroke="#57606a"/><text x="134" y="439">3</text>
+      <rect x="154" y="424" width="24" height="22" fill="#ffffff" stroke="#57606a"/><text x="160" y="439">4</text>
+      <rect x="180" y="424" width="24" height="22" fill="#ffffff" stroke="#57606a"/><text x="186" y="439">5</text>
+      <rect x="206" y="424" width="24" height="22" fill="#ffffff" stroke="#57606a"/><text x="212" y="439">6</text>
+      <rect x="232" y="424" width="24" height="22" fill="#ffffff" stroke="#57606a"/><text x="238" y="439">7</text>
+      <rect x="258" y="424" width="24" height="22" fill="#ffffff" stroke="#57606a"/><text x="264" y="439">8</text>
+      <rect x="284" y="424" width="24" height="22" fill="#ffffff" stroke="#57606a"/><text x="290" y="439">9</text>
+      <rect x="310" y="424" width="24" height="22" fill="#ffffff" stroke="#57606a"/><text x="313" y="439">10</text>
+      <rect x="336" y="424" width="24" height="22" fill="#ffffff" stroke="#57606a"/><text x="339" y="439">11</text>
+      <rect x="362" y="424" width="24" height="22" fill="#ffffff" stroke="#57606a"/><text x="365" y="439">12</text>
+      <rect x="388" y="424" width="24" height="22" fill="#ffffff" stroke="#57606a"/><text x="391" y="439">13</text>
+      <rect x="414" y="424" width="24" height="22" fill="#ffffff" stroke="#57606a"/><text x="417" y="439">14</text>
+      <rect x="440" y="424" width="24" height="22" fill="#ffffff" stroke="#57606a"/><text x="443" y="439">15</text>
+    </g>
+    <text x="50" y="474" font-size="13">lanes = min(wątki, zadania, rdzenie, cap);</text>
+    <text x="50" y="492" font-size="13">zadanie t idzie na lane t mod lanes</text>
+    <text x="50" y="518" font-size="13" fill="#cf222e">cap 4 (#690): 4 lane'y po 4 głowice</text>
+    <text x="50" y="538" font-size="13" fill="#1a7f37">cap 8 (#694): 8 lane'ów po 2 głowice</text>
+    <text x="50" y="566" font-size="12" fill="#57606a">wynik bit w bit ten sam: zadania mają rozłączne stany</text>
+    <text x="50" y="584" font-size="12" fill="#57606a">decode (1 token) liczy się szeregowo</text>
+
+    <text x="520" y="414" font-size="13" font-weight="600">Prefill Qwen3.5-0.8B, 56 tokenów (PR #694, ms)</text>
+    <text x="520" y="446" font-size="12">Pixel 9 Pro XL, cap 4</text>
+    <rect x="680" y="433" width="217" height="18" fill="#cf222e"/>
+    <text x="690" y="446" font-size="12" fill="#ffffff">1087</text>
+    <text x="520" y="472" font-size="12">Pixel 9 Pro XL, cap 8</text>
+    <rect x="680" y="459" width="185" height="18" fill="#1a7f37"/>
+    <text x="690" y="472" font-size="12" fill="#ffffff">927 (−14.8%)</text>
+    <text x="520" y="506" font-size="12">OnePlus 13T, cap 4</text>
+    <rect x="680" y="493" width="101" height="18" fill="#cf222e"/>
+    <text x="690" y="506" font-size="12" fill="#ffffff">507</text>
+    <text x="520" y="532" font-size="12">OnePlus 13T, cap 8</text>
+    <rect x="680" y="519" width="96" height="18" fill="#1a7f37"/>
+    <text x="690" y="532" font-size="12" fill="#ffffff">480</text>
+    <text x="786" y="532" font-size="12">−5.3%</text>
+    <text x="520" y="566" font-size="12" fill="#57606a">Pixel ma 4 małe rdzenie Cortex-A520; OnePlus 8 rdzeni Oryon.</text>
+    <text x="520" y="584" font-size="12" fill="#57606a">b12110 dzieli głowice między wszystkie wątki dynamicznie.</text>
+  </g>
+</svg>

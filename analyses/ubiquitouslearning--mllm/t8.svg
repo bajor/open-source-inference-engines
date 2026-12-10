@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T8. Konwolucja przyczynowa GDN na NEON: cztery kanały naraz, historia przesuwana w rejestrach</title>
+  <desc id="desc">Po lewej pętla skalarna, która dla każdego kanału i tokenu czyta trzy wartości historii i przesuwa je w pamięci; po prawej wersja NEON, w której vld3 i vld4 rozplatają historię i wagi czterech sąsiednich kanałów na pasy rejestrów. Na dole prefill Qwen3.5-0.8B na OnePlus 13T przed i po zmianie według PR #693.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Cztery kanały na iterację: historia przesuwa się w rejestrach, nie w pamięci</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Depthwise conv K = 4 w każdej z 18 warstw GDN; 6144 kanały w 0.8B; stan [C, 3] i wagi [C, 4] leżą kanał po kanale.</text>
+
+    <rect x="32" y="84" width="420" height="250" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600" fill="#cf222e">Przed: pętla skalarna po kanałach</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <text x="50" y="140">for token: for channel c:</text>
+      <text x="66" y="158">y = x[c]·w[c][3]</text>
+      <text x="66" y="176">y += h[c][0..2]·w[c][0..2]</text>
+      <text x="66" y="194">h[c][0] = h[c][1]; h[c][1] = h[c][2]</text>
+      <text x="66" y="212">h[c][2] = x[c]</text>
+    </g>
+    <text x="50" y="244" font-size="13">1 kanał na krok; historia przesuwana</text>
+    <text x="50" y="264" font-size="13">w pamięci po każdym tokenie; jeden wątek</text>
+    <text x="50" y="296" font-size="12" fill="#57606a">b12110 (SSM_CONV) dzieli kanały między wątki i liczy okno</text>
+    <text x="50" y="314" font-size="12" fill="#57606a">po złączonym [stan | x] bez przesuwania historii.</text>
+
+    <rect x="476" y="84" width="452" height="250" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="494" y="112" font-size="16" font-weight="600" fill="#1a7f37">Po: NEON, kanały c..c+3 naraz</text>
+    <rect x="494" y="124" width="416" height="24" fill="#ffffff" stroke="#57606a"/>
+    <text x="502" y="141" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[h0 h1 h2] [h0 h1 h2] [h0 h1 h2] [h0 h1 h2]</text>
+    <line x1="590" y1="150" x2="590" y2="172" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="600" y="166" font-size="12">vld3q_f32 rozplata 4 kanały na pasy</text>
+    <rect x="494" y="176" width="200" height="18" fill="#ddf4ff" stroke="#0969da"/><text x="500" y="189" font-size="11">h0 kanałów c … c+3</text>
+    <rect x="494" y="196" width="200" height="18" fill="#ddf4ff" stroke="#0969da"/><text x="500" y="209" font-size="11">h1 kanałów c … c+3</text>
+    <rect x="494" y="216" width="200" height="18" fill="#ddf4ff" stroke="#0969da"/><text x="500" y="229" font-size="11">h2 kanałów c … c+3</text>
+    <text x="706" y="189" font-size="12">wagi: vld4q_f32 → w0 … w3</text>
+    <text x="706" y="209" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">y = x·w3 + h0·w0</text>
+    <text x="706" y="229" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">  + h1·w1 + h2·w2</text>
+    <text x="494" y="260" font-size="13">nowa historia = (h1, h2, x) → vst3q_f32</text>
+    <text x="494" y="284" font-size="13">ta sama kolejność sumowania co w pętli</text>
+    <text x="494" y="302" font-size="13">skalarnej: wynik bit w bit identyczny</text>
+    <text x="494" y="322" font-size="12" fill="#57606a">reszta kanałów i K ≠ 4: dawna pętla skalarna</text>
+
+    <rect x="32" y="350" width="896" height="182" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="378" font-size="15" font-weight="600">Prefill Qwen3.5-0.8B, OnePlus 13T, 8 wątków, mediana z 3 przebiegów (PR #693, tokeny/s)</text>
+    <g font-size="12">
+      <text x="50" y="410">prompt 64</text>
+      <rect x="160" y="398" width="243" height="16" fill="#cf222e"/><text x="166" y="410" fill="#ffffff">121.4</text>
+      <rect x="160" y="416" width="327" height="16" fill="#1a7f37"/><text x="166" y="428" fill="#ffffff">163.6</text>
+      <text x="495" y="428">+35%</text>
+      <text x="50" y="452">prompt 128</text>
+      <rect x="160" y="440" width="251" height="16" fill="#cf222e"/><text x="166" y="452" fill="#ffffff">125.3</text>
+      <rect x="160" y="458" width="328" height="16" fill="#1a7f37"/><text x="166" y="470" fill="#ffffff">163.8</text>
+      <text x="496" y="470">+31%</text>
+      <text x="50" y="494">prompt 256</text>
+      <rect x="160" y="482" width="262" height="16" fill="#cf222e"/><text x="166" y="494" fill="#ffffff">131.2</text>
+      <rect x="160" y="500" width="342" height="16" fill="#1a7f37"/><text x="166" y="512" fill="#ffffff">171.0</text>
+      <text x="510" y="512">+30%</text>
+    </g>
+    <rect x="600" y="400" width="14" height="14" fill="#cf222e"/><text x="620" y="412" font-size="12">pętla skalarna</text>
+    <rect x="600" y="422" width="14" height="14" fill="#1a7f37"/><text x="620" y="434" font-size="12">wersja NEON</text>
+    <text x="600" y="466" font-size="12" fill="#57606a">Sam op na macOS arm64 (C = 8192, S = 517):</text>
+    <text x="600" y="484" font-size="12" fill="#57606a">„+69–84%” mediana. Zysk liczony względem</text>
+    <text x="600" y="502" font-size="12" fill="#57606a">jednowątkowej pętli skalarnej mllm.</text>
+  </g>
+</svg>

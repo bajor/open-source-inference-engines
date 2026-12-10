@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T12. GEMM FP32: mllm_blas, Accelerate cblas_sgemm, KAI SGEMM i nieużywane SME2</title>
+  <desc id="desc">Pięć ścieżek GEMM FP32 w v2 i ich status: Accelerate tylko dla wag F32, mllm_blas bez pakowania, KAI SGEMM z przepakowaniem, tinyBLAS dla MatMul, SME2 tylko skompilowane.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Pięć ścieżek FP32, żadna nie rozwiązuje dekwantyzacji Q8_0 przed BLAS</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Wybór przez linear_impl_type w konfiguracji modelu albo MLLM_USE_BLAS (PR #364–#641).</text>
+    <rect x="32" y="92" width="896" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="123" font-size="14" font-weight="600">Accelerate cblas_sgemm</text>
+    <text x="360" y="123" font-size="13">wagi F32 N×K jako Trans, bias saxpy</text>
+    <rect x="668" y="104" width="240" height="28" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="788.0" y="123.0" font-size="12" text-anchor="middle">domyślna z MLLM_USE_BLAS</text>
+    <rect x="32" y="154" width="896" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="185" font-size="14" font-weight="600">mllm_blas NT-NT / NT-T / GEMV</text>
+    <text x="360" y="185" font-size="13">NEON 8×16, bez pakowania</text>
+    <rect x="668" y="166" width="240" height="28" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="788.0" y="185.0" font-size="12" text-anchor="middle">README: „still relatively slow”</text>
+    <rect x="32" y="216" width="896" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="247" font-size="14" font-weight="600">KAI SGEMM 6×8</text>
+    <text x="360" y="247" font-size="13">przepakowanie wag przy ładowaniu</text>
+    <rect x="668" y="228" width="240" height="28" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="788.0" y="247.0" font-size="12" text-anchor="middle">opcjonalna, druga kopia F32</text>
+    <rect x="32" y="278" width="896" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="309" font-size="14" font-weight="600">tinyBLAS (llamafile)</text>
+    <text x="360" y="309" font-size="13">MatMul przy M ≥ 4</text>
+    <rect x="668" y="290" width="240" height="28" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="788.0" y="309.0" font-size="12" text-anchor="middle">ten sam kod co w llama.cpp</text>
+    <rect x="32" y="340" width="896" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="371" font-size="14" font-weight="600">SME2 KleidiAI</text>
+    <text x="360" y="371" font-size="13">kernele mopa i dot</text>
+    <rect x="668" y="352" width="240" height="28" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="788.0" y="371.0" font-size="12" text-anchor="middle">skompilowane, bez wywołań</text>
+    <text x="32" y="410" font-size="13" fill="#57606a">Kwantyzowane wagi nigdy nie trafiają do BLAS w mllm, więc nie ma tu triku na Q8_0 → F32.</text>
+  </g>
+</svg>

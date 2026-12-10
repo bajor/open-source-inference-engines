@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T2. Kwantyzacja dla HTP: statyczne W8A8 per tensor z profilowania aktywacji i shadow outliers na CPU, potem W8A16 z rotacją</title>
+  <desc id="desc">Skala int8 dobrana do 99,9. percentyla daje zwykłym wartościom rozdzielczość; outliery poza zakresem naprawia na CPU rzadka korekta we float. W v2 zamiast tego W8A16 i wagi po rotacji.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Skala dla typowych wartości, a rzadkie outliery poprawia CPU</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">v1: W8A8 per tensor ze stałymi skalami z profilowania (PR #154, #250); v2: W8A16 z rotacją (PR #485). Schematycznie.</text>
+    <rect x="32" y="84" width="440" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600" fill="#57606a">Aktywacje jednej warstwy</text>
+    <rect x="60" y="280" width="18" height="20" fill="#8c959f" stroke="none"/>
+    <rect x="82" y="266" width="18" height="34" fill="#8c959f" stroke="none"/>
+    <rect x="104" y="248" width="18" height="52" fill="#8c959f" stroke="none"/>
+    <rect x="126" y="230" width="18" height="70" fill="#8c959f" stroke="none"/>
+    <rect x="148" y="210" width="18" height="90" fill="#8c959f" stroke="none"/>
+    <rect x="170" y="190" width="18" height="110" fill="#8c959f" stroke="none"/>
+    <rect x="192" y="204" width="18" height="96" fill="#8c959f" stroke="none"/>
+    <rect x="214" y="226" width="18" height="74" fill="#8c959f" stroke="none"/>
+    <rect x="236" y="250" width="18" height="50" fill="#8c959f" stroke="none"/>
+    <rect x="258" y="270" width="18" height="30" fill="#8c959f" stroke="none"/>
+    <rect x="280" y="282" width="18" height="18" fill="#8c959f" stroke="none"/>
+    <rect x="302" y="290" width="18" height="10" fill="#8c959f" stroke="none"/>
+    <rect x="364" y="286" width="18" height="14" fill="#cf222e" stroke="none"/>
+    <rect x="404" y="292" width="18" height="8" fill="#cf222e" stroke="none"/>
+    <line x1="60" y1="300" x2="450" y2="300" stroke="#57606a" stroke-width="1"/>
+    <line x1="330" y1="120" x2="330" y2="310" stroke="#1a7f37" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="250" y="136" font-size="12" fill="#1a7f37">skala = 99,9. percentyl</text>
+    <text x="360" y="270" font-size="12" fill="#cf222e">outliery</text>
+    <text x="56" y="332" font-size="12" fill="#57606a">„no-clip”, gdy max &gt; 152 × percentyl;</text>
+    <text x="56" y="350" font-size="12" fill="#57606a">w przeciwnym razie skala = max („clip”)</text>
+    <rect x="488" y="84" width="440" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="112" font-size="16" font-weight="600" fill="#1a7f37">Warstwa shadow (CPULinearINT8Shadow)</text>
+    <rect x="508" y="128" width="180" height="52" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="598.0" y="151.0" font-size="13" font-weight="600" text-anchor="middle">Linear int8 na NPU</text>
+    <text x="598.0" y="168.0" font-size="12" fill="#57606a" text-anchor="middle">wyjście int8 + residual</text>
+    <rect x="728" y="128" width="180" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="818.0" y="151.0" font-size="13" font-weight="600" text-anchor="middle">wejście float</text>
+    <text x="818.0" y="168.0" font-size="12" fill="#57606a" text-anchor="middle">skan outlierów</text>
+    <rect x="508" y="214" width="400" height="56" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="708.0" y="239.0" font-size="13" font-weight="600" text-anchor="middle">out += (q − clamp(q)) · s_in · s_w · W[k, :]</text>
+    <text x="708.0" y="256.0" font-size="12" fill="#57606a" text-anchor="middle">rzadka poprawka rzędu 1 na outlier wejścia</text>
+    <rect x="508" y="290" width="400" height="56" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="708.0" y="315.0" font-size="13" font-weight="600" text-anchor="middle">nasycone wyjście: pełny iloczyn we float</text>
+    <text x="708.0" y="332.0" font-size="12" fill="#57606a" text-anchor="middle">podmiana wartości po NPU</text>
+    <line x1="598" y1="180" x2="640" y2="214" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="818" y1="180" x2="780" y2="214" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="32" y="400" width="896" height="96" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="52" y="428" font-size="13">Koszt: pełna kopia wag int8 na CPU w dwóch układach (≈ 22,5 MB na down_proj Qwen1.5-1.8B, wyliczone</text>
+    <text x="52" y="446" font-size="13">z wymiarów), punkt synchronizacji NPU → CPU na każdą warstwę shadow, praca zależna od danych.</text>
+    <text x="52" y="464" font-size="13">Commity nie podają dokładności ani czasu z shadow i bez; v2 zastępuje je W8A16 i wagami po rotacji.</text>
+  </g>
+</svg>

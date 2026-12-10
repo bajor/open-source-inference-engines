@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T5. Recipe kwantyzacji AOT: W4A16 z LPBQ, Linear jako Conv2D 1x1, przepisania pod kwantyzację i Single Head Attention</title>
+  <desc id="desc">Recipe przypisuje każdemu tensorowi precyzję: wagi LPBQ int4 z dwupoziomową skalą, aktywacje uint16, KV uint8; Linear staje się Conv2D 1x1, a attention dzieli się na głowice.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Każdy tensor dostaje stałą skalę, a graf jest przepisany pod szybkie ścieżki HTP</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Qwen3-1.7B w HEAD (PR #572–#616). Schematycznie.</text>
+    <rect x="32" y="84" width="440" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600" fill="#1f2328">Precyzje z LLMQuantRecipePass</text>
+    <text x="52" y="150" font-size="13">wagi projekcji, lm_head</text>
+    <rect x="262" y="133" width="190" height="26" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="357.0" y="151.0" font-size="12" text-anchor="middle">LPBQ int4 [−7, 7]</text>
+    <text x="52" y="190" font-size="13">aktywacje</text>
+    <rect x="262" y="173" width="190" height="26" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="357.0" y="191.0" font-size="12" text-anchor="middle">uint16, skala na tensor</text>
+    <text x="52" y="230" font-size="13">KV cache</text>
+    <rect x="262" y="213" width="190" height="26" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="357.0" y="231.0" font-size="12" text-anchor="middle">uint8, punkt zerowy 128</text>
+    <text x="52" y="270" font-size="13">stałe (1/√d, −20)</text>
+    <rect x="262" y="253" width="190" height="26" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="357.0" y="271.0" font-size="12" text-anchor="middle">uint16, PTQ w C++</text>
+    <rect x="488" y="84" width="440" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="112" font-size="16" font-weight="600" fill="#1f2328">LPBQ: skala bloku z dwóch poziomów</text>
+    <text x="508" y="136" font-size="13">blok 16 albo 32 wag wzdłuż wejścia:</text>
+    <text x="508" y="162" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">skala_bloku = scale1[o, b] · scale2[o]</text>
+    <text x="508" y="188" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">scale2[o] = max_b(skala) / 16   (fp32 na wiersz)</text>
+    <text x="508" y="212" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">scale1 ∈ [1, 16]   (4 bity na blok)</text>
+    <text x="508" y="248" font-size="12" fill="#57606a">≈ 4,25–4,5 bita na wagę (wyliczone);</text>
+    <text x="508" y="266" font-size="12" fill="#57606a">kodowanie QNN „for Conv2D Only”</text>
+    <rect x="32" y="330" width="440" height="186" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="358" font-size="16" font-weight="600" fill="#1f2328">Przepisania grafu</text>
+    <text x="52" y="380" font-size="13">maska: where(mask, attn, rowmin − 20)</text>
+    <text x="52" y="406" font-size="13">RoPE: Gather z tablic sin, cos po pozycji</text>
+    <text x="52" y="432" font-size="13">SiLU: x · sigmoid(x), sigmoid ze skalą 1/65536</text>
+    <text x="52" y="458" font-size="13">Linear → Conv2D 1×1 na [1, 1, seq, in]</text>
+    <rect x="488" y="330" width="440" height="186" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="358" font-size="16" font-weight="600" fill="#1f2328">Single Head Attention (#616)</text>
+    <rect x="508" y="378" width="88" height="34" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="552.0" y="400.0" font-size="12" text-anchor="middle">głowica 0</text>
+    <rect x="608" y="378" width="88" height="34" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="652.0" y="400.0" font-size="12" text-anchor="middle">głowica 1</text>
+    <rect x="708" y="378" width="88" height="34" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="752.0" y="400.0" font-size="12" text-anchor="middle">głowica 2</text>
+    <rect x="808" y="378" width="88" height="34" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="852.0" y="400.0" font-size="12" text-anchor="middle">głowica 3</text>
+    <text x="508" y="440" font-size="12">q/k/v jako osobne Conv2D hidden → head_dim,</text>
+    <text x="508" y="458" font-size="12">własna norma, RoPE, wycinek KV i softmax;</text>
+    <text x="508" y="476" font-size="12" fill="#57606a">GQA bez powielania K i V. Brak pomiarów.</text>
+  </g>
+</svg>

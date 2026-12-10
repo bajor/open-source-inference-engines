@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="title desc">
+  <title id="title">T13. FlashAttention-2 na CPU: kafelki FP16 z FMLAL, wariant wierszowy z online softmax i SWA z sinkami</title>
+  <desc id="desc">Po lewej kafelki 4x4 z pominięciem kafli nad przekątną; po prawej wariant wierszowy, w którym maska przyczynowa jest granicą pętli po kluczach, i sink jako wirtualny token.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="460" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Maska przyczynowa jako pomijane kafle albo granica pętli, bez tensora maski</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">fa2/ (FP16 z FMLAL, w HEAD martwy kod) i fa2_1/ (FP32, używany przez Qwen3, Qwen3-MoE, DeepSeek-OCR).</text>
+    <rect x="32" y="84" width="440" height="352" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600" fill="#1f2328">fa2/: kafle 4 zapytania × 4 klucze</text>
+    <rect x="70" y="130" width="46" height="46" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="122" y="130" width="46" height="46" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="174" y="130" width="46" height="46" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="226" y="130" width="46" height="46" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="278" y="130" width="46" height="46" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="70" y="182" width="46" height="46" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="122" y="182" width="46" height="46" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="174" y="182" width="46" height="46" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="226" y="182" width="46" height="46" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="278" y="182" width="46" height="46" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="70" y="234" width="46" height="46" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="122" y="234" width="46" height="46" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="174" y="234" width="46" height="46" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="226" y="234" width="46" height="46" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="278" y="234" width="46" height="46" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="70" y="286" width="46" height="46" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="122" y="286" width="46" height="46" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="174" y="286" width="46" height="46" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="226" y="286" width="46" height="46" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="278" y="286" width="46" height="46" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="70" y="338" width="46" height="46" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="122" y="338" width="46" height="46" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="174" y="338" width="46" height="46" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="226" y="338" width="46" height="46" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="278" y="338" width="46" height="46" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="70" y="406" font-size="12">zielone: liczone; niebieskie: maska na przekątnej;</text>
+    <text x="70" y="424" font-size="12" fill="#57606a">białe: pomijane (MASK_ALL_TILE)</text>
+    <rect x="488" y="84" width="440" height="352" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="112" font-size="16" font-weight="600" fill="#1f2328">fa2_1/: wiersz po wierszu</text>
+    <text x="508" y="134" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">for s_q in zapytania:</text>
+    <text x="524" y="156" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">for s_kv in 0 .. S_KV − S_Q + s_q:</text>
+    <text x="540" y="178" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">s = q · k  (vfmaq, 16 floatów)</text>
+    <text x="540" y="200" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">online softmax (exp2)</text>
+    <text x="540" y="222" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">acc = acc·scale + p·v</text>
+    <text x="508" y="262" font-size="13" fill="#1a7f37">przyszłe klucze nie są czytane;</text>
+    <text x="508" y="282" font-size="12" fill="#57606a">brak blokowania zapytań: K i V czytane raz na wiersz</text>
+    <rect x="508" y="312" width="400" height="52" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="708.0" y="335.0" font-size="13" font-weight="600" text-anchor="middle">sink: logit s_aux[h] jako wirtualny token</text>
+    <text x="708.0" y="352.0" font-size="12" fill="#57606a" text-anchor="middle">wchodzi do max i mianownika, bez V</text>
+    <text x="508" y="400" font-size="12" fill="#57606a">llama.cpp b12110: kafle 64 × 64 z pomijaniem</text>
+    <text x="508" y="418" font-size="12" fill="#57606a">zamaskowanych kafli i ścieżka one_chunk</text>
+  </g>
+</svg>

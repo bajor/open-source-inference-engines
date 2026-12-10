@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">T24. MoE na telefonie: grupowanie tokenów po ekspertach i MobiMoE z prefetchem ekspertów</title>
+  <desc id="desc">Router grupuje tokeny po ekspertach, a MobiMoE trzyma w pamięci najwyżej 4 z 8 ekspertów na warstwę i wczytuje z wyprzedzeniem eksperty następnej warstwy według profilowanej tabeli.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="440" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Najwyżej 4 z 8 ekspertów w RAM, następne wczytywane z wyprzedzeniem</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">MiniCPM-MoE 8x2B w v1 (PR #217); tylko decode z top-2, bez pomiarów, usunięte w #302.</text>
+    <rect x="32" y="84" width="896" height="140" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600" fill="#1f2328">Grupowanie tokenów po ekspertach</text>
+    <text x="52" y="136" font-size="13">router → top-k → argsort → bincount → MLP eksperta raz na grupę jego tokenów</text>
+    <rect x="52" y="156" width="96" height="32" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="100.0" y="177.0" font-size="12" text-anchor="middle">ekspert 0</text>
+    <rect x="160" y="156" width="96" height="32" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="208.0" y="177.0" font-size="12" text-anchor="middle">ekspert 1</text>
+    <rect x="268" y="156" width="96" height="32" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="316.0" y="177.0" font-size="12" text-anchor="middle">ekspert 2</text>
+    <rect x="376" y="156" width="96" height="32" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="424.0" y="177.0" font-size="12" text-anchor="middle">ekspert 3</text>
+    <rect x="484" y="156" width="96" height="32" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="532.0" y="177.0" font-size="12" text-anchor="middle">ekspert 4</text>
+    <rect x="592" y="156" width="96" height="32" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="640.0" y="177.0" font-size="12" text-anchor="middle">ekspert 5</text>
+    <rect x="700" y="156" width="96" height="32" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="748.0" y="177.0" font-size="12" text-anchor="middle">ekspert 6</text>
+    <rect x="808" y="156" width="96" height="32" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="856.0" y="177.0" font-size="12" text-anchor="middle">ekspert 7</text>
+    <text x="52" y="212" font-size="12" fill="#57606a">zielone: w pamięci (pojemność 4 na warstwę, wyrzucanie FIFO)</text>
+    <rect x="32" y="240" width="896" height="176" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="268" font-size="16" font-weight="600" fill="#1f2328">Prefetch na wątku przypiętym do rdzenia 6</text>
+    <rect x="52" y="284" width="220" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="162.0" y="307.0" font-size="13" font-weight="600" text-anchor="middle">warstwa i: para ekspertów</text>
+    <text x="162.0" y="324.0" font-size="12" fill="#57606a" text-anchor="middle">np. (1, 4)</text>
+    <rect x="322" y="284" width="260" height="52" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="452.0" y="307.0" font-size="13" font-weight="600" text-anchor="middle">tabela mbm_maps[i]</text>
+    <text x="452.0" y="324.0" font-size="12" fill="#57606a" text-anchor="middle">≈ 4,6 tys. linii, profil offline</text>
+    <rect x="632" y="284" width="276" height="52" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="770.0" y="307.0" font-size="13" font-weight="600" text-anchor="middle">wczytaj eksperty warstwy i+1</text>
+    <text x="770.0" y="324.0" font-size="12" fill="#57606a" text-anchor="middle">wątek ładujący, rdzeń 6</text>
+    <line x1="272" y1="310" x2="322" y2="310" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="582" y1="310" x2="632" y2="310" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="52" y="380" font-size="12" fill="#57606a">komentarz w kodzie: „assume the little core is CPU 6”; brakujące eksperty wczytywane synchronicznie</text>
+  </g>
+</svg>

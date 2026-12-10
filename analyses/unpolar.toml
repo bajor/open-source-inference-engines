@@ -648,3 +648,38 @@ technique = "T24. Ładowanie: binarny tokenizer bez kopiowania, regiony plików 
 fit = "partial"
 reason = "Słownik zajmuje 14,7 MB budżetu iOS, a karta O13 dotyczy pierwszego elementu świeżego procesu; format tokenizer.mtok z posortowanymi tablicami i odwołaniami do jednego bufora pokazuje zwarty układ, ale MNN podaje tylko 20x szybsze ładowanie bez urządzenia."
 commits = ["b1d06d68b3366183d157f0703d7b8a8b61ae55b3", "3e1111dba815f7b5f68c3a4efa1539b5516a3548"]
+
+[[optimization]]
+engine = "UbiquitousLearning/mllm"
+technique = "T6. KleidiAI W4A8 na CPU: kafel i8mm w prefillu i wspólna kwantyzacja aktywacji projekcji"
+fit = "partial"
+reason = "Kafel i8mm 4x8 w prefillu zamiast dotprod 1x8 dał MiniCPM5-1B na OnePlus 13T prefill +82,23%, co wspiera karty O06 i O07; kernele KleidiAI w mllm biorą jednak tylko wagi 4-bitowe, a wykrywanie i8mm działa tylko na Linuksie."
+commits = ["50ad5a9b6fbea742e38b5b31776c187e50319c8e", "ea8fa362a902b98b92c6c022f3b8565d4e2be0b6", "c44ed8017fc30d3a0bce1d4b1c812bc4564a9185", "585c9702de928688b85c6b8699470a8c26ce6d24"]
+
+[[optimization]]
+engine = "UbiquitousLearning/mllm"
+technique = "T7. Gated DeltaNet na CPU: dwa przejścia po wierszu stanu i równoległość po głowicach"
+fit = "high"
+reason = "18 z 24 warstw qwen35 to Gated DeltaNet; kernel mllm na MIT przechodzi po każdym wierszu stanu dwa razy z rzędu, z q i k znormalizowanymi raz na token, a b12110 robi cztery pełne przejścia po stanie 64 KiB i normalizuje q i k osobnym opem (karta O08)."
+commits = ["bd7bcf7a71b312fa427b331e3a64118ff5cae01d", "0310517ce24236adbf7f8b7348e72ebea51192b5", "e2492f22bfd552ef1c327efb4e01e5e4c9d1bd5b", "e68ad648c6a2a00f629a1b57aa22e5469fb39f8d"]
+
+[[optimization]]
+engine = "UbiquitousLearning/mllm"
+technique = "T8. Konwolucja przyczynowa GDN na NEON: cztery kanały naraz, historia przesuwana w rejestrach"
+fit = "partial"
+reason = "Konwolucja przyczynowa jest w każdej z 18 warstw GDN; NEON dał w mllm +30 do 35% prefillu Qwen3.5-0.8B, ale wobec jednowątkowej pętli skalarnej, a SSM_CONV w b12110 już dzieli kanały między wątki, więc zostaje sama wektoryzacja do sprawdzenia profilem (O08)."
+commits = ["9a0a21ded8567076c37edb17f91f639a031500a3", "bd7bcf7a71b312fa427b331e3a64118ff5cae01d"]
+
+[[optimization]]
+engine = "UbiquitousLearning/mllm"
+technique = "T15. Wątki na CPU: HpcThreadPool z aktywnym czekaniem, GCD na Apple, OpenMP i limity wątków"
+fit = "partial"
+reason = "mllm nie mierzy na Apple, ale jego pomiary z telefonów pokazują, że pula budzona zdarzeniami dodaje do decode 10 do 30%, a liczba wątków ma różne optima dla prefillu i decode; to tanie eksperymenty karty O05 z liczbą wątków i parametrem poll w ggml."
+commits = ["ca341cc8d45f2778a585380eeec5aa6fc8525966", "44018f1be8d76a9430740d988a3424d30ee502a6", "e68ad648c6a2a00f629a1b57aa22e5469fb39f8d", "ea8fa362a902b98b92c6c022f3b8565d4e2be0b6"]
+
+[[optimization]]
+engine = "UbiquitousLearning/mllm"
+technique = "T26. Metodyka pomiarów: ABBA, bitwise oracle, benchmark harness i tracing"
+fit = "partial"
+reason = "Nie przyspiesza sam, ale kolejność ABBA z przerwą, mediana, oracle bitowe dla portu kernela i progi zapisane przed pomiarem uzupełniają protokół unpolar przy kartach O05 do O08, gdy iPhone w ciągłej pętli zwalnia 1,30 do 1,37 raza."
+commits = ["9a0a21ded8567076c37edb17f91f639a031500a3", "e68ad648c6a2a00f629a1b57aa22e5469fb39f8d", "886988eb314bf31723398fa58ed0cd0d258e0c81"]

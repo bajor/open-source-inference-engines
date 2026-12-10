@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T15. Wątki na CPU: HpcThreadPool z aktywnym czekaniem, GCD na Apple, OpenMP i limity wątków</title>
+  <desc id="desc">Trzy backendy wątków w mllm i dwa pomiary z PR-ów: więcej lane'ów pomaga na telefonie z małymi rdzeniami, a pula budzona zdarzeniami spowalnia decode.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Aktywne czekanie wygrywa, a liczba lane'ów zależy od rdzeni</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">mllm/core/Parallel.hpp i HpcThreadPool (PR #531–#701).</text>
+    <rect x="32" y="84" width="896" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600" fill="#1f2328">Backend pętli równoległej według platformy</text>
+    <rect x="52" y="126" width="270" height="56" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="187.0" y="151.0" font-size="13" font-weight="600" text-anchor="middle">Apple: GCD dispatch_apply</text>
+    <text x="187.0" y="168.0" font-size="12" fill="#57606a" text-anchor="middle">liczba wątków ignorowana</text>
+    <rect x="344" y="126" width="270" height="56" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="479.0" y="151.0" font-size="13" font-weight="600" text-anchor="middle">Android: OpenMP</text>
+    <text x="479.0" y="168.0" font-size="12" fill="#57606a" text-anchor="middle">schedule(auto), num_threads</text>
+    <rect x="636" y="126" width="272" height="56" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="772.0" y="151.0" font-size="13" font-weight="600" text-anchor="middle">HpcThreadPool</text>
+    <text x="772.0" y="168.0" font-size="12" fill="#57606a" text-anchor="middle">domyślny w CMake, yield w pętli</text>
+    <text x="52" y="214" font-size="12" fill="#57606a">#531 ustawił własną pulę na macOS i Androidzie, #540 cztery dni później przywrócił GCD i OpenMP (bez powodu).</text>
+    <text x="52" y="236" font-size="12" fill="#cf222e">#694: pula budzona zdarzeniami „added decode latency (+10–30% on frequent short GEMM pushes)”, odrzucona.</text>
+    <text x="52" y="258" font-size="12" fill="#57606a">#701: „backend-wide OpenMP” odrzucony; limity dla LFM2.5: decode 4, prefill 6 wątków.</text>
+    <rect x="32" y="300" width="896" height="176" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="328" font-size="16" font-weight="600" fill="#1f2328">Rekurencja GDN: 4 → 8 lane'ów, prefill Qwen3.5-0.8B, 56 tokenów (PR #694, ms)</text>
+    <text x="52" y="356" font-size="13">Pixel 9 Pro XL</text>
+    <text x="52" y="374" font-size="12" fill="#57606a">(4 rdzenie Cortex-A520)</text>
+    <rect x="250" y="340" width="326" height="18" fill="#cf222e" stroke="none"/>
+    <text x="258" y="353" font-size="12" fill="#ffffff">4 lane'y: 1087</text>
+    <rect x="250" y="362" width="278" height="18" fill="#1a7f37" stroke="none"/>
+    <text x="258" y="375" font-size="12" fill="#ffffff">8 lane'ów: 927 (−14.8%)</text>
+    <text x="52" y="422" font-size="13">OnePlus 13T</text>
+    <text x="52" y="440" font-size="12" fill="#57606a">(8 rdzeni Oryon)</text>
+    <rect x="250" y="406" width="152" height="18" fill="#cf222e" stroke="none"/>
+    <text x="258" y="419" font-size="12" fill="#ffffff">4 lane'y: 507</text>
+    <rect x="250" y="428" width="144" height="18" fill="#1a7f37" stroke="none"/>
+    <text x="258" y="441" font-size="12" fill="#ffffff">8: 480</text>
+    <text x="402" y="442" font-size="12">−5.3%</text>
+  </g>
+</svg>

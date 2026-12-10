@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">T20. Backend Ascend: grafy ATB na warstwę, plugin attention z KV cache i statyczne W8A8</title>
+  <desc id="desc">W trybie eager każdy op ATB jest tworzony, przygotowywany, wykonywany, synchronizowany i niszczony; graf na warstwę robi to raz na warstwę, a GQA składa grupę w wymiar M.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jeden graf ATB na warstwę zamiast pięciu kroków hosta na każdy op</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Qwen3 na Ascend (PR #671). Schematycznie, bez pomiarów.</text>
+    <rect x="32" y="84" width="896" height="132" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600" fill="#cf222e">Eager: na każdy op</text>
+    <rect x="52" y="126" width="160" height="40" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="132.0" y="151.0" font-size="12" text-anchor="middle">CreateOperation</text>
+    <rect x="228" y="126" width="160" height="40" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="308.0" y="151.0" font-size="12" text-anchor="middle">Setup</text>
+    <line x1="212" y1="146" x2="228" y2="146" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="404" y="126" width="160" height="40" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="484.0" y="151.0" font-size="12" text-anchor="middle">Execute</text>
+    <line x1="388" y1="146" x2="404" y2="146" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="580" y="126" width="160" height="40" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="660.0" y="151.0" font-size="12" text-anchor="middle">sync stream</text>
+    <line x1="564" y1="146" x2="580" y2="146" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="756" y="126" width="160" height="40" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="836.0" y="151.0" font-size="12" text-anchor="middle">Destroy</text>
+    <line x1="740" y1="146" x2="756" y2="146" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="52" y="196" font-size="12" fill="#57606a">× liczba opów w warstwie (normy, projekcje, RoPE, attention, FFN)</text>
+    <rect x="32" y="232" width="440" height="166" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="260" font-size="16" font-weight="600" fill="#1a7f37">Graf na warstwę</text>
+    <rect x="52" y="276" width="400" height="40" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="252.0" y="301.0" font-size="13" text-anchor="middle">Setup + Execute + sync raz na warstwę</text>
+    <text x="52" y="344" font-size="12">graf budowany przy pierwszym użyciu i trzymany;</text>
+    <text x="52" y="362" font-size="12">bufor roboczy tylko rośnie</text>
+    <rect x="488" y="232" width="440" height="166" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="260" font-size="16" font-weight="600" fill="#1f2328">GQA w wymiarze M</text>
+    <text x="508" y="286" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Q: [kv_heads, grupy · seq_q, head_dim]</text>
+    <text x="508" y="312" font-size="12">jedno mnożenie na głowicę KV,</text>
+    <text x="508" y="330" font-size="12">bez powielania K i V</text>
+    <text x="508" y="362" font-size="12" fill="#57606a">W8A8: statyczna skala aktywacji scale_x</text>
+  </g>
+</svg>

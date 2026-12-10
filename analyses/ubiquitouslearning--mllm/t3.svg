@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="title desc">
+  <title id="title">T3. Własne fused kernele HTP: RMSNorm do int8, SuperSiLU i DequantizeAdd</title>
+  <desc id="desc">Bez fuzji aktywacja między mnożeniami przechodzi przez cztery osobne opy; własne kernele HVX robią dekwantyzację, SiLU, mnożenie i kwantyzację w jednym przebiegu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="460" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jeden przebieg HVX zamiast czterech opów między mnożeniami</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Pakiet LLaMAPackage dla Hexagona v68–v81 (PR #112, #158, #485, #539). Schematycznie.</text>
+    <rect x="32" y="84" width="896" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600" fill="#cf222e">Bez fuzji: FFN na HTP</text>
+    <rect x="52" y="130" width="130" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="117.0" y="157.0" font-size="13" text-anchor="middle">gate, up (int8)</text>
+    <rect x="198" y="130" width="130" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="263.0" y="157.0" font-size="13" text-anchor="middle">Dequantize</text>
+    <line x1="182" y1="152" x2="198" y2="152" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="344" y="130" width="130" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="409.0" y="157.0" font-size="13" text-anchor="middle">SiLU</text>
+    <line x1="328" y1="152" x2="344" y2="152" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="490" y="130" width="130" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="555.0" y="157.0" font-size="13" text-anchor="middle">Mul</text>
+    <line x1="474" y1="152" x2="490" y2="152" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="636" y="130" width="130" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="701.0" y="157.0" font-size="13" text-anchor="middle">Quantize</text>
+    <line x1="620" y1="152" x2="636" y2="152" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="782" y="130" width="130" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="847.0" y="157.0" font-size="13" text-anchor="middle">down_proj</text>
+    <line x1="766" y1="152" x2="782" y2="152" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="52" y="204" font-size="12" fill="#57606a">każdy op czyta i zapisuje tensor [tokeny, intermediate]</text>
+    <rect x="32" y="250" width="896" height="186" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="278" font-size="16" font-weight="600" fill="#1a7f37">Z fuzją</text>
+    <rect x="52" y="296" width="150" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="127.0" y="323.0" font-size="13" text-anchor="middle">gate, up (int8)</text>
+    <rect x="234" y="290" width="360" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="414.0" y="315.0" font-size="13" font-weight="600" text-anchor="middle">LLaMASuperSiLU</text>
+    <text x="414.0" y="332.0" font-size="12" fill="#57606a" text-anchor="middle">dequant → SiLU (wielomian, vlut16) → mul → requant</text>
+    <rect x="626" y="296" width="150" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="701.0" y="323.0" font-size="13" text-anchor="middle">down_proj</text>
+    <line x1="202" y1="318" x2="234" y2="318" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="594" y1="318" x2="626" y2="318" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="52" y="378" font-size="13">RMSNorm z wyjściem QUInt8 zastępuje RMSNorm + Quantize;</text>
+    <text x="52" y="398" font-size="13">LLaMADequantizeAdd zastępuje Conv2d z biasem (dequant + bias w jednym kernelu).</text>
+    <text x="52" y="420" font-size="12" fill="#57606a">Commity nie podają pomiarów pojedynczych opów.</text>
+  </g>
+</svg>
