@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T29. Pamięć tymczasowa kerneli: temp allocator, cache alokacji i scratch planowany AOT</title>
+  <desc id="desc">U góry trzy sposoby ExecuTorcha na pamięć roboczą kerneli: pula resetowana po każdym opie, cache bloków z limitem i scratch delegata planowany w arenie przy eksporcie. Na dole pozycje z ledgera iOS unpolar: planowany bufor obliczeń 9,9 MB i bufor BLAS 26,9 MB poza planem.</desc>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Scratch poza planem ma niewidoczny rozmiar; planowany AOT dzieli miejsce</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">MemoryManager.temp_allocator (#1207), CPUCachingAllocator (#16120), DelegateScratchSpec (#21985); diagramy schematycznie</text>
+
+    <!-- card 1 -->
+    <rect x="32" y="84" width="288" height="256" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="14" font-weight="600">1. Pula resetowana po opie</text>
+    <text x="48" y="128" font-size="12" fill="#57606a">ctx.allocate_temp(), reset co instrukcję</text>
+    <rect x="56" y="146" width="70" height="64" fill="#ffffff" stroke="#57606a" stroke-dasharray="4 3"/>
+    <rect x="56" y="170" width="70" height="40" fill="#fff8c5" stroke="#9a6700"/>
+    <rect x="136" y="146" width="70" height="64" fill="#ffffff" stroke="#57606a" stroke-dasharray="4 3"/>
+    <rect x="136" y="190" width="70" height="20" fill="#fff8c5" stroke="#9a6700"/>
+    <rect x="216" y="146" width="70" height="64" fill="#ffffff" stroke="#57606a" stroke-dasharray="4 3"/>
+    <rect x="216" y="156" width="70" height="54" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="91" y="228" font-size="12" fill="#57606a" text-anchor="middle">op 1</text>
+    <text x="171" y="228" font-size="12" fill="#57606a" text-anchor="middle">op 2</text>
+    <text x="251" y="228" font-size="12" fill="#57606a" text-anchor="middle">op 3</text>
+    <text x="48" y="254" font-size="12">przerywana ramka: stała pula</text>
+    <text x="48" y="276" font-size="12" fill="#cf222e">rozmiar zna tylko integrator, który</text>
+    <text x="48" y="292" font-size="12" fill="#cf222e">„watches the high-water mark, and</text>
+    <text x="48" y="308" font-size="12" fill="#cf222e">hard-codes the result” (#21985)</text>
+
+    <!-- card 2 -->
+    <rect x="336" y="84" width="288" height="256" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="352" y="110" font-size="14" font-weight="600">2. Cache bloków z limitem</text>
+    <text x="352" y="128" font-size="12" fill="#57606a">CPUCachingAllocator(max_size)</text>
+    <text x="352" y="164" font-size="12">rozmiar A</text>
+    <rect x="430" y="150" width="54" height="22" fill="#fff8c5" stroke="#9a6700"/>
+    <rect x="490" y="150" width="54" height="22" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="352" y="198" font-size="12">rozmiar B</text>
+    <rect x="430" y="184" width="110" height="22" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="352" y="232" font-size="12">reset(): bloki wracają na listy,</text>
+    <text x="352" y="248" font-size="12">kolejne wywołanie bierze je bez malloc</text>
+    <text x="352" y="276" font-size="12" fill="#9a6700">zajętość &gt; max_size → free_everything()</text>
+    <text x="352" y="300" font-size="12">runner LLM: 1024 * 1024 * 10 („10MB”)</text>
+    <text x="352" y="318" font-size="12" fill="#57606a">scratch flash attention stąd (#16121)</text>
+
+    <!-- card 3 -->
+    <rect x="640" y="84" width="288" height="256" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="656" y="110" font-size="14" font-weight="600" fill="#1a7f37">3. Scratch planowany AOT</text>
+    <text x="656" y="128" font-size="12" fill="#57606a">scratch_specs w PreprocessResult</text>
+    <line x1="664" y1="230" x2="908" y2="230" stroke="#57606a"/>
+    <line x1="664" y1="230" x2="664" y2="142" stroke="#57606a"/>
+    <rect x="666" y="190" width="76" height="40" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="704" y="214" font-size="12" text-anchor="middle">akt. A</text>
+    <rect x="702" y="166" width="160" height="24" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="782" y="183" font-size="12" text-anchor="middle">akt. B</text>
+    <rect x="752" y="190" width="70" height="40" fill="#fff8c5" stroke="#1a7f37" stroke-width="2"/>
+    <text x="787" y="214" font-size="12" text-anchor="middle">scratch</text>
+    <rect x="830" y="190" width="70" height="40" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="865" y="214" font-size="12" text-anchor="middle">akt. C</text>
+    <text x="786" y="248" font-size="12" fill="#57606a" text-anchor="middle">czas →  (offset w arenie ↑)</text>
+    <text x="656" y="276" font-size="12">scratch żyje jedno wywołanie delegata</text>
+    <text x="656" y="292" font-size="12">i trafia w miejsce martwej aktywacji A</text>
+    <text x="656" y="318" font-size="12" fill="#1a7f37">rozmiar w programie, pik znany z góry</text>
+
+    <!-- unpolar -->
+    <rect x="32" y="356" width="896" height="224" rx="10" fill="#ffffff" stroke="#0969da"/>
+    <text x="50" y="382" font-size="15" font-weight="600" fill="#0969da">unpolar: llama.cpp b12110 na iOS (ledger, MB)</text>
+    <rect x="50" y="400" width="119" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="110" y="422" font-size="12" text-anchor="middle">bufor obliczeń 9,9</text>
+    <rect x="169" y="400" width="323" height="34" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="330" y="422" font-size="12" text-anchor="middle">Accelerate scratch 26,9 (work_data backendu BLAS)</text>
+    <rect x="492" y="400" width="70" height="34" fill="#ffffff" stroke="#cf222e" stroke-dasharray="4 3"/>
+    <text x="527" y="422" font-size="12" fill="#cf222e" text-anchor="middle">CPU ?</text>
+    <text x="50" y="458" font-size="12">niebieski: planowany przez ggml-alloc, widoczny w logu „compute buffer size”</text>
+    <text x="50" y="476" font-size="12" fill="#cf222e">czerwony: pule poza planem jak w punkcie 1, rosną do maksimum, idą przez libmalloc</text>
+    <text x="50" y="494" font-size="12" fill="#cf222e">i nie ma ich w logu; „CPU ?” to work_data backendu CPU o nieznanym rozmiarze</text>
+    <text x="50" y="522" font-size="13" font-weight="600">Krok (karta O12): dekwantyzacja i cblas_sgemm w plastrach ze stałym buforem</text>
+    <text x="50" y="542" font-size="12" fill="#57606a">raport llama.cpp, T16; interpretacja: pik spadnie najwyżej o 26,9 MB minus rozmiar plastra</text>
+    <text x="50" y="566" font-size="12" font-weight="600" fill="#0969da">ocena: częściowa (mechanizm ExecuTorcha sam tego bufora nie zmniejsza)</text>
+    <text x="910" y="422" font-size="12" fill="#57606a" text-anchor="end">proporcje w skali MB</text>
+  </g>
+</svg>

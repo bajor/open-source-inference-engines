@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T44. Vulkan: kafelkowany GEMM oraz linear 4-bit i int8</title>
+  <desc id="desc">Wagi 4-bit są pakowane na GPU raz, do jednego bufora, z którego czytają dwa węzły: GEMM dla prefillu i kooperacyjny GEMV dla decode; przy zmianie kształtu jeden z nich dostaje pustą siatkę. Pod spodem ścieżka int8 z iloczynem dotPacked4x8AccSatEXT, włączana tylko przy akceleracji w sterowniku.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jedna spakowana waga, dwa kernele: GEMM dla prefillu i GEMV dla decode</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Delegat Vulkan (ET-VK), linear q4gsw w HEAD (Q4gswLinear.cpp); PR #9949, #12610, #20055, #22909, #24969</text>
+
+    <!-- left: weight flow -->
+    <rect x="32" y="96" width="264" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="120" font-size="14" font-weight="600">Wagi 4-bit w programie</text>
+    <text x="48" y="140" font-size="12" fill="#57606a">nibble + skale na grupę</text>
+    <line x1="164" y1="152" x2="164" y2="178" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="32" y="180" width="264" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="204" font-size="14" font-weight="600">Prepack na GPU przy ładowaniu</text>
+    <text x="48" y="224" font-size="12" fill="#57606a">raz na każdy linear</text>
+    <line x1="164" y1="236" x2="164" y2="262" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="32" y="264" width="264" height="76" rx="8" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+    <text x="48" y="288" font-size="14" font-weight="600" fill="#0969da">Jeden bufor wag</text>
+    <text x="48" y="308" font-size="12">ivec4 = blok 4K × 8N</text>
+    <text x="48" y="326" font-size="12">czytają go oba węzły obok</text>
+
+    <!-- arrows to kernels -->
+    <path d="M296,290 L306,290 L306,156 L318,156" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path d="M296,314 L306,314 L306,296 L318,296" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- middle: two nodes -->
+    <rect x="320" y="96" width="282" height="120" rx="8" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="336" y="120" font-size="14" font-weight="600" fill="#1a7f37">Węzeł GEMM: prefill (M &gt; 1)</text>
+    <text x="336" y="142" font-size="12">kafel wyjścia w rejestrach</text>
+    <text x="336" y="160" font-size="12">TILE_M = 4, 2 albo 1 wg occupancy</text>
+    <text x="336" y="178" font-size="12">Mali: węższy kafel (#22909)</text>
+    <text x="336" y="202" font-size="12" fill="#57606a">przy M = 1 siatka {0,0,0}</text>
+
+    <rect x="320" y="236" width="282" height="120" rx="8" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="336" y="260" font-size="14" font-weight="600" fill="#1a7f37">Węzeł GEMV: decode (M = 1)</text>
+    <text x="336" y="282" font-size="12">64 wątki dzielą wymiar K</text>
+    <text x="336" y="300" font-size="12">sumy łączy drzewo w shared memory</text>
+    <text x="336" y="318" font-size="12">podział wg N: (1,64), (4,16), (8,8)</text>
+    <text x="336" y="342" font-size="12" fill="#57606a">przy M ≠ 1 siatka {0,0,0}</text>
+
+    <text x="32" y="372" font-size="12" fill="#57606a">Graf z dynamicznym kształtem: resize wyłącza niepotrzebny węzeł pustą siatką, bez przebudowy grafu i bez drugiej kopii wag.</text>
+
+    <!-- right: measurements -->
+    <rect x="622" y="96" width="306" height="260" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="638" y="120" font-size="14" font-weight="600">Pomiary z PR (GPU telefonów)</text>
+    <text x="638" y="148" font-size="12" font-weight="600" fill="#1a7f37">0.9 → 10 tok/s</text>
+    <text x="638" y="166" font-size="12" fill="#57606a">#9949, Adreno 740, Llama 3.2 1B: układ int4</text>
+    <text x="638" y="196" font-size="12" font-weight="600" fill="#1a7f37">~25 → ~49 tok/s</text>
+    <text x="638" y="214" font-size="12" fill="#57606a">#12610, Galaxy S24, Llama 3.2 1B: GEMV 4×8</text>
+    <text x="638" y="244" font-size="12" font-weight="600" fill="#1a7f37">GEMV nc-coop szybszy o 3–56%</text>
+    <text x="638" y="262" font-size="12" fill="#57606a">#20055, S24, S25, Pixel 9 Pro XL (decode)</text>
+    <text x="638" y="292" font-size="12" font-weight="600" fill="#1a7f37">24.26 s → 7.99 s</text>
+    <text x="638" y="310" font-size="12" fill="#57606a">#22909, Mali-G76, LFM2.5-Embedding-350M</text>
+    <text x="638" y="340" font-size="12" fill="#cf222e">kafel 4×8 zamiast 4×4: 5.4x wolniej (Mali-G76)</text>
+
+    <!-- bottom: int8 path -->
+    <rect x="32" y="392" width="896" height="148" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="418" font-size="14" font-weight="600">Ścieżka int8 (q8ta_linear, linear_dq8ca_q4gsw)</text>
+    <rect x="48" y="432" width="160" height="48" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="128" y="452" font-size="12" text-anchor="middle">aktywacje fp</text>
+    <text x="128" y="470" font-size="12" text-anchor="middle" fill="#57606a">(wiersze M)</text>
+    <line x1="208" y1="456" x2="236" y2="456" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="238" y="432" width="210" height="48" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="343" y="452" font-size="12" text-anchor="middle">kwantyzacja na GPU</text>
+    <text x="343" y="470" font-size="12" text-anchor="middle" fill="#57606a">4 × int8 w jednym int32</text>
+    <line x1="448" y1="456" x2="476" y2="456" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="478" y="432" width="220" height="48" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="588" y="452" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">dotPacked4x8AccSatEXT</text>
+    <text x="588" y="470" font-size="12" text-anchor="middle" fill="#57606a">iloczyny int8 na słowach int32</text>
+    <line x1="698" y1="456" x2="726" y2="456" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="728" y="432" width="184" height="48" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="820" y="452" font-size="12" text-anchor="middle">skale i bias w float</text>
+    <text x="820" y="470" font-size="12" text-anchor="middle" fill="#57606a">albo wynik int8</text>
+    <text x="48" y="504" font-size="12" font-weight="600" fill="#9a6700">Bramka #24969: tylko gdy adapter-&gt;accelerates_signed_packed4x8_dot()</text>
+    <text x="48" y="524" font-size="12" fill="#9a6700">Xclipse 940 zgłasza funkcję bez akceleracji, a emulacja „gives wrong results”. Pomiarów end-to-end int8 brak.</text>
+
+    <text x="32" y="564" font-size="12" fill="#57606a">fp32/fp16 (#18171): jeden kafelkowany matmul.glsl, stałe wagi w blokach 4OC × 4IC.</text>
+  </g>
+</svg>

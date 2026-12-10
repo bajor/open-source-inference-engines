@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T61. Rozmiar binarki i stały narzut runtime</title>
+  <desc id="desc">Po lewej pary pasków przed i po dla sześciu zmian zmniejszających binarkę albo stałą pamięć runtime, każda para we własnej skali, z liczbami z PR. Po prawej koszty tych zmian: szybkość, debugowanie i zakres obsługiwanych operacji.</desc>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Mniej instancji, flag i stałej pamięci; szybkość kontra rozmiar per produkt</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">selektywny build, dtype_util, flagi -Os i unwind, rejestr kerneli, StringIntegerMap tokenizera</text>
+    <rect x="32" y="84" width="604" height="452" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Przed i po (każda para we własnej skali)</text>
+    <rect x="476" y="100" width="12" height="12" fill="#cf222e"/>
+    <text x="494" y="110" font-size="12">przed</text>
+    <rect x="542" y="100" width="12" height="12" fill="#1a7f37"/>
+    <text x="560" y="110" font-size="12">po</text>
+
+    <text x="50" y="140" font-size="13" font-weight="600">size_test po strip: opcja -Os (PR #2009)</text>
+    <rect x="50" y="148" width="380" height="14" rx="2" fill="#cf222e"/>
+    <text x="440" y="160" font-size="12">56360 B</text>
+    <rect x="50" y="166" width="325" height="14" rx="2" fill="#1a7f37"/>
+    <text x="385" y="178" font-size="12" fill="#1a7f37">48168 B</text>
+    <text x="50" y="206" font-size="13" font-weight="600">portable size_test_all_ops: dtype_util bez kopii (PR #10490)</text>
+    <rect x="50" y="214" width="380" height="14" rx="2" fill="#cf222e"/>
+    <text x="440" y="226" font-size="12">2150960 B</text>
+    <rect x="50" y="232" width="317" height="14" rx="2" fill="#1a7f37"/>
+    <text x="377" y="244" font-size="12" fill="#1a7f37">1796928 B</text>
+    <text x="50" y="272" font-size="13" font-weight="600">size_test_all_ops po strip: bez tablic unwind (PR #17906)</text>
+    <rect x="50" y="280" width="380" height="14" rx="2" fill="#cf222e"/>
+    <text x="440" y="292" font-size="12">100%</text>
+    <rect x="50" y="298" width="347" height="14" rx="2" fill="#1a7f37"/>
+    <text x="407" y="310" font-size="12" fill="#1a7f37">−8.6%</text>
+    <text x="50" y="338" font-size="13" font-weight="600">operacja add: jeden typ obliczeń (PR #6007)</text>
+    <rect x="50" y="346" width="380" height="14" rx="2" fill="#cf222e"/>
+    <text x="440" y="358" font-size="12">21K</text>
+    <rect x="50" y="364" width="326" height="14" rx="2" fill="#1a7f37"/>
+    <text x="386" y="376" font-size="12" fill="#1a7f37">18K</text>
+    <text x="50" y="404" font-size="13" font-weight="600">rejestr kerneli w BSS: rozmiar z selekcji (PR #19118)</text>
+    <rect x="50" y="412" width="380" height="14" rx="2" fill="#cf222e"/>
+    <text x="440" y="424" font-size="12">48000 B</text>
+    <rect x="50" y="430" width="7" height="14" rx="2" fill="#1a7f37"/>
+    <text x="67" y="442" font-size="12" fill="#1a7f37">840 B</text>
+    <text x="50" y="470" font-size="13" font-weight="600">mapy tokenizera tiktoken na stercie (PR #9113)</text>
+    <rect x="50" y="478" width="380" height="14" rx="2" fill="#cf222e"/>
+    <text x="440" y="490" font-size="12">16078928 B</text>
+    <rect x="50" y="496" width="62" height="14" rx="2" fill="#1a7f37"/>
+    <text x="122" y="508" font-size="12" fill="#1a7f37">2623343 B</text>
+    <rect x="652" y="84" width="276" height="452" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="670" y="110" font-size="15" font-weight="600">Koszty</text>
+    <text x="670" y="140" font-size="13" font-weight="600" fill="#cf222e">-O2 dla bibliotek operacji</text>
+    <text x="670" y="158" font-size="12">cofnięte po jednym dniu:</text>
+    <text x="670" y="174" font-size="12" fill="#57606a">„due to app size regression”</text>
+    <text x="670" y="190" font-size="12" fill="#57606a">(PR #6618)</text>
+    <text x="670" y="224" font-size="13" font-weight="600" fill="#cf222e">Szybka ścieżka jednego typu</text>
+    <text x="670" y="242" font-size="12">portable: 1796928 → 1889792 B</text>
+    <text x="670" y="258" font-size="12" fill="#57606a">rozmiar oddany za szybkość (#10491)</text>
+    <text x="670" y="292" font-size="13" font-weight="600" fill="#cf222e">Bez tablic unwind</text>
+    <text x="670" y="310" font-size="12" fill="#57606a">„Can't run gdb / Can't run</text>
+    <text x="670" y="326" font-size="12" fill="#57606a">perf tooling” (PR #17906)</text>
+    <text x="670" y="360" font-size="13" font-weight="600" fill="#9a6700">Selektywny build</text>
+    <text x="670" y="378" font-size="12">binarka uruchomi tylko wybrane</text>
+    <text x="670" y="394" font-size="12">operacje i typy danych</text>
+    <text x="670" y="428" font-size="13" font-weight="600" fill="#1a7f37">Tablica kerneli constexpr</text>
+    <text x="670" y="446" font-size="12">bez inicjalizatora statycznego:</text>
+    <text x="670" y="462" font-size="12" fill="#57606a">„eliminates startup latency from</text>
+    <text x="670" y="478" font-size="12" fill="#57606a">Kernel construction” (PR #17909)</text>
+    <text x="670" y="512" font-size="12" fill="#57606a">bez podanego czasu</text>
+  </g>
+</svg>

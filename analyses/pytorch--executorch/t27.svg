@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T27. Kwantyzacja poza GEMM: embedding 8, 4 i 2-bit, NEON quantize i choose_qparams</title>
+  <desc id="desc">U góry kwantyzowana tabela embedding, z której kernel dekwantyzuje tylko wiersze wskazane przez indeksy tokenów. U dołu dynamiczna kwantyzacja aktywacji przed GEMM int8: skala i zero per token z min i max liczonych w jednym przejściu, potem kwantyzacja NEON po 8 liczb.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wokół GEMM: tylko wybrane wiersze embedding, skala liczona per token</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">kernels/quantized/cpu: op_embedding.cpp, op_choose_qparams.cpp, op_quantize.cpp</text>
+
+    <!-- panel A: embedding -->
+    <rect x="32" y="84" width="896" height="178" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Embedding: dekwantyzacja tylko wierszy z indeksów (schematycznie)</text>
+    <rect x="50" y="150" width="150" height="40" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="62" y="168" font-size="12">indeksy tokenów</text>
+    <text x="62" y="184" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[2, 5]</text>
+    <line x1="202" y1="170" x2="270" y2="170" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="272" y="134" font-size="12" fill="#57606a">tabela int8, int4 albo int2 + skala na grupę</text>
+    <rect x="272" y="140" width="300" height="12" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="272" y="152" width="300" height="12" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="272" y="164" width="300" height="12" fill="#0969da" stroke="#0969da"/>
+    <rect x="272" y="176" width="300" height="12" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="272" y="188" width="300" height="12" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="272" y="200" width="300" height="12" fill="#0969da" stroke="#0969da"/>
+    <rect x="272" y="212" width="300" height="12" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="582" y="175" font-size="12" fill="#0969da">wiersz 2</text>
+    <text x="582" y="211" font-size="12" fill="#0969da">wiersz 5</text>
+    <line x1="644" y1="186" x2="690" y2="186" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="692" y="152" width="218" height="68" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="704" y="172" font-size="12">(w − zero) × skala</text>
+    <text x="704" y="190" font-size="12">wyjście fp32, fp16 albo bf16</text>
+    <text x="704" y="208" font-size="12" fill="#1a7f37">reszta tabeli nietknięta</text>
+    <text x="50" y="250" font-size="12" fill="#57606a">op CPU poza delegatem, pętla skalarna; 8 bit (#1782, #1864), 4 bit (#3050), 2 bit (#5800)</text>
+
+    <!-- panel B: activation quantization -->
+    <rect x="32" y="278" width="896" height="198" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="304" font-size="15" font-weight="600">Dynamiczna kwantyzacja aktywacji przed GEMM int8</text>
+    <rect x="50" y="320" width="150" height="104" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="62" y="342" font-size="13" font-weight="600">aktywacje fp32</text>
+    <text x="62" y="362" font-size="12">tokeny × hidden</text>
+    <text x="62" y="380" font-size="12" fill="#57606a">rośnie z długością</text>
+    <text x="62" y="396" font-size="12" fill="#57606a">prefillu</text>
+    <line x1="202" y1="372" x2="222" y2="372" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="224" y="320" width="230" height="104" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="236" y="342" font-size="13" font-weight="600">choose_qparams per token</text>
+    <text x="236" y="362" font-size="12">vec_minmaxf: min i max</text>
+    <text x="236" y="378" font-size="12">w jednym przejściu (#22759)</text>
+    <text x="236" y="398" font-size="12">parallel_for po tokenach</text>
+    <text x="236" y="414" font-size="12">od 512 elementów (#15767)</text>
+    <line x1="456" y1="372" x2="476" y2="372" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="478" y="320" width="270" height="104" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="490" y="342" font-size="13" font-weight="600">quantize_arm: 8 liczb na iterację</text>
+    <text x="490" y="362" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vmulq_f32 × 1/skala</text>
+    <text x="490" y="378" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vcvtnq_s32_f32, vqmovn</text>
+    <text x="490" y="394" font-size="12">+ zero, obcięcie, int8 (#15768)</text>
+    <text x="490" y="414" font-size="12">wątki dla dużych tensorów (#15769)</text>
+    <line x1="750" y1="372" x2="770" y2="372" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="772" y="340" width="138" height="64" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="841" y="366" font-size="13" font-weight="600" text-anchor="middle">GEMM int8</text>
+    <text x="841" y="386" font-size="12" text-anchor="middle">XNNPACK, torchao</text>
+    <text x="50" y="456" font-size="12" fill="#57606a">Commity i PR nie podają pomiarów. PR #15767 podaje tylko powód: przy długim prefillu równoległe choose_qparams pomaga.</text>
+  </g>
+</svg>

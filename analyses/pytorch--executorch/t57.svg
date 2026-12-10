@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T57. Autotuning w czasie eksportu i kernele Helion</title>
+  <desc id="desc">U góry: przy eksporcie każdy op ma wariant na liczbę wierszy M, kandydaci split-K są mierzeni na GPU eksportu, a wygrywa najmniejszy w granicy 2% od najszybszego i trafia do .so jako stała. U dołu: measured routing między Inductorem a zamiennikiem w Tritonie oraz kernele Helion z jedną przypiętą konfiguracją.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wybór kernela mierzony przy eksporcie i zapisany w artefakcie</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">.so z AOTInductor nie wybiera kernela w runtime; wybór jest ważny dla klasy GPU (albo chipu Apple), na której eksportowano</text>
+
+    <rect x="32" y="84" width="896" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Split-K mierzony na GPU eksportu (#23566, #23567, #23564)</text>
+
+    <text x="50" y="140" font-size="12" font-weight="600">osobny op na każde M</text>
+    <rect x="50" y="150" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="72" y="168" font-size="12" text-anchor="middle">m1</text>
+    <rect x="100" y="150" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="122" y="168" font-size="12" text-anchor="middle">m2</text>
+    <rect x="150" y="150" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="172" y="168" font-size="12" text-anchor="middle">m3</text>
+    <rect x="200" y="150" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="222" y="168" font-size="12" text-anchor="middle">m4</text>
+    <text x="50" y="200" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">triton::&lt;name&gt;_m{M}</text>
+    <text x="50" y="220" font-size="12" fill="#57606a">każdy strojony osobno</text>
+    <line x1="250" y1="163" x2="296" y2="163" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="310" y="140" font-size="12" font-weight="600">czas kandydatów split_k (CUDA graphs, schematycznie)</text>
+    <text x="310" y="166" font-size="12">1</text>
+    <rect x="340" y="154" width="300" height="16" rx="3" fill="#d0d7de"/>
+    <text x="310" y="188" font-size="12">2</text>
+    <rect x="340" y="176" width="180" height="16" rx="3" fill="#d0d7de"/>
+    <text x="310" y="210" font-size="12">4</text>
+    <rect x="340" y="198" width="122" height="16" rx="3" fill="#1a7f37"/>
+    <text x="470" y="211" font-size="12" fill="#1a7f37" font-weight="600">wybrany</text>
+    <text x="310" y="232" font-size="12">8</text>
+    <rect x="340" y="220" width="120" height="16" rx="3" fill="#0969da"/>
+    <text x="468" y="233" font-size="12" fill="#0969da">najszybszy</text>
+    <text x="310" y="254" font-size="12">16</text>
+    <rect x="340" y="242" width="124" height="16" rx="3" fill="#d0d7de"/>
+    <text x="310" y="286" font-size="12" fill="#57606a">„within 2% of the fastest, the smallest candidate wins”</text>
+    <line x1="650" y1="206" x2="690" y2="206" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="692" y="180" width="218" height="52" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="706" y="202" font-size="13" font-weight="600" fill="#1a7f37">stała w grafie → .so</text>
+    <text x="706" y="220" font-size="12">bez wyboru w runtime</text>
+    <text x="692" y="256" font-size="12" fill="#cf222e">Inductor pod AOTI: każdy kandydat</text>
+    <text x="692" y="272" font-size="12" fill="#cf222e">„times as inf” → split 1, 6x wolniej</text>
+    <text x="692" y="288" font-size="12" fill="#cf222e">niż split 16 (toy GEMM)</text>
+
+    <rect x="32" y="330" width="440" height="210" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="356" font-size="15" font-weight="600">Measured routing (#25277)</text>
+    <rect x="50" y="370" width="180" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="140" y="388" font-size="12" text-anchor="middle">lowering Inductora</text>
+    <text x="140" y="405" font-size="12" text-anchor="middle">(worker)</text>
+    <rect x="250" y="370" width="200" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="350" y="388" font-size="12" text-anchor="middle">zamiennik w Tritonie</text>
+    <text x="350" y="405" font-size="12" text-anchor="middle">(worker)</text>
+    <text x="50" y="440" font-size="12">zamiennik wygrywa, gdy jest szybszy o margines</text>
+    <text x="50" y="458" font-size="12">i jego 90. percentyl &lt; 10. percentyl Inductora</text>
+    <text x="50" y="484" font-size="12" fill="#57606a">wyniki w cache na dysku</text>
+    <text x="50" y="512" font-size="12" fill="#57606a">pomiarów w commitach i PR brak</text>
+
+    <rect x="488" y="330" width="440" height="210" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="356" font-size="15" font-weight="600">Pomiary i Helion</text>
+    <text x="506" y="380" font-size="12" fill="#1a7f37">#23566 (A100): wybór w granicy 3% od najlepszego</text>
+    <text x="506" y="396" font-size="12" fill="#1a7f37">w 13/13 przypadków, do 17.7% szybciej niż reguła</text>
+    <text x="506" y="418" font-size="12" fill="#1a7f37">#23568: najwyżej 3% wolniej niż reguła z liczby SM</text>
+    <text x="506" y="448" font-size="12">Helion CUDA (#26368): jedna jawna konfiguracja</text>
+    <text x="506" y="464" font-size="12">na wywołanie → launch Tritona</text>
+    <text x="506" y="488" font-size="12">Helion MLX (#26110, #26235): warianty przypięte</text>
+    <text x="506" y="504" font-size="12">do chipu Apple, attention domyślnie wyłączone</text>
+    <text x="506" y="526" font-size="12" fill="#57606a">dla Helion pomiarów brak</text>
+  </g>
+</svg>

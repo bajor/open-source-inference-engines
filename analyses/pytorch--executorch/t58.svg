@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T58. Continuous batching, executor i serving</title>
+  <desc id="desc">Żądania trafiają do schedulera, który w każdym kroku najpierw bierze decode sesji, a resztę budżetu tokenów oddaje kawałkom promptów; executor liczy wszystkie tokeny jednym forwardem nad KV cache poza grafem. Na dole pomiar prefix cache z PR #24624 i powód oceny dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jeden forward na krok niesie decode wielu sesji i kawałki promptów</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">extension/llm/batching/; PR #22035 (scheduler), #22534 (executor), #23619 (CUDA), #24624 (prefix cache)</text>
+
+    <!-- row 1: pipeline -->
+    <rect x="32" y="86" width="170" height="96" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="117" y="110" font-size="14" font-weight="600" text-anchor="middle">Serving</text>
+    <text x="117" y="132" font-size="12" text-anchor="middle">żądania wielu</text>
+    <text x="117" y="148" font-size="12" text-anchor="middle">użytkowników,</text>
+    <text x="117" y="164" font-size="12" text-anchor="middle">skrzynki (#23284)</text>
+
+    <rect x="232" y="86" width="250" height="96" rx="8" fill="#f6f8fa" stroke="#0969da"/>
+    <text x="357" y="110" font-size="14" font-weight="600" text-anchor="middle">DecodeFirstScheduler</text>
+    <text x="357" y="132" font-size="12" text-anchor="middle">najpierw decode, najwyżej jeden</text>
+    <text x="357" y="148" font-size="12" text-anchor="middle">na sesję; reszta budżetu: kawałki</text>
+    <text x="357" y="164" font-size="12" text-anchor="middle">promptów, rotacyjnie po sesjach</text>
+
+    <rect x="512" y="86" width="200" height="96" rx="8" fill="#f6f8fa" stroke="#0969da"/>
+    <text x="612" y="110" font-size="14" font-weight="600" text-anchor="middle">Executor</text>
+    <text x="612" y="132" font-size="12" text-anchor="middle">jeden forward, tokeny</text>
+    <text x="612" y="148" font-size="12" text-anchor="middle">wszystkich sesji na jednej osi;</text>
+    <text x="612" y="164" font-size="12" text-anchor="middle">maska rozdziela sekwencje</text>
+
+    <rect x="742" y="86" width="186" height="96" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="835" y="110" font-size="14" font-weight="600" text-anchor="middle">KV cache poza grafem</text>
+    <text x="835" y="132" font-size="12" text-anchor="middle">sesja = sekwencja</text>
+    <text x="835" y="148" font-size="12" text-anchor="middle">komórek cache;</text>
+    <text x="835" y="164" font-size="12" text-anchor="middle">rośnie z użyciem</text>
+
+    <line x1="204" y1="134" x2="228" y2="134" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="484" y1="134" x2="508" y2="134" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="714" y1="134" x2="738" y2="134" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- row 2: one step -->
+    <rect x="32" y="200" width="896" height="140" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="224" font-size="14" font-weight="600">Skład jednego kroku (budżet tokenów, schematycznie)</text>
+    <rect x="60" y="240" width="48" height="34" fill="#0969da" fill-opacity="0.75"/>
+    <rect x="110" y="240" width="48" height="34" fill="#0969da" fill-opacity="0.75"/>
+    <rect x="160" y="240" width="48" height="34" fill="#0969da" fill-opacity="0.75"/>
+    <text x="84" y="262" font-size="12" fill="#ffffff" text-anchor="middle">A</text>
+    <text x="134" y="262" font-size="12" fill="#ffffff" text-anchor="middle">B</text>
+    <text x="184" y="262" font-size="12" fill="#ffffff" text-anchor="middle">C</text>
+    <rect x="212" y="240" width="280" height="34" fill="#1a7f37" fill-opacity="0.6"/>
+    <text x="352" y="262" font-size="12" text-anchor="middle">kawałek promptu sesji D</text>
+    <rect x="494" y="240" width="280" height="34" fill="#1a7f37" fill-opacity="0.35"/>
+    <text x="634" y="262" font-size="12" text-anchor="middle">kawałek promptu sesji E</text>
+    <rect x="776" y="240" width="124" height="34" fill="#ffffff" stroke="#9a6700" stroke-dasharray="4 3"/>
+    <text x="838" y="262" font-size="12" fill="#9a6700" text-anchor="middle">padding</text>
+    <text x="60" y="296" font-size="12" fill="#0969da">decode: po 1 tokenie sesji A, B, C</text>
+    <text x="300" y="296" font-size="12" fill="#1a7f37">prefill: reszta budżetu, kolejny krok bierze następne sesje</text>
+    <text x="60" y="316" font-size="12" fill="#57606a">CudaExecutor (#23619): statyczne forward_{N} w CUDA graphs, najmniejsza szerokość, która mieści krok;</text>
+    <text x="60" y="332" font-size="12" fill="#57606a">nadmiarowe wiersze to padding</text>
+
+    <!-- row 3 -->
+    <rect x="32" y="358" width="500" height="146" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="382" font-size="14" font-weight="600">Prefix cache, snapshot końca promptu (#24624)</text>
+    <text x="50" y="402" font-size="12" fill="#57606a">Muse-Glimmer 30B na MLX, powtórzona tura 561 tokenów, prefill:</text>
+    <rect x="50" y="412" width="340" height="18" fill="#cf222e" fill-opacity="0.6"/>
+    <text x="396" y="426" font-size="12">11.4 s bez cache</text>
+    <rect x="50" y="436" width="206" height="18" fill="#9a6700" fill-opacity="0.6"/>
+    <text x="262" y="450" font-size="12">6.9 s, initial (221 tok.)</text>
+    <rect x="50" y="460" width="18" height="18" fill="#1a7f37" fill-opacity="0.8"/>
+    <text x="74" y="474" font-size="12">0.6 s, every (560 tokenów z cache)</text>
+    <text x="50" y="496" font-size="12" fill="#57606a">na MLX każdy snapshot ma własną kopię KV</text>
+
+    <rect x="552" y="358" width="376" height="146" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="570" y="382" font-size="14" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="570" y="406" font-size="13">jeden element naraz, jedna sekwencja</text>
+    <text x="570" y="424" font-size="13">na llama_decode, nic nie jest generowane</text>
+    <text x="570" y="450" font-size="13">prefiks elementu dzieli już seq_cp;</text>
+    <text x="570" y="468" font-size="13">zapisany stan sekwencji na iOS</text>
+    <text x="570" y="486" font-size="13">jest wykluczony regułami</text>
+  </g>
+</svg>

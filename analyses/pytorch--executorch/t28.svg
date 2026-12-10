@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T28. Kernele niskobitowe torchao: linear 1–8 bit i MoE FFN</title>
+  <desc id="desc">U góry dwa tory: przy eksporcie wagi są kwantyzowane do 1–8 bitów i pakowane w układ kernela torchao, w runtime aktywacje są kwantyzowane do 8 bitów, a kernel czyta spakowany blob z pliku. U dołu po lewej MoE FFN na tych kernelach, po prawej stan buildu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wagi pakowane przy eksporcie, kernel czyta gotowy układ z pliku</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">source_transformation/quantize.py, extension/llm/custom_ops/op_moe.cpp; PR #6195, #9933, #21533, #21538, #22300</text>
+
+    <!-- top panel -->
+    <rect x="32" y="84" width="896" height="218" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="14" font-weight="600" fill="#0969da">Eksport</text>
+    <rect x="130" y="94" width="120" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="190" y="121" font-size="12" text-anchor="middle">wagi fp32</text>
+    <line x1="252" y1="116" x2="272" y2="116" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="274" y="94" width="244" height="44" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="286" y="112" font-size="12">int1…int8, skala na grupę</text>
+    <text x="286" y="128" font-size="12" fill="#57606a">Int8DynamicActivationIntxWeight</text>
+    <line x1="520" y1="116" x2="534" y2="116" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="536" y="94" width="184" height="44" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="548" y="112" font-size="12">pakowanie</text>
+    <text x="548" y="128" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">opaque_torchao_auto</text>
+    <line x1="720" y1="116" x2="740" y2="116" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="742" y="94" width="168" height="44" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+    <text x="754" y="112" font-size="12" font-weight="600">plik .pte</text>
+    <text x="754" y="128" font-size="12">blob z nagłówkiem</text>
+
+    <line x1="826" y1="140" x2="826" y2="196" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
+    <text x="836" y="166" font-size="12" fill="#1a7f37">gotowy</text>
+    <text x="836" y="182" font-size="12" fill="#1a7f37">układ</text>
+
+    <text x="50" y="222" font-size="14" font-weight="600" fill="#0969da">Runtime</text>
+    <rect x="130" y="200" width="120" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="190" y="227" font-size="12" text-anchor="middle">aktywacje fp32</text>
+    <line x1="252" y1="222" x2="272" y2="222" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="274" y="200" width="230" height="44" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="286" y="218" font-size="12">dynamiczna kwantyzacja</text>
+    <text x="286" y="234" font-size="12">do 8 bitów</text>
+    <line x1="506" y1="222" x2="526" y2="222" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="528" y="200" width="382" height="44" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="540" y="218" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">linear_8bit_act_xbit_weight</text>
+    <text x="540" y="234" font-size="12">ukernel z nagłówka: uniwersalny albo KleidiAI</text>
+    <text x="50" y="270" font-size="12" fill="#57606a">Quantized SDPA (#9933): int8 Q × int8 K i fp32 attention × int8 V z kernelami torchao, bez dekwantyzacji KV cache</text>
+    <text x="50" y="290" font-size="12" fill="#9a6700">przy wprowadzeniu bez kształtów dynamicznych: „Please use --disable_dynamic_shape.” (#6195)</text>
+
+    <!-- bottom-left: MoE -->
+    <rect x="32" y="318" width="540" height="198" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="344" font-size="15" font-weight="600">quantized_moe_ffn (#21533)</text>
+    <rect x="50" y="358" width="100" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="100" y="377" font-size="12" text-anchor="middle">router</text>
+    <text x="100" y="393" font-size="12" text-anchor="middle">top-k</text>
+    <line x1="152" y1="380" x2="170" y2="380" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="172" y="358" width="120" height="44" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="232" y="377" font-size="12" text-anchor="middle">w1 i w3</text>
+    <text x="232" y="393" font-size="12" text-anchor="middle">jeden GEMM</text>
+    <line x1="294" y1="380" x2="312" y2="380" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="314" y="358" width="100" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="364" y="377" font-size="12" text-anchor="middle">SwiGLU</text>
+    <text x="364" y="393" font-size="12" text-anchor="middle">w miejscu</text>
+    <line x1="416" y1="380" x2="434" y2="380" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="436" y="358" width="118" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="495" y="377" font-size="12" text-anchor="middle">w2, suma</text>
+    <text x="495" y="393" font-size="12" text-anchor="middle">ważona</text>
+    <text x="50" y="430" font-size="12">eksperci równolegle (parallel_for po E), gdy kernel torchao ma 1 wątek</text>
+    <text x="50" y="452" font-size="12" fill="#cf222e">bez kerneli torchao: wagi eksperta rozpakowane do fp32</text>
+    <text x="50" y="470" font-size="12" fill="#cf222e">przy każdym wywołaniu, potem cpublas::gemm</text>
+    <text x="50" y="498" font-size="12" fill="#57606a">w1+w3 w jednym GEMM: PR #21538</text>
+
+    <!-- bottom-right: build -->
+    <rect x="588" y="318" width="340" height="198" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="606" y="344" font-size="15" font-weight="600">Build</text>
+    <text x="606" y="370" font-size="12" fill="#9a6700">od #12779 (lipiec 2025) domyślnie wyłączone:</text>
+    <text x="606" y="386" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">EXECUTORCH_BUILD_TORCHAO=1</text>
+    <text x="606" y="412" font-size="12">XCFramework Apple (#10963)</text>
+    <text x="606" y="432" font-size="12">wheel macOS arm64 (#22187)</text>
+    <text x="606" y="452" font-size="12">wheel Linux aarch64 (#22300)</text>
+    <text x="606" y="472" font-size="12" fill="#cf222e">x86 wyłączone: kernele wymagają</text>
+    <text x="606" y="488" font-size="12" fill="#cf222e">ścieżek NEON dot product</text>
+    <text x="606" y="506" font-size="12" fill="#57606a">Commity i PR nie podają pomiarów.</text>
+  </g>
+</svg>

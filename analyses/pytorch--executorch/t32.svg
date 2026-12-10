@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T32. KV cache o ograniczonej pamięci: ring buffer, sliding window, attention sink i YOCO</title>
+  <desc id="desc">U góry ring buffer z przykładu w docstringu RingKVCache: okno 4, cache 8 slotów, bufor pozycji i maska dla zapytania na pozycji 5. Obok attention sink jako stałe sloty przed ring bufferem. U dołu YOCO, gdzie późniejsze warstwy czytają KV warstwy-dawcy, oraz ocena dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Pamięć KV zależna od okna, nie od długości sekwencji</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">examples/models/llama/attention.py (RingKVCache), custom_kv_cache.py; PR #10832–#10834, #18821, #18485, #18637</text>
+
+    <rect x="32" y="84" width="540" height="250" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Ring buffer: okno 4, cache 2 × okno = 8 slotów</text>
+    <text x="50" y="130" font-size="12" fill="#57606a">przykład z docstringu: zapis 4 tokenów od pozycji 5, slot = pozycja mod 8</text>
+    <text x="50" y="164" font-size="12">slot</text>
+    <text x="50" y="196" font-size="12">pozycja</text>
+    <text x="50" y="230" font-size="12">maska dla</text>
+    <text x="50" y="246" font-size="12">zapytania 5</text>
+    <g font-size="12" text-anchor="middle">
+      <text x="157" y="164">0</text><text x="207" y="164">1</text><text x="257" y="164">2</text><text x="307" y="164">3</text>
+      <text x="357" y="164">4</text><text x="407" y="164">5</text><text x="457" y="164">6</text><text x="507" y="164">7</text>
+    </g>
+    <g stroke="#57606a">
+      <rect x="134" y="176" width="46" height="28" fill="#dafbe1"/>
+      <rect x="184" y="176" width="46" height="28" fill="#ffffff"/>
+      <rect x="234" y="176" width="46" height="28" fill="#ffffff"/>
+      <rect x="284" y="176" width="46" height="28" fill="#ffffff"/>
+      <rect x="334" y="176" width="46" height="28" fill="#ffffff"/>
+      <rect x="384" y="176" width="46" height="28" fill="#dafbe1"/>
+      <rect x="434" y="176" width="46" height="28" fill="#dafbe1"/>
+      <rect x="484" y="176" width="46" height="28" fill="#dafbe1"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="157" y="195">8</text><text x="207" y="195">1</text><text x="257" y="195">2</text><text x="307" y="195">3</text>
+      <text x="357" y="195">4</text><text x="407" y="195">5</text><text x="457" y="195">6</text><text x="507" y="195">7</text>
+    </g>
+    <g stroke="#57606a">
+      <rect x="134" y="220" width="46" height="28" fill="#ffebe9"/>
+      <rect x="184" y="220" width="46" height="28" fill="#ffebe9"/>
+      <rect x="234" y="220" width="46" height="28" fill="#ddf4ff"/>
+      <rect x="284" y="220" width="46" height="28" fill="#ddf4ff"/>
+      <rect x="334" y="220" width="46" height="28" fill="#ddf4ff"/>
+      <rect x="384" y="220" width="46" height="28" fill="#ddf4ff"/>
+      <rect x="434" y="220" width="46" height="28" fill="#ffebe9"/>
+      <rect x="484" y="220" width="46" height="28" fill="#ffebe9"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="157" y="239" fill="#cf222e">nie</text><text x="207" y="239" fill="#cf222e">nie</text>
+      <text x="257" y="239" fill="#0969da">tak</text><text x="307" y="239" fill="#0969da">tak</text>
+      <text x="357" y="239" fill="#0969da">tak</text><text x="407" y="239" fill="#0969da">tak</text>
+      <text x="457" y="239" fill="#cf222e">nie</text><text x="507" y="239" fill="#cf222e">nie</text>
+    </g>
+    <text x="50" y="268" font-size="12">zielone: zapisane w tym wywołaniu; „nie”: pozycja przyszła (8, 6, 7)</text>
+    <text x="50" y="284" font-size="12">albo poza oknem (1); maskę liczy bufor cache_positions (−1 = pusty slot),</text>
+    <text x="50" y="300" font-size="12">a custom_sdpa dostaje ją jawnie przy każdym wywołaniu</text>
+    <text x="50" y="322" font-size="12" fill="#57606a">8 slotów zamiast 4: zapis długości okna nie wyrzuci widzianej historii</text>
+
+    <rect x="588" y="84" width="340" height="250" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="606" y="110" font-size="15" font-weight="600">Attention sink (#18821)</text>
+    <text x="606" y="136" font-size="12" fill="#cf222e">było (#7119): usuwanie wpisów,</text>
+    <text x="606" y="152" font-size="12" fill="#cf222e">przesuwanie pozycji i ponowny RoPE K</text>
+    <rect x="606" y="168" width="70" height="30" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="641" y="188" font-size="12" text-anchor="middle">sink</text>
+    <rect x="676" y="168" width="234" height="30" fill="#ffffff" stroke="#57606a"/>
+    <text x="793" y="188" font-size="12" text-anchor="middle">ring buffer</text>
+    <text x="606" y="222" font-size="12" fill="#1a7f37">„Cache layout: [sink slots | ring buffer].</text>
+    <text x="606" y="238" font-size="12" fill="#1a7f37">... no more position shifting or k re-rotation”</text>
+    <text x="606" y="272" font-size="12">Voxtral (#18637): sliding_window=8192</text>
+    <text x="606" y="288" font-size="12">„removes all position limits for</text>
+    <text x="606" y="304" font-size="12">streaming transcription”</text>
+
+    <rect x="32" y="350" width="440" height="190" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="376" font-size="15" font-weight="600">YOCO (#18485): KV z warstwy-dawcy</text>
+    <rect x="50" y="392" width="200" height="28" rx="4" fill="#ffffff" stroke="#57606a"/>
+    <text x="150" y="410" font-size="12" text-anchor="middle">warstwy 1 … k: własne K/V</text>
+    <rect x="50" y="428" width="200" height="28" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="150" y="446" font-size="12" text-anchor="middle">warstwa-dawca</text>
+    <rect x="50" y="464" width="200" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="150" y="482" font-size="12" text-anchor="middle">późniejsze warstwy</text>
+    <path d="M 250 442 L 280 442 L 280 478 L 252 478" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="290" y="452" font-size="12">bez projekcji K/V,</text>
+    <text x="290" y="468" font-size="12">RoPE tylko dla Q</text>
+    <text x="50" y="516" font-size="12" fill="#9a6700">Wymaga modelu trenowanego z dzieleniem KV.</text>
+
+    <rect x="488" y="350" width="440" height="190" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="506" y="376" font-size="13" font-weight="600" fill="#9a6700">unpolar: nie dotyczy</text>
+    <text x="506" y="402" font-size="12">6 warstw attention qwen35 to pełne attention bez okna</text>
+    <text x="506" y="420" font-size="12">(w llama.cpp swa_type = LLAMA_SWA_TYPE_NONE), więc</text>
+    <text x="506" y="438" font-size="12">ring buffer zmieniłby wynik modelu.</text>
+    <text x="506" y="466" font-size="12">YOCO wymaga innego modelu; dozwolone są tylko</text>
+    <text x="506" y="484" font-size="12">modele basal o tej samej architekturze.</text>
+    <text x="506" y="512" font-size="12">KV ogranicza już n_ctx 1024 (najdłuższy prompt: 957).</text>
+    <text x="506" y="530" font-size="12" fill="#57606a">Commity i PR nie podają pomiarów.</text>
+  </g>
+</svg>

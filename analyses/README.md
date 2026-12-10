@@ -21,7 +21,7 @@ Pozostałe silniki zostają w swoich kategoriach w dawnej kolejności.
 - [x] [ik_llama.cpp](ikawrakow--ik_llama.cpp.md) — `ikawrakow/ik_llama.cpp` — 2026-12-09, HEAD `6b7f597`
 - [x] [MNN](alibaba--mnn.md) — `alibaba/MNN` — 2026-12-09, HEAD `4f88699`
 - [x] [mllm](ubiquitouslearning--mllm.md) — `UbiquitousLearning/mllm` — 2026-12-10, HEAD `beb579b`
-- [ ] ExecuTorch — `pytorch/executorch`
+- [x] [ExecuTorch](pytorch--executorch.md) — `pytorch/executorch` — 2026-12-10, HEAD `8710ed3`
 - [ ] Cactus — `cactus-compute/cactus`
 - [ ] LiteRT-LM — `google-ai-edge/LiteRT-LM`
 - [ ] uzu — `trymirai/uzu`

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T2. XNNPACK: linear z dynamiczną kwantyzacją aktywacji do int8</title>
+  <desc id="desc">U góry wzorzec DQ-linear w grafie eksportu: aktywacja przechodzi przez choose_qparams, quantize i dequantize, waga przez dequantize. U dołu podgraf XNNPACK po załadowaniu: węzeł Convert kwantyzuje aktywację fp32 do int8 na wiersz, a Fully Connected mnoży ją przez wagi int8 lub int4 spakowane przy tworzeniu runtime.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Aktywacje do int8 w czasie działania, potem GEMM int8 × int8</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">backends/xnnpack: node_visitor.py (eksport) i XNNCompiler.cpp (ładowanie); PR #1961, #2512, #14248</text>
+
+    <!-- panel 1: export pattern -->
+    <rect x="32" y="84" width="896" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="15" font-weight="600">Eksport: wzorzec DQ-linear w grafie</text>
+    <text x="912" y="110" font-size="12" fill="#57606a" text-anchor="end">niebieska ramka: aktywacje, szara: wagi</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">
+      <rect x="48" y="128" width="108" height="40" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="102" y="153">x: fp32</text>
+      <rect x="174" y="128" width="108" height="40" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="228" y="153">choose_qparams</text>
+      <rect x="300" y="128" width="108" height="40" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="354" y="153">quantize</text>
+      <rect x="426" y="128" width="108" height="40" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="480" y="153">dequantize</text>
+      <rect x="552" y="128" width="108" height="40" rx="6" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/>
+      <text x="606" y="153" font-weight="600">linear</text>
+      <rect x="678" y="128" width="108" height="40" rx="6" fill="#ffffff" stroke="#57606a"/>
+      <text x="732" y="153">dequantize</text>
+      <rect x="804" y="128" width="108" height="40" rx="6" fill="#ffffff" stroke="#57606a"/>
+      <text x="858" y="153">W: int8/int4</text>
+    </g>
+    <line x1="156" y1="148" x2="173" y2="148" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="282" y1="148" x2="299" y2="148" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="408" y1="148" x2="425" y2="148" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="534" y1="148" x2="551" y2="148" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="678" y1="148" x2="661" y2="148" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="804" y1="148" x2="787" y2="148" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="48" y="196" font-size="13">Pass duplicate_dynamic_quant_chain (#1867) daje każdemu linear własny łańcuch qparams,</text>
+    <text x="48" y="216" font-size="13">więc partitioner przenosi cały wzorzec do jednego węzła XNNPACK.</text>
+
+    <!-- panel 2: XNNPACK subgraph -->
+    <rect x="32" y="250" width="896" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="276" font-size="15" font-weight="600">Ładowanie: podgraf XNNPACK</text>
+
+    <rect x="48" y="296" width="130" height="56" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="113" y="320" font-size="13" text-anchor="middle">x: fp32</text>
+    <text x="113" y="340" font-size="12" fill="#57606a" text-anchor="middle">wejście delegata</text>
+
+    <rect x="204" y="296" width="210" height="56" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="309" y="320" font-size="13" text-anchor="middle">Convert fp32 → qdint8</text>
+    <text x="309" y="340" font-size="12" fill="#57606a" text-anchor="middle">skala i zero point na wiersz</text>
+
+    <rect x="440" y="296" width="170" height="56" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="525" y="320" font-size="13" font-weight="600" text-anchor="middle">Fully Connected</text>
+    <text x="525" y="340" font-size="12" fill="#1a7f37" text-anchor="middle">int8 × int8 → int32</text>
+
+    <rect x="440" y="392" width="170" height="56" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="525" y="416" font-size="13" text-anchor="middle">wagi qc / qb</text>
+    <text x="525" y="436" font-size="12" fill="#57606a" text-anchor="middle">spakowane przy init</text>
+
+    <line x1="178" y1="324" x2="203" y2="324" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="414" y1="324" x2="439" y2="324" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="525" y1="392" x2="525" y2="353" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="48" y="404" font-size="12" fill="#57606a">Kwantyzacja aktywacji to osobne przejście</text>
+    <text x="48" y="422" font-size="12" fill="#57606a">przy każdym wywołaniu; wagi XNNPACK</text>
+    <text x="48" y="440" font-size="12" fill="#57606a">kopiuje do własnego bufora.</text>
+
+    <rect x="636" y="290" width="276" height="174" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="650" y="312" font-size="13" font-weight="600">Typy wag (node_visitor.py)</text>
+    <text x="650" y="336" font-size="12">qcint8: int8, skala na kanał</text>
+    <text x="650" y="356" font-size="12">qcint4: int4 [-8, 7], na kanał</text>
+    <text x="650" y="376" font-size="12">qbint4: int4, skala na blok;</text>
+    <text x="650" y="394" font-size="12" fill="#57606a">grupa = wielokrotność 32, skale bf16</text>
+    <text x="650" y="422" font-size="12" font-weight="600" fill="#cf222e">int8 z blokami (qb8w): brak</text>
+    <text x="650" y="440" font-size="12" fill="#cf222e">Q8_0 (blok 32) nie ma odpowiednika</text>
+
+    <text x="32" y="512" font-size="13" fill="#9a6700">unpolar: przeniesienie wymagałoby przekwantyzowania Q8_0 do skali na kanał i spakowanej kopii wag,</text>
+    <text x="32" y="532" font-size="13" fill="#9a6700">a repacking jest wykluczony (575,6 MB wag przy limicie 130 MB); llama.cpp ma własną ścieżkę int8 (O07).</text>
+  </g>
+</svg>

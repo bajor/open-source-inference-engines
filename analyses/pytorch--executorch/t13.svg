@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T13. Ładowanie programu: File, mmap, mlock, madvise i F_RDADVISE</title>
+  <desc id="desc">Cztery tryby ładowania pliku .pte w ExecuTorch porównane pod kątem tego, gdzie leżą wagi, czy liczą się do phys_footprint na iOS i kiedy płaci się za odczyt z dysku; u dołu pomiary z PR #4032 i #18236.</desc>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Zmapowane wagi są poza limitem pamięci; podpowiedzi skracają zimny start</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Module::LoadMode w HEAD; MmapDataLoader i FileDataLoader (extension/data_loader)</text>
+
+    <rect x="32" y="84" width="896" height="34" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="106" font-size="13" font-weight="600">Tryb</text>
+    <text x="260" y="106" font-size="13" font-weight="600">Gdzie są wagi</text>
+    <text x="520" y="106" font-size="13" font-weight="600">phys_footprint na iOS</text>
+    <text x="730" y="106" font-size="13" font-weight="600">Koszt odczytu</text>
+
+    <rect x="32" y="126" width="896" height="50" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="48" y="148" font-size="14" font-weight="600">File</text>
+    <text x="48" y="166" font-size="12" fill="#57606a">malloc + pread</text>
+    <text x="260" y="148" font-size="13">kopia w pamięci anonimowej</text>
+    <text x="520" y="148" font-size="13" fill="#cf222e" font-weight="600">liczy się (brudne strony)</text>
+    <text x="730" y="148" font-size="13">cały plik przy ładowaniu,</text>
+    <text x="730" y="166" font-size="13">sekwencyjnie i szybko</text>
+
+    <rect x="32" y="184" width="896" height="50" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="48" y="206" font-size="14" font-weight="600">Mmap</text>
+    <text x="48" y="224" font-size="12" fill="#57606a">MAP_SHARED</text>
+    <text x="260" y="206" font-size="13">strony pliku, wskazywane w miejscu</text>
+    <text x="520" y="206" font-size="13" fill="#1a7f37" font-weight="600">nie liczy się (czyste strony)</text>
+    <text x="730" y="206" font-size="13">błąd strony przy pierwszym</text>
+    <text x="730" y="224" font-size="13">dotknięciu każdej strony</text>
+
+    <rect x="32" y="242" width="896" height="50" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="48" y="264" font-size="14" font-weight="600">Mmap + mlock</text>
+    <text x="48" y="282" font-size="12" fill="#57606a">MmapUseMlock…</text>
+    <text x="260" y="264" font-size="13">strony przypięte w RAM</text>
+    <text x="520" y="264" font-size="13" fill="#9a6700" font-weight="600">pamięć zajęta na stałe</text>
+    <text x="730" y="264" font-size="13">wolne; może zawieść przy</text>
+    <text x="730" y="282" font-size="13">dużym pliku, Android 14 i 15</text>
+
+    <rect x="32" y="300" width="896" height="68" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+    <text x="48" y="322" font-size="14" font-weight="600">Mmap + madvise</text>
+    <text x="48" y="340" font-size="12" fill="#57606a">MmapUseMadvise</text>
+    <text x="48" y="358" font-size="12" fill="#57606a">(#19586, #19587)</text>
+    <text x="260" y="322" font-size="13">strony pliku, wskazywane w miejscu</text>
+    <text x="260" y="340" font-size="12" fill="#57606a">MADV_WILLNEED + MADV_SEQUENTIAL;</text>
+    <text x="260" y="358" font-size="12" fill="#57606a">na Apple też fcntl(fd, F_RDADVISE)</text>
+    <text x="520" y="322" font-size="13" fill="#1a7f37" font-weight="600">nie liczy się (czyste strony)</text>
+    <text x="730" y="322" font-size="13">jądro czyta z wyprzedzeniem,</text>
+    <text x="730" y="340" font-size="13">pierwsze dotknięcie trafia</text>
+    <text x="730" y="358" font-size="13">w page cache, nie w dysk</text>
+
+    <rect x="32" y="384" width="440" height="126" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="410" font-size="15" font-weight="600">Pomiary z PR</text>
+    <text x="50" y="436" font-size="13" fill="#1a7f37" font-weight="600">iPhone 15: ładowanie ~2× szybsze z File</text>
+    <text x="50" y="454" font-size="12" fill="#57606a">niż mmap + mlock (#4032); to tylko szybkość, nie pamięć</text>
+    <text x="50" y="480" font-size="13" fill="#1a7f37" font-weight="600">Metal, Voxtral int4: init ~25 s → ~9 s</text>
+    <text x="50" y="498" font-size="12" fill="#57606a">MADV_WILLNEED przed memcpy wag do GPU (#18236)</text>
+
+    <rect x="488" y="384" width="440" height="126" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="410" font-size="15" font-weight="600">unpolar (b12110)</text>
+    <text x="506" y="436" font-size="13">ma już mmap MAP_SHARED, bez mlock,</text>
+    <text x="506" y="454" font-size="13">i posix_madvise(WILLNEED) na Apple</text>
+    <text x="506" y="480" font-size="13" fill="#0969da" font-weight="600">do zmierzenia: F_RDADVISE przed ładowaniem</text>
+    <text x="506" y="498" font-size="12" fill="#57606a">pierwszy element świeżego procesu (karta O13)</text>
+  </g>
+</svg>

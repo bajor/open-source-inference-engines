@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T22. Pomijanie zamaskowanych kluczy w SDPA na CPU</title>
+  <desc id="desc">Po lewej prefill 100 tokenów z blokami Q po 32: przed PR #22112 każdy blok mnożył wszystkie 100 kluczy, po nim tylko klucze swojego causal prefiksu, czyli schodki zamiast prostokąta. Po prawej jawna maska ring buffera: liczone są tylko ciągi kafli po 32 klucze, które ktoś widzi.</desc>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Klucze, których żaden wiersz nie widzi, nie przechodzą przez GEMM ani softmax</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">extension/llm/custom_ops/op_sdpa_impl.h; PR #22112, #22483 (causal), #26242, #26243 (jawna maska); #22358 wycofany</text>
+
+    <rect x="32" y="84" width="500" height="340" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Causal: prefill 100 tokenów od pozycji 0</text>
+    <text x="50" y="130" font-size="12" fill="#57606a">bloki Q po 32 wiersze; kvSize = start_pos + T = 100 (od #9911)</text>
+
+    <text x="140" y="156" font-size="13" font-weight="600" fill="#cf222e" text-anchor="middle">przed #22112</text>
+    <rect x="50" y="166" width="180" height="150" fill="#ffebe9" stroke="#cf222e"/>
+    <polygon points="50,166 50,316 230,316" fill="#ddf4ff"/>
+    <polygon points="50,166 230,316 230,166" fill="#ffebe9"/>
+    <line x1="50" y1="214" x2="230" y2="214" stroke="#cf222e"/>
+    <line x1="50" y1="262" x2="230" y2="262" stroke="#cf222e"/>
+    <line x1="50" y1="310" x2="230" y2="310" stroke="#cf222e"/>
+    <text x="140" y="336" font-size="12" text-anchor="middle">każdy blok: 100 kolumn</text>
+    <text x="140" y="354" font-size="12" text-anchor="middle" fill="#cf222e">10 000 par wiersz × klucz</text>
+
+    <text x="390" y="156" font-size="13" font-weight="600" fill="#1a7f37" text-anchor="middle">po #22112</text>
+    <rect x="300" y="166" width="180" height="150" fill="#ffffff" stroke="#d0d7de"/>
+    <polygon points="300,166 357.6,166 357.6,214 415.2,214 415.2,262 472.8,262 472.8,310 480,310 480,316 300,316" fill="#dafbe1" stroke="#1a7f37"/>
+    <polygon points="300,166 300,316 480,316" fill="#ddf4ff" opacity="0.8"/>
+    <line x1="300" y1="214" x2="480" y2="214" stroke="#d0d7de"/>
+    <line x1="300" y1="262" x2="480" y2="262" stroke="#d0d7de"/>
+    <text x="390" y="336" font-size="12" text-anchor="middle">32, 64, 96 i 100 kolumn</text>
+    <text x="390" y="354" font-size="12" text-anchor="middle" fill="#1a7f37">6 544 pary (−35%)</text>
+
+    <text x="50" y="378" font-size="12" fill="#57606a">niebieskie: pary widoczne causal; liczby to Interpretacja (rachunek)</text>
+    <text x="50" y="398" font-size="12">PR #22112 (S25):</text>
+    <text x="50" y="414" font-size="12">„Worth -9.5% to -33% of SDPA time on multi-token prefill”</text>
+
+    <rect x="548" y="84" width="380" height="340" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="566" y="110" font-size="15" font-weight="600">Jawna maska: ring buffer</text>
+    <text x="566" y="130" font-size="12" fill="#57606a">kafle po 32 klucze (kMaskKvTileSize), schematycznie</text>
+    <g stroke="#57606a">
+      <rect x="566" y="150" width="42" height="30" fill="#1a7f37"/>
+      <rect x="608" y="150" width="42" height="30" fill="#ffffff" stroke-dasharray="3 3"/>
+      <rect x="650" y="150" width="42" height="30" fill="#ffffff" stroke-dasharray="3 3"/>
+      <rect x="692" y="150" width="42" height="30" fill="#ffffff" stroke-dasharray="3 3"/>
+      <rect x="734" y="150" width="42" height="30" fill="#ffffff" stroke-dasharray="3 3"/>
+      <rect x="776" y="150" width="42" height="30" fill="#ffffff" stroke-dasharray="3 3"/>
+      <rect x="818" y="150" width="42" height="30" fill="#ffffff" stroke-dasharray="3 3"/>
+      <rect x="860" y="150" width="42" height="30" fill="#1a7f37"/>
+    </g>
+    <text x="566" y="200" font-size="12">zielone: kafle z żywymi slotami (liczone)</text>
+    <text x="566" y="218" font-size="12">przerywane: cała maska −inf (pomijane)</text>
+    <text x="566" y="248" font-size="12">attendable_key_runs: raz na wywołanie ciągi</text>
+    <text x="566" y="266" font-size="12">kafli dla każdej pary (blok Q, blok kluczy);</text>
+    <text x="566" y="284" font-size="12">1 wiersz bez causal: ciągi w jednym softmaksie</text>
+    <text x="566" y="316" font-size="12" font-weight="600">PR #26242 (x86, 16 głów, D 32, 4 zapytania):</text>
+    <text x="566" y="334" font-size="12">„with 25 live entries in a 256-slot cache,</text>
+    <text x="566" y="352" font-size="12">all 256 keys are still multiplied”</text>
+    <text x="566" y="370" font-size="12" fill="#1a7f37">90 us → 17 us</text>
+    <text x="566" y="396" font-size="12" fill="#57606a">rounding: „max 2.4e-7”; tylko maski −inf</text>
+
+    <rect x="32" y="440" width="896" height="100" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="466" font-size="13" font-weight="600" fill="#9a6700">unpolar (llama.cpp b12110): ta strata już nie występuje</text>
+    <text x="50" y="488" font-size="12">Kafelkowy flash attention na CPU (ubatche od 64 zapytań) pomija w pełni zamaskowane kafle, a one_chunk pomija klucze</text>
+    <text x="50" y="506" font-size="12">z maską −INF. Zostają kafle przekątnej w 6 z 24 warstw; zysk za mały, by mierzyć go w ms na element.</text>
+    <text x="50" y="526" font-size="12" fill="#57606a">Wynik nie jest bit-exact: krótsza redukcja zmienia podział na pasy wektorowe.</text>
+  </g>
+</svg>

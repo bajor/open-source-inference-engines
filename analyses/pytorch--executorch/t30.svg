@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T30. Wagi poza programem i deduplikacja: pliki .ptd, NamedDataMap i dedup stałych</title>
+  <desc id="desc">Po lewej każdy program i każda metoda ma własną kopię wag na dysku i w pamięci. Po prawej wagi bazowe leżą raz w pliku .ptd z kluczami FQN, a metody wiążą się z jednym buforem. Na dole pomiary z PR #18901 i #24127 oraz sytuacja unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Te same wagi raz: na dysku w .ptd, w pamięci przez klucz FQN</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">external_constants (#7193), NamedDataStore (#8719), dedup po haszu (#1185), cache wag po FQN (#18901); układ schematycznie</text>
+
+    <!-- left -->
+    <rect x="32" y="84" width="440" height="256" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600" fill="#cf222e">Każdy program i metoda osobno</text>
+    <text x="50" y="136" font-size="12" fill="#57606a">na dysku</text>
+    <rect x="52" y="144" width="190" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="62" y="162" font-size="12" font-weight="600">A.pte</text>
+    <rect x="62" y="168" width="120" height="24" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="122" y="185" font-size="12" text-anchor="middle">wagi bazowe</text>
+    <rect x="186" y="168" width="48" height="24" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="210" y="185" font-size="12" text-anchor="middle">LoRA</text>
+    <rect x="262" y="144" width="190" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="272" y="162" font-size="12" font-weight="600">B.pte</text>
+    <rect x="272" y="168" width="120" height="24" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="332" y="185" font-size="12" text-anchor="middle">wagi bazowe</text>
+    <rect x="396" y="168" width="48" height="24" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="420" y="185" font-size="12" text-anchor="middle">LoRA</text>
+    <text x="50" y="226" font-size="12" fill="#57606a">w pamięci</text>
+    <rect x="52" y="234" width="190" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="62" y="252" font-size="12" font-weight="600">metoda prefill</text>
+    <rect x="62" y="258" width="172" height="24" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="148" y="275" font-size="12" text-anchor="middle">wagi</text>
+    <rect x="262" y="234" width="190" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="272" y="252" font-size="12" font-weight="600">metoda decode</text>
+    <rect x="272" y="258" width="172" height="24" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="358" y="275" font-size="12" text-anchor="middle">wagi</text>
+    <text x="50" y="318" font-size="13" font-weight="600" fill="#cf222e">dwie kopie na dysku i dwie w pamięci</text>
+
+    <!-- right -->
+    <rect x="488" y="84" width="440" height="256" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600" fill="#1a7f37">Wagi w .ptd, metody wiązane po kluczu</text>
+    <text x="506" y="136" font-size="12" fill="#57606a">na dysku</text>
+    <rect x="508" y="144" width="200" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="518" y="162" font-size="12" font-weight="600">base.ptd (klucze FQN)</text>
+    <rect x="518" y="168" width="180" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="608" y="185" font-size="12" text-anchor="middle">wagi bazowe, raz</text>
+    <rect x="720" y="144" width="96" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="730" y="162" font-size="12" font-weight="600">A.pte</text>
+    <rect x="730" y="168" width="76" height="24" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="768" y="185" font-size="12" text-anchor="middle">LoRA</text>
+    <rect x="824" y="144" width="96" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="834" y="162" font-size="12" font-weight="600">B.pte</text>
+    <rect x="834" y="168" width="76" height="24" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="872" y="185" font-size="12" text-anchor="middle">LoRA</text>
+    <text x="506" y="226" font-size="12" fill="#57606a">w pamięci</text>
+    <rect x="508" y="234" width="200" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="518" y="252" font-size="12" font-weight="600">jeden bufor na wagę</text>
+    <rect x="518" y="258" width="180" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="608" y="275" font-size="12" text-anchor="middle">wagi</text>
+    <text x="800" y="246" font-size="12">metoda prefill</text>
+    <text x="800" y="282" font-size="12">metoda decode</text>
+    <line x1="796" y1="242" x2="712" y2="258" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="796" y1="278" x2="712" y2="268" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="506" y="312" font-size="12" fill="#57606a">przy zapisie identyczne bajty trafiają do pliku raz;</text>
+    <text x="506" y="328" font-size="12" fill="#57606a">w pamięci wspólny bufor zależy od backendu</text>
+
+    <!-- numbers -->
+    <rect x="32" y="356" width="440" height="224" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="382" font-size="15" font-weight="600">Pomiary z PR</text>
+    <text x="50" y="404" font-size="12" fill="#57606a">#18901: CUDA, Qwen3.5 MoE (prefill i decode), pik pamięci GPU</text>
+    <rect x="50" y="414" width="380" height="18" rx="3" fill="#cf222e"/>
+    <text x="422" y="428" font-size="12" fill="#ffffff" text-anchor="end">35.4 GB</text>
+    <rect x="50" y="438" width="189" height="18" rx="3" fill="#1a7f37"/>
+    <text x="246" y="452" font-size="12" fill="#1a7f37">17.6 GB (-50%)</text>
+    <text x="50" y="484" font-size="12" fill="#57606a">#24127: Jetson, TensorRT, krok wołany 10 razy; pamięć</text>
+    <rect x="50" y="494" width="380" height="18" rx="3" fill="#cf222e"/>
+    <text x="422" y="508" font-size="12" fill="#ffffff" text-anchor="end">1060 MiB</text>
+    <rect x="50" y="518" width="102" height="18" rx="3" fill="#1a7f37"/>
+    <text x="160" y="532" font-size="12" fill="#1a7f37">284 MiB</text>
+    <text x="50" y="560" font-size="12">„load time 435 ms to 74 ms” (jeden delegat zamiast 10)</text>
+
+    <!-- unpolar -->
+    <rect x="488" y="356" width="440" height="224" rx="10" fill="#ffffff" stroke="#0969da"/>
+    <text x="506" y="382" font-size="15" font-weight="600" fill="#0969da">unpolar: nic do deduplikowania</text>
+    <text x="506" y="408" font-size="13">jeden plik pico-t: GGUF 575 619 136 bajtów</text>
+    <text x="506" y="430" font-size="13">jeden llama_context dla elementu i pytania</text>
+    <text x="506" y="452" font-size="13">bez LoRA i bez wielu programów</text>
+    <text x="506" y="480" font-size="13">wagi wiązane: qwen35.cpp tworzy output</text>
+    <text x="506" y="500" font-size="13">z token_embd (TENSOR_DUPLICATED),</text>
+    <text x="506" y="520" font-size="13">więc w pliku jest jedna kopia</text>
+    <text x="506" y="556" font-size="13" font-weight="600" fill="#0969da">ocena: brak</text>
+  </g>
+</svg>

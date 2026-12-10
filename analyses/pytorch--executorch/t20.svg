@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 550" width="960" height="550" role="img" aria-labelledby="title desc">
+  <title id="title">T20. Przepisywanie grafu przed XNNPACK: układ NHWC, usuwanie kopii i fuzje</title>
+  <desc id="desc">U góry mnożenie przez skalar między dwiema konwolucjami: przed zmianą aktywacja wracała do NCHW i z powrotem, po zmianie zostaje w NHWC. U dołu usuwanie kopii i fuzje oraz dekonwolucja zamieniona na cztery konwolucje fazowe i depth_to_space, z pomiarami z PR.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="550" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Mniej konwersji układu i kopii: NHWC zostaje między konwolucjami</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">backends/xnnpack/_passes/: ChannelsLastTaggedReshapePass, RemoveRedundantCopyPass, FuseActivationPass</text>
+
+    <!-- panel 1: layout -->
+    <rect x="32" y="84" width="896" height="206" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="108" font-size="15" font-weight="600">Mnożenie przez skalar między konwolucjami (PR #24183)</text>
+
+    <text x="48" y="149" font-size="13" font-weight="600" fill="#cf222e">przed</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="120" y="126" width="100" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="170" y="149">conv (NHWC)</text>
+      <rect x="244" y="126" width="90" height="36" rx="6" fill="#ffffff" stroke="#cf222e" stroke-width="1.5"/><text x="289" y="149" fill="#cf222e">→ NCHW</text>
+      <rect x="358" y="126" width="120" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="418" y="149">mul × 1.4142</text>
+      <rect x="502" y="126" width="90" height="36" rx="6" fill="#ffffff" stroke="#cf222e" stroke-width="1.5"/><text x="547" y="149" fill="#cf222e">→ NHWC</text>
+      <rect x="616" y="126" width="100" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="666" y="149">conv (NHWC)</text>
+    </g>
+    <line x1="220" y1="144" x2="243" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="334" y1="144" x2="357" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="478" y1="144" x2="501" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="592" y1="144" x2="615" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="48" y="207" font-size="13" font-weight="600" fill="#1a7f37">po</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="120" y="184" width="100" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="170" y="207">conv (NHWC)</text>
+      <rect x="244" y="184" width="120" height="36" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/><text x="304" y="207">mul (NHWC)</text>
+      <rect x="388" y="184" width="100" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="438" y="207">conv (NHWC)</text>
+    </g>
+    <line x1="220" y1="202" x2="243" y2="202" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="364" y1="202" x2="387" y2="202" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="748" y="134" font-size="13" font-weight="600">MI-GAN fp16</text>
+    <text x="748" y="158" font-size="12">konwersje: 128 → 26</text>
+    <text x="748" y="180" font-size="12" fill="#1a7f37">execute: −29% / −28%</text>
+    <text x="748" y="202" font-size="12" fill="#57606a">256/512, z #24113</text>
+
+    <text x="48" y="250" font-size="12">„about 25% of the run time spent in NCHW&lt;-&gt;NHWC transposes” (MI-GAN przed zmianą)</text>
+    <text x="48" y="272" font-size="12" fill="#57606a">skalar i stała niższej rangi nie decydują już o układzie; czerwona ramka: konwersja układu</text>
+
+    <!-- panel 2: copies and fusions -->
+    <rect x="32" y="306" width="440" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="330" font-size="15" font-weight="600">Kopie i fuzje</text>
+    <g font-size="12">
+      <text x="48" y="356">pary to_copy, które się znoszą → usunięte (#11316)</text>
+      <text x="48" y="378">puste clone i expand_copy → usunięte (#19978)</text>
+      <text x="64" y="398" fill="#1a7f37">EdgeTAM: expand_copy 32 → 0, „~9% speedup”</text>
+      <text x="48" y="422">aktywacja wliczona w producenta (#1551)</text>
+      <text x="48" y="442">BatchNorm w linear, zerowy padding w konwolucję</text>
+      <text x="48" y="470" fill="#9a6700">#25078: softmax po konwolucji liczył po kanałach</text>
+      <text x="48" y="490" fill="#9a6700">→ teraz wymuszony NCHW (poprawka semantyki)</text>
+    </g>
+
+    <!-- panel 3: deconv -->
+    <rect x="488" y="306" width="440" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="504" y="330" font-size="15" font-weight="600">Dekonwolucja jako konwolucje polifazowe</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="504" y="344" width="100" height="36" rx="6" fill="#ffffff" stroke="#cf222e"/><text x="554" y="366">deconv, krok 2</text>
+      <rect x="623" y="344" width="140" height="36" rx="6" fill="#ffffff" stroke="#1a7f37"/><text x="693" y="366">4 konwolucje, krok 1</text>
+      <rect x="782" y="344" width="130" height="36" rx="6" fill="#ffffff" stroke="#1a7f37"/><text x="847" y="366">depth_to_space_2d</text>
+    </g>
+    <line x1="604" y1="362" x2="622" y2="362" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="763" y1="362" x2="781" y2="362" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <g font-size="12">
+      <text x="504" y="406">„The polyphase convs do a quarter of the filter MACs”</text>
+      <text x="504" y="430" fill="#1a7f37">S23, MI-GAN 256: 235 ms → 100 ms (#24114)</text>
+      <text x="504" y="452" fill="#1a7f37">M4 Max, mimi_decode, 1 wątek: 6.91 → 2.01 ms (#25037)</text>
+      <text x="504" y="482" fill="#57606a">Conv3d jako fully connected: revert #26182,</text>
+      <text x="504" y="500" fill="#57606a">ponownie #26286</text>
+    </g>
+
+    <text x="32" y="534" font-size="13" fill="#9a6700">unpolar: graf qwen35 w ggml nie ma konwolucji 2D ani problemu NCHW/NHWC.</text>
+  </g>
+</svg>

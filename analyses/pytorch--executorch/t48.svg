@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T48. WebGPU i Wasm: kernele WGSL i limity pamięci przeglądarki</title>
+  <desc id="desc">Po lewej wybór kernela linear 4-bit po kształcie (GEMV bicol dla jednego wiersza, GEMM na pamięci współdzielonej albo z kafelkiem dla wielu) i kernele attention. Po prawej składniki szczytu pamięci karty Safari na iPhonie, przez które iOS zamyka kartę, a na dole pomiary z Chrome Canary na Apple M4 Pro.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Kernele WGSL wybierane kształtem; iOS zamyka kartę Safari z braku pamięci</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Runtime WebGPU na formacie Vulkana (Dawn natywnie, Emscripten w przeglądarce); PR #20665, #20672, #20586, #24030, #26029</text>
+
+    <!-- left: kernels -->
+    <rect x="32" y="84" width="440" height="346" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="15" font-weight="600">Linear 4-bit: kernel zależny od kształtu</text>
+    <text x="48" y="128" font-size="12" fill="#57606a">QuantizedLinear.cpp, liczby z tytułów PR</text>
+    <rect x="48" y="196" width="112" height="48" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="104" y="216" font-size="12" text-anchor="middle">wejście:</text>
+    <text x="104" y="234" font-size="12" text-anchor="middle">M wierszy</text>
+    <path d="M160,210 L176,210 L176,166 L190,166" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="160" y1="226" x2="190" y2="226" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path d="M160,236 L176,236 L176,282 L190,282" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="192" y="140" width="270" height="54" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="204" y="158" font-size="12" font-weight="600">M = 1: GEMV „bicol”</text>
+    <text x="204" y="174" font-size="12">64 wątki po K, 2 kolumny na WG</text>
+    <text x="204" y="189" font-size="12" fill="#1a7f37">-15..-35% decode latency (#20665)</text>
+    <rect x="192" y="200" width="270" height="54" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="204" y="218" font-size="12" font-weight="600">M &gt; 1, duże K i N: shmem GEMM</text>
+    <text x="204" y="234" font-size="12">kafel 32×32, wagi dekwantyzowane raz</text>
+    <text x="204" y="249" font-size="12" fill="#1a7f37">+150–303% large-K/N (#20672)</text>
+    <rect x="192" y="260" width="270" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="204" y="278" font-size="12" font-weight="600">M &gt; 1, pozostałe: GEMM z kafelkiem</text>
+    <text x="204" y="294" font-size="12">w rejestrach (#20500)</text>
+
+    <text x="48" y="332" font-size="13" font-weight="600">Attention</text>
+    <text x="48" y="352" font-size="12">prefill: SDPA z kafelkami, zamaskowane kafle pominięte (#20507)</text>
+    <text x="48" y="370" font-size="12">decode: FlashDecoding, KV po 64 pozycje, potem redukcja (#20586)</text>
+    <text x="48" y="388" font-size="12">Q, K i V jednym dispatchem w prefillu (#21107)</text>
+    <text x="48" y="414" font-size="12" fill="#9a6700">Wszystkie tensory w buforach: WebGPU nie ma tekstur 3D do zapisu.</text>
+
+    <!-- right: Safari memory -->
+    <rect x="488" y="84" width="440" height="346" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="504" y="110" font-size="15" font-weight="600">iPhone, Safari: czego wymaga model czatu</text>
+    <text x="504" y="128" font-size="12" fill="#57606a">składniki szczytu wg PR #24030; proporcje schematycznie</text>
+    <rect x="504" y="142" width="190" height="96" fill="#ffffff" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="599" y="180" font-size="12" text-anchor="middle">KV cache fp32</text>
+    <text x="599" y="198" font-size="12" text-anchor="middle">na cały kontekst 8,960</text>
+    <rect x="504" y="238" width="190" height="40" fill="#ffffff" stroke="#57606a"/>
+    <text x="599" y="263" font-size="12" text-anchor="middle">wagi na GPU</text>
+    <rect x="504" y="278" width="190" height="40" fill="#ffffff" stroke="#57606a"/>
+    <text x="599" y="303" font-size="12" text-anchor="middle">kopia programu w runtime</text>
+    <rect x="504" y="318" width="190" height="40" fill="#ffffff" stroke="#57606a"/>
+    <text x="599" y="343" font-size="12" text-anchor="middle">pobrane bajty</text>
+
+    <text x="710" y="160" font-size="12">Qwen 3 0.6B:</text>
+    <text x="710" y="178" font-size="12" font-weight="600" fill="#cf222e">KV 2.06 GB</text>
+    <text x="710" y="206" font-size="12">Strażnik szacuje:</text>
+    <text x="710" y="224" font-size="12">2 × pobranie + KV;</text>
+    <text x="710" y="242" font-size="12">na telefonie powyżej</text>
+    <text x="710" y="260" font-size="12">400 MB pyta użytkownika</text>
+    <text x="710" y="284" font-size="12" fill="#57606a">„a guardrail, not a fix”</text>
+
+    <text x="504" y="384" font-size="12" font-weight="600" fill="#cf222e">iOS zamyka kartę; strona nie dostaje błędu</text>
+    <text x="504" y="404" font-size="12" fill="#1a7f37">#26029: upload wag z czekaniem co 64 MB, żeby</text>
+    <text x="504" y="420" font-size="12" fill="#1a7f37">renderer nie trzymał drugiej kopii wag</text>
+
+    <!-- bottom: measurements -->
+    <rect x="32" y="446" width="896" height="134" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="472" font-size="14" font-weight="600">Apple M4 Pro, Chrome Canary, Llama 3.2 1B 4-bit (README, PR #21385), tokens/s</text>
+    <text x="48" y="498" font-size="12" font-weight="600" fill="#57606a">kontekst</text>
+    <text x="200" y="498" font-size="12" font-weight="600" fill="#57606a">prefill</text>
+    <text x="340" y="498" font-size="12" font-weight="600" fill="#57606a">decode</text>
+    <text x="48" y="518" font-size="12">128</text>
+    <text x="200" y="518" font-size="12">1,881.5</text>
+    <text x="340" y="518" font-size="12">188.3</text>
+    <text x="48" y="538" font-size="12">1,024</text>
+    <text x="200" y="538" font-size="12">2,209.7</text>
+    <text x="340" y="538" font-size="12">167.2</text>
+    <text x="48" y="558" font-size="12">8,192</text>
+    <text x="200" y="558" font-size="12">1,164.2</text>
+    <text x="340" y="558" font-size="12">96.2</text>
+    <text x="480" y="508" font-size="12">PR #26114: na Macu z Apple M decode 69 → 90 tok/s</text>
+    <text x="480" y="532" font-size="12" font-weight="600" fill="#9a6700">Safari na iOS: żaden commit nie mierzy szybkości</text>
+    <text x="480" y="556" font-size="12" fill="#57606a">Kernele są 4-bit (q4gsw); unpolar wymaga Q8_0</text>
+  </g>
+</svg>

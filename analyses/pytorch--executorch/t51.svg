@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T51. Kwantyzacja statyczna dla NPU: Q/DQ, granice int8, LUT aktywacji i PTQ z danymi</title>
+  <desc id="desc">Lewy górny panel: łańcuch dequantize, op w float i quantize przed składaniem oraz op int8 z qparams i RESCALE po składaniu. Prawy górny: aktywacja jako tablica 256 wartości. Dolny: skale LPBQ, rotacje SpinQuant wliczone w wagi i wyszukiwanie skali SeqMSE.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Graf zostaje w int8: qparams na op, RESCALE i tablice zamiast float</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Skale aktywacji ustalone kalibracją przy eksporcie; dotyczy delegatów NPU i DSP (Arm, Cortex-M, QNN, NXP)</text>
+
+    <rect x="32" y="84" width="584" height="246" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Składanie Q/DQ (Arm #7340, #8415)</text>
+
+    <text x="50" y="136" font-size="12" font-weight="600" fill="#cf222e">Przed: każdy op przez float</text>
+    <rect x="50" y="146" width="44" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="72" y="166" font-size="12" text-anchor="middle">int8</text>
+    <rect x="104" y="146" width="40" height="30" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="124" y="166" font-size="12" text-anchor="middle">DQ</text>
+    <rect x="154" y="146" width="84" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="196" y="166" font-size="12" text-anchor="middle">conv (float)</text>
+    <rect x="248" y="146" width="36" height="30" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="266" y="166" font-size="12" text-anchor="middle">Q</text>
+    <rect x="294" y="146" width="40" height="30" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="314" y="166" font-size="12" text-anchor="middle">DQ</text>
+    <rect x="344" y="146" width="84" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="386" y="166" font-size="12" text-anchor="middle">relu (float)</text>
+    <rect x="438" y="146" width="36" height="30" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="456" y="166" font-size="12" text-anchor="middle">Q</text>
+    <rect x="484" y="146" width="44" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="506" y="166" font-size="12" text-anchor="middle">int8</text>
+
+    <text x="50" y="208" font-size="12" font-weight="600" fill="#1a7f37">Po: op int8 z zapisanymi qparams</text>
+    <rect x="50" y="218" width="44" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="72" y="238" font-size="12" text-anchor="middle">int8</text>
+    <line x1="94" y1="233" x2="112" y2="233" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="114" y="218" width="250" height="30" rx="4" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="239" y="238" font-size="12" text-anchor="middle">conv int8, ReLU jako clamp od zera</text>
+    <line x1="364" y1="233" x2="382" y2="233" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="384" y="218" width="80" height="30" rx="4" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="424" y="238" font-size="12" text-anchor="middle">RESCALE</text>
+    <line x1="464" y1="233" x2="482" y2="233" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="484" y="218" width="44" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="506" y="238" font-size="12" text-anchor="middle">int8</text>
+
+    <text x="50" y="282" font-size="12" fill="#1a7f37">#22905: DS-CNN (Cortex-M) kończy z jednym Q i jednym DQ zamiast trzech</text>
+    <text x="50" y="300" font-size="12" fill="#57606a">RESCALE różni się od dq → q „only in how the rounding is done” (#8415)</text>
+    <text x="50" y="318" font-size="12" fill="#57606a">czerwone: Q/DQ wykonywane przy każdym wywołaniu</text>
+
+    <rect x="632" y="84" width="296" height="246" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="650" y="110" font-size="15" font-weight="600">Aktywacja jako tablica</text>
+    <text x="650" y="132" font-size="12">wejście int8 ma 256 możliwych kodów</text>
+    <rect x="650" y="144" width="36" height="22" fill="#ffffff" stroke="#57606a"/>
+    <text x="668" y="160" font-size="12" text-anchor="middle">0</text>
+    <rect x="686" y="144" width="36" height="22" fill="#ffffff" stroke="#57606a"/>
+    <text x="704" y="160" font-size="12" text-anchor="middle">1</text>
+    <rect x="722" y="144" width="36" height="22" fill="#ffffff" stroke="#57606a"/>
+    <text x="740" y="160" font-size="12" text-anchor="middle">…</text>
+    <rect x="758" y="144" width="40" height="22" fill="#ffffff" stroke="#57606a"/>
+    <text x="778" y="160" font-size="12" text-anchor="middle">255</text>
+    <text x="650" y="190" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">lut[i] =</text>
+    <text x="650" y="208" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">quantize(f(dequantize(i)))</text>
+    <text x="650" y="230" font-size="12" fill="#57606a">liczone przy eksporcie, w kernelu</text>
+    <text x="650" y="246" font-size="12" fill="#57606a">jeden odczyt bajtu na element</text>
+    <text x="650" y="276" font-size="12">Cortex-M: całe SiLU w tablicy (#19792)</text>
+    <text x="650" y="296" font-size="12">Ethos-U85: softplus bramki</text>
+    <text x="650" y="314" font-size="12">Qwen3.5 DeltaNet (#23522)</text>
+
+    <rect x="32" y="346" width="896" height="190" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="372" font-size="15" font-weight="600">Wagi poniżej 8 bitów i PTQ z danymi kalibracyjnymi</text>
+
+    <text x="50" y="400" font-size="13" font-weight="600">LPBQ w QNN (#9313)</text>
+    <rect x="50" y="412" width="250" height="26" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="175" y="430" font-size="12" text-anchor="middle">skala float: jedna na kanał wyjściowy</text>
+    <rect x="50" y="446" width="58" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="79" y="464" font-size="12" text-anchor="middle">× q0</text>
+    <rect x="114" y="446" width="58" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="143" y="464" font-size="12" text-anchor="middle">× q1</text>
+    <rect x="178" y="446" width="58" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="207" y="464" font-size="12" text-anchor="middle">× q2</text>
+    <rect x="242" y="446" width="58" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="271" y="464" font-size="12" text-anchor="middle">…</text>
+    <text x="50" y="494" font-size="12" fill="#57606a">q: mała liczba całkowita na blok wag</text>
+    <text x="50" y="512" font-size="12" fill="#57606a">tylko kwantyzacja symetryczna</text>
+
+    <text x="340" y="400" font-size="13" font-weight="600">SpinQuant R1, R2 (#5175)</text>
+    <text x="340" y="424" font-size="12">rotacje wliczone w wagi przy eksporcie,</text>
+    <text x="340" y="442" font-size="12">bez kosztu w runtime</text>
+    <text x="340" y="466" font-size="12">R3 (online) jako jeden op</text>
+    <text x="340" y="484" font-size="12">HadamardTransform na HTP (#21729)</text>
+
+    <text x="630" y="400" font-size="13" font-weight="600">SeqMSE (#12700)</text>
+    <text x="630" y="424" font-size="12">skala × krok dla kroków z siatki →</text>
+    <text x="630" y="442" font-size="12">MSE wyjścia warstwy na danych</text>
+    <text x="630" y="460" font-size="12">kalibracyjnych → najmniejsze wygrywa</text>
+    <text x="630" y="490" font-size="12" fill="#1a7f37" font-weight="600">#13127: Qwen2.5 0.5B, 16a8w z --r3:</text>
+    <text x="630" y="508" font-size="12" fill="#1a7f37" font-weight="600">„PPL score … from 18-&gt;12”</text>
+  </g>
+</svg>

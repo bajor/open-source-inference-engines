@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 550" width="960" height="550" role="img" aria-labelledby="title desc">
+  <title id="title">T53. Delegat CUDA (AOTInductor): wagi w .ptd, mały narzut hosta i CUDA graphs</title>
+  <desc id="desc">Lewy panel: artefakt eksportu z plikiem .so dla każdej metody i wagami w .ptd kluczowanymi po FQN, wspólnymi dla metod. Prawy panel: schematyczne wywołanie decode z synchronizacjami przed zmianami i bez nich po zmianach, oraz odtwarzanie CUDA graph. U dołu pomiary z PR #14976, #22312 i #18809.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="550" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wagi raz dla wszystkich metod, wywołanie bez synchronizacji hosta</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">backends/cuda: AOTInductor generuje .so na metodę; tylko GPU NVIDIA</text>
+
+    <rect x="32" y="84" width="368" height="246" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Artefakt eksportu</text>
+    <rect x="50" y="122" width="332" height="104" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="62" y="142" font-size="13" font-weight="600">.pte</text>
+    <text x="96" y="142" font-size="12" fill="#57606a">warianty .so dla kilku SM + PTX (#22198)</text>
+    <rect x="62" y="152" width="96" height="34" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="110" y="174" font-size="12" text-anchor="middle">prefill .so</text>
+    <rect x="168" y="152" width="96" height="34" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="216" y="174" font-size="12" text-anchor="middle">decode .so</text>
+    <rect x="274" y="152" width="96" height="34" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="322" y="174" font-size="12" text-anchor="middle">forward_N .so</text>
+        <line x1="110" y1="186" x2="110" y2="244" stroke="#1a7f37" stroke-dasharray="3 3"/>
+    <line x1="216" y1="186" x2="216" y2="244" stroke="#1a7f37" stroke-dasharray="3 3"/>
+    <line x1="322" y1="186" x2="322" y2="244" stroke="#1a7f37" stroke-dasharray="3 3"/>
+    <rect x="50" y="244" width="332" height="46" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="62" y="264" font-size="13" font-weight="600" fill="#1a7f37">.ptd: wagi kluczowane po FQN</text>
+    <text x="62" y="282" font-size="12">jedna kopia na GPU dla metod (#21823)</text>
+    <text x="50" y="314" font-size="12" fill="#1a7f37">#25059 (A100, 13 metod): 27.3 GB → 7.4 GB zapisane</text>
+
+    <rect x="416" y="84" width="512" height="246" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="434" y="110" font-size="15" font-weight="600">Jedno wywołanie decode (schematycznie)</text>
+    <text x="434" y="146" font-size="13" font-weight="600" fill="#cf222e">Przed</text>
+    <rect x="510" y="132" width="170" height="20" rx="3" fill="#0969da"/>
+    <text x="595" y="146" font-size="12" text-anchor="middle" fill="#ffffff">kernele</text>
+    <rect x="680" y="132" width="90" height="20" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="725" y="146" font-size="12" text-anchor="middle" fill="#cf222e">sync w free</text>
+    <rect x="770" y="132" width="40" height="20" rx="3" fill="#0969da"/>
+    <rect x="810" y="132" width="100" height="20" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="860" y="146" font-size="12" text-anchor="middle" fill="#cf222e">sync na końcu</text>
+    <text x="510" y="172" font-size="12" fill="#57606a">#14976: sync w aoti_torch_delete_tensor_object</text>
+
+    <text x="434" y="206" font-size="13" font-weight="600" fill="#1a7f37">Po</text>
+    <rect x="510" y="192" width="210" height="20" rx="3" fill="#0969da"/>
+    <text x="615" y="206" font-size="12" text-anchor="middle" fill="#ffffff">kernele, cudaMallocAsync</text>
+    <text x="730" y="206" font-size="12" fill="#57606a">bez sync (#14976, #17594)</text>
+
+    <text x="434" y="246" font-size="13" font-weight="600" fill="#0969da">Graph</text>
+    <rect x="510" y="232" width="60" height="20" rx="3" fill="#1a7f37"/>
+    <text x="580" y="246" font-size="12">jedno cudaGraphLaunch po nagraniu 4. kroku (#18809)</text>
+    <text x="434" y="282" font-size="12">Pula cudaMemPool trzyma pamięć między wywołaniami (#22312),</text>
+    <text x="434" y="300" font-size="12">a wyjścia zostają na GPU między metodami.</text>
+    <text x="434" y="320" font-size="12" fill="#57606a">niebieskie: praca GPU, czerwone: oczekiwanie hosta</text>
+
+    <rect x="32" y="346" width="896" height="184" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="372" font-size="15" font-weight="600">Pomiary z PR</text>
+
+    <text x="50" y="400" font-size="13" font-weight="600">#14976: voxtral_runner, ms</text>
+    <text x="50" y="424" font-size="12">text_decoder</text>
+    <text x="50" y="442" font-size="13" fill="#1a7f37" font-weight="600">3095.356 → 344.367</text>
+    <text x="50" y="468" font-size="12">audio_encoder</text>
+    <text x="50" y="486" font-size="13" fill="#1a7f37" font-weight="600">575.797 → 175.807</text>
+
+    <text x="350" y="400" font-size="13" font-weight="600">#22312: alokacja z synchronizacją</text>
+    <text x="350" y="424" font-size="12">Orin Nano, us</text>
+    <text x="350" y="442" font-size="13" fill="#1a7f37" font-weight="600">3790.79 → 2.34</text>
+    <text x="350" y="468" font-size="12">A100, us</text>
+    <text x="350" y="486" font-size="13" fill="#1a7f37" font-weight="600">18.60 → 1.03</text>
+    <text x="350" y="512" font-size="12" fill="#57606a">25 delegatów na H100: ~714 → ~518 us</text>
+
+    <text x="660" y="400" font-size="13" font-weight="600">#18809: decode Qwen3.5 MoE</text>
+    <text x="660" y="424" font-size="12">bez grafu (3 kroki rozgrzewki)</text>
+    <text x="660" y="442" font-size="13" fill="#cf222e" font-weight="600">~87 tok/s</text>
+    <text x="660" y="468" font-size="12">odtwarzanie grafu</text>
+    <text x="660" y="486" font-size="13" fill="#1a7f37" font-weight="600">~132 tok/s (7.60 ms)</text>
+    <text x="660" y="512" font-size="12" fill="#57606a">nagranie: ~21.4 ms jednorazowo</text>
+  </g>
+</svg>

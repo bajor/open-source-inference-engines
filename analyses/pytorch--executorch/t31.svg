@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T31. Pierwsze uruchomienie: jawne load_method, warmup i cache skompilowanych artefaktów</title>
+  <desc id="desc">U góry schematyczna oś czasu: przy leniwym ładowaniu pierwsze żądanie płaci za load_method i pierwszy przebieg, a z jawnym ładowaniem i warmupem ten koszt przypada przed żądaniem. U dołu cache, które przenoszą koszt między procesami, i to, co z tego wynika dla llama.cpp w unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Koszt pierwszego przebiegu: przesunąć go przed żądanie albo zapisać na dysku</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Module::load_method (PR #2408), warmup runnera Llama (#5756), VkPipelineCache (#3546), stały proces Parakeet (#18861)</text>
+
+    <rect x="32" y="84" width="896" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Jeden proces, oś czasu (schematycznie)</text>
+
+    <line x1="560" y1="120" x2="560" y2="244" stroke="#0969da" stroke-width="2"/>
+    <text x="566" y="132" font-size="12" fill="#0969da" font-weight="600">żądanie 1</text>
+
+    <text x="50" y="158" font-size="13" font-weight="600">Leniwe ładowanie</text>
+    <rect x="230" y="144" width="80" height="24" rx="4" fill="#ffffff" stroke="#57606a"/>
+    <text x="270" y="161" font-size="12" text-anchor="middle">Program</text>
+    <rect x="560" y="144" width="150" height="24" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="635" y="161" font-size="12" text-anchor="middle" fill="#cf222e">load_method, init</text>
+    <rect x="710" y="144" width="110" height="24" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="765" y="161" font-size="12" text-anchor="middle" fill="#cf222e">1. przebieg</text>
+    <rect x="820" y="144" width="80" height="24" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="860" y="161" font-size="12" text-anchor="middle" fill="#1a7f37">2.</text>
+    <text x="566" y="186" font-size="12" fill="#cf222e">pierwsze żądanie czeka na całość</text>
+
+    <text x="50" y="226" font-size="13" font-weight="600">load_method + warmup</text>
+    <rect x="230" y="212" width="80" height="24" rx="4" fill="#ffffff" stroke="#57606a"/>
+    <text x="270" y="229" font-size="12" text-anchor="middle">Program</text>
+    <rect x="310" y="212" width="130" height="24" rx="4" fill="#ffffff" stroke="#9a6700"/>
+    <text x="375" y="229" font-size="12" text-anchor="middle" fill="#9a6700">load_method, init</text>
+    <rect x="440" y="212" width="110" height="24" rx="4" fill="#ffffff" stroke="#9a6700"/>
+    <text x="495" y="229" font-size="12" text-anchor="middle" fill="#9a6700">warmup</text>
+    <rect x="560" y="212" width="80" height="24" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="600" y="229" font-size="12" text-anchor="middle" fill="#1a7f37">1.</text>
+    <rect x="640" y="212" width="80" height="24" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="680" y="229" font-size="12" text-anchor="middle" fill="#1a7f37">2.</text>
+    <text x="50" y="258" font-size="12" fill="#57606a">init: packing wag XNNPACK, kompilacja Core ML, pipeline'y Vulkan; 1. przebieg: page faults wag i alokacje</text>
+    <text x="50" y="274" font-size="12" fill="#9a6700">brązowe: ten sam koszt, ale przed żądaniem; zysk jest tylko wtedy, gdy jest na to czas</text>
+
+    <rect x="32" y="300" width="440" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="326" font-size="15" font-weight="600">Między procesami: cache na dysku</text>
+    <text x="50" y="354" font-size="13" font-weight="600" fill="#1a7f37">VkPipelineCache (#3546)</text>
+    <text x="50" y="372" font-size="12" fill="#57606a">„model-load time from ~1200ms to ~500ms”</text>
+    <text x="50" y="400" font-size="13" font-weight="600">Core ML: skompilowane .mlmodelc (#18682)</text>
+    <text x="50" y="418" font-size="12" fill="#57606a">kompilacja tylko przy nowym identyfikatorze modelu</text>
+    <text x="50" y="446" font-size="13" font-weight="600">XNNPACK: spakowane wagi w pliku (#19988)</text>
+    <text x="50" y="464" font-size="12" fill="#57606a">kolejny proces mapuje plik i nie pakuje wag</text>
+    <text x="50" y="492" font-size="13" font-weight="600">Stały proces zamiast CLI (#18861)</text>
+    <text x="50" y="510" font-size="12" fill="#57606a">Parakeet: bez „the ~1.4 s model-load cost” na żądanie</text>
+
+    <rect x="488" y="300" width="440" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="326" font-size="15" font-weight="600">unpolar: llama.cpp b12110 na iPhone Air</text>
+    <text x="506" y="354" font-size="13" fill="#cf222e" font-weight="600">Świeży proces: 1 339 ms na element</text>
+    <text x="506" y="372" font-size="12" fill="#57606a">rozgrzany proces ok. 14% szybszy (M27i), karta O13</text>
+    <text x="506" y="400" font-size="13" font-weight="600" fill="#9a6700">Warmup w common/common.cpp: BOS + EOS</text>
+    <text x="506" y="418" font-size="12" fill="#57606a">2 tokeny: poniżej progu BLAS (32 wiersze), więc</text>
+    <text x="506" y="434" font-size="12" fill="#57606a">ścieżka Accelerate i bufor 26,9 MB zostają zimne</text>
+    <text x="506" y="462" font-size="13" font-weight="600" fill="#1a7f37">Propozycja: warmup kształtem prefillu</text>
+    <text x="506" y="480" font-size="12" fill="#57606a">37 tokenów początku promptu, potem</text>
+    <text x="506" y="496" font-size="12" fill="#57606a">llama_memory_clear; zmierzyć pierwszy element</text>
+    <text x="506" y="512" font-size="12" fill="#57606a">w trzech świeżych procesach</text>
+
+    <text x="32" y="550" font-size="13" fill="#57606a">PR #2408: ładowanie przed pierwszym wywołaniem daje „consistent performance between all runs”; #2408 i #5756 bez pomiarów.</text>
+  </g>
+</svg>

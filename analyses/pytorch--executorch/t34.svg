@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T34. Static attention o stałych kształtach dla NPU i ANE</title>
+  <desc id="desc">U góry jedno wywołanie statycznego grafu: tokeny, cache K i V oraz maska wchodzą jako wejścia o stałych kształtach, a nowe K i V wracają jako wyjścia, które host wpisuje do cache. U dołu dwa style aktualizacji cache: przesuwanie całego cache i smart mask, który zapisuje tylko nowe wiersze w pierścieniu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Stałe kształty dla NPU i ANE: cache jest wejściem grafu, a aktualizuje go host</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">examples/models/llama/static_attention.py i runner/static_attention_io_manager.h; PR #8310, #8486, #8463, #9843, #12931</text>
+
+    <!-- panel A -->
+    <rect x="32" y="84" width="896" height="226" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Jedno wywołanie (domyślnie dla Core ML: input_len 32, max_context_len 1024)</text>
+
+    <rect x="50" y="124" width="258" height="32" rx="5" fill="#ffffff" stroke="#0969da"/>
+    <text x="62" y="145" font-size="13">tokeny [32], dopełnione zerami</text>
+    <rect x="50" y="164" width="258" height="32" rx="5" fill="#ffffff" stroke="#0969da"/>
+    <text x="62" y="185" font-size="13">cache K i V [cache_len] / warstwa</text>
+    <rect x="50" y="204" width="258" height="32" rx="5" fill="#ffffff" stroke="#0969da"/>
+    <text x="62" y="225" font-size="13">maska [32, cache_len + 32]</text>
+    <text x="50" y="258" font-size="12" fill="#57606a">cache_len = max_context_len − input_len</text>
+
+    <line x1="308" y1="140" x2="366" y2="170" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="308" y1="180" x2="366" y2="180" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="308" y1="220" x2="366" y2="190" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="368" y="140" width="220" height="80" rx="6" fill="#ffffff" stroke="#1f2328"/>
+    <text x="478" y="164" font-size="14" font-weight="600" text-anchor="middle">statyczny graf</text>
+    <text x="478" y="184" font-size="12" text-anchor="middle">QNN HTP albo Core ML (ANE)</text>
+    <text x="478" y="204" font-size="12" fill="#cf222e" text-anchor="middle">attention po cache_len + 32</text>
+
+    <line x1="588" y1="165" x2="668" y2="146" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="588" y1="200" x2="668" y2="200" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="670" y="126" width="240" height="32" rx="5" fill="#ffffff" stroke="#0969da"/>
+    <text x="682" y="147" font-size="13">logity (ostatnia ważna pozycja)</text>
+    <rect x="670" y="184" width="240" height="32" rx="5" fill="#ffffff" stroke="#0969da"/>
+    <text x="682" y="205" font-size="13">nowe K i V [32] jako wyjścia</text>
+
+    <rect x="368" y="244" width="542" height="52" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="380" y="265" font-size="13" font-weight="600" fill="#9a6700">StaticAttentionIOManager (host, C++)</text>
+    <text x="380" y="284" font-size="12">po każdym wywołaniu kopiuje nowe wiersze do cache i odsłania kolumny maski</text>
+    <line x1="790" y1="216" x2="790" y2="242" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path d="M380,296 L380,302 L40,302 L40,180 L48,180" fill="none" stroke="#57606a" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
+    <text x="50" y="288" font-size="12" fill="#57606a">przerywana: cache dla następnego wywołania</text>
+
+    <!-- panel B left: shift pointer -->
+    <rect x="32" y="326" width="440" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="352" font-size="15" font-weight="600" fill="#cf222e">shift_pointer: przesuwanie całego cache</text>
+    <text x="50" y="372" font-size="12" fill="#57606a">ważne dane na końcu; usunięty z C++ w PR #12931</text>
+    <text x="50" y="400" font-size="12">przed</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="100" y="384" width="40" height="26" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="140" y="384" width="40" height="26" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="180" y="384" width="40" height="26" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="220" y="384" width="40" height="26" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="260" y="384" width="40" height="26" fill="#ffffff" stroke="#0969da"/><text x="280" y="402">a</text>
+      <rect x="300" y="384" width="40" height="26" fill="#ffffff" stroke="#0969da"/><text x="320" y="402">b</text>
+      <rect x="340" y="384" width="40" height="26" fill="#ffffff" stroke="#0969da"/><text x="360" y="402">c</text>
+      <rect x="380" y="384" width="40" height="26" fill="#ffffff" stroke="#0969da"/><text x="400" y="402">d</text>
+    </g>
+    <text x="50" y="460" font-size="12">po</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="100" y="444" width="40" height="26" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="140" y="444" width="40" height="26" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="180" y="444" width="40" height="26" fill="#ffffff" stroke="#cf222e"/><text x="200" y="462">a</text>
+      <rect x="220" y="444" width="40" height="26" fill="#ffffff" stroke="#cf222e"/><text x="240" y="462">b</text>
+      <rect x="260" y="444" width="40" height="26" fill="#ffffff" stroke="#cf222e"/><text x="280" y="462">c</text>
+      <rect x="300" y="444" width="40" height="26" fill="#ffffff" stroke="#cf222e"/><text x="320" y="462">d</text>
+      <rect x="340" y="444" width="40" height="26" fill="#ffffff" stroke="#cf222e"/><text x="360" y="462">e</text>
+      <rect x="380" y="444" width="40" height="26" fill="#ffffff" stroke="#cf222e"/><text x="400" y="462">f</text>
+    </g>
+    <line x1="280" y1="412" x2="204" y2="440" stroke="#cf222e" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <line x1="400" y1="412" x2="324" y2="440" stroke="#cf222e" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <text x="50" y="496" font-size="12" fill="#cf222e">torch.roll o liczbę nowych tokenów: każdy wiersz cache</text>
+    <text x="50" y="512" font-size="12" fill="#cf222e">kopiowany przy każdym wywołaniu</text>
+
+    <!-- panel B right: smart mask -->
+    <rect x="488" y="326" width="440" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="352" font-size="15" font-weight="600" fill="#1a7f37">smart_mask: zapis tylko nowych wierszy</text>
+    <text x="506" y="372" font-size="12" fill="#57606a">PR #8463 i #9843; w HEAD jedyny styl w C++</text>
+    <text x="506" y="400" font-size="12">przed</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="556" y="384" width="40" height="26" fill="#ffffff" stroke="#0969da"/><text x="576" y="402">a</text>
+      <rect x="596" y="384" width="40" height="26" fill="#ffffff" stroke="#0969da"/><text x="616" y="402">b</text>
+      <rect x="636" y="384" width="40" height="26" fill="#ffffff" stroke="#0969da"/><text x="656" y="402">c</text>
+      <rect x="676" y="384" width="40" height="26" fill="#ffffff" stroke="#0969da"/><text x="696" y="402">d</text>
+      <rect x="716" y="384" width="40" height="26" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="756" y="384" width="40" height="26" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="796" y="384" width="40" height="26" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="836" y="384" width="40" height="26" fill="#ffffff" stroke="#d0d7de"/>
+    </g>
+    <text x="736" y="426" font-size="12" fill="#0969da" text-anchor="middle">pos</text>
+    <text x="506" y="460" font-size="12">po</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="556" y="444" width="40" height="26" fill="#ffffff" stroke="#0969da"/><text x="576" y="462">a</text>
+      <rect x="596" y="444" width="40" height="26" fill="#ffffff" stroke="#0969da"/><text x="616" y="462">b</text>
+      <rect x="636" y="444" width="40" height="26" fill="#ffffff" stroke="#0969da"/><text x="656" y="462">c</text>
+      <rect x="676" y="444" width="40" height="26" fill="#ffffff" stroke="#0969da"/><text x="696" y="462">d</text>
+      <rect x="716" y="444" width="40" height="26" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/><text x="736" y="462">e</text>
+      <rect x="756" y="444" width="40" height="26" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/><text x="776" y="462">f</text>
+      <rect x="796" y="444" width="40" height="26" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="836" y="444" width="40" height="26" fill="#ffffff" stroke="#d0d7de"/>
+    </g>
+    <text x="506" y="496" font-size="12" fill="#1a7f37">2 wiersze wpisane na pos, maska odsłania 2 kolumny; wskaźniki</text>
+    <text x="506" y="512" font-size="12" fill="#1a7f37">I/O stałe; za końcem zapis wraca na początek (pierścień)</text>
+
+    <text x="32" y="548" font-size="13" fill="#57606a">Schematycznie, 8 komórek. Pomiar czasu ma tylko PR #16144: bez repeat_interleave „about 10-15%” szybciej na Core ML.</text>
+  </g>
+</svg>

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T49. Delegaty NPU i DSP: QNN, MediaTek, Ethos-U, Samsung, NXP, OpenVINO i Cadence</title>
+  <desc id="desc">U góry wspólny kontrakt EXIR: kwantyzator PT2E, partitioner, preprocess() do formatu dostawcy dla NPU lub DSP i reszta grafu na CPU. U dołu cykle na 32 wagi kernela HiFi4 dla wag 4- i 6-bit przed i po zmianach z PR #23867 i #23910.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jeden kontrakt EXIR dla wszystkich NPU i DSP, reszta grafu na CPU</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">QNN, MediaTek, Ethos-U, Exynos, Neutron, OpenVINO, Cadence, ESP-NN; żaden delegat nie celuje w sprzęt Apple</text>
+
+    <rect x="32" y="84" width="896" height="246" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Eksport i wykonanie (każdy delegat)</text>
+
+    <rect x="50" y="150" width="170" height="64" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="135" y="176" font-size="14" font-weight="600" text-anchor="middle">Graf PT2E</text>
+    <text x="135" y="196" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">torch.export</text>
+
+    <rect x="250" y="150" width="180" height="64" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="340" y="176" font-size="14" font-weight="600" text-anchor="middle">Kwantyzator PT2E</text>
+    <text x="340" y="196" font-size="12" text-anchor="middle">wzorce int8 / int16</text>
+
+    <rect x="460" y="150" width="170" height="64" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="545" y="176" font-size="14" font-weight="600" text-anchor="middle">Partitioner</text>
+    <text x="545" y="196" font-size="12" text-anchor="middle">taguje regiony</text>
+
+    <rect x="670" y="104" width="240" height="100" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="684" y="126" font-size="14" font-weight="600" fill="#0969da">preprocess() → NPU / DSP</text>
+    <text x="684" y="148" font-size="12">QNN context binary, Vela,</text>
+    <text x="684" y="166" font-size="12">TOSA / VGF, mikrokod Neutron,</text>
+    <text x="684" y="184" font-size="12">ENN, OpenVINO, ESP-NN</text>
+
+    <rect x="670" y="222" width="240" height="64" rx="6" fill="#ffffff" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="684" y="246" font-size="14" font-weight="600" fill="#9a6700">Reszta grafu → CPU</text>
+    <text x="684" y="266" font-size="12">kernele portable / optimized</text>
+
+    <line x1="220" y1="182" x2="248" y2="182" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="430" y1="182" x2="458" y2="182" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="630" y1="170" x2="668" y2="156" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="630" y1="196" x2="668" y2="246" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="50" y="250" font-size="12" fill="#57606a">PR #23956: MobileNetV2 → „1 partition with 101 delegated</text>
+    <text x="50" y="266" font-size="12" fill="#57606a">operators and none left on the CPU”</text>
+    <text x="50" y="304" font-size="12" fill="#cf222e">Każde przejście delegat ↔ CPU kosztuje Q/DQ i kopię; allow_cpu_fallback=False zamienia resztki w błąd.</text>
+
+    <rect x="32" y="346" width="896" height="276" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="372" font-size="15" font-weight="600">Cadence HiFi4: FC z wagami 4- i 6-bit, cykle na 32 wagi (RT600)</text>
+    <text x="50" y="392" font-size="12" fill="#57606a">kody offset-binary u = w + offset; poprawka offset · sum(x) dodana raz do biasu, więc rozpakowanie to samo maskowanie</text>
+
+    <text x="50" y="432" font-size="13" font-weight="600">6-bit: rozpakowanie</text>
+    <text x="50" y="448" font-size="12" fill="#57606a">32-bit liczniki pętli (#23867)</text>
+    <rect x="300" y="420" width="506" height="16" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="814" y="433" font-size="13" fill="#cf222e">23</text>
+    <rect x="300" y="440" width="242" height="16" rx="3" fill="#1a7f37"/>
+    <text x="550" y="453" font-size="13" fill="#1a7f37" font-weight="600">11</text>
+
+    <text x="50" y="488" font-size="13" font-weight="600">4-bit: rozpakowanie</text>
+    <text x="50" y="504" font-size="12" fill="#57606a">32-bit liczniki pętli (#23867)</text>
+    <rect x="300" y="476" width="374" height="16" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="682" y="489" font-size="13" fill="#cf222e">17</text>
+    <rect x="300" y="496" width="110" height="16" rx="3" fill="#1a7f37"/>
+    <text x="418" y="509" font-size="13" fill="#1a7f37" font-weight="600">5</text>
+
+    <text x="50" y="544" font-size="13" font-weight="600">4-bit: rozpakowanie + mnożenie</text>
+    <text x="50" y="560" font-size="12" fill="#57606a">ścieżka fused bez nnlib (#23910)</text>
+    <rect x="300" y="532" width="242" height="16" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="550" y="545" font-size="13" fill="#cf222e">11</text>
+    <rect x="300" y="552" width="154" height="16" rx="3" fill="#1a7f37"/>
+    <text x="462" y="565" font-size="13" fill="#1a7f37" font-weight="600">7</text>
+
+    <rect x="300" y="586" width="14" height="12" rx="2" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="320" y="597" font-size="12">przed</text>
+    <rect x="370" y="586" width="14" height="12" rx="2" fill="#1a7f37"/>
+    <text x="390" y="597" font-size="12">po</text>
+    <text x="430" y="597" font-size="12" fill="#57606a">bez kernela: „generic scalar kernel, which is about 55x slower” (#23501)</text>
+  </g>
+</svg>

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T50. LLM na NPU: osobne grafy prefill i decode, KV cache i podział kontekstu QNN</title>
+  <desc id="desc">U góry: prompt dzielony na bloki AR-N, graf prefill AR-N i graf decode AR-1 w jednym kontekście QNN ze wspólnymi wagami i jednym buforem KV aktualizowanym na pozycji pos. U dołu: podział modelu na konteksty ze wspólnym buforem spill-fill oraz pomiar prefillu z PR #9079.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Prefill blokami AR-N i decode AR-1 dzielą wagi i bufor KV</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">QNN (Qualcomm HTP): grafy o stałych kształtach z jednego modelu static_llama.py, skompilowane do jednego kontekstu</text>
+
+    <rect x="32" y="84" width="896" height="246" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Jeden kontekst QNN, dwa grafy (#6657, #7175, #8210)</text>
+
+    <text x="50" y="142" font-size="13">Prompt dowolnej długości:</text>
+    <rect x="240" y="124" width="80" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="280" y="142" font-size="12" text-anchor="middle">N</text>
+    <rect x="326" y="124" width="80" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="366" y="142" font-size="12" text-anchor="middle">N</text>
+    <rect x="412" y="124" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="434" y="142" font-size="12" text-anchor="middle">reszta</text>
+    <rect x="456" y="124" width="36" height="26" rx="4" fill="#ffffff" stroke="#9a6700" stroke-dasharray="4 3"/>
+    <text x="474" y="142" font-size="12" text-anchor="middle" fill="#9a6700">pad</text>
+    <line x1="366" y1="150" x2="366" y2="174" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="50" y="176" width="150" height="120" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="125" y="208" font-size="14" font-weight="600" text-anchor="middle" fill="#1a7f37">Wagi</text>
+    <text x="125" y="230" font-size="12" text-anchor="middle">jedna kopia</text>
+    <text x="125" y="248" font-size="12" text-anchor="middle">weight sharing</text>
+    <text x="125" y="266" font-size="12" text-anchor="middle">w jednym</text>
+    <text x="125" y="284" font-size="12" text-anchor="middle">kontekście</text>
+    <line x1="200" y1="201" x2="240" y2="201" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="200" y1="271" x2="240" y2="271" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+    <rect x="240" y="176" width="280" height="50" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="254" y="197" font-size="13" font-weight="600">Graf AR-N: prefill</text>
+    <text x="254" y="216" font-size="12">N = prefill_ar_len (32–256), pętla po blokach</text>
+    <rect x="240" y="246" width="280" height="50" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="254" y="267" font-size="13" font-weight="600">Graf AR-1: decode (kv_forward)</text>
+    <text x="254" y="286" font-size="12">jeden token na wywołanie</text>
+
+    <line x1="520" y1="201" x2="578" y2="201" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="520" y1="271" x2="578" y2="271" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="580" y="124" width="330" height="172" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="596" y="146" font-size="13" font-weight="600" fill="#0969da">Wspólny bufor KV (smart mask, #7694)</text>
+    <rect x="596" y="160" width="22" height="22" fill="#d0d7de" stroke="#57606a"/>
+    <rect x="618" y="160" width="22" height="22" fill="#d0d7de" stroke="#57606a"/>
+    <rect x="640" y="160" width="22" height="22" fill="#d0d7de" stroke="#57606a"/>
+    <rect x="662" y="160" width="22" height="22" fill="#d0d7de" stroke="#57606a"/>
+    <rect x="684" y="160" width="22" height="22" fill="#d0d7de" stroke="#57606a"/>
+    <rect x="706" y="160" width="22" height="22" fill="#1a7f37" stroke="#57606a"/>
+    <rect x="728" y="160" width="22" height="22" fill="#ffffff" stroke="#57606a"/>
+    <rect x="750" y="160" width="22" height="22" fill="#ffffff" stroke="#57606a"/>
+    <rect x="772" y="160" width="22" height="22" fill="#ffffff" stroke="#57606a"/>
+    <rect x="794" y="160" width="22" height="22" fill="#ffffff" stroke="#57606a"/>
+    <text x="826" y="176" font-size="12" fill="#57606a">wolne</text>
+    <text x="717" y="198" font-size="12" text-anchor="middle" fill="#1a7f37" font-weight="600">pos</text>
+    <text x="596" y="220" font-size="12">graf zwraca tylko nowe K/V, runner wpisuje</text>
+    <text x="596" y="238" font-size="12">je na pozycji pos i odsłania pos w masce</text>
+    <text x="596" y="256" font-size="12">KV w uint8 albo uint16, attention 16a8w</text>
+    <text x="596" y="280" font-size="12" fill="#57606a">szare: zapisane, zielone: nowe K/V</text>
+
+    <text x="50" y="318" font-size="12" fill="#9a6700">Skale KV wspólne dla obu grafów: „the runtime shares a single KVManager and RPC buffer between them with no requantization” (#24563)</text>
+
+    <rect x="32" y="346" width="440" height="232" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="372" font-size="15" font-weight="600">Duży model: kilka kontekstów (#4923, #2450)</text>
+    <rect x="50" y="392" width="100" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="100" y="417" font-size="12" text-anchor="middle">kontekst 1</text>
+    <rect x="156" y="400" width="34" height="24" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="173" y="416" font-size="12" text-anchor="middle" fill="#cf222e">CPU</text>
+    <rect x="196" y="392" width="100" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="246" y="417" font-size="12" text-anchor="middle">kontekst 2</text>
+    <rect x="302" y="400" width="34" height="24" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="319" y="416" font-size="12" text-anchor="middle" fill="#cf222e">CPU</text>
+    <rect x="342" y="392" width="100" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="392" y="417" font-size="12" text-anchor="middle">kontekst 3</text>
+    <line x1="100" y1="432" x2="100" y2="452" stroke="#0969da" stroke-dasharray="3 3"/>
+    <line x1="246" y1="432" x2="246" y2="452" stroke="#0969da" stroke-dasharray="3 3"/>
+    <line x1="392" y1="432" x2="392" y2="452" stroke="#0969da" stroke-dasharray="3 3"/>
+    <rect x="50" y="452" width="392" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="246" y="469" font-size="12" text-anchor="middle">jeden bufor spill-fill o rozmiarze maksimum</text>
+    <text x="50" y="500" font-size="12" fill="#57606a">czerwone: op llama.fallback na granicy warstw = kopia na CPU</text>
+    <text x="50" y="530" font-size="13" font-weight="600" fill="#1a7f37">#20903: 4 → 3 shardy, TPS 26.27 → 28.95</text>
+    <text x="50" y="548" font-size="12" fill="#57606a">SM8850, Llama3.2-3B-Instruct; revert #21143 (test CI),</text>
+    <text x="50" y="564" font-size="12" fill="#57606a">przywrócone bez zmian w #21150</text>
+
+    <rect x="488" y="346" width="440" height="232" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="372" font-size="15" font-weight="600">Prefill AR-256: pomiar z PR #9079</text>
+    <text x="506" y="392" font-size="12" fill="#57606a">Llama 3.2 1B, 256 tokenów, urządzenie niepodane</text>
+    <text x="506" y="416" font-size="12">prompt, tokens/second</text>
+    <rect x="506" y="424" width="129" height="16" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="643" y="437" font-size="12" fill="#cf222e">873.720137 (przed)</text>
+    <rect x="506" y="446" width="300" height="16" rx="3" fill="#1a7f37"/>
+    <text x="814" y="459" font-size="12" fill="#1a7f37" font-weight="600">2031.746032</text>
+    <text x="506" y="484" font-size="12" fill="#57606a">zmiana: RoPE w wersji HF i kolejność osi conv</text>
+    <text x="506" y="508" font-size="12">decode: 52.217266 → 52.287582 tokens/second</text>
+    <text x="506" y="538" font-size="12" fill="#9a6700">Arm #24201: Gated DeltaNet rozwinięty w pętlę</text>
+    <text x="506" y="556" font-size="12" fill="#9a6700">po seq_len, bez formy chunkowanej</text>
+  </g>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T7. Prefill całego promptu w jednym forward i chunked prefill</title>
+  <desc id="desc">U góry schematyczna oś wywołań: prefill token po tokenie to jeden forward z jednym wierszem na token, prefill w chunkach to jeden forward na chunk o długości do max_seq_len. U dołu dwie osobne granice: max_seq_len rozmiaruje aktywacje, max_context_len rozmiaruje KV cache.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jeden forward na chunk promptu: aktywacje wg chunka, KV wg kontekstu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">extension/llm/runner/text_prefiller.cpp; PR #4068, #4893, #8047, #9805, #25156, #26259</text>
+
+    <rect x="32" y="84" width="896" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Wywołania modelu dla jednego promptu (schematycznie)</text>
+
+    <text x="50" y="142" font-size="13" font-weight="600" fill="#cf222e">Token po tokenie</text>
+    <text x="50" y="160" font-size="12" fill="#57606a">bez dynamicznego kształtu</text>
+    <g fill="#ffffff" stroke="#cf222e">
+      <rect x="230" y="134" width="14" height="24" rx="2"/>
+      <rect x="248" y="134" width="14" height="24" rx="2"/>
+      <rect x="266" y="134" width="14" height="24" rx="2"/>
+      <rect x="284" y="134" width="14" height="24" rx="2"/>
+      <rect x="302" y="134" width="14" height="24" rx="2"/>
+      <rect x="320" y="134" width="14" height="24" rx="2"/>
+      <rect x="338" y="134" width="14" height="24" rx="2"/>
+      <rect x="356" y="134" width="14" height="24" rx="2"/>
+      <rect x="374" y="134" width="14" height="24" rx="2"/>
+      <rect x="392" y="134" width="14" height="24" rx="2"/>
+      <rect x="410" y="134" width="14" height="24" rx="2"/>
+      <rect x="428" y="134" width="14" height="24" rx="2"/>
+    </g>
+    <text x="452" y="151" font-size="12" fill="#cf222e">… T wywołań, każde mnożenie wag to GEMV (1 wiersz)</text>
+    <text x="230" y="178" font-size="12" fill="#57606a">#4893: po refaktorze runnera flaga zginęła i prefill po cichu szedł tak („Observe the calls to 4x8 kernels”)</text>
+
+    <text x="50" y="216" font-size="13" font-weight="600" fill="#1a7f37">Chunked prefill</text>
+    <text x="50" y="234" font-size="12" fill="#57606a">#4068, #9805</text>
+    <rect x="230" y="206" width="260" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="360" y="226" font-size="12" text-anchor="middle">forward: chunk 1, max_seq_len wierszy</text>
+    <rect x="496" y="206" width="260" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="626" y="226" font-size="12" text-anchor="middle">forward: chunk 2, start_pos += chunk</text>
+    <rect x="762" y="206" width="110" height="30" rx="4" fill="#ffffff" stroke="#1a7f37" stroke-dasharray="4 3"/>
+    <text x="817" y="226" font-size="12" text-anchor="middle">reszta</text>
+    <text x="50" y="262" font-size="12" fill="#57606a">GEMM z wieloma wierszami; tylko ostatni chunk wybiera token („Only the final chunk samples the first generated token”)</text>
+    <text x="50" y="281" font-size="12" fill="#57606a">rozmiar chunka = min(max_seq_len, wymiar wejścia tokenów z MethodMeta) (#25156); granica eksportu bez „-1” od #26259</text>
+    <text x="50" y="300" font-size="12" fill="#57606a">Commity i PR nie podają pomiarów czasu.</text>
+
+    <rect x="32" y="330" width="560" height="190" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="356" font-size="15" font-weight="600">Dwie osobne granice (#8047)</text>
+    <rect x="50" y="372" width="150" height="40" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="125" y="390" font-size="12" text-anchor="middle">aktywacje</text>
+    <text x="125" y="405" font-size="12" text-anchor="middle">wg max_seq_len</text>
+    <rect x="210" y="372" width="364" height="40" rx="4" fill="#ffffff" stroke="#57606a"/>
+    <text x="392" y="390" font-size="12" text-anchor="middle">KV cache</text>
+    <text x="392" y="405" font-size="12" text-anchor="middle">wg max_context_len</text>
+    <text x="50" y="436" font-size="12">Memory planning liczy aktywacje dla górnej granicy wymiaru</text>
+    <text x="50" y="454" font-size="12">tokenów, więc rosną z chunkiem, a nie z długością promptu.</text>
+    <text x="50" y="482" font-size="12" fill="#57606a">Przykład z #19052: „a 1024 prefill chunk over a 4096 KV cache”</text>
+    <text x="50" y="502" font-size="12" fill="#57606a">(proporcje pasków schematycznie)</text>
+
+    <rect x="608" y="330" width="320" height="190" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="626" y="356" font-size="13" font-weight="600" fill="#9a6700">To samo w llama.cpp (unpolar)</text>
+    <text x="626" y="380" font-size="12">chunk = n_ubatch (64 albo 128)</text>
+    <text x="626" y="398" font-size="12">KV = n_ctx 1024</text>
+    <text x="626" y="426" font-size="12">Backend BLAS bierze mnożenie od</text>
+    <text x="626" y="444" font-size="12">32 wierszy: pytanie o 70 tokenach przy</text>
+    <text x="626" y="462" font-size="12">n_ubatch 64 to ubatch 64 (Accelerate)</text>
+    <text x="626" y="480" font-size="12">i ubatch 6 (kernele CPU).</text>
+    <text x="626" y="506" font-size="12" fill="#57606a">Do zalogowania i zmierzenia (karta O10).</text>
+  </g>
+</svg>

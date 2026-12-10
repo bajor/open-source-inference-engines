@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T8. Logits tylko dla ostatniego tokenu</title>
+  <desc id="desc">U góry dwie drogi końca modelu: pełne logity T × vocab i wycięcie ostatniego tokenu przed normą i LM head. W środku paski aren aktywacji z PR #4688: 284 MB, z czego 262 MB na logity, wobec 162 MB, z czego 0,128 MB na logity. U dołu odpowiednik w llama.cpp i rezerwacja n_outputs_max.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wyciąć ostatni token przed normą i LM head: logity z T × vocab na 1 × vocab</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">examples/models/llama/llama_transformer.py; PR #4688 (2024), #5426, #12239, #20604 (MLX)</text>
+
+    <rect x="32" y="84" width="896" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="13" font-weight="600" fill="#cf222e">Przed #4688</text>
+    <rect x="160" y="96" width="150" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="235" y="114" font-size="12" text-anchor="middle">h: T × dim</text>
+    <rect x="340" y="96" width="110" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="395" y="114" font-size="12" text-anchor="middle">norm (T)</text>
+    <rect x="480" y="96" width="170" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="565" y="114" font-size="12" text-anchor="middle">LM head: T wierszy</text>
+    <rect x="680" y="96" width="230" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="795" y="114" font-size="12" text-anchor="middle" fill="#cf222e">logity T × vocab, fp32</text>
+    <line x1="310" y1="109" x2="338" y2="109" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="450" y1="109" x2="478" y2="109" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="650" y1="109" x2="678" y2="109" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="50" y="166" font-size="13" font-weight="600" fill="#1a7f37">HEAD</text>
+    <rect x="160" y="150" width="150" height="26" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="235" y="168" font-size="12" text-anchor="middle">h[:, pos, :] → 1 × dim</text>
+    <rect x="340" y="150" width="110" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="395" y="168" font-size="12" text-anchor="middle">norm (1)</text>
+    <rect x="480" y="150" width="170" height="26" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="565" y="168" font-size="12" text-anchor="middle">LM head: 1 wiersz</text>
+    <rect x="680" y="150" width="230" height="26" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="795" y="168" font-size="12" text-anchor="middle" fill="#1a7f37">logity 1 × vocab</text>
+    <line x1="310" y1="163" x2="338" y2="163" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="450" y1="163" x2="478" y2="163" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="650" y1="163" x2="678" y2="163" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="160" y="200" font-size="12" fill="#57606a">pos = last_valid_token_pos albo −1 (#12239); wszystkie warstwy nadal liczą T wierszy</text>
+    <text x="160" y="220" font-size="12" fill="#57606a">#5426: opcjonalnie przycięty słownik wyjścia, wynik dopełniany −inf do pełnego vocab</text>
+
+    <rect x="32" y="250" width="896" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="276" font-size="15" font-weight="600">Arena aktywacji, PR #4688 (stories110M, 8da4w, fp32, --max_seq_length 1024)</text>
+    <text x="50" y="310" font-size="12" fill="#cf222e">przed</text>
+    <rect x="110" y="294" width="517" height="26" fill="#cf222e"/>
+    <text x="368" y="312" font-size="12" fill="#ffffff" text-anchor="middle">logity 262 MB</text>
+    <rect x="627" y="294" width="43" height="26" fill="#d0d7de"/>
+    <text x="680" y="312" font-size="13" font-weight="600">284 MB</text>
+    <text x="50" y="352" font-size="12" fill="#1a7f37">po</text>
+    <rect x="110" y="336" width="318" height="26" fill="#d0d7de"/>
+    <rect x="428" y="336" width="2" height="26" fill="#1a7f37"/>
+    <text x="440" y="354" font-size="13" font-weight="600">162 MB</text>
+    <text x="500" y="354" font-size="12" fill="#1a7f37">logity 0.128 MB</text>
+    <text x="110" y="388" font-size="12" fill="#57606a">„Now the dominant memory usage would be KV cache.” Szare: reszta areny; skala pasków wspólna.</text>
+
+    <rect x="32" y="416" width="896" height="124" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="442" font-size="13" font-weight="600" fill="#9a6700">unpolar (llama.cpp b12110): wycinanie już jest, rezerwacja nie</text>
+    <text x="50" y="464" font-size="12">inp_out_ids i ggml_get_rows przed normą i LM head; graf rezerwuje jednak min(n_ubatch, n_outputs_max) wierszy logitów,</text>
+    <text x="50" y="482" font-size="12">a domyślne n_outputs_max = 0 znaczy cały ubatch. Interpretacja: 40 000 × 64 × 4 B = 10,24 MB przy n_ubatch 64.</text>
+    <text x="50" y="504" font-size="12" fill="#1a7f37">Krok: n_outputs_max = 1 w BasalRuntime, pomiar piku phys_footprint w trzech świeżych procesach (karta O10).</text>
+    <text x="50" y="526" font-size="12" fill="#57606a">PR #20604 (Qwen na MLX): „Prefill ~19% faster (1505-token prompt)”, bo lm_head liczy się raz na chunk.</text>
+  </g>
+</svg>

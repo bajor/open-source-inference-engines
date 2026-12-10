@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T14. Cache spakowanych wag XNNPACK: wspólny dla metod, w pliku MAP_SHARED poza phys_footprint</title>
+  <desc id="desc">Po lewej każda metoda pakuje wagi do własnej pamięci anonimowej, liczonej do phys_footprint. Po prawej jedna spakowana kopia w pliku MAP_SHARED, czysta po msync, wspólna dla metod i używana ponownie przez następny proces; u dołu ostrzeżenie o kompresorze iOS przy MS_ASYNC.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jedna spakowana kopia wag, w pliku zamiast w pamięci anonimowej</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">backends/xnnpack/runtime/XNNWeightsCache.cpp; PR #9294, #9413, #19862, #19988, #20294 (proporcje schematycznie)</text>
+
+    <rect x="32" y="84" width="430" height="290" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="16" font-weight="600" fill="#cf222e">Bez cache</text>
+    <text x="50" y="130" font-size="13" fill="#57606a">każda metoda pakuje wagi przy init delegata</text>
+    <rect x="50" y="146" width="394" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="62" y="171" font-size="13">plik .pte / .ptd: wagi niespakowane (mmap)</text>
+    <line x1="150" y1="188" x2="150" y2="214" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="340" y1="188" x2="340" y2="214" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="50" y="218" width="190" height="60" rx="6" fill="#ffffff" stroke="#cf222e" stroke-width="2"/>
+    <text x="145" y="243" font-size="13" font-weight="600" text-anchor="middle">prefill: własna kopia</text>
+    <text x="145" y="262" font-size="12" fill="#cf222e" text-anchor="middle">pamięć anonimowa</text>
+    <rect x="254" y="218" width="190" height="60" rx="6" fill="#ffffff" stroke="#cf222e" stroke-width="2"/>
+    <text x="349" y="243" font-size="13" font-weight="600" text-anchor="middle">decode: własna kopia</text>
+    <text x="349" y="262" font-size="12" fill="#cf222e" text-anchor="middle">pamięć anonimowa</text>
+    <text x="50" y="306" font-size="13" fill="#cf222e" font-weight="600">obie kopie liczą się do phys_footprint</text>
+    <text x="50" y="326" font-size="13">każdy nowy proces pakuje od nowa</text>
+    <text x="50" y="352" font-size="12" fill="#57606a">bez trwałych wpisów plik rósł o „~450 MB per cycle” (#19988)</text>
+
+    <rect x="478" y="84" width="450" height="290" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="496" y="110" font-size="16" font-weight="600" fill="#1a7f37">Z cache w pliku MAP_SHARED</text>
+    <text x="496" y="130" font-size="13" fill="#57606a">klucz = sha256 bajtów wagi, licznik referencji</text>
+    <rect x="496" y="146" width="414" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="508" y="171" font-size="13">plik .pte / .ptd: wagi niespakowane (mmap)</text>
+    <line x1="703" y1="188" x2="703" y2="214" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="496" y="218" width="414" height="60" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+    <text x="703" y="241" font-size="13" font-weight="600" text-anchor="middle">jedna spakowana kopia w pliku cache</text>
+    <text x="703" y="260" font-size="12" fill="#1a7f37" text-anchor="middle">ftruncate + mmap; po msync(MS_SYNC) strony czyste</text>
+    <text x="496" y="300" font-size="13" fill="#1a7f37" font-weight="600">„~400 MB packed weights ... (0 phys_footprint</text>
+    <text x="496" y="318" font-size="13" fill="#1a7f37" font-weight="600">on iOS)” (#19862)</text>
+    <text x="496" y="338" font-size="13">prefill i decode dostają ten sam bufor</text>
+    <text x="496" y="356" font-size="13">następny proces: „skips packing entirely” (#19988)</text>
+
+    <rect x="32" y="392" width="896" height="104" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="418" font-size="15" font-weight="600" fill="#9a6700">Pułapka iOS: MS_ASYNC zamiast MS_SYNC (#20294)</text>
+    <text x="50" y="444" font-size="13">Aplikacja przeszła w tło, zanim system zapisał strony; iOS skompresował brudne strony pliku,</text>
+    <text x="50" y="464" font-size="13">a po powrocie wróciły do phys_footprint: „700 → 1400 MB spike that the user observed in production”.</text>
+    <text x="50" y="484" font-size="12" fill="#57606a">Koszt MS_SYNC: „~hundreds of ms in finalize for a 500 MB fresh write”, raz na sesję pakowania.</text>
+  </g>
+</svg>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T55. KV cache 4-bit na CUDA: TurboQuant i q4_gs32</title>
+  <desc id="desc">U góry rozmiar jednego wiersza KV dla D = 128: 256 B w BF16 i 80 B w formacie q4_gs32_zpf16 (64 B kodów i 16 B par skala, punkt zerowy). U dołu po lewej przepływ TurboQuant TQ4 z dekodowaniem w kaflu attention, po prawej pomiary z PR #18687, #20316 i #20385.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">KV w 4 bitach, rozpakowywany kafel po kaflu wewnątrz attention</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Kernele Triton dla GPU NVIDIA (backends/cuda/triton/kernels); konteksty 128K–200K tokenów</text>
+
+    <rect x="32" y="84" width="896" height="170" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Jeden wiersz K lub V jednej głowy, D = 128 (wspólna skala bajtów)</text>
+    <text x="50" y="146" font-size="12" font-weight="600">BF16</text>
+    <rect x="166" y="130" width="742" height="24" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="537" y="147" font-size="12" text-anchor="middle">128 wartości × 2 B = 256 B</text>
+    <text x="50" y="190" font-size="12" font-weight="600">q4_gs32_zpf16</text>
+    <rect x="166" y="174" width="186" height="24" rx="3" fill="#1a7f37"/>
+    <text x="259" y="191" font-size="12" text-anchor="middle" fill="#ffffff">kody 4-bit: D/2 = 64 B</text>
+    <rect x="352" y="174" width="46" height="24" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="408" y="191" font-size="12">+ D/8 = 16 B: na każde 32 wartości skala fp16 i punkt zerowy fp16 = 80 B</text>
+    <text x="166" y="226" font-size="12" fill="#57606a">x[d] ≈ (code[d] + offset[d // 32]) * scale[d // 32]; zapis i dekodowanie kafla bit w bit jak referencja (#26207);</text>
+    <text x="166" y="242" font-size="12" fill="#57606a">opcjonalnie tylko w warstwach full attention, sliding window zostaje w BF16 (#26212); pomiarów brak</text>
+
+    <rect x="32" y="270" width="500" height="270" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="296" font-size="15" font-weight="600">TurboQuant TQ4 (#18687, arXiv 2504.19874)</text>
+    <rect x="50" y="310" width="140" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="120" y="328" font-size="12" text-anchor="middle">normalizacja i</text>
+    <text x="120" y="345" font-size="12" text-anchor="middle">losowa rotacja</text>
+    <line x1="190" y1="332" x2="214" y2="332" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="216" y="310" width="164" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="298" y="328" font-size="12" text-anchor="middle">indeks 4-bit do codebooka</text>
+    <text x="298" y="345" font-size="12" text-anchor="middle">Lloyda-Maxa</text>
+    <line x1="380" y1="332" x2="400" y2="332" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="402" y="310" width="114" height="44" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="459" y="328" font-size="12" text-anchor="middle">cache: indeksy</text>
+    <text x="459" y="345" font-size="12" text-anchor="middle">+ normy bf16</text>
+    <line x1="459" y1="354" x2="459" y2="380" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="50" y="382" width="466" height="78" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="64" y="402" font-size="13" font-weight="600" fill="#0969da">Fused SDPA (tq4_sdpa.py)</text>
+    <text x="64" y="420" font-size="12">kafel K/V dekodowany przez tablicę 256 wartości BF16,</text>
+    <text x="64" y="436" font-size="12">Q obrócone z góry, wyjście obrócone z powrotem,</text>
+    <text x="64" y="452" font-size="12">normy mnożą QK i P zamiast kafli K/V</text>
+    <text x="50" y="486" font-size="12" fill="#57606a">„the full cache is never materialized” (#18687)</text>
+    <text x="50" y="510" font-size="12" fill="#cf222e">#20316: konfiguracje BLOCK_N=16 „slow AND numerically</text>
+    <text x="50" y="526" font-size="12" fill="#cf222e">incorrect, cos≈0.02”, wycięte bez naprawy przyczyny</text>
+
+    <rect x="548" y="270" width="380" height="270" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="566" y="296" font-size="15" font-weight="600">Pomiary z PR (A100)</text>
+    <text x="566" y="322" font-size="13" font-weight="600">#18687: Qwen 3.5 MoE, seq=4096</text>
+    <text x="566" y="342" font-size="12">kernel SDPA: TQ4 0.66 ms, BF16 0.45 ms</text>
+    <text x="566" y="360" font-size="12" fill="#cf222e">„1.5x overhead for 3.8x memory savings”</text>
+    <text x="566" y="378" font-size="12" fill="#cf222e">decode całego modelu: 78 → 60 tok/s</text>
+    <text x="566" y="396" font-size="12" fill="#1a7f37" font-weight="600">200K kontekstu: KV 4GB → 1GB</text>
+    <text x="566" y="426" font-size="13" font-weight="600">#20316: Gemma4-31B, 128K</text>
+    <text x="566" y="446" font-size="12">cosinus logitów TQ4-KV vs bf16-KV ~0.9997</text>
+    <text x="566" y="476" font-size="13" font-weight="600">#20385: split-K TQ4 w decode</text>
+    <text x="566" y="496" font-size="12">32768 tokenów decode, tok/s:</text>
+    <text x="566" y="514" font-size="12" fill="#1a7f37" font-weight="600">14.83 → 41.12 (2.77×)</text>
+  </g>
+</svg>

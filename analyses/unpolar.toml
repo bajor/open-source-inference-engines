@@ -683,3 +683,129 @@ technique = "T26. Metodyka pomiarów: ABBA, bitwise oracle, benchmark harness i 
 fit = "partial"
 reason = "Nie przyspiesza sam, ale kolejność ABBA z przerwą, mediana, oracle bitowe dla portu kernela i progi zapisane przed pomiarem uzupełniają protokół unpolar przy kartach O05 do O08, gdy iPhone w ciągłej pętli zwalnia 1,30 do 1,37 raza."
 commits = ["9a0a21ded8567076c37edb17f91f639a031500a3", "e68ad648c6a2a00f629a1b57aa22e5469fb39f8d", "886988eb314bf31723398fa58ed0cd0d258e0c81"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T1. Planowanie pamięci AOT: greedy z reużyciem buforów po czasie życia"
+fit = "partial"
+reason = "Llama.cpp ma już planowanie po czasach życia (ggml-alloc, bufor obliczeń 9,9 MB); sortowanie po rozmiarze odbierze najwyżej część tych 9,9 MB, a luki wobec optimum nikt nie zmierzył."
+commits = ["14715f67ae8aded18c18757d433246eab1696157", "bdd3d9c8f1aaf31a4a0c308775db6cc531b2a5c4", "b584d82b4b87006c1392feceffc3dcf3e18791a6", "51fa9416ce0b0eb810fe211c1e182aa8479aaafe"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T2. XNNPACK: linear z dynamiczną kwantyzacją aktywacji do int8"
+fit = "partial"
+reason = "To kierunek karty O07 (iloczyny int8 zamiast dekwantyzacji i SGEMM), ale XNNPACK nie ma wag int8 z blokami i pakuje wagi do pamięci anonimowej, więc przenosi się tylko idea, którą llama.cpp już ma."
+commits = ["b2b9766bec8d91f828b8e83339c3de65d049ef6f", "70679da50f05b85ef0dd8016689bdbb7123584bf", "cfd1be33ee1bee512ca1532604d42b9835c9f880", "c4fc948261af4930744a1bafffca5c9fae735256"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T5. Flash attention na CPU w custom op custom_sdpa"
+fit = "partial"
+reason = "Llama.cpp b12110 liczy już 6 warstw attention qwen35 kafelkowym flash attention na CPU; do przeniesienia zostaje tylko liczenie GEMM-ów kafli przez BLAS platformy, a attention to mały udział prefillu."
+commits = ["b8c733e251c5a964acb37128732ce598a80ee15b", "ccd2fe8a622f2b3728f7505d06918809b66d7d21", "68f07685a9a85383dbca122300168961e59f2224", "0f2c4fcb68dfacc90e59262df0797bce1a8fce07"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T7. Prefill całego promptu w jednym forward i chunked prefill"
+fit = "partial"
+reason = "To samo robią n_batch i n_ubatch (unpolar ma 64 albo 128); zostaje lekcja, by logować rozmiary ubatchy, bo końcówki poniżej 32 tokenów omijają BLAS (karta O10)."
+commits = ["59e706a3c0df0d155929d58fa29535b3171037c4", "14c24732bcf82220e2a6e826b39c4c55e16f026b", "743e762e896fcd408f07d40e211183a0b720ac8d", "583c34885ae41a6b43900543488e89d018e69932"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T8. Logits tylko dla ostatniego tokenu"
+fit = "high"
+reason = "Llama.cpp liczy LM head tylko dla wierszy wyjściowych, ale domyślne n_outputs_max = 0 rezerwuje logity na cały ubatch (10,24 MB przy 64); n_outputs_max = 1 to zmiana bez patcha (karta O10)."
+commits = ["11e8ed33bed08b4cb893ab8dda201f683017dee7", "2afcd96aa0a33b4dea7d1d82cc0f409362e0d44b", "b3c44c97ba7e1e2f99cce9af6f096c38a1e32097", "6386cefea7841e41120cbc68c71bfd8de3f8ed61"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T9. Gated DeltaNet na CPU: dwa przejścia po stanie w decode i chunkowany prefill"
+fit = "high"
+reason = "Kernel chunked dla prefillu GDN na CPU (kawałki po 32 tokeny, równolegle po głowach) to brakująca ścieżka karty O08: w b12110 op GDN na CPU jest szeregowy po tokenach."
+commits = ["564e655737981859048ddac453f96d3794c860a7", "8134bb23df6effa1a4976760a9a62121bb77a1c8", "2a64e2d746607ebc8f99d44f70a841a35b5481dd", "84b2b8a9b627aa34112cd062bb0b012a4d403dac", "7615f3d4769616277f552e0073aef63c70399a2f"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T10. Wątki tylko na rdzeniach wydajnościowych"
+fit = "high"
+reason = "Unpolar ma na sztywno 4 wątki, a ExecuTorch mierzy 2–4× zysku z wątków tylko na rdzeniach wydajnościowych na iPhone 15 Pro; zmiana konfiguracji karty O05."
+commits = ["391c498e9c15ef7a3c15657fc6da87eb75c3a96a", "4b150298048d697f217942b3b612b1120b33538a", "72d50b2fc0059ec2887915cec99a529ff24ef88f", "a26412e7f0af3b11e93baa69d466a227519567b4"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T11. Wspólny threadpool i parallel_for w kernelach CPU"
+fit = "partial"
+reason = "Ggml ma już własną pulę wątków dla operacji grafu; przenosi się zasada jednej puli dla całej pracy CPU, a dekwantyzacja w backendzie BLAS tworzy na iOS 3 wątki std::async przy każdym mnożeniu."
+commits = ["566209d6ecd4ad6038935cd7a073e573dcea2ecb", "923f2d5ed9d8deb0b1a0332099171f896de00c41", "f08dfa2e3ff853acb08b4755192dadcc343da829", "651c720750a91ef8cc17596c86b7a3ff234b84c0"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T13. Ładowanie programu: File, mmap, mlock, madvise i F_RDADVISE"
+fit = "partial"
+reason = "Unpolar już mapuje wagi bez mlock, a b12110 robi madvise WILLNEED; do zmierzenia zostaje F_RDADVISE dla pierwszego elementu (karta O13)."
+commits = ["87b667b47bca92544f957731878c72ee2cbecade", "1c9c115d44331a95b10624e3d8ddeabede385bf4", "b7ca1a4526a45f01c974e95238b1ce0034a49db3"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T14. Cache spakowanych wag XNNPACK: wspólny dla metod, w pliku MAP_SHARED poza phys_footprint"
+fit = "partial"
+reason = "Przepakowane wagi w pliku MAP_SHARED po MS_SYNC znikają z phys_footprint na iOS: argument za zmianą reguły bez repackingu, dziś wykluczone."
+commits = ["1b7008bdfa1c6cebd2ab574b9588c2277504e61d", "0378fc4a46e24d7be322eac034ab5ba3e2b02452", "71cbe9fd8e69a9db5838fbbed9e2178f49986e31"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T17. Operacje in-place i widoki bez kopii w planie pamięci"
+fit = "partial"
+reason = "B12110 pisze już KV w miejscu, a widoki nic nie kopiują; zostają kopie stanu GDN co ubatch, ale usunięcie jednej z nich w llama.cpp nie zmieniło prefillu (pp512 x1,001)."
+commits = ["93fa3d6292839bf460b4b9fea51e452dcdc6c986", "85cf6ce138a50bce673c002644e872242c7c59e2", "541a2fab62195a2212fcf16afe152358ae4feb11", "f85132f1a11bf523d28fc966ede4682f12d4ee73"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T23. KV cache int8 i quantized SDPA na CPU"
+fit = "partial"
+reason = "KV to tylko 12,6 MB w F16 (6 warstw attention), Q8_0 zdjęłoby ok. 5,9 MB; ExecuTorch pokazuje, jak zachować szybki prefill (dekwantyzacja kafla i GEMM), ale dryf musi zostać w 0,01 (karta O11)."
+commits = ["055bed53ae12295d8446edae8fa01de230d44b88", "5f324ce51e50e9f0b89c1c2f19c4503927788b80", "4aaa7ff54a35afa3b4562e88c4dca987f47fba42", "6e2e55cc1751201d218a0891678a8bc7b48e424d"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T26. Wektoryzacja i szybkie ścieżki indeksowania w kernelach portable"
+fit = "partial"
+reason = "Ggml ma już ręczny NEON dla operacji elementwise; przenosi się kontrola, czy build iOS naprawdę wektoryzuje pętle poza GEMM, bo w ExecuTorch dwa razy się to nie działo."
+commits = ["2b9057036779b2b2fbef17b834976d02376a2892", "89a0bdf060d09e75f8db522e5d5199ba20ed017a", "902fcf5e3f5ca7a29e259f7a7d6f25c5b57ee97a", "256f7779b1e1b50c83ca7579bbace25fde31ddde"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T28. Kernele niskobitowe torchao: linear 1–8 bit i MoE FFN"
+fit = "partial"
+reason = "Wariant 8-bit to iloczyny int8 na wagach spakowanych przy eksporcie, bez repacku w pamięci (karta O07); w llama.cpp wymagałby nowego układu Q8_0 w GGUF, a 1-7 bit i MoE odpadają."
+commits = ["a809953b3aa6d838d74b27bf2f0514f67172c51d", "1f5ca0c01e4199f6a1ac340a9862c618e393cbc4", "d9b3e457ccd5db188fe659655609ae859554d519", "a350a629c8ce38595137635d5f487dd7edcc3ebb"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T29. Pamięć tymczasowa kerneli: temp allocator, cache alokacji i scratch planowany AOT"
+fit = "partial"
+reason = "Bufor BLAS 26,9 MB to pula poza planem, niewidoczna w logu; mechanizm ExecuTorcha go nie zmniejsza, robi to dopiero dekwantyzacja w plastrach (karta O12)."
+commits = ["98862f2934211d836530527639899c136639b90a", "22591bd32c8268b533724a95eacd62f83a3d27a5", "44ae134fe0d7d397459f76c1c31cbae119414fbe", "c21619991d485dbe6bbd42bd5a1ff2df364c4697"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T31. Pierwsze uruchomienie: jawne load_method, warmup i cache skompilowanych artefaktów"
+fit = "partial"
+reason = "Świeży proces jest o ok. 14% wolniejszy od rozgrzanego, ale warmup prawdziwym prefillem tylko przesuwa koszt i pomoże pierwszemu elementowi, gdy zdąży przed żądaniem."
+commits = ["9a53ffec68fc9b30b0e52188b0eea572e4f662fd", "a5add5f2b5edd702c6ef46d6b4d10a16cdc94580", "7cfcde74a818f3cf200d174e3248b2e5fcfd069b", "a2cd31227a32985ce8421954f72ff9c67d00b781"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T41. Backend Metal (AOTInductor): commitAndContinue, pula buforów i kernele z MLX"
+fit = "partial"
+reason = "Tylko build macOS: ggml-metal już planuje bufory raz i wysyła graf przed końcem kodowania, a do zmierzenia zostaje gęstsze wysyłanie command bufferów."
+commits = ["f2fb2149d983b4d6c0f41c98041a9e36a2639ece", "a40ceccdb91c4ede68437f9c157afc8fdfcb891f", "e7931355baded9dd22b99bc535c70e0a1a96df40"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T61. Rozmiar binarki i stały narzut runtime"
+fit = "partial"
+reason = "Rozmiar kodu nie skraca elementu ani nie obniża piku, ale zwarta mapa tokenizera (16 MB do 2,6 MB) celuje w ten sam rodzaj pamięci co pozycja vocabulary 14,7 MB z ledgera iOS."
+commits = ["94dca7a598aed65e44b04fbab52504a96a878da2", "2570eec34c20db3aad6d06ba06cae304c58d39e1", "ad2f500c1693c5754414da25dc5627b685f9335e"]

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T36. ExecuTorch Native z silnikiem ggml: graf budowany raz, wspólne stałe, stan i compute bufory</title>
+  <desc id="desc">Przed zmianami każda metoda (prefill, decode) miała własne wagi, KV cache, scheduler i graf budowany przy każdym wywołaniu; po nich kontekst trzyma jedną kopię wag i stanu, jeden scheduler z buforami rezerwowanymi przy kompilacji, a metody odtwarzają grafy z cache. Na dole pomiary z CUDA i skutek dla CPU iPhone'a.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Metody jednego modelu dzielą wagi, stan i bufory; graf odtwarzany z cache</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Silnik ggml ExecuTorch Native na dołączonym llama.cpp 171527522610; PR #23826, #23836, #25504, #25516, #25517</text>
+
+    <!-- left panel: before -->
+    <rect x="32" y="84" width="430" height="290" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600" fill="#cf222e">Przed: każda metoda osobno (#23826)</text>
+    <text x="50" y="130" font-size="12" fill="#57606a">schematycznie, bez skali</text>
+
+    <text x="148" y="156" font-size="13" font-weight="600" text-anchor="middle">metoda prefill</text>
+    <rect x="56" y="166" width="184" height="34" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="148" y="188" font-size="13" text-anchor="middle">wagi (własna kopia)</text>
+    <rect x="56" y="206" width="184" height="34" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="148" y="228" font-size="13" text-anchor="middle">KV cache i stan</text>
+    <rect x="56" y="246" width="184" height="34" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="148" y="268" font-size="12" text-anchor="middle">scheduler i compute bufor</text>
+    <rect x="56" y="286" width="184" height="44" rx="5" fill="#ffffff" stroke="#cf222e" stroke-dasharray="4 3"/>
+    <text x="148" y="304" font-size="12" text-anchor="middle">graf budowany</text>
+    <text x="148" y="320" font-size="12" text-anchor="middle">przy każdym execute()</text>
+
+    <text x="350" y="156" font-size="13" font-weight="600" text-anchor="middle">metoda decode</text>
+    <rect x="258" y="166" width="184" height="34" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="350" y="188" font-size="13" text-anchor="middle">wagi (własna kopia)</text>
+    <rect x="258" y="206" width="184" height="34" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="350" y="228" font-size="13" text-anchor="middle">KV cache i stan</text>
+    <rect x="258" y="246" width="184" height="34" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="350" y="268" font-size="12" text-anchor="middle">scheduler i compute bufor</text>
+    <rect x="258" y="286" width="184" height="44" rx="5" fill="#ffffff" stroke="#cf222e" stroke-dasharray="4 3"/>
+    <text x="350" y="304" font-size="12" text-anchor="middle">graf budowany</text>
+    <text x="350" y="320" font-size="12" text-anchor="middle">przy każdym execute()</text>
+    <text x="50" y="358" font-size="12" fill="#cf222e">„Each method held its own copy of every weight” (#25516)</text>
+
+    <line x1="466" y1="229" x2="496" y2="229" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- right panel: after -->
+    <rect x="500" y="84" width="428" height="290" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="518" y="110" font-size="15" font-weight="600" fill="#1a7f37">Po: jeden kontekst (HEAD)</text>
+
+    <rect x="518" y="124" width="190" height="62" rx="5" fill="#ffffff" stroke="#0969da"/>
+    <text x="613" y="144" font-size="13" font-weight="600" text-anchor="middle">prefill</text>
+    <text x="613" y="162" font-size="12" text-anchor="middle">cache grafów (LRU)</text>
+    <text x="613" y="177" font-size="12" text-anchor="middle" fill="#57606a">domyślnie 1, do 16</text>
+    <rect x="720" y="124" width="190" height="62" rx="5" fill="#ffffff" stroke="#0969da"/>
+    <text x="815" y="144" font-size="13" font-weight="600" text-anchor="middle">decode</text>
+    <text x="815" y="162" font-size="12" text-anchor="middle">cache grafów (LRU)</text>
+    <text x="815" y="177" font-size="12" text-anchor="middle" fill="#57606a">klucz: kształty wejść</text>
+
+    <line x1="613" y1="188" x2="613" y2="212" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="815" y1="188" x2="815" y2="212" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="518" y="216" width="392" height="144" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="532" y="236" font-size="13" font-weight="600" fill="#1a7f37">GgmlEngineContext</text>
+    <text x="532" y="260" font-size="13">wagi: jeden tensor na stałą (klucz GgmlLoadPlan)</text>
+    <text x="532" y="276" font-size="12" fill="#57606a">#25516</text>
+    <text x="532" y="298" font-size="13">KV cache i stan rekurencyjny: jedna pamięć</text>
+    <text x="532" y="314" font-size="12" fill="#57606a">#25504</text>
+    <text x="532" y="336" font-size="13">jeden ggml_backend_sched, rezerwa przy kompilacji</text>
+    <text x="532" y="352" font-size="12" fill="#57606a">#25517: najgorszy przypadek każdej metody</text>
+
+    <!-- bottom left: CUDA numbers -->
+    <rect x="32" y="392" width="430" height="132" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="416" font-size="14" font-weight="600">Pomiary: CUDA, A100, Gemma 4 31B Q4_K_M</text>
+    <text x="50" y="440" font-size="13" fill="#1a7f37">#25693: 62 kopie H2D i 64 synchronizacje na krok</text>
+    <text x="50" y="458" font-size="13" fill="#1a7f37">→ 2 kopie i 4 synchronizacje (tablice RoPE raz)</text>
+    <text x="50" y="484" font-size="13" fill="#cf222e">#25691: bez CUDA graphs ok. 1,900 launchy na krok</text>
+    <text x="50" y="502" font-size="13" fill="#cf222e">kosztowało 2.2–2.5 ms z ~26 ms</text>
+    <text x="50" y="518" font-size="12" fill="#57606a">replay grafów i wspólny stan: bez pomiarów</text>
+
+    <!-- bottom right: unpolar -->
+    <rect x="482" y="392" width="446" height="132" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="500" y="416" font-size="14" font-weight="600" fill="#9a6700">Na CPU iPhone'a (unpolar)</text>
+    <text x="500" y="440" font-size="13">silnik kopiuje każdą stałą do anonimowego bufora ggml:</text>
+    <text x="500" y="458" font-size="13" fill="#cf222e">575 MB wag pico-t w phys_footprint, limit 130 MB</text>
+    <text x="500" y="484" font-size="13">libllama b12110 ma już mmap wag, ponowne użycie</text>
+    <text x="500" y="502" font-size="13">grafu i jeden scheduler z rezerwą</text>
+    <text x="500" y="518" font-size="12" fill="#57606a">ocena: brak</text>
+  </g>
+</svg>

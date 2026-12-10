@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T35. Fuzje wzorców LLM: SwiGLU, RMSNorm, RoPE i update_cache z SDPA</title>
+  <desc id="desc">Po lewej łańcuchy opów, na które torch.export rozkłada RoPE, SwiGLU i RMSNorm; po prawej pojedyncze węzły, które składa z nich pass wzorców ExecuTorch. Na dole pomiary z PR #22979 i #18592 oraz porównanie z grafem qwen35 w llama.cpp b12110.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Pass wzorców składa rozłożone RoPE, SwiGLU i RMSNorm w jeden op</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">ExecuTorch: FuseRoPEPass (#22918, #25485), SwiGLU w Vulkan (#22979) i w ggml (#23839), RMSNorm w Vulkan (#24119)</text>
+
+    <!-- left panel -->
+    <rect x="32" y="84" width="470" height="270" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600" fill="#cf222e">Po torch.export: graf HF, każdy op to osobny kernel</text>
+
+    <text x="50" y="140" font-size="13" font-weight="600">RoPE (konwencja HF): ok. 7 opów, slice_copy dwa razy</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">
+      <rect x="50" y="150" width="84" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="92" y="169">slice_copy</text>
+      <rect x="144" y="150" width="40" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="164" y="169">neg</text>
+      <rect x="194" y="150" width="40" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="214" y="169">cat</text>
+      <rect x="244" y="150" width="70" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="279" y="169">mul·sin</text>
+      <rect x="324" y="150" width="70" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="359" y="169">mul·cos</text>
+      <rect x="404" y="150" width="40" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="424" y="169">add</text>
+    </g>
+
+    <text x="50" y="212" font-size="13" font-weight="600">SwiGLU: 3 opy</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">
+      <rect x="50" y="222" width="110" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="105" y="241">sigmoid(gate)</text>
+      <rect x="170" y="222" width="70" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="205" y="241">mul·gate</text>
+      <rect x="250" y="222" width="60" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="280" y="241">mul·up</text>
+    </g>
+
+    <text x="50" y="284" font-size="13" font-weight="600">RMSNorm: rozkład aten.rms_norm</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">
+      <rect x="50" y="294" width="76" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="88" y="313">mean(x²)</text>
+      <rect x="136" y="294" width="90" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="181" y="313">add.Scalar</text>
+      <rect x="236" y="294" width="56" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="264" y="313">rsqrt</text>
+      <rect x="302" y="294" width="40" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="322" y="313">mul</text>
+      <rect x="352" y="294" width="50" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="377" y="313">mul·w</text>
+    </g>
+    <text x="50" y="342" font-size="12" fill="#57606a">każdy kernel czyta i zapisuje całą aktywację</text>
+
+    <!-- arrows -->
+    <line x1="508" y1="164" x2="572" y2="164" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="508" y1="236" x2="572" y2="236" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="508" y1="308" x2="572" y2="308" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="540" y="200" font-size="12" fill="#0969da" text-anchor="middle">pass</text>
+    <text x="540" y="216" font-size="12" fill="#0969da" text-anchor="middle">wzorców</text>
+
+    <!-- right panel -->
+    <rect x="578" y="84" width="350" height="270" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="596" y="110" font-size="15" font-weight="600" fill="#1a7f37">Po fuzji: jeden węzeł</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <rect x="596" y="146" width="314" height="40" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="608" y="162">native::rope (Native, ggml)</text>
+      <text x="608" y="178">et_vk.apply_rotary_emb_hf (Vulkan)</text>
+      <rect x="596" y="218" width="314" height="40" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="608" y="234">ggml_swiglu_split (ggml)</text>
+      <text x="608" y="250">et_vk.swiglu (Vulkan)</text>
+      <rect x="596" y="290" width="314" height="40" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="608" y="306">et_vk.rms_norm (Vulkan)</text>
+      <text x="608" y="322">ggml-cuda: RMS_NORM → MUL → ROPE</text>
+    </g>
+
+    <!-- bottom left: numbers -->
+    <rect x="32" y="372" width="470" height="116" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="396" font-size="14" font-weight="600">Pomiary decode</text>
+    <text x="50" y="418" font-size="13" fill="#1a7f37">PR #22979: 737 → 681 dispatchy na token, decode +4.1% i +6.5%</text>
+    <text x="50" y="436" font-size="12" fill="#57606a">Qwen3-0.6B W4, Apple M1 Pro przez MoltenVK; prefill bez regresji</text>
+    <text x="50" y="460" font-size="13" fill="#1a7f37">PR #18592: RoPE ~560 dispatchy na krok zamiast 16</text>
+    <text x="50" y="478" font-size="12" fill="#57606a">Qwen3 na Vulkan: ~1,295 µs na krok decode, 7% czasu</text>
+
+    <!-- bottom right: llama.cpp -->
+    <rect x="522" y="372" width="406" height="116" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="540" y="396" font-size="14" font-weight="600" fill="#9a6700">llama.cpp b12110 (silnik unpolar)</text>
+    <text x="540" y="418" font-size="13">qwen35 buduje od razu ggml_rope_multi</text>
+    <text x="540" y="436" font-size="13">i ggml_swiglu_split; CPU fuzuje RMS_NORM + MUL</text>
+    <text x="540" y="466" font-size="13" font-weight="600">→ dla unpolar nie ma czego przenosić</text>
+  </g>
+</svg>

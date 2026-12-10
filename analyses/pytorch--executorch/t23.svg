@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T23. KV cache int8 i quantized SDPA na CPU</title>
+  <desc id="desc">Po lewej układ jednego wiersza cache: fp32 kontra int8 ze skalą i zero pointem na parę (token, głowa). Po prawej wybór ścieżki w quantized SDPA: do 4 wierszy kernele int8, powyżej dekwantyzacja kafla do scratch wątku i GEMM, na Apple także dla Q·Kᵀ. U dołu przeliczenie dla KV unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">KV w int8: decode liczy na int8, prefill dekwantyzuje kafel i woła GEMM</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">op_sdpa_impl.h::_q_at_k_gemm, _qk_at_v_gemm; PR #5664, #7164, #10062, #10097, #10108, #22760</text>
+
+    <rect x="32" y="84" width="400" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Jeden wiersz (token, głowa) w cache</text>
+    <text x="50" y="132" font-size="12" fill="#57606a">schematycznie, D = 128</text>
+    <text x="50" y="160" font-size="12" fill="#cf222e">fp32</text>
+    <rect x="96" y="146" width="312" height="22" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="252" y="162" font-size="12" text-anchor="middle">D × 4 B = 512 B</text>
+    <text x="50" y="204" font-size="12" fill="#1a7f37">int8</text>
+    <rect x="96" y="190" width="78" height="22" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="135" y="206" font-size="12" text-anchor="middle">D B</text>
+    <rect x="178" y="190" width="40" height="22" fill="#ffffff" stroke="#0969da"/>
+    <text x="198" y="206" font-size="12" text-anchor="middle">4 B</text>
+    <rect x="222" y="190" width="24" height="22" fill="#ffffff" stroke="#0969da"/>
+    <text x="234" y="206" font-size="12" text-anchor="middle">1</text>
+    <text x="256" y="206" font-size="12">= 133 B</text>
+    <text x="96" y="232" font-size="12" fill="#0969da">skala fp32 i zero point int8 na (token, głowa)</text>
+    <text x="50" y="268" font-size="12">Nowe K/V kwantyzowane per token przy zapisie</text>
+    <text x="50" y="286" font-size="12">(update_cache w miejscu, #5527).</text>
+    <text x="50" y="314" font-size="12">#7164: w ścieżce fp32 bieżący token trafia do</text>
+    <text x="50" y="332" font-size="12">zdekwantyzowanej kopii bez kwantyzacji; quantized</text>
+    <text x="50" y="350" font-size="12">SDPA (#10062) kwantyzuje też Q per token do int8.</text>
+
+    <rect x="448" y="84" width="480" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="466" y="110" font-size="15" font-weight="600">Wybór ścieżki po liczbie wierszy m kafla Q</text>
+    <rect x="466" y="124" width="444" height="70" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="478" y="144" font-size="13" font-weight="600" fill="#0969da">m ≤ 4 (decode)</text>
+    <text x="478" y="164" font-size="12">Q·Kᵀ: int8 × int8, get_int8_a_int8_b_channelwise_qmatmul</text>
+    <text x="478" y="182" font-size="12">P·V: fp32 × int8, kernel torchao bez dekwantyzacji</text>
+    <rect x="466" y="204" width="444" height="92" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="478" y="224" font-size="13" font-weight="600" fill="#1a7f37">m &gt; 4 (prefill, #10108)</text>
+    <text x="478" y="244" font-size="12">P·V: kafel V → fp32 w scratch wątku → cpublas::gemm</text>
+    <text x="478" y="262" font-size="12">__APPLE__ i qSplitSize &gt; 4: także Q i K → BLAS (#22760)</text>
+    <text x="478" y="282" font-size="12" fill="#57606a">scratch raz na wywołanie, nie na kafel (#16119)</text>
+    <text x="466" y="316" font-size="12">PR #10097: „This improves prefill to 121 from 80 but</text>
+    <text x="466" y="332" font-size="12">degrades decode.” (bez sprzętu, modelu i jednostki)</text>
+    <text x="466" y="356" font-size="12" fill="#9a6700">Interpretacja: OSS CMake linkuje Eigen, więc iOS weźmie</text>
+    <text x="466" y="372" font-size="12" fill="#9a6700">dekwantyzację z Eigen, wolniejszą wg #22760 od int8.</text>
+
+    <rect x="32" y="400" width="896" height="140" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="426" font-size="13" font-weight="600" fill="#9a6700">unpolar (llama.cpp b12110, 6 warstw attention, n_ctx 1024)</text>
+    <text x="50" y="454" font-size="12">KV F16 dziś</text>
+    <rect x="200" y="440" width="504" height="20" fill="#d0d7de"/>
+    <text x="714" y="455" font-size="12" font-weight="600">12,6 MB</text>
+    <text x="50" y="482" font-size="12">K i V w Q8_0</text>
+    <rect x="200" y="468" width="269" height="20" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="479" y="483" font-size="12" font-weight="600">ok. 6,7 MB (1,0625 B na wartość): ok. 5,9 MB marginesu</text>
+    <text x="50" y="512" font-size="12">Koszt w b12110: prefill attention przechodzi z kafelkowego flash attention na wolniejszy one_chunk, a dryf</text>
+    <text x="50" y="530" font-size="12">musi zostać w 0,01 (karta O11). Wyjście z ExecuTorch: dekwantyzować kafel Q8_0 do F32 i liczyć GEMM (karta O12).</text>
+  </g>
+</svg>

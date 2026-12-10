@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T56. Kwantyzowane GEMM na CUDA: W4A8 z dp4a i kafle weight-only</title>
+  <desc id="desc">U góry porównanie ścieżki awaryjnej, która zapisuje wagę BF16 do pamięci GPU przed cuBLAS, z kaflem dekodowanym w rejestrach (PR #23800). U dołu po lewej GEMV W4A8: aktywacje kwantyzowane raz na token z sumami grup i iloczyny dp4a; po prawej pomiary z PR.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Waga zostaje spakowana: dekodowanie w rejestrach i iloczyny int8</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Kernele Triton dla GPU NVIDIA, wagi 4–6 bit (GGUF Q4/Q5_K/Q6_K, q4_zpf16); M = liczba wierszy aktywacji</text>
+
+    <rect x="32" y="84" width="896" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Średnie M (8–64), Q5_K na A100 (#23800)</text>
+
+    <text x="50" y="146" font-size="13" font-weight="600" fill="#cf222e">Wcześniej</text>
+    <rect x="140" y="126" width="130" height="32" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="205" y="147" font-size="12" text-anchor="middle">waga spakowana</text>
+    <line x1="270" y1="142" x2="294" y2="142" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="296" y="126" width="110" height="32" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="351" y="147" font-size="12" text-anchor="middle">dekwantyzacja</text>
+    <line x1="406" y1="142" x2="430" y2="142" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="432" y="126" width="180" height="32" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="522" y="147" font-size="12" text-anchor="middle">BF16 w HBM, 2 B/wagę</text>
+    <line x1="612" y1="142" x2="636" y2="142" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="638" y="126" width="80" height="32" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="678" y="147" font-size="12" text-anchor="middle">cuBLAS</text>
+    <text x="732" y="140" font-size="12" fill="#cf222e" font-weight="600">ok. 4.7 B/wagę</text>
+    <text x="732" y="156" font-size="12" fill="#cf222e">ruchu HBM</text>
+
+    <text x="50" y="206" font-size="13" font-weight="600" fill="#1a7f37">Teraz</text>
+    <rect x="140" y="186" width="130" height="32" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="205" y="207" font-size="12" text-anchor="middle">waga spakowana</text>
+    <line x1="270" y1="202" x2="294" y2="202" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="296" y="186" width="316" height="32" rx="4" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="454" y="207" font-size="12" text-anchor="middle">kafel dekodowany w rejestrach → tl.dot w BF16</text>
+    <text x="732" y="200" font-size="12" fill="#1a7f37" font-weight="600">0.70 B/wagę</text>
+    <text x="732" y="216" font-size="12" fill="#1a7f37">ruchu HBM</text>
+    <text x="50" y="250" font-size="12">„1.8–4.5x faster than the previous fallback”; lm_head (202048 x 6656): „from ~7.5 ms to 1.66–2.49 ms per call”</text>
+    <text x="50" y="270" font-size="12" fill="#57606a">INT5 → BF16 bez instrukcji konwersji: (u | 0x4300).bitcast(bf16) - 128</text>
+
+    <rect x="32" y="300" width="520" height="258" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="326" font-size="15" font-weight="600">Decode W4A8: GEMV q4_zpf16 × INT8 (#26141, #26143)</text>
+    <rect x="50" y="342" width="140" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="120" y="360" font-size="12" text-anchor="middle">aktywacje BF16</text>
+    <text x="120" y="377" font-size="12" text-anchor="middle">(jeden token)</text>
+    <line x1="190" y1="364" x2="214" y2="364" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="216" y="342" width="160" height="44" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="296" y="360" font-size="12" text-anchor="middle">INT8 raz na token</text>
+    <text x="296" y="377" font-size="12" text-anchor="middle">+ sumy grup asum</text>
+    <line x1="376" y1="364" x2="400" y2="364" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="402" y="342" width="132" height="44" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="468" y="360" font-size="12" text-anchor="middle">dp4a: iloczyn</text>
+    <text x="468" y="377" font-size="12" text-anchor="middle">grupy w int32</text>
+    <rect x="402" y="398" width="132" height="32" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="468" y="419" font-size="12" text-anchor="middle">kody q4 spakowane</text>
+    <line x1="468" y1="398" x2="468" y2="388" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="456" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">y = a_scale * sum_g scale[n,g] *</text>
+    <text x="86" y="474" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">(dot_g(q, a) + offset[n,g] * asum[m,g])</text>
+    <text x="50" y="500" font-size="12" fill="#57606a">punkt zerowy wag przez sumy aktywacji, bez dekwantyzacji wag</text>
+    <text x="50" y="520" font-size="12" fill="#57606a">prefill (#26145): rdzenie INT8, kody wycentrowane na 8,</text>
+    <text x="50" y="538" font-size="12" fill="#57606a">„1.05-1.3x faster at M = 2048” od kernela small-M</text>
+
+    <rect x="568" y="300" width="360" height="258" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="586" y="326" font-size="15" font-weight="600">Pomiary z PR</text>
+    <text x="586" y="352" font-size="13" font-weight="600">#20032: int8_plain_mm</text>
+    <text x="586" y="370" font-size="12" fill="#1a7f37">„gemma4 perf 21.5 tok -&gt; 26 tok”</text>
+    <text x="586" y="398" font-size="13" font-weight="600">#20144: Q8Block 36 → 48 B</text>
+    <text x="586" y="416" font-size="12" fill="#1a7f37">decode 43.98 → 46.557 tok/s (+6.4%)</text>
+    <text x="586" y="434" font-size="12" fill="#1a7f37">int4 matvec 38.4 → 34.75 us (-9.5%)</text>
+    <text x="586" y="462" font-size="13" font-weight="600">#18384: fused MoE INT4, M = 1</text>
+    <text x="586" y="480" font-size="12" fill="#1a7f37">1.849 → 0.391 ms (4.7x)</text>
+    <text x="586" y="506" font-size="12" fill="#57606a">Qwen 3.5 MoE 35B-A3B; odniesienie: BF16 dla</text>
+    <text x="586" y="522" font-size="12" fill="#57606a">256 ekspertów, kernel INT4 tylko dla 8</text>
+  </g>
+</svg>

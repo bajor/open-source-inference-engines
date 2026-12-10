@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T43. Kwantyzowane kernele na GPU Apple: GGUF K-quants i W4A8</title>
+  <desc id="desc">U góry iloczyn W4A8 w jednej grupie wag: aktywacje kwantyzowane do INT8 per token, wagi INT4 ze skalą i offsetem; na M5 iloczyn całkowity z poprawką sumą aktywacji, na GPU bez NAX publiczny quantized matmul MLX. U dołu zmierzony prefill Muse-Glimmer-30B z PR #26035 i ścieżka GGUF K-quants.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">W4A8 na GPU Apple: iloczyn int8 × int4 z poprawką sumą aktywacji grupy</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">delegat MLX, TorchAO 8da4w; PR #25998, #26035, #26151, #26168, #26169, #26183; GGUF: #20004, #20827</text>
+
+    <rect x="32" y="84" width="896" height="264" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Jedna grupa wag g w jednym wierszu wyjścia</text>
+
+    <rect x="50" y="124" width="400" height="64" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="62" y="144" font-size="13" font-weight="600">aktywacje BF16 → INT8 per token</text>
+    <text x="62" y="162" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">s = fp16(max|x| / 127), q ∈ [−127, 127]</text>
+    <text x="62" y="180" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">U[g] = Σ q  (INT16, |Σq| ≤ 256·127 = 32512)</text>
+
+    <rect x="478" y="124" width="432" height="64" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="490" y="144" font-size="13" font-weight="600">wagi INT4 z checkpointu</text>
+    <text x="490" y="162" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">kody u ∈ [0, 15], skala a[g], offset o[g]</text>
+    <text x="490" y="180" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">w = (u + o[g]) · a[g]</text>
+
+    <line x1="250" y1="188" x2="190" y2="214" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="694" y1="188" x2="250" y2="214" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="300" y1="188" x2="640" y2="214" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="694" y1="188" x2="700" y2="214" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="50" y="216" width="400" height="118" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+    <text x="62" y="236" font-size="13" font-weight="600" fill="#1a7f37">M5 z NAX: iloczyn całkowity (#26035)</text>
+    <text x="62" y="256" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">D = Σ q·(u − 8)   (INT32)</text>
+    <text x="62" y="274" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">t = fma(o[g], U[g], D + 8·U[g])</text>
+    <text x="62" y="292" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">acc = fma(a[g], t, acc)   (FP32)</text>
+    <text x="62" y="314" font-size="12" fill="#57606a">D + 8·U[g] = Σ q·u dokładnie; U[g] liczone raz</text>
+    <text x="62" y="328" font-size="12" fill="#57606a">na token i grupę</text>
+
+    <rect x="478" y="216" width="432" height="118" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="490" y="236" font-size="13" font-weight="600" fill="#0969da">GPU bez NAX (M2): publiczny matmul MLX</text>
+    <text x="490" y="256" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">dot = quantized_matmul(fp16(q / C), u, a, bias)</text>
+    <text x="490" y="274" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">y = bf16(dot · C · s)   (FP32)</text>
+    <text x="490" y="296" font-size="12" fill="#57606a">C ∈ {1, 2, 4, 8} na projekcję, żeby iloczyn FP16</text>
+    <text x="490" y="312" font-size="12" fill="#57606a">się nie przepełnił (#26151 od 16 wierszy,</text>
+    <text x="490" y="328" font-size="12" fill="#57606a">#26183 także 1–15 wierszy)</text>
+
+    <rect x="32" y="364" width="440" height="176" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="390" font-size="15" font-weight="600">Prefill 2048 tokenów, tok/s (#26035)</text>
+    <text x="50" y="408" font-size="12" fill="#57606a">Muse-Glimmer-30B; słupki w skali</text>
+    <text x="50" y="436" font-size="12" font-weight="600">M2 Ultra</text>
+    <rect x="130" y="424" width="51" height="16" rx="3" fill="#cf222e"/>
+    <text x="187" y="437" font-size="12" fill="#cf222e">156.7 (main)</text>
+    <rect x="130" y="444" width="74" height="16" rx="3" fill="#1a7f37"/>
+    <text x="210" y="457" font-size="12" fill="#1a7f37">227.0 (PR)</text>
+    <text x="50" y="486" font-size="12" font-weight="600">M5 Max</text>
+    <rect x="130" y="474" width="196" height="16" rx="3" fill="#cf222e"/>
+    <text x="332" y="487" font-size="12" fill="#cf222e">603.8 (main)</text>
+    <rect x="130" y="494" width="300" height="16" rx="3" fill="#1a7f37"/>
+    <text x="420" y="507" font-size="12" fill="#ffffff" text-anchor="end">925.3 (PR)</text>
+    <text x="50" y="530" font-size="12" fill="#9a6700">#26151 (M2 Ultra): 227.2 → 296.5, szczyt 3.72 → 4.74 GB</text>
+
+    <rect x="488" y="364" width="440" height="176" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="390" font-size="15" font-weight="600">GGUF K-quants na MLX</text>
+    <text x="506" y="414" font-size="12">Q6_K: surowe bloki block_q6_K bez przepakowania;</text>
+    <text x="506" y="432" font-size="12">mat-vec dla M = 1 z llama.cpp, mat-mat dla M &gt; 1,</text>
+    <text x="506" y="450" font-size="12">wybór przez IfNode w runtime (#20004)</text>
+    <text x="506" y="474" font-size="12">Q5_K, Q6_K: przepakowanie do formatu MLX przy</text>
+    <text x="506" y="492" font-size="12">eksporcie, grupy łączone do 128 (#20827)</text>
+    <text x="506" y="516" font-size="12" fill="#9a6700">Q4K: „17 tok/sec to 18 tok/sec on M4 Max”,</text>
+    <text x="506" y="532" font-size="12" fill="#9a6700">wolniej niż 4-bit MLX (#20595)</text>
+
+    <text x="32" y="568" font-size="13" fill="#cf222e">unpolar: tylko Q8_0 i bez MLX. Wagi Q8_0 nie mają offsetu, więc zostaje zwykły iloczyn int8 × int8,</text>
+    <text x="32" y="586" font-size="13" fill="#cf222e">który ggml ma na CPU (vec_dot Q8_0 × Q8_0).</text>
+  </g>
+</svg>

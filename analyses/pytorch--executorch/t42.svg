@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T42. Delegat MLX: ograniczanie szczytu phys_footprint</title>
+  <desc id="desc">U góry schematycznie: w leniwym MLX wszystkie wyniki pośrednie metody żyją do końca, więc pamięć rośnie aż do limitu jetsam; bariery ewaluacji po budżecie bajtów i zwalnianie slotów po ostatnim użyciu trzymają ją pod budżetem. U dołu zmierzone szczyty na iPhonie 16 z PR #23109 i #22932.</desc>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Leniwy graf MLX: szczyt pamięci to suma wszystkich wyników pośrednich</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">backends/mlx/runtime/MLXBackend.cpp; eval_threshold_bytes (PR #22932), zwalnianie slotów po ostatnim użyciu (#23109)</text>
+
+    <rect x="32" y="84" width="896" height="214" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600" fill="#cf222e">Bez barier: wszystko żyje do końca metody</text>
+    <text x="490" y="110" font-size="15" font-weight="600" fill="#1a7f37">Bariera po budżecie bajtów i zwalnianie slotów</text>
+
+    <line x1="70" y1="128" x2="70" y2="270" stroke="#57606a" stroke-width="1.2"/>
+    <line x1="70" y1="270" x2="450" y2="270" stroke="#57606a" stroke-width="1.2"/>
+    <text x="78" y="138" font-size="12" fill="#57606a">żywe bajty</text>
+    <text x="450" y="288" font-size="12" fill="#57606a" text-anchor="end">instrukcje metody</text>
+    <line x1="70" y1="168" x2="450" y2="168" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="78" y="160" font-size="12" fill="#cf222e">limit procesu (jetsam)</text>
+    <polyline points="70,268 120,252 170,238 220,222 270,206 320,190 370,174 392,166" fill="none" stroke="#cf222e" stroke-width="2.5"/>
+    <text x="398" y="172" font-size="18" font-weight="600" fill="#cf222e">×</text>
+    <text x="200" y="262" font-size="12" fill="#57606a">graf liczony dopiero na końcu</text>
+
+    <line x1="510" y1="128" x2="510" y2="270" stroke="#57606a" stroke-width="1.2"/>
+    <line x1="510" y1="270" x2="900" y2="270" stroke="#57606a" stroke-width="1.2"/>
+    <text x="518" y="138" font-size="12" fill="#57606a">żywe bajty</text>
+    <text x="900" y="288" font-size="12" fill="#57606a" text-anchor="end">instrukcje metody</text>
+    <line x1="510" y1="168" x2="900" y2="168" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <line x1="510" y1="212" x2="900" y2="212" stroke="#0969da" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <text x="896" y="204" font-size="12" fill="#0969da" text-anchor="end">eval_threshold_bytes</text>
+    <polyline points="510,268 580,214 580,252 650,214 650,252 720,214 720,252 790,214 790,252 860,214 860,252 900,236" fill="none" stroke="#1a7f37" stroke-width="2.5"/>
+    <text x="560" y="186" font-size="12" fill="#57606a">każdy spadek: ewaluacja, czyli synchronizacja z GPU</text>
+
+    <rect x="32" y="314" width="896" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="340" font-size="15" font-weight="600">Zmierzony szczyt phys_footprint na iPhonie 16 (słupki w skali)</text>
+
+    <text x="50" y="372" font-size="13" font-weight="600">gemma4-e2b int4</text>
+    <text x="50" y="390" font-size="12" fill="#57606a">prefill, PR #23109</text>
+    <rect x="250" y="358" width="578" height="20" rx="3" fill="#cf222e"/>
+    <text x="260" y="373" font-size="12" fill="#ffffff">stock: 3401 MB, „killed by jetsam in prefill”</text>
+    <rect x="250" y="382" width="234" height="20" rx="3" fill="#1a7f37"/>
+    <text x="492" y="397" font-size="12" fill="#1a7f37">PR: 1379 MB, „completes normally”</text>
+
+    <text x="50" y="440" font-size="13" font-weight="600">whisper-small int8</text>
+    <text x="50" y="458" font-size="12" fill="#57606a">cały pipeline, PR #22932</text>
+    <rect x="250" y="426" width="203" height="20" rx="3" fill="#cf222e"/>
+    <text x="461" y="441" font-size="12" fill="#cf222e">bez barier: 1194.4 MB</text>
+    <rect x="250" y="450" width="118" height="20" rx="3" fill="#1a7f37"/>
+    <text x="376" y="465" font-size="12" fill="#1a7f37">budżet 512 MB: 692.8 MB, „1.06x faster”</text>
+    <text x="50" y="498" font-size="12" fill="#57606a">Bariera co 32 instrukcje: 50 MB mniej, ale „costing 21% on device”; budżet bajtów stawia bariery tylko tam, gdzie metoda alokuje.</text>
+
+    <rect x="32" y="526" width="896" height="44" rx="10" fill="#ffffff" stroke="#0969da"/>
+    <text x="50" y="553" font-size="13" fill="#0969da">unpolar: MLX wykluczony; llama.cpp liczy węzły po kolei w jednym buforze obliczeń planowanym według ostatniego użycia (9,9 MB).</text>
+  </g>
+</svg>

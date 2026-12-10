@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T12. Wagi w osobnych segmentach i zwalnianie surowych wag po packingu</title>
+  <desc id="desc">U góry układ pliku .pte z wyrównanymi segmentami stałych i blobów delegatów. Niżej pamięć w trakcie i po inicjalizacji delegata: bez segmentów zostają surowe i spakowane wagi, w HEAD surowe są zwalniane po packingu, a w unpolar wagi są tylko zmapowane i niczego się nie pakuje.</desc>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Surowe wagi zwolnione po packingu; w unpolar drugiej kopii w ogóle nie ma</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Segmenty .pte (#1305, #1965, #3405), Free() w XNNCompiler.cpp po xnn_create_runtime_v4, preparation_only (#24235)</text>
+
+    <!-- file layout -->
+    <text x="32" y="112" font-size="14" font-weight="600">.pte</text>
+    <rect x="76" y="90" width="176" height="34" rx="4" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="164" y="112" font-size="12" text-anchor="middle">flatbuffer: program</text>
+    <rect x="258" y="90" width="250" height="34" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="383" y="112" font-size="12" text-anchor="middle">segment stałych programu</text>
+    <rect x="514" y="90" width="414" height="34" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="560" y="112" font-size="12" text-anchor="middle">XNNHeader</text>
+    <line x1="606" y1="90" x2="606" y2="124" stroke="#0969da"/>
+    <text x="664" y="112" font-size="12" text-anchor="middle">flatbuffer</text>
+    <line x1="722" y1="90" x2="722" y2="124" stroke="#0969da"/>
+    <text x="825" y="112" font-size="12" text-anchor="middle">stałe delegata (#1544)</text>
+    <line x1="258" y1="128" x2="258" y2="138" stroke="#9a6700" stroke-width="2"/>
+    <line x1="514" y1="128" x2="514" y2="138" stroke="#9a6700" stroke-width="2"/>
+    <text x="76" y="152" font-size="12" fill="#9a6700">▲ segmenty zaczynają się na granicy wyrównania: „Ios uses 0x4000 alignment” (#1965); domyślnie 128 B (#4994)</text>
+
+    <!-- panel 1 -->
+    <rect x="32" y="168" width="288" height="304" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="192" font-size="14" font-weight="600" fill="#cf222e">Wagi we flatbufferze</text>
+    <text x="48" y="210" font-size="12" fill="#57606a">nie da się ich zwolnić ani wyrównać</text>
+    <rect x="72" y="248" width="80" height="80" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="112" y="292" font-size="12" text-anchor="middle">surowe</text>
+    <rect x="72" y="328" width="80" height="80" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="112" y="372" font-size="12" text-anchor="middle">spakowane</text>
+    <rect x="196" y="248" width="80" height="80" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="236" y="292" font-size="12" text-anchor="middle">surowe</text>
+    <rect x="196" y="328" width="80" height="80" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="236" y="372" font-size="12" text-anchor="middle">spakowane</text>
+    <line x1="60" y1="408" x2="292" y2="408" stroke="#57606a"/>
+    <text x="112" y="426" font-size="12" fill="#57606a" text-anchor="middle">w trakcie init</text>
+    <text x="236" y="426" font-size="12" fill="#57606a" text-anchor="middle">po init</text>
+    <text x="176" y="456" font-size="13" font-weight="600" fill="#cf222e" text-anchor="middle">2 kopie do końca</text>
+
+    <!-- panel 2 -->
+    <rect x="336" y="168" width="288" height="304" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="352" y="192" font-size="14" font-weight="600" fill="#1a7f37">Segmenty + Free() (HEAD)</text>
+    <text x="352" y="210" font-size="12" fill="#57606a">delegat zwalnia źródło po packingu</text>
+    <rect x="376" y="248" width="80" height="80" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="416" y="292" font-size="12" text-anchor="middle">surowe</text>
+    <rect x="376" y="328" width="80" height="80" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="416" y="372" font-size="12" text-anchor="middle">spakowane</text>
+    <rect x="500" y="248" width="80" height="80" fill="#ffffff" stroke="#1a7f37" stroke-dasharray="4 3"/>
+    <text x="540" y="292" font-size="12" fill="#1a7f37" text-anchor="middle">Free()</text>
+    <rect x="500" y="328" width="80" height="80" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="540" y="372" font-size="12" text-anchor="middle">spakowane</text>
+    <line x1="364" y1="408" x2="596" y2="408" stroke="#57606a"/>
+    <text x="416" y="426" font-size="12" fill="#57606a" text-anchor="middle">w trakcie init</text>
+    <text x="540" y="426" font-size="12" fill="#57606a" text-anchor="middle">po init</text>
+    <text x="480" y="456" font-size="13" font-weight="600" fill="#1a7f37" text-anchor="middle">1 kopia po init</text>
+
+    <!-- panel 3 -->
+    <rect x="640" y="168" width="288" height="304" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="656" y="192" font-size="14" font-weight="600" fill="#0969da">unpolar: llama.cpp b12110</text>
+    <text x="656" y="210" font-size="12" fill="#57606a">GGUF przez mmap, bez repackingu</text>
+    <rect x="680" y="328" width="80" height="80" fill="#ffffff" stroke="#57606a" stroke-dasharray="4 3"/>
+    <text x="720" y="364" font-size="12" text-anchor="middle">czyste</text>
+    <text x="720" y="380" font-size="12" text-anchor="middle">strony</text>
+    <rect x="804" y="328" width="80" height="80" fill="#ffffff" stroke="#57606a" stroke-dasharray="4 3"/>
+    <text x="844" y="364" font-size="12" text-anchor="middle">czyste</text>
+    <text x="844" y="380" font-size="12" text-anchor="middle">strony</text>
+    <line x1="668" y1="408" x2="900" y2="408" stroke="#57606a"/>
+    <text x="720" y="426" font-size="12" fill="#57606a" text-anchor="middle">ładowanie</text>
+    <text x="844" y="426" font-size="12" fill="#57606a" text-anchor="middle">prefill</text>
+    <text x="784" y="456" font-size="13" font-weight="600" fill="#0969da" text-anchor="middle">„mapped weights” 1,0 MB</text>
+    <text x="784" y="250" font-size="12" fill="#57606a" text-anchor="middle">nic do zwolnienia:</text>
+    <text x="784" y="268" font-size="12" fill="#57606a" text-anchor="middle">jedna kopia, poza</text>
+    <text x="784" y="286" font-size="12" fill="#57606a" text-anchor="middle">phys_footprint</text>
+
+    <!-- legend -->
+    <rect x="32" y="484" width="18" height="14" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="58" y="496" font-size="12">surowe wagi w pamięci anonimowej (liczone w footprincie)</text>
+    <rect x="430" y="484" width="18" height="14" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="456" y="496" font-size="12">spakowane wagi delegata</text>
+    <rect x="640" y="484" width="18" height="14" fill="#ffffff" stroke="#57606a" stroke-dasharray="4 3"/>
+    <text x="666" y="496" font-size="12">czyste strony zmapowanego pliku</text>
+    <text x="32" y="524" font-size="12" fill="#57606a">Proporcje schematycznie; commity nie mierzą piku na urządzeniu.</text>
+    <text x="32" y="542" font-size="12" fill="#57606a">Z mmap surowe wagi .pte też są czystymi stronami; z FileDataLoader to pamięć anonimowa, którą zwalnia dopiero Free().</text>
+  </g>
+</svg>

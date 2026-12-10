@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T59. Speculative decoding: lookahead i DFlash</title>
+  <desc id="desc">Runda DFlash: draft proponuje blok tokenów jednym forwardem, model docelowy weryfikuje go jednym forwardem na urządzeniu, a na hosta trafia zatwierdzony prefiks. Pomiar z PR #20840 na Apple M2 pokazuje, że weryfikacja 16 tokenów trwa ok. 7,5 raza dłużej niż jednego, więc DFlash był tam wolniejszy od decode zachłannego.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Spekulacja wygrywa, gdy 16 tokenów weryfikuje się prawie tak szybko jak 1</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">DFlash: PR #20840 (MLX), #21628, #23896, #24042 (CUDA); lookahead: PR #12276, #12448 (static attention)</text>
+
+    <!-- round flow -->
+    <rect x="32" y="84" width="896" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="14" font-weight="600">Runda DFlash</text>
+    <rect x="50" y="122" width="250" height="70" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="175" y="144" font-size="13" font-weight="600" text-anchor="middle">draft: blok do 16 pozycji</text>
+    <text x="175" y="162" font-size="12" text-anchor="middle">jeden forward małego modelu;</text>
+    <text x="175" y="178" font-size="12" text-anchor="middle">ukryte stany celu dodane do K/V</text>
+    <rect x="340" y="122" width="270" height="70" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="475" y="144" font-size="13" font-weight="600" text-anchor="middle">weryfikacja: jeden forward celu</text>
+    <text x="475" y="162" font-size="12" text-anchor="middle">verify_speculative na urządzeniu,</text>
+    <text x="475" y="178" font-size="12" text-anchor="middle">rejection sampling bez rozgałęzień</text>
+    <rect x="650" y="122" width="260" height="70" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="780" y="144" font-size="13" font-weight="600" text-anchor="middle">zatwierdzony prefiks + korekta</text>
+    <text x="780" y="162" font-size="12" text-anchor="middle">na hosta tylko zatwierdzone</text>
+    <text x="780" y="178" font-size="12" text-anchor="middle">wiersze (#23896)</text>
+    <line x1="302" y1="157" x2="336" y2="157" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="612" y1="157" x2="646" y2="157" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="216" font-size="12" fill="#57606a">GDN w modelach hybrydowych: native::gated_delta_rule trzyma S ostatnich stanów, żeby cofnąć odrzucone tokeny</text>
+
+    <!-- measurement -->
+    <rect x="32" y="250" width="896" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="274" font-size="14" font-weight="600">Pomiar PR #20840: Apple M2, MLX, Qwen3-4B, forward weryfikacji (skala: ms)</text>
+    <text x="50" y="304" font-size="13">T = 1</text>
+    <rect x="120" y="290" width="96" height="22" fill="#1a7f37" fill-opacity="0.7"/>
+    <text x="224" y="306" font-size="12">~32 ms</text>
+    <text x="50" y="338" font-size="13">T = 16</text>
+    <rect x="120" y="324" width="717" height="22" fill="#cf222e" fill-opacity="0.6"/>
+    <text x="845" y="340" font-size="12">~239 ms</text>
+    <text x="50" y="370" font-size="12" fill="#cf222e">„roughly 7.5× the latency for a 16× larger verification window”; akceptacja: chat 4.17, math 5.59, code 6.81</text>
+    <text x="50" y="388" font-size="12" fill="#cf222e" font-weight="600">→ na M2 wolniej niż zwykły decode zachłanny przy jednym żądaniu</text>
+
+    <!-- bottom -->
+    <rect x="32" y="416" width="500" height="90" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="440" font-size="14" font-weight="600">Lookahead (#12276): n-gramy bez modelu draft</text>
+    <text x="50" y="462" font-size="12">gałęzie okna i kandydaci z NGramCache w jednym statycznym</text>
+    <text x="50" y="478" font-size="12">forwardzie; tylko greedy, pełne logity; bez pomiarów</text>
+
+    <rect x="552" y="416" width="376" height="90" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="570" y="440" font-size="14" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="570" y="462" font-size="13">nic nie jest generowane: prefill, potem</text>
+    <text x="570" y="480" font-size="13">softmax po logitach kodów opcji</text>
+  </g>
+</svg>

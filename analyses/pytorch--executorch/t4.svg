@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T4. Przepis kwantyzacji LLM: 8da4w i 8da8w, HQQ, GPTQ i SpinQuant</title>
+  <desc id="desc">Po lewej kroki eksportu: opcjonalny checkpoint SpinQuant, quantize_ z torchao z wagami int4 lub int8 w grupach i skalami HQQ, potem XNNPACK albo kernele torchao. Po prawej rotacja Hadamarda R4 przed w2 w FFN oraz wyniki MMLU z PR #14834 bez HQQ i z HQQ.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">8daXw: aktywacje int8 na token, wagi int4 lub int8, skale z HQQ</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">examples/models/llama/source_transformation/quantize.py; PR #1904, #5435, #11274, #14834</text>
+
+    <!-- left: export steps -->
+    <rect x="32" y="84" width="440" height="424" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="108" font-size="15" font-weight="600">Eksport: quantize() w HEAD</text>
+
+    <rect x="48" y="120" width="404" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="250" y="143" font-size="13" text-anchor="middle">checkpoint (fp32 albo bf16)</text>
+    <line x1="250" y1="156" x2="250" y2="173" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="48" y="174" width="404" height="46" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="5 3"/>
+    <text x="250" y="193" font-size="13" text-anchor="middle">SpinQuant (opcjonalnie, #5435)</text>
+    <text x="250" y="211" font-size="12" fill="#57606a" text-anchor="middle">rotacje wliczone w wagi checkpointu</text>
+    <line x1="250" y1="220" x2="250" y2="237" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="48" y="238" width="404" height="108" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="62" y="258" font-size="13" font-weight="600">quantize_ z torchao (8da4w, 8da8w)</text>
+    <text x="62" y="278" font-size="12">wagi: int4 (8da4w) albo int8 (8da8w)</text>
+    <text x="62" y="296" font-size="12">PerGroup(128) albo PerAxis(0) przy group_size = 0</text>
+    <text x="62" y="314" font-size="12" fill="#1a7f37">skale: hqq_scale_only (od #14834) albo affine</text>
+    <text x="62" y="332" font-size="12">aktywacje: int8 na token, asymetrycznie, w locie</text>
+    <line x1="250" y1="346" x2="250" y2="363" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="48" y="364" width="404" height="46" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="250" y="383" font-size="13" text-anchor="middle">XNNPACK DQ-linear (8da4w, 8da8w)</text>
+    <text x="250" y="401" font-size="12" fill="#57606a" text-anchor="middle">albo kernele torchao (torchao:8daXw, 1–8 bitów)</text>
+
+    <text x="48" y="440" font-size="12" fill="#9a6700">GPTQ usunięte w #11274, ale parser nadal przyjmuje</text>
+    <text x="48" y="458" font-size="12" fill="#9a6700">8da4w-gptq, a quantize() rzuca wtedy błąd</text>
+    <text x="48" y="484" font-size="12" fill="#57606a">linear z K niepodzielnym przez grupę zostaje w float</text>
+
+    <!-- right top: R4 rotation -->
+    <rect x="488" y="84" width="440" height="196" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="504" y="108" font-size="15" font-weight="600">FFN z rotacją R4 (SpinQuant, w grafie)</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="504" y="126" width="70" height="36" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="539" y="149">x</text>
+      <rect x="588" y="126" width="70" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="623" y="149">w1, w3</text>
+      <rect x="672" y="126" width="70" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="707" y="149">silu·mul</text>
+      <rect x="756" y="126" width="70" height="36" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+      <text x="791" y="149" font-weight="600">FHT</text>
+      <rect x="840" y="126" width="70" height="36" rx="6" fill="#ffffff" stroke="#9a6700" stroke-width="1.5"/>
+      <text x="875" y="149">w2</text>
+    </g>
+    <line x1="574" y1="144" x2="587" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="658" y1="144" x2="671" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="742" y1="144" x2="755" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="826" y1="144" x2="839" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="504" y="188" font-size="12">fast_hadamard_transform: FFHT (MIT), kod motylkowy</text>
+    <text x="504" y="206" font-size="12">dla 2^k i 28·2^k; najmniejszy kod do 10% wolniej</text>
+    <text x="504" y="230" font-size="12" fill="#9a6700">brązowa ramka: w2 obrócona w checkpoincie (nowe wagi)</text>
+    <text x="504" y="252" font-size="12" fill="#57606a">R3 (dla kwantyzowanego KV) nie jest wstawiana</text>
+
+    <!-- right bottom: MMLU -->
+    <rect x="488" y="296" width="440" height="212" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="504" y="320" font-size="15" font-weight="600">PR #14834: MMLU, INT8-INT4 bez i z HQQ</text>
+    <text x="504" y="340" font-size="12" fill="#57606a">szary: bez HQQ, zielony: HQQ (lm_eval)</text>
+
+    <text x="504" y="381" font-size="13">Gemma3-4B</text>
+    <rect x="600" y="358" width="190" height="14" rx="2" fill="#d0d7de"/>
+    <text x="796" y="370" font-size="12" fill="#57606a">0.50</text>
+    <rect x="600" y="376" width="209" height="14" rx="2" fill="#1a7f37"/>
+    <text x="815" y="388" font-size="12" fill="#1a7f37">0.55</text>
+
+    <text x="504" y="431" font-size="13">Qwen3-4B</text>
+    <rect x="600" y="408" width="248" height="14" rx="2" fill="#d0d7de"/>
+    <text x="854" y="420" font-size="12" fill="#57606a">0.6526</text>
+    <rect x="600" y="426" width="250" height="14" rx="2" fill="#1a7f37"/>
+    <text x="856" y="438" font-size="12" fill="#1a7f37">0.6585</text>
+
+    <text x="504" y="481" font-size="13">Llama1B</text>
+    <rect x="600" y="458" width="110" height="14" rx="2" fill="#d0d7de"/>
+    <text x="716" y="470" font-size="12" fill="#57606a">0.2892</text>
+    <rect x="600" y="476" width="120" height="14" rx="2" fill="#1a7f37"/>
+    <text x="726" y="488" font-size="12" fill="#1a7f37">0.3153</text>
+
+    <text x="32" y="540" font-size="13" fill="#cf222e">unpolar: tylko Q8_0 (blok 32); 4-bit zabronione, 8da8w ma skalę na wiersz, a HQQ, GPTQ i SpinQuant zmieniają wagi.</text>
+  </g>
+</svg>

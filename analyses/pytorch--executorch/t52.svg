@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T52. Pamięć delegatów NPU: scratch planowany AOT i zero-copy na granicach</title>
+  <desc id="desc">Lewy panel: arena aktywacji, osobny scratch delegata o rozmiarze z pomiaru i kopie do buforów sterownika. Prawy panel: scratch zadeklarowany przez DelegateScratchSpec zajmuje w arenie adresy tylko na czas wywołania delegata, a wejścia i wyjścia leżą w nim. U dołu pomiary z PR #17373, #22599 i #15696.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Scratch delegata w planie pamięci, wejścia i wyjścia bez kopii</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">EXIR DelegateScratchSpec (#21985) używany przez Ethos-U (#24336, #25112) i Cortex-M (#19636); zero-copy w QNN i VGF</text>
+
+    <rect x="32" y="84" width="440" height="246" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600" fill="#cf222e">Wcześniej: osobne bufory</text>
+    <rect x="50" y="124" width="404" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="64" y="147" font-size="13">Arena aktywacji (plan AOT)</text>
+    <rect x="50" y="170" width="404" height="52" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="64" y="192" font-size="13" font-weight="600">Scratch delegata: osobny bufor</text>
+    <text x="64" y="211" font-size="12">rozmiar z pomiaru albo stały na najgorszy przypadek</text>
+    <rect x="50" y="232" width="190" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="64" y="257" font-size="12">tensory wejść i wyjść</text>
+    <rect x="276" y="232" width="178" height="40" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="290" y="257" font-size="12">bufory sterownika NPU</text>
+    <line x1="240" y1="252" x2="274" y2="252" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="246" y="290" font-size="12" fill="#cf222e">memcpy przy każdym wywołaniu</text>
+    <text x="50" y="308" font-size="12" fill="#57606a">„an integrator runs the model, watches the high-water</text>
+    <text x="50" y="322" font-size="12" fill="#57606a">mark, and hard-codes the result” (#21985)</text>
+
+    <rect x="488" y="84" width="440" height="246" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600" fill="#1a7f37">Teraz: jedna arena, scratch na czas wywołania</text>
+    <text x="572" y="134" font-size="12" text-anchor="middle" fill="#57606a">op 1 (CPU)</text>
+    <text x="706" y="134" font-size="12" text-anchor="middle" fill="#0969da" font-weight="600">delegat NPU</text>
+    <text x="840" y="134" font-size="12" text-anchor="middle" fill="#57606a">op 2 (CPU)</text>
+    <rect x="506" y="142" width="402" height="140" fill="#ffffff" stroke="#d0d7de"/>
+    <line x1="640" y1="142" x2="640" y2="282" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <line x1="774" y1="142" x2="774" y2="282" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <rect x="512" y="150" width="122" height="44" rx="4" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="573" y="176" font-size="12" text-anchor="middle">aktywacja op 1</text>
+    <rect x="646" y="150" width="122" height="124" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="707" y="172" font-size="12" text-anchor="middle" font-weight="600">scratch</text>
+    <rect x="656" y="182" width="102" height="24" rx="3" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="707" y="199" font-size="12" text-anchor="middle">wejście</text>
+    <rect x="656" y="240" width="102" height="24" rx="3" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="707" y="257" font-size="12" text-anchor="middle">wyjście</text>
+    <rect x="780" y="150" width="122" height="60" rx="4" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="841" y="184" font-size="12" text-anchor="middle">aktywacja op 2</text>
+    <text x="506" y="302" font-size="12" fill="#57606a">pionowo: offset w arenie, poziomo: kolejne op (schematycznie)</text>
+    <text x="506" y="320" font-size="12" fill="#1a7f37">wejścia i wyjścia pod offsetami Vela: NPU czyta je w miejscu</text>
+
+    <rect x="32" y="346" width="896" height="212" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="372" font-size="15" font-weight="600">Pomiary z PR</text>
+
+    <text x="50" y="398" font-size="13" font-weight="600">#17373: sekcja .ddr, MV3</text>
+    <text x="50" y="416" font-size="12" fill="#57606a">ethos-u85-128, scratch z raportu Vela</text>
+    <rect x="50" y="428" width="260" height="18" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="58" y="442" font-size="12">133,169,536 B</text>
+    <rect x="50" y="452" width="131" height="18" rx="3" fill="#1a7f37"/>
+    <text x="189" y="466" font-size="12" fill="#1a7f37" font-weight="600">67,014,016 B (-49.4%)</text>
+    <text x="50" y="494" font-size="12" fill="#57606a">„saves ~66.16 MB”</text>
+
+    <text x="350" y="398" font-size="13" font-weight="600">#22599: Ethos-U na Linuksie</text>
+    <text x="350" y="416" font-size="12" fill="#57606a">Corstone-1000 FVP</text>
+    <text x="350" y="440" font-size="12">obiekty sterownika (z pełną kopią wag)</text>
+    <text x="350" y="458" font-size="12">tworzone raz w platform_init()</text>
+    <text x="350" y="476" font-size="12">zamiast przy każdej inferencji</text>
+    <text x="350" y="502" font-size="13" fill="#1a7f37" font-weight="600">„53-77% less CPU time in execute()”</text>
+
+    <text x="660" y="398" font-size="13" font-weight="600">#15696: ViT na QNN</text>
+    <text x="660" y="416" font-size="12" fill="#57606a">permute 5-D zamienione na 4-D</text>
+    <rect x="660" y="428" width="250" height="18" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="668" y="442" font-size="12">150 ms na inferencję</text>
+    <rect x="660" y="452" width="7" height="18" rx="2" fill="#1a7f37"/>
+    <text x="675" y="466" font-size="12" fill="#1a7f37" font-weight="600">4.2 ms</text>
+    <text x="660" y="494" font-size="12" fill="#57606a">„QNN doesn't have much 5D permute</text>
+    <text x="660" y="510" font-size="12" fill="#57606a">optimization”</text>
+    <text x="50" y="540" font-size="12" fill="#57606a">Każda grupa słupków we własnej skali; czerwone: przed, zielone: po.</text>
+  </g>
+</svg>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T6. KV cache jako mutable buffer aktualizowany w miejscu</title>
+  <desc id="desc">Po lewej pierwsza wersja: cache jest wejściem i wyjściem grafu, a funkcyjny zapis tworzy nowy tensor wielkości całego cache. Po prawej HEAD: cache to mutable buffer w arenie, update_cache kopiuje tylko T nowych wierszy, a custom_sdpa czyta zapisany prefiks.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">KV cache w miejscu: na wywołanie kopiuje się T nowych wierszy, a nie cały cache</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">PR #1619 (cache jako I/O), #1995 (write-back), #2595 (mutable buffer), #5669 (update_cache + custom_sdpa)</text>
+
+    <!-- left: before -->
+    <rect x="32" y="84" width="430" height="330" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600" fill="#cf222e">Bez: cache jako wejście i wyjście grafu</text>
+    <rect x="50" y="128" width="120" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="110" y="148" font-size="12" text-anchor="middle">runner</text>
+    <text x="110" y="164" font-size="12" text-anchor="middle" fill="#57606a">trzyma cache</text>
+    <rect x="230" y="128" width="214" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="337" y="148" font-size="12" text-anchor="middle">graf funkcyjny</text>
+    <text x="337" y="164" font-size="12" text-anchor="middle" fill="#57606a">k_cache[:, pos] = k</text>
+    <line x1="170" y1="150" x2="228" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="199" y="142" font-size="12" text-anchor="middle">cały</text>
+    <line x1="337" y1="174" x2="337" y2="206" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="230" y="208" width="214" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="337" y="228" font-size="12" text-anchor="middle">index_put / slice_scatter</text>
+    <text x="337" y="244" font-size="12" text-anchor="middle" fill="#cf222e">nowy tensor = cały cache</text>
+    <path d="M 230 230 L 110 230 L 110 176" fill="none" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="120" y="222" font-size="12" fill="#cf222e">wyjście: cały</text>
+    <text x="50" y="290" font-size="12">Każde wywołanie przepycha max_context_len wierszy</text>
+    <text x="50" y="308" font-size="12">każdej warstwy, także w decode z 1 tokenem.</text>
+    <text x="50" y="340" font-size="12" fill="#57606a">#2155: planowanie wejść oznaczało cache przydzielony</text>
+    <text x="50" y="358" font-size="12" fill="#57606a">dwa razy, w planie i w runnerze, oraz kopię.</text>
+    <text x="50" y="392" font-size="12" fill="#57606a">#4822: „A naiive export of this code inserts</text>
+    <text x="50" y="408" font-size="12" fill="#57606a">expensive slice-scatter ops.”</text>
+
+    <!-- right: after -->
+    <rect x="482" y="84" width="446" height="330" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="500" y="110" font-size="15" font-weight="600" fill="#1a7f37">Z: mutable buffer i custom op (HEAD)</text>
+    <text x="500" y="134" font-size="12" fill="#57606a">k_cache [B, S, H, D] w arenie, pełna długość od załadowania</text>
+    <rect x="500" y="148" width="130" height="40" fill="#d0d7de" stroke="#57606a"/>
+    <text x="565" y="172" font-size="12" text-anchor="middle">0 … start_pos</text>
+    <rect x="630" y="148" width="70" height="40" fill="#1a7f37" stroke="#1a7f37"/>
+    <text x="665" y="172" font-size="12" text-anchor="middle" fill="#ffffff">T nowych</text>
+    <rect x="700" y="148" width="210" height="40" fill="#ffffff" stroke="#57606a" stroke-dasharray="4 3"/>
+    <text x="805" y="172" font-size="12" text-anchor="middle" fill="#57606a">wolne do max_context_len</text>
+
+    <rect x="560" y="222" width="210" height="40" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="665" y="240" font-size="12" text-anchor="middle">llama::update_cache</text>
+    <text x="665" y="255" font-size="12" text-anchor="middle" fill="#57606a">Tensor(a!) cache, start_pos</text>
+    <line x1="665" y1="220" x2="665" y2="192" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="680" y="210" font-size="12" fill="#1a7f37">1 memcpy T × H × D</text>
+
+    <rect x="500" y="290" width="410" height="40" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="512" y="308" font-size="12">llama::custom_sdpa(q, k_cache, v_cache, start_pos, …)</text>
+    <text x="512" y="324" font-size="12" fill="#0969da">czyta tylko wiersze [0, start_pos + T)</text>
+
+    <text x="500" y="356" font-size="12">Custom op to czarna skrzynka dla functionalization,</text>
+    <text x="500" y="372" font-size="12">więc eksport nie wstawia kopii; runner podaje tylko</text>
+    <text x="500" y="388" font-size="12">tokeny i input_pos (#2595).</text>
+
+    <rect x="32" y="430" width="896" height="66" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="456" font-size="13" font-weight="600" fill="#9a6700">unpolar (llama.cpp b12110) już tak działa</text>
+    <text x="50" y="478" font-size="12">KV to trwały bufor llama_kv_cache, nowe wiersze wpisuje ggml_set_rows: 6 warstw × 1024 × (K + V) × 512 × 2 B = 12,6 MB na n_ctx 1024</text>
+  </g>
+</svg>

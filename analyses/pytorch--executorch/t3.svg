@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T3. KleidiAI w XNNPACK: kwantyzacja aktywacji prosto do pakowanego układu (QP8) i SME2</title>
+  <desc id="desc">U góry dwie ścieżki aktywacji przed fully connected: QD8 zapisuje wiersze int8, a QP8 kwantyzuje i pakuje je w jednym przejściu dla kernela KleidiAI. U dołu pomiar z PR #5162 (prefill szybszy, decode wolniejszy, ładowanie dłuższe) i historia domyślnego ustawienia w CMake.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">QP8: kwantyzacja i pakowanie aktywacji w jednym przejściu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">backends/xnnpack/runtime/XNNCompiler.cpp, isQP8; PR #5162, #13887, #24245 i revert #26271</text>
+
+    <!-- panel 1: two paths -->
+    <rect x="32" y="84" width="896" height="226" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="15" font-weight="600">Aktywacja przed fully connected (prefill: wiele wierszy)</text>
+
+    <text x="48" y="152" font-size="14" font-weight="600" fill="#57606a">QD8</text>
+    <rect x="110" y="128" width="100" height="44" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="160" y="155" font-size="13" text-anchor="middle">x: fp32</text>
+    <rect x="236" y="128" width="230" height="44" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="351" y="155" font-size="13" text-anchor="middle">Convert → wiersze int8</text>
+    <rect x="492" y="128" width="210" height="44" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="597" y="155" font-size="13" text-anchor="middle">GEMM XNNPACK</text>
+    <rect x="740" y="128" width="172" height="44" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="826" y="155" font-size="13" text-anchor="middle">wagi spakowane</text>
+    <line x1="210" y1="150" x2="235" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="466" y1="150" x2="491" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="740" y1="150" x2="703" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="48" y="216" font-size="14" font-weight="600" fill="#1a7f37">QP8</text>
+    <rect x="110" y="192" width="100" height="44" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="160" y="219" font-size="13" text-anchor="middle">x: fp32</text>
+    <rect x="236" y="192" width="230" height="44" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="351" y="219" font-size="13" text-anchor="middle">kwantyzacja + pakowanie LHS</text>
+    <rect x="492" y="192" width="210" height="44" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="597" y="210" font-size="13" text-anchor="middle">GEMM KleidiAI</text>
+    <text x="597" y="228" font-size="12" fill="#57606a" text-anchor="middle">SME2 / i8mm / dotprod</text>
+    <rect x="740" y="192" width="172" height="44" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="826" y="219" font-size="13" text-anchor="middle">wagi (układ KleidiAI)</text>
+    <line x1="210" y1="214" x2="235" y2="214" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="466" y1="214" x2="491" y2="214" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="740" y1="214" x2="703" y2="214" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="48" y="268" font-size="13">isQP8: Convert daje qdint8 i zasila fully connected z wagą qbint4, qcint4 albo qcint8 (dwie ostatnie od #13887)</text>
+    <text x="48" y="290" font-size="13" fill="#57606a">→ flaga XNN_FLAG_MAYBE_PACK_FOR_QB4W_GEMM (0x100) na Convert; brązowa ramka: wagi pakowane w pamięci przy init</text>
+
+    <!-- panel 2 left: measurement -->
+    <rect x="32" y="326" width="500" height="206" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="352" font-size="14" font-weight="600">PR #5162: S22, 4 wątki, wagi 4-bit, prompt 8 tokenów</text>
+    <text x="48" y="374" font-size="12" fill="#57606a">szary: QD8, kolor: QP8; każda para we własnej skali</text>
+
+    <text x="48" y="398" font-size="13" font-weight="600">prefill</text>
+    <text x="48" y="416" font-size="12" fill="#1a7f37">tok/s, +68%</text>
+    <rect x="150" y="386" width="131" height="14" rx="2" fill="#d0d7de"/>
+    <text x="289" y="398" font-size="12" fill="#57606a">2.692696</text>
+    <rect x="150" y="404" width="220" height="14" rx="2" fill="#1a7f37"/>
+    <text x="378" y="416" font-size="12" fill="#1a7f37">4.519774</text>
+
+    <text x="48" y="452" font-size="13" font-weight="600">decode</text>
+    <text x="48" y="470" font-size="12" fill="#cf222e">tok/s, −13%</text>
+    <rect x="150" y="440" width="220" height="14" rx="2" fill="#d0d7de"/>
+    <text x="378" y="452" font-size="12" fill="#57606a">8.197286</text>
+    <rect x="150" y="458" width="192" height="14" rx="2" fill="#cf222e"/>
+    <text x="350" y="470" font-size="12" fill="#cf222e">7.140286</text>
+
+    <text x="48" y="506" font-size="13" font-weight="600">ładowanie</text>
+    <text x="48" y="524" font-size="12" fill="#cf222e">s, dłużej</text>
+    <rect x="150" y="494" width="119" height="14" rx="2" fill="#d0d7de"/>
+    <text x="277" y="506" font-size="12" fill="#57606a">15.273000</text>
+    <rect x="150" y="512" width="220" height="14" rx="2" fill="#cf222e"/>
+    <text x="378" y="524" font-size="12" fill="#cf222e">28.297000</text>
+
+    <!-- panel 2 right: default history -->
+    <rect x="548" y="326" width="380" height="206" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="564" y="352" font-size="14" font-weight="600">Domyślne ustawienie i opcje</text>
+    <g font-size="12">
+      <text x="564" y="380" fill="#57606a">2024-09</text><text x="628" y="380">#5162</text><text x="690" y="380">za flagą, wyłączone</text>
+      <text x="564" y="404" fill="#57606a">2024-10</text><text x="628" y="404">#6220</text><text x="690" y="404" fill="#cf222e">OFF: regresje decode, ładowania</text>
+      <text x="564" y="428" fill="#57606a">2025-07</text><text x="628" y="428">#12452</text><text x="690" y="428" fill="#1a7f37">ON w presecie CMake</text>
+      <text x="564" y="452" fill="#57606a">2025-09</text><text x="628" y="452">#13887</text><text x="690" y="452">int4 i int8 na kanał, SME2</text>
+      <text x="564" y="476" fill="#57606a">2026-10</text><text x="628" y="476">#24245</text><text x="690" y="476">wyłącznik pakowanego LHS</text>
+      <text x="564" y="500" fill="#57606a">2026-12</text><text x="628" y="500">#26271</text><text x="690" y="500" fill="#9a6700">revert: w HEAD brak wyłącznika</text>
+    </g>
+
+    <text x="32" y="562" font-size="13" fill="#9a6700">unpolar: kernele wymagają wag w układzie KleidiAI (repacking wykluczony); pomiar dotyczy promptu 8 tokenów i wag 4-bit.</text>
+  </g>
+</svg>

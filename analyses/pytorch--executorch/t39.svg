@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T39. Pozycje liczone na hoście: attention tylko po otwartym zakresie kluczy</title>
+  <desc id="desc">Statyczny KV cache na 4096 kluczy: bez specjalizacji attention czyta cały bufor, a z pozycjami liczonymi na hoście tylko zakres otwarty przez maskę, zaokrąglony do kubełków po 256 kluczy. Na dole flaga znana na hoście, która usuwa reset stanu, i odpowiedniki w llama.cpp b12110.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <pattern id="ticks" x="60" width="52" height="24" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="24" stroke="#ffffff" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Zakres kluczy liczony na hoście: attention czyta kubełki po 256, nie cały cache</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">GgmlHostInts.cpp, GgmlLowerAttention.cpp; PR #23856, #25692, #25697, #25830; Gemma 4 31B Q4_K_M na A100 (decode)</text>
+
+    <rect x="32" y="84" width="896" height="232" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="14" font-weight="600">Statyczny KV cache: 4096 kluczy = 16 kubełków po 256 (schematycznie)</text>
+
+    <!-- bar 1: full -->
+    <text x="50" y="136" font-size="13" font-weight="600" fill="#cf222e">Bez specjalizacji</text>
+    <rect x="60" y="144" width="832" height="24" fill="#cf222e" fill-opacity="0.55"/>
+    <rect x="60" y="144" width="832" height="24" fill="url(#ticks)"/>
+    <text x="60" y="186" font-size="12" fill="#cf222e">maska zeruje nieużyte klucze, ale flash attention czyta wszystkie 4096 w 60 warstwach: 2.90 ms (#25692)</text>
+
+    <!-- bar 2: prefix -->
+    <text x="50" y="214" font-size="13" font-weight="600" fill="#1a7f37">Prefiks z hosta (#23856, #25692)</text>
+    <rect x="60" y="222" width="832" height="24" fill="#d0d7de"/>
+    <rect x="60" y="222" width="208" height="24" fill="#1a7f37" fill-opacity="0.7"/>
+    <rect x="60" y="222" width="832" height="24" fill="url(#ticks)"/>
+    <line x1="245" y1="219" x2="245" y2="249" stroke="#0969da" stroke-width="2"/>
+    <text x="276" y="239" font-size="12" fill="#0969da">← pozycja (kubełek 4)</text><text x="520" y="239" font-size="12" fill="#57606a">pomijane: brak odczytu</text>
+    <text x="60" y="264" font-size="12" fill="#1a7f37">do końca kubełka z pozycją: 0.88 ms, llama.cpp 0.93 ms (#25692)</text>
+
+    <!-- bar 3: window -->
+    <text x="50" y="290" font-size="13" font-weight="600" fill="#1a7f37">Sliding window (#25697)</text>
+    <rect x="260" y="280" width="632" height="16" fill="#d0d7de"/>
+    <rect x="260" y="280" width="52" height="16" fill="#d0d7de"/>
+    <rect x="364" y="280" width="260" height="16" fill="#1a7f37" fill-opacity="0.7"/>
+    <text x="640" y="293" font-size="12" fill="#57606a">K/V czytane widokami [start, end)</text>
+    <text x="60" y="308" font-size="12" fill="#1a7f37">2048 tokenów kontekstu: 24.01 → 23.56 ms na krok, llama.cpp 23.45</text>
+
+    <!-- bottom left: flag -->
+    <rect x="32" y="332" width="440" height="190" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="356" font-size="14" font-weight="600">Flaga znana na hoście (#25830)</text>
+    <text x="50" y="380" font-size="13">eksport resetuje stan przy każdym wywołaniu:</text>
+    <rect x="50" y="390" width="404" height="30" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="252" y="410" font-size="13" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">state * (position != 0)</text>
+    <line x1="252" y1="422" x2="252" y2="440" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="50" y="444" width="404" height="30" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="252" y="464" font-size="13" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">state   (flaga = 1)</text>
+    <text x="50" y="494" font-size="12" fill="#57606a">flaga wchodzi do klucza grafu; zdjęty pełny odczyt</text>
+    <text x="50" y="510" font-size="12" fill="#57606a">i zapis każdego stanu, którego decode nie potrzebuje</text>
+
+    <!-- bottom right: llama.cpp -->
+    <rect x="492" y="332" width="436" height="190" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="510" y="356" font-size="14" font-weight="600" fill="#9a6700">llama.cpp b12110 robi to natywnie</text>
+    <text x="510" y="384" font-size="13" font-weight="600">llama_kv_cache::get_n_kv</text>
+    <text x="510" y="402" font-size="13">zajęte komórki dopełnione do 256 (n_pad)</text>
+    <text x="510" y="430" font-size="13" font-weight="600">rs_z w grafie pamięci rekurencyjnej</text>
+    <text x="510" y="448" font-size="13">zeruje tylko komórkę nowej sekwencji;</text>
+    <text x="510" y="466" font-size="13">widok o rozmiarze 0, gdy nic nie startuje</text>
+    <text x="510" y="500" font-size="13" font-weight="600">→ dla unpolar nie ma czego przenosić: brak</text>
+  </g>
+</svg>

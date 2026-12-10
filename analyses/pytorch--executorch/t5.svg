@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T5. Flash attention na CPU w custom op custom_sdpa</title>
+  <desc id="desc">Po lewej podział pracy: zapytania w blokach Q, klucze w blokach po 512, tylko do start_pos + seq_len, każda trójka (batch, głowa, blok Q) to jedno zadanie threadpoola. Po prawej pętla jednego zadania: dwa GEMM-y przez cpublas i online softmax w scratch wątku, z głową K/V wybraną indeksem zamiast kopii.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Flash attention po blokach Q i kluczy: bez macierzy T × T i bez kopii K/V</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">extension/llm/custom_ops/op_sdpa_impl.h::cpu_flash_attention; PR #2501, #3080, #9911, #22082 (HEAD 2026-12-09)</text>
+
+    <!-- left panel -->
+    <rect x="32" y="84" width="430" height="420" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Podział pracy jednego wywołania</text>
+
+    <text x="50" y="136" font-size="12" fill="#57606a">klucze: 0 … start_pos + seq_len (reszta cache pominięta)</text>
+    <rect x="96" y="146" width="300" height="160" fill="#ffffff" stroke="#d0d7de"/>
+    <polygon points="96,146 171,146 171,186 246,186 246,226 321,226 321,266 396,266 396,306 96,306" fill="#ddf4ff" stroke="#0969da"/>
+    <line x1="96" y1="186" x2="396" y2="186" stroke="#d0d7de"/>
+    <line x1="96" y1="226" x2="396" y2="226" stroke="#d0d7de"/>
+    <line x1="96" y1="266" x2="396" y2="266" stroke="#d0d7de"/>
+    <text x="88" y="170" font-size="12" text-anchor="end">Q0</text>
+    <text x="88" y="210" font-size="12" text-anchor="end">Q1</text>
+    <text x="88" y="250" font-size="12" text-anchor="end">Q2</text>
+    <text x="88" y="290" font-size="12" text-anchor="end">Q3</text>
+    <text x="246" y="324" font-size="12" fill="#57606a" text-anchor="middle">jeden blok kluczy (do 512), schematycznie</text>
+    <text x="406" y="232" font-size="12" fill="#0969da">causal</text>
+
+    <text x="50" y="352" font-size="13" font-weight="600">Kafle wg długości zapytania (op_sdpa.cpp)</text>
+    <text x="62" y="374" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">seq_len ≥ 768 → &lt;256, 512&gt;</text>
+    <text x="62" y="392" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">seq_len ≥ 192 → &lt;64, 512&gt;</text>
+    <text x="62" y="410" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">inaczej       → &lt;32, 512&gt;</text>
+    <text x="62" y="430" font-size="12" fill="#9a6700">„TODO we need to re-evaluate this for ARM CPUs”</text>
+
+    <rect x="50" y="444" width="394" height="48" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="62" y="464" font-size="12">zadania: batch × głowy × bloki Q, grain 1 (#2501)</text>
+    <text x="62" y="482" font-size="12">→ parallel_for na pthreadpool; bloki kluczy szeregowo</text>
+
+    <!-- right panel -->
+    <rect x="482" y="84" width="446" height="420" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="500" y="110" font-size="15" font-weight="600">Jedno zadanie: (batch, głowa j, blok Q)</text>
+
+    <rect x="500" y="124" width="410" height="40" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="512" y="142" font-size="12">GQA: głowa Q j czyta głowę K/V j / num_reps (#3080)</text>
+    <text x="512" y="158" font-size="12" fill="#57606a">K i V nie są powielane do liczby głów Q</text>
+
+    <text x="500" y="188" font-size="13" font-weight="600">Dla każdego bloku kluczy:</text>
+    <rect x="500" y="198" width="410" height="30" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="512" y="218" font-size="12">1. S = Q_blok · K_blokᵀ   (executorch::cpublas::gemm)</text>
+    <rect x="500" y="234" width="410" height="30" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="512" y="254" font-size="12">2. skala, max wiersza, exp i suma (online softmax)</text>
+    <rect x="500" y="270" width="410" height="30" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="512" y="290" font-size="12">3. dst ← dst · exp(stare max − nowe max)</text>
+    <rect x="500" y="306" width="410" height="30" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="512" y="326" font-size="12">4. dst += P · V_blok   (executorch::cpublas::gemm)</text>
+    <line x1="705" y1="340" x2="705" y2="358" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="500" y="378" font-size="12">wyjście = dst / suma, wiersz po wierszu</text>
+
+    <rect x="500" y="394" width="410" height="98" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="512" y="414" font-size="13" font-weight="600" fill="#9a6700">Scratch wątku (ctx.allocate_temp, inaczej sterta)</text>
+    <text x="512" y="434" font-size="12">kafel qk: qSplit × 512 fp32 = 512 KiB przy &lt;256, 512&gt;</text>
+    <text x="512" y="452" font-size="12">max i suma: qSplit; dst: qSplit × headSize</text>
+    <text x="512" y="470" font-size="12">kafel dekwantyzacji 512 × headSize: zawsze</text>
+    <text x="512" y="486" font-size="12" fill="#57606a">exp → exp_u20 (#22082): „This is not bit-exact.”</text>
+
+    <text x="32" y="530" font-size="13" fill="#57606a">GEMM-y kafli idą do BLAS-u: OpenBLAS dawał błędny wynik pod parallel_for (#6197), więc Eigen; w buildach OSS CMake</text>
+    <text x="32" y="550" font-size="13" fill="#57606a">zawsze Eigen, Accelerate tylko w Buck (ET_BUILD_FOR_APPLE). Commity i PR nie podają pomiarów samego kernela.</text>
+  </g>
+</svg>

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T41. Backend Metal (AOTInductor): commitAndContinue, pula buforów i kernele z MLX</title>
+  <desc id="desc">U góry oś czasu jednego tokenu Voxtral na M1 Pro: przy jednym command bufferze GPU czeka, aż CPU zakoduje cały graf; z commitAndContinue co N dispatchy GPU liczy już pierwsze partie, a czas spada z około 125 do 85 ms. U dołu pula buforów, kernele z MLX i porównanie z llama.cpp.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">commitAndContinue co N dispatchy: GPU liczy, zanim CPU zakoduje cały graf</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">backends/apple/metal/runtime/shims/et_metal.mm; PR #17671, #17712, #16086, #17720</text>
+
+    <rect x="32" y="84" width="896" height="228" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Jeden token Voxtral na M1 Pro (PR #17671; podział koder/GPU schematycznie)</text>
+
+    <text x="50" y="140" font-size="13" font-weight="600" fill="#cf222e">Jeden command buffer</text>
+    <text x="150" y="164" font-size="12" text-anchor="end">CPU</text>
+    <rect x="160" y="152" width="240" height="18" rx="3" fill="#57606a"/>
+    <text x="280" y="165" font-size="12" fill="#ffffff" text-anchor="middle">koduje cały graf</text>
+    <text x="150" y="188" font-size="12" text-anchor="end">GPU</text>
+    <rect x="160" y="176" width="240" height="18" rx="3" fill="#ffffff" stroke="#cf222e" stroke-dasharray="4 3"/>
+    <text x="280" y="189" font-size="12" fill="#cf222e" text-anchor="middle">czeka</text>
+    <rect x="400" y="176" width="385" height="18" rx="3" fill="#0969da"/>
+    <text x="592" y="189" font-size="12" fill="#ffffff" text-anchor="middle">wykonuje wszystko</text>
+    <line x1="785" y1="146" x2="785" y2="200" stroke="#cf222e" stroke-width="2"/>
+    <text x="795" y="178" font-size="13" font-weight="600" fill="#cf222e">~125 ms</text>
+
+    <text x="50" y="230" font-size="13" font-weight="600" fill="#1a7f37">commitAndContinue co N</text>
+    <text x="150" y="254" font-size="12" text-anchor="end">CPU</text>
+    <rect x="160" y="242" width="38" height="18" rx="3" fill="#57606a"/>
+    <rect x="200" y="242" width="38" height="18" rx="3" fill="#57606a"/>
+    <rect x="240" y="242" width="38" height="18" rx="3" fill="#57606a"/>
+    <rect x="280" y="242" width="38" height="18" rx="3" fill="#57606a"/>
+    <rect x="320" y="242" width="38" height="18" rx="3" fill="#57606a"/>
+    <rect x="360" y="242" width="38" height="18" rx="3" fill="#57606a"/>
+    <text x="150" y="278" font-size="12" text-anchor="end">GPU</text>
+    <rect x="200" y="266" width="62" height="18" rx="3" fill="#0969da"/>
+    <rect x="264" y="266" width="62" height="18" rx="3" fill="#0969da"/>
+    <rect x="328" y="266" width="62" height="18" rx="3" fill="#0969da"/>
+    <rect x="392" y="266" width="62" height="18" rx="3" fill="#0969da"/>
+    <rect x="456" y="266" width="62" height="18" rx="3" fill="#0969da"/>
+    <rect x="520" y="266" width="65" height="18" rx="3" fill="#0969da"/>
+    <line x1="585" y1="236" x2="585" y2="290" stroke="#1a7f37" stroke-width="2"/>
+    <text x="595" y="268" font-size="13" font-weight="600" fill="#1a7f37">~85 ms</text>
+    <text x="680" y="246" font-size="12" fill="#57606a">N z nazwy architektury GPU:</text>
+    <text x="680" y="262" font-size="12" fill="#57606a">iPhone 20, bazowy i Pro 40,</text>
+    <text x="680" y="278" font-size="12" fill="#57606a">Max i Ultra 50</text>
+    <text x="160" y="304" font-size="12" fill="#57606a">szare: kodowanie na CPU, niebieskie: wykonanie na GPU; „7.5 -&gt; 10.3 tok/s”</text>
+
+    <rect x="32" y="328" width="440" height="176" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="354" font-size="15" font-weight="600">MetalBufferPool (#17712)</text>
+    <text x="50" y="380" font-size="12">zamiast newBufferWithLength przy każdej alokacji:</text>
+    <text x="50" y="398" font-size="12">best-fit do min(2x requested, requested + 32KB)</text>
+    <text x="50" y="416" font-size="12">LRU powyżej 256 MB; duże bufory zwalniane od razu</text>
+    <text x="50" y="446" font-size="13" font-weight="600" fill="#1a7f37">Voxtral (M1): 13 → 19 tok/s</text>
+    <text x="50" y="466" font-size="13" font-weight="600" fill="#1a7f37">Parakeet: 350 → 560 tok/s</text>
+    <text x="50" y="490" font-size="12" fill="#9a6700">koszt: do 256 MB zwolnionych buforów w procesie</text>
+
+    <rect x="488" y="328" width="440" height="176" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="354" font-size="15" font-weight="600">Kernele przeniesione z MLX</text>
+    <text x="506" y="380" font-size="12">sdpa_vector z online softmax (#16086):</text>
+    <text x="506" y="398" font-size="12" fill="#1a7f37" font-weight="600">„Speeds up voxtral/whisper by 2-3x”</text>
+    <text x="506" y="422" font-size="12">GQA w kernelu zamiast repeat_interleave (#17720):</text>
+    <text x="506" y="440" font-size="12" fill="#1a7f37" font-weight="600">128 MB → 32 MB K/V na warstwę, 19 → 40 tok/s</text>
+    <text x="506" y="464" font-size="12">linear 4-bit: qmv dla M = 1, kafelkowy qmm dla M &gt; 1</text>
+    <text x="506" y="482" font-size="12" fill="#57606a">(#17187, #17362)</text>
+
+    <rect x="32" y="516" width="896" height="52" rx="10" fill="#ffffff" stroke="#0969da"/>
+    <text x="50" y="538" font-size="13" fill="#0969da" font-weight="600">unpolar (tylko Mac):</text>
+    <text x="214" y="538" font-size="12">ggml-metal b12110 wysyła pierwsze MAX(64, 0.1·n_nodes) węzłów od razu, HEAD llama.cpp co 256;</text>
+    <text x="50" y="558" font-size="12">bufory planuje raz alokator grafu, więc pula nie jest potrzebna; do zmierzenia: krótszy interwał przy prefillu pytania</text>
+  </g>
+</svg>

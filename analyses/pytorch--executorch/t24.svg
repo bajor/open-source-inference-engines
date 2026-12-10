@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T24. Wagi i aktywacje fp16 i bf16 na CPU: XNNPACK, BFDOT i KleidiAI</title>
+  <desc id="desc">U góry po lewej bajty na wagę dla fp32, fp16 lub bf16 i Q8_0, po prawej konwersje bf16 do fp32 wokół operacji XNNPACK na rdzeniach Apple. U dołu SDPA bf16: prefill przez GEMM BF16 z KleidiAI, decode przez BFDOT, softmax i akumulacja w fp32, z pomiarami z PR #20611.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Dane w 16 bitach, obliczenia w fp32: fp16 i bf16 na CPU</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">BlasKernel.cpp, KleidiBlas.cpp, XNNCompiler.cpp; PR #9753, #20611, #21409, #21789, #22886, #25855</text>
+
+    <!-- panel A: bytes per weight -->
+    <rect x="32" y="84" width="440" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Bajty na wagę w pliku</text>
+    <text x="50" y="140" font-size="13">fp32</text>
+    <rect x="120" y="127" width="320" height="18" rx="3" fill="#cf222e"/>
+    <text x="434" y="141" font-size="12" fill="#ffffff" text-anchor="end">4 B</text>
+    <text x="50" y="170" font-size="13">fp16, bf16</text>
+    <rect x="120" y="157" width="160" height="18" rx="3" fill="#0969da"/>
+    <text x="288" y="171" font-size="12">2 B</text>
+    <text x="50" y="200" font-size="13">Q8_0</text>
+    <rect x="120" y="187" width="85" height="18" rx="3" fill="#1a7f37"/>
+    <text x="213" y="201" font-size="12">ok. 1,06 B</text>
+    <text x="50" y="232" font-size="12" fill="#57606a">Llama 3.2: .pte 5468937344 → 2997443712 B, gdy wagi fp16</text>
+    <text x="50" y="250" font-size="12" fill="#57606a">leżą w pliku jako fp16, a nie fp32 (PR #9753)</text>
+    <text x="50" y="272" font-size="12" fill="#9a6700">Half bez szybkiej ścieżki w BlasKernel: ogólne gemm_impl</text>
+
+    <!-- panel B: XNNPACK bf16 -->
+    <rect x="488" y="84" width="440" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600">XNNPACK bf16 na rdzeniach Apple</text>
+    <rect x="506" y="126" width="80" height="40" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="546" y="151" font-size="13" text-anchor="middle">bf16</text>
+    <line x1="588" y1="146" x2="604" y2="146" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="606" y="126" width="80" height="40" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="646" y="144" font-size="12" text-anchor="middle">convert</text>
+    <text x="646" y="160" font-size="12" text-anchor="middle">→ fp32</text>
+    <line x1="688" y1="146" x2="704" y2="146" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="706" y="126" width="110" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="761" y="144" font-size="12" text-anchor="middle">FC, softmax,</text>
+    <text x="761" y="160" font-size="12" text-anchor="middle">mean w fp32</text>
+    <line x1="818" y1="146" x2="834" y2="146" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="836" y="126" width="80" height="40" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="876" y="144" font-size="12" text-anchor="middle">convert</text>
+    <text x="876" y="160" font-size="12" text-anchor="middle">→ bf16</text>
+    <text x="506" y="192" font-size="12">granica delegata zostaje bf16 (PR #21409, #24805, #24746)</text>
+    <text x="506" y="220" font-size="12" fill="#57606a">„At this pin XNNPACK runs BF16 linear and</text>
+    <text x="506" y="236" font-size="12" fill="#57606a">convolution through FP32 on Apple cores.” (PR #25855)</text>
+    <text x="506" y="266" font-size="12" fill="#9a6700">każda konwersja to kopia fp32 w workspace XNNPACK</text>
+
+    <!-- panel C: SDPA -->
+    <rect x="32" y="300" width="896" height="196" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="326" font-size="15" font-weight="600">SDPA bf16 w custom_sdpa: wybór kernela w runtime</text>
+    <rect x="50" y="342" width="250" height="56" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="62" y="363" font-size="13" font-weight="600">Prefill (wiele zapytań)</text>
+    <text x="62" y="384" font-size="12">GEMM BF16 z KleidiAI (#22886)</text>
+    <rect x="50" y="410" width="250" height="56" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="62" y="431" font-size="13" font-weight="600">Decode (n = 1)</text>
+    <text x="62" y="452" font-size="12">GEMV z BFDOT, vbfdotq_f32 (#21789)</text>
+    <line x1="302" y1="370" x2="336" y2="370" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="338" y="342" width="200" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="350" y="363" font-size="12">SME2, gdy cpuinfo ją widzi,</text>
+    <text x="350" y="382" font-size="12">inaczej NEON BF16</text>
+    <line x1="540" y1="370" x2="574" y2="398" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="302" y1="438" x2="574" y2="418" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="576" y="384" width="160" height="48" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="656" y="404" font-size="12" text-anchor="middle">softmax i akumulacja</text>
+    <text x="656" y="422" font-size="12" text-anchor="middle">w fp32</text>
+    <text x="756" y="350" font-size="12" font-weight="600">Pomiary (PR #20611)</text>
+    <text x="756" y="372" font-size="12">perplexity, M4 Max:</text>
+    <text x="756" y="390" font-size="12" fill="#cf222e">f32 26.453 → bf16 26.671</text>
+    <text x="756" y="408" font-size="12" fill="#cf222e">(+0.82%)</text>
+    <text x="756" y="434" font-size="12">przed KleidiAI, prefill 1024:</text>
+    <text x="756" y="452" font-size="12" fill="#cf222e">76.930 → 1254.800 ms</text>
+    <text x="756" y="470" font-size="12" fill="#cf222e">(16.3× wolniej w bf16)</text>
+    <text x="50" y="486" font-size="12" fill="#57606a">PR #21789 i #22886 nie podają czasów</text>
+  </g>
+</svg>

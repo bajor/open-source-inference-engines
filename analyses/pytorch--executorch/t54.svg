@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T54. Triton SDPA: pomijanie bloków w prefillu i split-K w decode</title>
+  <desc id="desc">Lewy panel: schematyczna siatka kafli zapytań i kluczy z maską causal, w której kafle nad przekątną nie są wczytywane, oraz pomiary prefillu z PR #20198. Prawy panel: decode split-K, w którym KV dzieli się na partycje liczone przez osobne CTA i łączone w stałej kolejności, z pomiarami z PR #20142, #20506 i #22133.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Prefill nie wczytuje zamaskowanych kafli, decode dzieli KV między CTA</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">backends/cuda/triton/kernels/sdpa.py; kernele Triton dla GPU NVIDIA, wkompilowane przez AOTInductor</text>
+
+    <rect x="32" y="84" width="440" height="456" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Prefill z maską causal (schematycznie)</text>
+    <text x="70" y="140" font-size="12" fill="#57606a">wiersze: kafle zapytań, kolumny: kafle KV</text>
+    <rect x="70" y="150" width="34" height="34" rx="3" fill="#fff8c5" stroke="#9a6700"/>
+    <rect x="108" y="150" width="34" height="34" rx="3" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <rect x="146" y="150" width="34" height="34" rx="3" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <rect x="184" y="150" width="34" height="34" rx="3" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <rect x="222" y="150" width="34" height="34" rx="3" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <rect x="260" y="150" width="34" height="34" rx="3" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <rect x="70" y="188" width="34" height="34" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="108" y="188" width="34" height="34" rx="3" fill="#fff8c5" stroke="#9a6700"/>
+    <rect x="146" y="188" width="34" height="34" rx="3" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <rect x="184" y="188" width="34" height="34" rx="3" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <rect x="222" y="188" width="34" height="34" rx="3" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <rect x="260" y="188" width="34" height="34" rx="3" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <rect x="70" y="226" width="34" height="34" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="108" y="226" width="34" height="34" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="146" y="226" width="34" height="34" rx="3" fill="#fff8c5" stroke="#9a6700"/>
+    <rect x="184" y="226" width="34" height="34" rx="3" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <rect x="222" y="226" width="34" height="34" rx="3" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <rect x="260" y="226" width="34" height="34" rx="3" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <rect x="70" y="264" width="34" height="34" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="108" y="264" width="34" height="34" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="146" y="264" width="34" height="34" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="184" y="264" width="34" height="34" rx="3" fill="#fff8c5" stroke="#9a6700"/>
+    <rect x="222" y="264" width="34" height="34" rx="3" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <rect x="260" y="264" width="34" height="34" rx="3" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <rect x="70" y="302" width="34" height="34" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="108" y="302" width="34" height="34" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="146" y="302" width="34" height="34" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="184" y="302" width="34" height="34" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="222" y="302" width="34" height="34" rx="3" fill="#fff8c5" stroke="#9a6700"/>
+    <rect x="260" y="302" width="34" height="34" rx="3" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <rect x="70" y="340" width="34" height="34" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="108" y="340" width="34" height="34" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="146" y="340" width="34" height="34" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="184" y="340" width="34" height="34" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="222" y="340" width="34" height="34" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="260" y="340" width="34" height="34" rx="3" fill="#fff8c5" stroke="#9a6700"/>
+    <rect x="310" y="160" width="14" height="14" rx="2" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="330" y="172" font-size="12">liczone w całości</text>
+    <rect x="310" y="186" width="14" height="14" rx="2" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="330" y="198" font-size="12">przekątna: maska</text>
+    <text x="330" y="214" font-size="12">liczona w kernelu</text>
+    <rect x="310" y="226" width="14" height="14" rx="2" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <text x="330" y="238" font-size="12">pominięte, nie</text>
+    <text x="330" y="254" font-size="12">wczytywane (#20198)</text>
+    <text x="310" y="290" font-size="12" fill="#57606a">bez gęstej maski</text>
+    <text x="310" y="306" font-size="12" fill="#57606a">[Lq, Lkv] (#22189)</text>
+
+    <text x="50" y="408" font-size="13" font-weight="600">#20198: gemma4-31b, prefill tok/s</text>
+    <text x="50" y="432" font-size="12">prompt 256</text>
+    <text x="160" y="432" font-size="12">729.9 →</text>
+    <text x="214" y="432" font-size="12" fill="#1a7f37" font-weight="600">1065.7 (+46%)</text>
+    <text x="50" y="454" font-size="12">prompt 2048</text>
+    <text x="160" y="454" font-size="12">1238.0 →</text>
+    <text x="222" y="454" font-size="12" fill="#1a7f37" font-weight="600">2325.5 (+88%)</text>
+    <text x="50" y="478" font-size="12">udział SDPA w prefillu: 58.1% → 18.5%</text>
+    <text x="50" y="502" font-size="12">#22414 (RTX 5090, TMA): 2,226.87 → 2,630.43 tok/s</text>
+    <text x="50" y="520" font-size="12" fill="#57606a">przy 130K tokenów</text>
+
+    <rect x="488" y="84" width="440" height="456" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600">Decode: split-K (flash-decoding)</text>
+    <rect x="506" y="126" width="160" height="30" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="586" y="146" font-size="12" text-anchor="middle">1 wiersz zapytania</text>
+    <rect x="506" y="172" width="100" height="28" rx="3" fill="#ffffff" stroke="#57606a"/>
+    <text x="556" y="191" font-size="12" text-anchor="middle">KV część 1</text>
+    <rect x="606" y="172" width="100" height="28" rx="3" fill="#ffffff" stroke="#57606a"/>
+    <text x="656" y="191" font-size="12" text-anchor="middle">KV część 2</text>
+    <rect x="706" y="172" width="100" height="28" rx="3" fill="#ffffff" stroke="#57606a"/>
+    <text x="756" y="191" font-size="12" text-anchor="middle">KV część 3</text>
+    <rect x="806" y="172" width="100" height="28" rx="3" fill="#ffffff" stroke="#57606a"/>
+    <text x="856" y="191" font-size="12" text-anchor="middle">KV część 4</text>
+    <line x1="556" y1="200" x2="556" y2="226" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="656" y1="200" x2="656" y2="226" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="756" y1="200" x2="756" y2="226" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="856" y1="200" x2="856" y2="226" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="508" y="228" width="96" height="40" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="556" y="246" font-size="12" text-anchor="middle">CTA 1</text>
+    <text x="556" y="262" font-size="12" text-anchor="middle">max, suma, O</text>
+    <rect x="608" y="228" width="96" height="40" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="656" y="246" font-size="12" text-anchor="middle">CTA 2</text>
+    <text x="656" y="262" font-size="12" text-anchor="middle">max, suma, O</text>
+    <rect x="708" y="228" width="96" height="40" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="756" y="246" font-size="12" text-anchor="middle">CTA 3</text>
+    <text x="756" y="262" font-size="12" text-anchor="middle">max, suma, O</text>
+    <rect x="808" y="228" width="96" height="40" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="856" y="246" font-size="12" text-anchor="middle">CTA 4</text>
+    <text x="856" y="262" font-size="12" text-anchor="middle">max, suma, O</text>
+    <line x1="556" y1="268" x2="680" y2="292" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="656" y1="268" x2="692" y2="292" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="756" y1="268" x2="720" y2="292" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="856" y1="268" x2="732" y2="292" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="606" y="294" width="200" height="30" rx="4" fill="#ffffff" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="706" y="314" font-size="12" text-anchor="middle">łączenie w stałej kolejności</text>
+
+    <text x="506" y="352" font-size="12">próg: L_kv == 256 (#20142); długość: kv_len na GPU (#20506)</text>
+    <text x="506" y="370" font-size="12">partycje z liczby SM, L_kv i B·H_kv, najwyżej 128 (#22190)</text>
+    <text x="506" y="400" font-size="13" font-weight="600">Decode, tok/s</text>
+    <text x="506" y="422" font-size="12">#20142 (gemma, sliding, D=256): 38.5 →</text>
+    <text x="762" y="422" font-size="12" fill="#1a7f37" font-weight="600">43.98</text>
+    <text x="506" y="442" font-size="12">#20506: płasko ~36.5 przy każdej długości →</text>
+    <text x="506" y="460" font-size="12" fill="#1a7f37" font-weight="600">46.5@512, 34.9@127K</text>
+    <text x="506" y="490" font-size="12" fill="#cf222e">#22133 usunął stałe phi z #18867: NaN w Voxtral;</text>
+    <text x="506" y="508" font-size="12" fill="#cf222e">stabilna normalizacja „5–16% faster” przy długim</text>
+    <text x="506" y="526" font-size="12" fill="#cf222e">kontekście (A100)</text>
+  </g>
+</svg>

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 550" width="960" height="550" role="img" aria-labelledby="title desc">
+  <title id="title">T19. Partycjonowanie grafu do XNNPACK</title>
+  <desc id="desc">Schematycznie jedna warstwa transformera: sam partitioner DQ-linear tworzy osobny delegat dla każdego linear i wiele granic, a drugi, zachłanny partitioner łączy sąsiednie op w większe delegaty. U dołu pomiary z PR #5573 (prefill szybszy, decode wolniejszy) oraz z PR #24352 i #25005.</desc>
+  <rect width="960" height="550" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Najpierw DQ-linear, potem zachłannie reszta: mniej granic delegatów</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">xnnpack_partitioner.py i export_llama_lib.py; PR #2252, #5573; w HEAD --xnnpack-extended-ops jest domyślnie włączone</text>
+
+    <rect x="32" y="84" width="896" height="216" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="108" font-size="15" font-weight="600">Jedna warstwa transformera (schematycznie)</text>
+    <text x="912" y="108" font-size="12" fill="#57606a" text-anchor="end">niebieski: DQ-linear, zielony: zachłanny, szary przerywany: poza XNNPACK</text>
+
+    <text x="56" y="136" font-size="13" font-weight="600" fill="#cf222e">Tylko DQ-linear (#2252): 4 delegaty, 8 granic</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="56" y="146" width="76" height="34" rx="5" fill="#ffffff" stroke="#8c959f" stroke-dasharray="4 3"/><text x="94" y="168">norm</text>
+      <rect x="142" y="146" width="76" height="34" rx="5" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/><text x="180" y="168">qkv</text>
+      <rect x="228" y="146" width="76" height="34" rx="5" fill="#ffffff" stroke="#8c959f" stroke-dasharray="4 3"/><text x="266" y="168">attn</text>
+      <rect x="314" y="146" width="76" height="34" rx="5" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/><text x="352" y="168">o</text>
+      <rect x="400" y="146" width="76" height="34" rx="5" fill="#ffffff" stroke="#8c959f" stroke-dasharray="4 3"/><text x="438" y="168">add</text>
+      <rect x="486" y="146" width="76" height="34" rx="5" fill="#ffffff" stroke="#8c959f" stroke-dasharray="4 3"/><text x="524" y="168">norm</text>
+      <rect x="572" y="146" width="76" height="34" rx="5" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/><text x="610" y="168">w1, w3</text>
+      <rect x="658" y="146" width="76" height="34" rx="5" fill="#ffffff" stroke="#8c959f" stroke-dasharray="4 3"/><text x="696" y="168">silu·mul</text>
+      <rect x="744" y="146" width="76" height="34" rx="5" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/><text x="782" y="168">w2</text>
+      <rect x="830" y="146" width="76" height="34" rx="5" fill="#ffffff" stroke="#8c959f" stroke-dasharray="4 3"/><text x="868" y="168">add</text>
+    </g>
+    <g stroke="#cf222e" stroke-width="2.5">
+      <line x1="137" y1="142" x2="137" y2="184"/><line x1="223" y1="142" x2="223" y2="184"/>
+      <line x1="309" y1="142" x2="309" y2="184"/><line x1="395" y1="142" x2="395" y2="184"/>
+      <line x1="567" y1="142" x2="567" y2="184"/><line x1="653" y1="142" x2="653" y2="184"/>
+      <line x1="739" y1="142" x2="739" y2="184"/><line x1="825" y1="142" x2="825" y2="184"/>
+    </g>
+
+    <text x="56" y="214" font-size="13" font-weight="600" fill="#1a7f37">Dwa partitionery (#5573): 2 delegaty, 2 granice</text>
+    <rect x="51" y="221" width="172" height="44" rx="7" fill="none" stroke="#1a7f37" stroke-dasharray="5 3"/>
+    <rect x="309" y="221" width="602" height="44" rx="7" fill="none" stroke="#1a7f37" stroke-dasharray="5 3"/>
+    <g font-size="12" text-anchor="middle">
+      <rect x="56" y="226" width="76" height="34" rx="5" fill="#ffffff" stroke="#1a7f37"/><text x="94" y="248">norm</text>
+      <rect x="142" y="226" width="76" height="34" rx="5" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/><text x="180" y="248">qkv</text>
+      <rect x="228" y="226" width="76" height="34" rx="5" fill="#ffffff" stroke="#8c959f" stroke-dasharray="4 3"/><text x="266" y="248">attn</text>
+      <rect x="314" y="226" width="76" height="34" rx="5" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/><text x="352" y="248">o</text>
+      <rect x="400" y="226" width="76" height="34" rx="5" fill="#ffffff" stroke="#1a7f37"/><text x="438" y="248">add</text>
+      <rect x="486" y="226" width="76" height="34" rx="5" fill="#ffffff" stroke="#1a7f37"/><text x="524" y="248">norm</text>
+      <rect x="572" y="226" width="76" height="34" rx="5" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/><text x="610" y="248">w1, w3</text>
+      <rect x="658" y="226" width="76" height="34" rx="5" fill="#ffffff" stroke="#1a7f37"/><text x="696" y="248">silu·mul</text>
+      <rect x="744" y="226" width="76" height="34" rx="5" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/><text x="782" y="248">w2</text>
+      <rect x="830" y="226" width="76" height="34" rx="5" fill="#ffffff" stroke="#1a7f37"/><text x="868" y="248">add</text>
+    </g>
+    <g stroke="#cf222e" stroke-width="2.5">
+      <line x1="225" y1="218" x2="225" y2="268"/><line x1="307" y1="218" x2="307" y2="268"/>
+    </g>
+    <text x="56" y="288" font-size="12" fill="#57606a">czerwona kreska: granica delegata, czyli kopia lub konwersja i wybudzenie threadpoola; attn jako op spoza XNNPACK</text>
+
+    <!-- bottom left: PR #5573 -->
+    <rect x="32" y="316" width="440" height="194" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="340" font-size="14" font-weight="600">PR #5573: „Helps prefill ~20%, hurts decode ~7%”</text>
+    <text x="48" y="362" font-size="12" fill="#57606a">tokeny/s, tylko DQ-linear → dwa partitionery, grupa 32</text>
+    <g font-size="13">
+      <text x="48" y="390" font-weight="600">S23, prompt 44 tokeny</text>
+      <text x="64" y="412">prefill</text><text x="150" y="412" fill="#1a7f37">25.287356 → 28.405423</text>
+      <text x="64" y="432">decode</text><text x="150" y="432" fill="#cf222e">11.048988 → 10.676614</text>
+      <text x="48" y="460" font-weight="600">OnePlus12, prompt 5 tokenów</text>
+      <text x="64" y="482">prefill</text><text x="150" y="482" fill="#1a7f37">13.698630 → 17.482517</text>
+      <text x="64" y="502">decode</text><text x="150" y="502" fill="#cf222e">12.110016 → 11.054900</text>
+    </g>
+
+    <!-- bottom right: folding -->
+    <rect x="488" y="316" width="440" height="194" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="504" y="340" font-size="15" font-weight="600">Wagi liczone z parametrów w delegacie</text>
+    <g font-size="13">
+      <text x="504" y="370" font-weight="600">#24352: wav2vec2 pos_conv, macOS arm64</text>
+      <text x="520" y="392">2 delegaty → 1: <tspan fill="#1a7f37">3709.8 ms → 3.6 ms</tspan></text>
+      <text x="504" y="422" font-weight="600">#25005: M4 Max, 1 wątek, E=512</text>
+      <text x="520" y="444">części jednej wagi: <tspan fill="#1a7f37">623 ms → 2.34 ms</tspan></text>
+      <text x="504" y="474" font-weight="600">#24746: samotny op w delegacie</text>
+      <text x="520" y="496" fill="#9a6700">płaci za wybudzenie wątków sam</text>
+    </g>
+
+    <text x="32" y="536" font-size="13" fill="#9a6700">unpolar: llama.cpp nie ma delegatów; jedyny podział grafu to MUL_MAT dla backendu BLAS (karta O07).</text>
+  </g>
+</svg>

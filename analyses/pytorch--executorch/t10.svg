@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T10. Wątki tylko na rdzeniach wydajnościowych</title>
+  <desc id="desc">U góry schematyczna oś czasu jednego operatora: przy wątku na każdym rdzeniu szybkie rdzenie P czekają na barierze na wolne rdzenie E. U dołu heurystyka, która ustawia liczbę wątków na liczbę rdzeni P, i zmierzone przyspieszenia z PR #14090 i #14842.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Tyle wątków, ile rdzeni wydajnościowych: bariera nie czeka na rdzenie E</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">extension/threadpool/cpuinfo_utils.cpp; PR #2350 i #2352 (2024), #14090 → revert #14307 → #14842 (2025)</text>
+
+    <rect x="32" y="84" width="896" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Jeden operator z parallel_for, wątek na każdym rdzeniu (schematycznie: 2 P + 4 E)</text>
+    <text x="50" y="140" font-size="13" font-weight="600" fill="#0969da">P0</text>
+    <rect x="96" y="127" width="150" height="18" rx="3" fill="#1a7f37"/>
+    <rect x="246" y="127" width="290" height="18" rx="3" fill="#ffffff" stroke="#cf222e" stroke-dasharray="4 3"/>
+    <text x="391" y="141" font-size="12" fill="#cf222e" text-anchor="middle">czeka</text>
+    <text x="50" y="166" font-size="13" font-weight="600" fill="#0969da">P1</text>
+    <rect x="96" y="153" width="150" height="18" rx="3" fill="#1a7f37"/>
+    <rect x="246" y="153" width="290" height="18" rx="3" fill="#ffffff" stroke="#cf222e" stroke-dasharray="4 3"/>
+    <text x="391" y="167" font-size="12" fill="#cf222e" text-anchor="middle">czeka</text>
+    <text x="50" y="192" font-size="13" font-weight="600" fill="#9a6700">E0</text>
+    <rect x="96" y="179" width="440" height="18" rx="3" fill="#9a6700"/>
+    <text x="50" y="218" font-size="13" font-weight="600" fill="#9a6700">E1</text>
+    <rect x="96" y="205" width="440" height="18" rx="3" fill="#9a6700"/>
+    <text x="50" y="244" font-size="13" font-weight="600" fill="#9a6700">E2, E3</text>
+    <rect x="110" y="231" width="426" height="18" rx="3" fill="#9a6700"/>
+    <line x1="540" y1="120" x2="540" y2="258" stroke="#cf222e" stroke-width="2"/>
+    <text x="552" y="150" font-size="13" fill="#cf222e">bariera: koniec operatora</text>
+    <text x="552" y="168" font-size="13" fill="#cf222e">wyznacza najwolniejszy wątek</text>
+    <text x="552" y="202" font-size="12" fill="#57606a">„When using all cores, slower ones are dragging</text>
+    <text x="552" y="218" font-size="12" fill="#57606a">the performance down by blocking large cores.”</text>
+    <text x="552" y="234" font-size="12" fill="#57606a">(PR #2352)</text>
+    <text x="96" y="274" font-size="12" fill="#57606a">równy podział pracy; zielone: rdzenie P, brązowe: rdzenie E, przerywane: bezczynne czekanie</text>
+
+    <rect x="32" y="300" width="440" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="326" font-size="15" font-weight="600">Domyślna liczba wątków (HEAD)</text>
+    <rect x="50" y="340" width="404" height="50" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="62" y="360" font-size="13" font-weight="600">Apple arm64</text>
+    <text x="62" y="378" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">sysctlbyname("hw.perflevel0.physicalcpu")</text>
+    <rect x="50" y="398" width="404" height="50" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="62" y="418" font-size="13" font-weight="600">Linux / Android ARM</text>
+    <text x="62" y="436" font-size="12">cpuinfo: rdzenie minus A53, A55, A510, A520 …</text>
+    <rect x="50" y="456" width="404" height="50" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="62" y="476" font-size="13" font-weight="600">Opcje kompilacji</text>
+    <text x="62" y="494" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">EXECUTORCH_THREADPOOL_USE_PERFORMANCE_CORES</text>
+
+    <rect x="488" y="300" width="440" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="326" font-size="15" font-weight="600">Pomiary z PR (modele CV na XNNPACK)</text>
+    <text x="506" y="356" font-size="13" fill="#1a7f37" font-weight="600">iPhone 15 Pro, S20, S22: 2–4×</text>
+    <text x="506" y="374" font-size="12" fill="#57606a">„Many common devices … show a 2-4x speedup” (#14090)</text>
+    <text x="506" y="404" font-size="13" fill="#1a7f37" font-weight="600">Pixel 6: do 13×</text>
+    <text x="506" y="422" font-size="12" fill="#57606a">od parytetu do 13× na ~10 urządzeniach (#14090)</text>
+    <text x="506" y="452" font-size="13" fill="#1a7f37" font-weight="600">M1 Pro: MobileNet V3, 100 iteracji</text>
+    <text x="506" y="470" font-size="12" fill="#57606a">„from ~450ms to ~230ms” (#14090); 4× na M1 (#14842)</text>
+    <text x="506" y="500" font-size="12" fill="#9a6700">Revert #14307: „crashes in macos unittest job”,</text>
+    <text x="506" y="516" font-size="12" fill="#9a6700">poprawka widoczności pthreadpool na Apple (#14838)</text>
+  </g>
+</svg>

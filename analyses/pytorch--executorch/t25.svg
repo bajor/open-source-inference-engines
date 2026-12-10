@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T25. op_linear przez CPUBlas: Eigen, Accelerate i MKL</title>
+  <desc id="desc">U góry linear przed zmianą (kopia transponowanych wag i matmul) i po niej (bias wpisany do wyjścia i jedno wywołanie gemm z flagą transpozycji). U dołu wybór implementacji sgemm w CPUBlas zależnie od systemu budowania: Accelerate tylko w Buck dla Apple, Eigen BLAS w CMake, MKL w wewnętrznych buildach x86.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">op_linear to jedno gemm bez kopii wag; BLAS zależy od systemu budowania</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">kernels/optimized/cpu/op_linear.cpp, kernels/optimized/blas/CPUBlas.cpp; PR #324, #2670, #5243, #6603</text>
+
+    <!-- top panel -->
+    <rect x="32" y="84" width="896" height="168" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="14" font-weight="600" fill="#cf222e">Portable</text>
+    <rect x="160" y="94" width="252" height="30" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="172" y="114" font-size="12">permute_copy: kopia transpozycji W</text>
+    <line x1="414" y1="109" x2="438" y2="109" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="440" y="94" width="120" height="30" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="500" y="114" font-size="12" text-anchor="middle">matmul</text>
+
+    <text x="50" y="164" font-size="14" font-weight="600" fill="#1a7f37">#5243</text>
+    <rect x="160" y="146" width="252" height="30" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="172" y="166" font-size="12">out ← bias (memcpy wiersza)</text>
+    <line x1="414" y1="161" x2="438" y2="161" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="440" y="146" width="290" height="30" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="452" y="166" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">gemm(Transpose, NoTranspose, β=1)</text>
+    <text x="160" y="200" font-size="12" fill="#57606a">„directly implementing linear is much more efficient than permute_copy_out</text>
+    <text x="160" y="216" font-size="12" fill="#57606a">(materialize a transpose) followed by matmul” (PR #5243)</text>
+    <text x="764" y="112" font-size="13" font-weight="600">Pomiar (PR #324)</text>
+    <text x="764" y="134" font-size="12" fill="#cf222e">portable: 1200 ms</text>
+    <text x="764" y="154" font-size="12" fill="#1a7f37">optimized: 750 ms</text>
+    <text x="764" y="174" font-size="12" fill="#57606a">na iterację, model</text>
+    <text x="764" y="190" font-size="12" fill="#57606a">transformer, aibench</text>
+    <text x="50" y="240" font-size="12" fill="#57606a">β = 1 tylko z biasem: GEMM dodaje wynik do wpisanego biasu. Wagi, wejście i wyjście mają ten sam typ.</text>
+
+    <!-- bottom panel -->
+    <rect x="32" y="268" width="896" height="190" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="294" font-size="15" font-weight="600">CPUBlas: implementacja sgemm wybierana w czasie kompilacji</text>
+    <rect x="50" y="308" width="206" height="84" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="62" y="328" font-size="13" font-weight="600">Buck, Apple</text>
+    <text x="62" y="346" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ET_BUILD_FOR_APPLE</text>
+    <text x="62" y="364" font-size="12">cblas_sgemm</text>
+    <text x="62" y="382" font-size="12" fill="#1a7f37">Accelerate (#6603)</text>
+    <rect x="268" y="308" width="206" height="84" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="280" y="328" font-size="13" font-weight="600">CMake (też iOS, Swift)</text>
+    <text x="280" y="346" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ET_BUILD_WITH_BLAS</text>
+    <text x="280" y="364" font-size="12">sgemm_ z Eigen BLAS</text>
+    <text x="280" y="382" font-size="12" fill="#cf222e">1 wątek, bez OpenMP</text>
+    <rect x="486" y="308" width="206" height="84" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="498" y="328" font-size="13" font-weight="600">Wewnętrzne x86</text>
+    <text x="498" y="346" font-size="12">sgemm_ z MKL</text>
+    <text x="498" y="364" font-size="12" fill="#9a6700">warianty MKL z OpenMP</text>
+    <text x="498" y="382" font-size="12" fill="#9a6700">cofnięte (#4906)</text>
+    <rect x="704" y="308" width="206" height="84" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="716" y="328" font-size="13" font-weight="600">Bez BLAS oraz 16 bit</text>
+    <text x="716" y="346" font-size="12">gemm_impl (naiwny)</text>
+    <text x="716" y="364" font-size="12" fill="#57606a">bf16: najpierw KleidiAI</text>
+    <text x="716" y="382" font-size="12" fill="#57606a">Half: zawsze gemm_impl</text>
+    <text x="50" y="418" font-size="12" fill="#57606a">kernels/optimized/CMakeLists.txt zawsze dołącza EigenBLAS.cmake:</text>
+    <text x="50" y="436" font-size="12" fill="#57606a">„Note for apple platform we can rely on Accelerate framework Will come back to this”</text>
+  </g>
+</svg>

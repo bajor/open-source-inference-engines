@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T15. Wspólny workspace XNNPACK dla wszystkich delegatów</title>
+  <desc id="desc">Schematycznie: bez współdzielenia każdy delegat XNNPACK ma własną arenę i szczyt pamięci jest sumą aren; ze wspólnym workspace delegaty używają po kolei jednej areny o rozmiarze największej. U dołu trzy tryby z XNNWorkspaceManager i historia włączania.</desc>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jedna arena dla wszystkich delegatów: szczyt to maksimum, nie suma</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">backends/xnnpack/runtime/XNNWorkspaceManager.cpp; PR #4526, #11748 (reland #13934), #19214; rozmiary schematycznie</text>
+
+    <!-- left: disabled -->
+    <rect x="32" y="84" width="440" height="244" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="15" font-weight="600">Disabled: każdy delegat ma własną arenę</text>
+    <g font-size="13">
+      <text x="48" y="145">delegat 1</text>
+      <rect x="140" y="132" width="50" height="18" rx="3" fill="#ffffff" stroke="#cf222e"/>
+      <text x="48" y="175">delegat 2</text>
+      <rect x="140" y="162" width="90" height="18" rx="3" fill="#ffffff" stroke="#cf222e"/>
+      <text x="48" y="205">delegat 3</text>
+      <rect x="140" y="192" width="35" height="18" rx="3" fill="#ffffff" stroke="#cf222e"/>
+      <text x="48" y="235">delegat 4</text>
+      <rect x="140" y="222" width="70" height="18" rx="3" fill="#ffffff" stroke="#cf222e"/>
+      <text x="48" y="285" font-weight="600" fill="#cf222e">szczyt</text>
+      <rect x="140" y="270" width="50" height="22" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+      <rect x="190" y="270" width="90" height="22" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+      <rect x="280" y="270" width="35" height="22" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+      <rect x="315" y="270" width="70" height="22" fill="#cf222e" fill-opacity="0.25" stroke="#cf222e"/>
+      <text x="395" y="286" fill="#cf222e">= suma</text>
+    </g>
+    <text x="48" y="314" font-size="12" fill="#57606a">wszystkie areny żyją naraz, choć delegaty działają po kolei</text>
+
+    <!-- right: shared -->
+    <rect x="488" y="84" width="440" height="244" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="504" y="110" font-size="15" font-weight="600">PerModel albo Global: jedna arena</text>
+    <rect x="634" y="126" width="102" height="120" rx="4" fill="none" stroke="#1a7f37" stroke-dasharray="5 3"/>
+    <text x="744" y="190" font-size="12" fill="#1a7f37">wspólna arena</text>
+    <g font-size="13">
+      <text x="504" y="145">krok 1: delegat 1</text>
+      <rect x="640" y="132" width="50" height="18" rx="3" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="504" y="175">krok 2: delegat 2</text>
+      <rect x="640" y="162" width="90" height="18" rx="3" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="504" y="205">krok 3: delegat 3</text>
+      <rect x="640" y="192" width="35" height="18" rx="3" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="504" y="235">krok 4: delegat 4</text>
+      <rect x="640" y="222" width="70" height="18" rx="3" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="504" y="285" font-weight="600" fill="#1a7f37">szczyt</text>
+      <rect x="640" y="270" width="90" height="22" fill="#1a7f37" fill-opacity="0.25" stroke="#1a7f37"/>
+      <text x="740" y="286" fill="#1a7f37">= największa arena</text>
+    </g>
+    <text x="504" y="314" font-size="12" fill="#57606a">acquire() blokuje: delegaty z jedną areną nie biegną równolegle</text>
+
+    <!-- bottom: modes and history -->
+    <rect x="32" y="344" width="896" height="132" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="368" font-size="15" font-weight="600">Tryby workspace_sharing_mode w HEAD</text>
+    <g font-size="12">
+      <text x="48" y="392" font-weight="600">Disabled</text>
+      <text x="130" y="392">arena na delegata, bez blokady (#17780); domyślny bez flagi kompilacji</text>
+      <text x="48" y="412" font-weight="600">PerModel</text>
+      <text x="130" y="412">arena na program; runner Gemma 4 ustawia go przed ładowaniem (#19214)</text>
+      <text x="48" y="432" font-weight="600">Global</text>
+      <text x="130" y="432">arena na proces; domyślny z ENABLE_XNNPACK_SHARED_WORKSPACE (preset CMake: ON); nie maleje po zwolnieniu metody</text>
+      <text x="48" y="458" fill="#9a6700">Historia: #4526 → wyłączone po crashu #6199 → tryby #11748, backout #13921, reland #13934 → mutex #19742, backout #19752</text>
+    </g>
+
+    <text x="32" y="502" font-size="13" fill="#57606a">PR #19214 (Gemma 4 E4B): bez ustawienia aplikacje dostają Disabled i „OOM crash silently” (&gt;2 GB, razem z weight cache).</text>
+    <text x="32" y="522" font-size="13" fill="#9a6700">unpolar: brak delegatów; llama.cpp planuje cały graf w jednym buforze compute (9,9 MB w ledgerze iOS).</text>
+  </g>
+</svg>

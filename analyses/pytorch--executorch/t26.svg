@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T26. Wektoryzacja i szybkie ścieżki indeksowania w kernelach portable</title>
+  <desc id="desc">Po lewej trzy ścieżki operacji elementwise w ExecuTorch: wektorowa dla wejść jednego typu i układu, BroadcastIndexesRange dla broadcastu i skalarne konwertery dla różnych typów. Po prawej szybkie ścieżki układu z pomiarami. U dołu dwa przypadki, w których ścieżka wektorowa po cichu się nie włączała.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jedna lambda dla skalara i wektora, szybkie ścieżki dla ciągłych danych</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">elementwise_util.h, broadcast_indexes_range.h; PR #8864, #9298, #9388, #9432, #10487, #18636, #22442, #25981</text>
+
+    <!-- left panel -->
+    <rect x="32" y="84" width="528" height="292" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">elementwise_util: ścieżka zależy od wejść</text>
+    <rect x="130" y="122" width="300" height="30" rx="5" fill="#ffffff" stroke="#0969da"/>
+    <text x="280" y="142" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[](auto x, auto y){ return x * y; }</text>
+    <line x1="200" y1="154" x2="110" y2="184" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="280" y1="154" x2="296" y2="184" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="380" y1="154" x2="460" y2="184" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="50" y="186" width="160" height="104" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="62" y="206" font-size="13" font-weight="600" fill="#1a7f37">jeden typ, układ</text>
+    <text x="62" y="222" font-size="13" font-weight="600" fill="#1a7f37">jak wyjście</text>
+    <text x="62" y="242" font-size="12">wstęp skalarny,</text>
+    <text x="62" y="258" font-size="12">Vectorized loadu/store,</text>
+    <text x="62" y="274" font-size="12">końcówka skalarna</text>
+    <rect x="220" y="186" width="160" height="104" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="232" y="206" font-size="13" font-weight="600" fill="#0969da">broadcast</text>
+    <text x="232" y="226" font-size="12">BroadcastIndexes-</text>
+    <text x="232" y="242" font-size="12">Range: indeksy</text>
+    <text x="232" y="258" font-size="12">przyrostowo, bez</text>
+    <text x="232" y="274" font-size="12">dzielenia i modulo</text>
+    <rect x="390" y="186" width="152" height="104" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="402" y="206" font-size="13" font-weight="600" fill="#9a6700">różne typy</text>
+    <text x="402" y="226" font-size="12">skalarne konwertery</text>
+    <text x="402" y="242" font-size="12">load i store na</text>
+    <text x="402" y="258" font-size="12">każdy element</text>
+
+    <text x="50" y="314" font-size="12" font-weight="600">M1, mul 3000×2000, 1000 wykonań, 2 wątki, jeden typ (PR #9388):</text>
+    <text x="50" y="334" font-size="12" fill="#cf222e">przed: 8295, 8187, 8139 ms</text>
+    <text x="230" y="334" font-size="12" fill="#1a7f37">po: 2953, 2806, 2861 ms</text>
+    <text x="50" y="358" font-size="12" fill="#57606a">w debugu wstęp i końcówka też idą przez Vectorized (testy lambdy)</text>
+
+    <!-- right panel -->
+    <rect x="576" y="84" width="352" height="292" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="594" y="110" font-size="15" font-weight="600">Szybkie ścieżki układu</text>
+    <text x="594" y="140" font-size="13" font-weight="600">copy_ ciągłych danych: memcpy</text>
+    <text x="594" y="158" font-size="12" fill="#1a7f37">S23: 22.3 → 4.1 ms (PR #10487)</text>
+    <text x="594" y="174" font-size="12" fill="#57606a">bufor (2,10,1024,1024), średnia z 50</text>
+    <text x="594" y="206" font-size="13" font-weight="600">repeat i expand_copy blokami</text>
+    <text x="594" y="224" font-size="12" fill="#1a7f37">[1,1,2048,256] × [1,8,1,1]:</text>
+    <text x="594" y="240" font-size="12" fill="#1a7f37">1.491 → 0.646 ms (2.31×)</text>
+    <text x="594" y="256" font-size="12" fill="#57606a">AMD EPYC Genoa (PR #25981)</text>
+    <text x="594" y="288" font-size="13" font-weight="600">LayerNorm, wiersz &lt; 256: skalarnie</text>
+    <text x="594" y="306" font-size="12" fill="#1a7f37">8,818 → 3,929 us (stary → nowy</text>
+    <text x="594" y="322" font-size="12" fill="#1a7f37">optimized, 1 wątek)</text>
+    <text x="594" y="338" font-size="12" fill="#57606a">x86_64, model trackpad (PR #18636)</text>
+    <text x="594" y="362" font-size="12" fill="#9a6700">SIMD przegrywał ze skalarem</text>
+
+    <!-- bottom panel -->
+    <rect x="32" y="392" width="896" height="124" rx="10" fill="#ffffff" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="50" y="418" font-size="15" font-weight="600" fill="#9a6700">Pułapki buildu: ścieżka wektorowa po cichu się nie włączała</text>
+    <text x="50" y="444" font-size="12">1. Buck na ARM: flaga ET_BUILD_ARM_VEC256_WITH_SLEEF zamiast AT_BUILD_ARM_VEC256_WITH_SLEEF,</text>
+    <text x="68" y="460" font-size="12">więc Vectorized&lt;float&gt;::exp() nie trafiał do Sleef_expf4_u10 (PR #22442)</text>
+    <text x="50" y="482" font-size="12">2. iOS, Clang 21: pętle kernela Gated DeltaNet zostały skalarne, choć na Androidzie się wektoryzowały;</text>
+    <text x="68" y="498" font-size="12">ręczny NEON pod __APPLE__ opisuje osobna technika „Gated DeltaNet na CPU”</text>
+  </g>
+</svg>

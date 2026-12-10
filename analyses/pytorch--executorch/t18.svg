@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T18. Planowanie kształtów dynamicznych po górnym ograniczeniu</title>
+  <desc id="desc">U góry droga od zakresu wymiaru dynamicznego do rozmiaru w planie: granica z arytmetyki przedziałów, dla dzielenia i modulo także wyliczenie kombinacji, wygrywa mniejsza. Na dole planowana pamięć przed i po poprawkach z PR #24610 i #18229 w skali logarytmicznej.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Plan ma rozmiar górnej granicy, więc luźna granica mnoży pamięć</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">exir/passes/sym_shape_eval_pass.py: ConstraintBasedSymShapeEvalPass (domyślny od #5033), plan UPPER_BOUND</text>
+
+    <!-- mechanism -->
+    <rect x="32" y="84" width="896" height="216" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="50" y="150" width="160" height="50" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="130" y="171" font-size="12" text-anchor="middle">Dim(min, max)</text>
+    <text x="130" y="189" font-size="12" fill="#57606a" text-anchor="middle">z deklaracji eksportu</text>
+    <rect x="250" y="104" width="244" height="50" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="372" y="125" font-size="12" text-anchor="middle">arytmetyka przedziałów</text>
+    <text x="372" y="143" font-size="12" fill="#57606a" text-anchor="middle">tania, ale przestrzela przy // i %</text>
+    <rect x="250" y="190" width="244" height="56" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="372" y="210" font-size="12" text-anchor="middle">wyliczenie każdej kombinacji</text>
+    <text x="372" y="226" font-size="12" fill="#57606a" text-anchor="middle">gdy // albo % i ≤ 1024 kombinacji;</text>
+    <text x="372" y="241" font-size="12" fill="#57606a" text-anchor="middle">budżet 65 536 na przebieg (#24610)</text>
+    <rect x="526" y="150" width="110" height="50" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="581" y="171" font-size="12" text-anchor="middle">wygrywa</text>
+    <text x="581" y="189" font-size="12" text-anchor="middle">mniejsza</text>
+    <rect x="670" y="150" width="240" height="50" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="790" y="171" font-size="12" text-anchor="middle">TensorSpec: rozmiar = granica</text>
+    <text x="790" y="189" font-size="12" fill="#57606a" text-anchor="middle">planer rezerwuje ją na stałe</text>
+    <line x1="210" y1="168" x2="246" y2="134" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="210" y1="184" x2="246" y2="212" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="494" y1="134" x2="522" y2="164" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="494" y1="214" x2="522" y2="188" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="636" y1="175" x2="666" y2="175" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="276" font-size="12">swin_v2_t: okno = padded // (padded // 8) to zawsze 8, przedziały dają 71,</text>
+    <text x="50" y="292" font-size="12">więc „attention scores are planned at 5041 x 5041, not 64 x 64” (#24610)</text>
+    <text x="910" y="276" font-size="12" fill="#9a6700" text-anchor="end">bez jawnego maksimum</text>
+    <text x="910" y="292" font-size="12" fill="#9a6700" text-anchor="end">eksport się nie uda</text>
+
+    <!-- bars -->
+    <rect x="32" y="316" width="896" height="288" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="342" font-size="15" font-weight="600">Planowana pamięć przed i po poprawce (skala logarytmiczna)</text>
+    <g stroke="#d0d7de">
+      <line x1="360" y1="364" x2="360" y2="556"/>
+      <line x1="460" y1="364" x2="460" y2="556"/>
+      <line x1="560" y1="364" x2="560" y2="556"/>
+      <line x1="660" y1="364" x2="660" y2="556"/>
+      <line x1="760" y1="364" x2="760" y2="556"/>
+      <line x1="860" y1="364" x2="860" y2="556"/>
+    </g>
+    <text x="360" y="360" font-size="12" fill="#57606a" text-anchor="middle">1 MB</text>
+    <text x="460" y="360" font-size="12" fill="#57606a" text-anchor="middle">10 MB</text>
+    <text x="560" y="360" font-size="12" fill="#57606a" text-anchor="middle">100 MB</text>
+    <text x="660" y="360" font-size="12" fill="#57606a" text-anchor="middle">1 GB</text>
+    <text x="760" y="360" font-size="12" fill="#57606a" text-anchor="middle">10 GB</text>
+    <text x="860" y="360" font-size="12" fill="#57606a" text-anchor="middle">100 GB</text>
+
+    <text x="50" y="390" font-size="13">swin_v2_t (#24610)</text>
+    <rect x="260" y="372" width="566" height="16" rx="3" fill="#cf222e"/>
+    <text x="818" y="385" font-size="12" fill="#ffffff" text-anchor="end">45.7 GB</text>
+    <rect x="260" y="392" width="223" height="16" rx="3" fill="#1a7f37"/>
+    <text x="490" y="405" font-size="12" fill="#1a7f37">17 MB</text>
+
+    <text x="50" y="438" font-size="13">45 kształtów okien (#24610)</text>
+    <rect x="260" y="420" width="428" height="16" rx="3" fill="#cf222e"/>
+    <text x="680" y="433" font-size="12" fill="#ffffff" text-anchor="end">1.9 GB</text>
+    <rect x="260" y="440" width="156" height="16" rx="3" fill="#1a7f37"/>
+    <text x="423" y="453" font-size="12" fill="#1a7f37">3.6 MB</text>
+
+    <text x="50" y="486" font-size="13">Voxtral STFT offline (#18229)</text>
+    <rect x="260" y="468" width="452" height="16" rx="3" fill="#cf222e"/>
+    <text x="704" y="481" font-size="12" fill="#ffffff" text-anchor="end">~3.3 GB</text>
+    <rect x="260" y="488" width="304" height="16" rx="3" fill="#1a7f37"/>
+    <text x="571" y="501" font-size="12" fill="#1a7f37">~110 MB</text>
+
+    <text x="50" y="534" font-size="13">Voxtral streaming (#18229)</text>
+    <rect x="260" y="516" width="482" height="16" rx="3" fill="#cf222e"/>
+    <text x="734" y="529" font-size="12" fill="#ffffff" text-anchor="end">6.6 GB</text>
+    <rect x="260" y="536" width="85" height="16" rx="3" fill="#1a7f37"/>
+    <text x="352" y="549" font-size="12" fill="#1a7f37">~0.7 MB</text>
+
+    <rect x="50" y="566" width="14" height="12" fill="#cf222e"/>
+    <text x="70" y="577" font-size="12">przed</text>
+    <rect x="118" y="566" width="14" height="12" fill="#1a7f37"/>
+    <text x="138" y="577" font-size="12">po</text>
+    <text x="180" y="577" font-size="12" fill="#57606a">Peak RSS runnera Voxtral: 9,556 MB → 4,712 MB (#18229)</text>
+    <text x="180" y="595" font-size="12" fill="#57606a">Koszt #24610 (x86 Linux): eval_upper_bound 6.7 s → 7.4 s dla swin_v2_t</text>
+  </g>
+</svg>

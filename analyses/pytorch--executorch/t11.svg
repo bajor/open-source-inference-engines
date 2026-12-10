@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T11. Wspólny threadpool i parallel_for w kernelach CPU</title>
+  <desc id="desc">Po lewej podział zakresu przez parallel_for: krótki zakres to jedno zadanie, dłuższy dzieli się na mniej więcej jeden kawałek na wątek. Po prawej jedna pula pthreadpool, z której korzystają delegat XNNPACK, custom ops LLM i kernele CPU. U dołu pomiary z PR.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jedna pula wątków na proces; parallel_for dzieli pracę po wyjściach</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">extension/threadpool/thread_parallel.cpp i threadpool.cpp; PR #2173, #2839, #15265, #22663, #24770, #25945</text>
+
+    <!-- left panel -->
+    <rect x="32" y="84" width="440" height="262" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">parallel_for(begin, end, grain, f)</text>
+
+    <rect x="50" y="124" width="178" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="62" y="142" font-size="13">zakres &lt; grain</text>
+    <text x="62" y="160" font-size="12" fill="#57606a">jedno zadanie</text>
+    <rect x="240" y="124" width="214" height="44" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="250" y="142" font-size="13">zakres ≥ grain</text>
+    <text x="250" y="160" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">chunk = max(grain, ⌈n/T⌉)</text>
+    <line x1="347" y1="170" x2="347" y2="190" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="50" y="206" font-size="13" font-weight="600">Zakres wyjść podzielony na T = 4 wątki (schematycznie)</text>
+    <rect x="50" y="216" width="98" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="99" y="235" font-size="12" text-anchor="middle">wątek 0</text>
+    <rect x="152" y="216" width="98" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="201" y="235" font-size="12" text-anchor="middle">wątek 1</text>
+    <rect x="254" y="216" width="98" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="303" y="235" font-size="12" text-anchor="middle">wątek 2</text>
+    <rect x="356" y="216" width="98" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="405" y="235" font-size="12" text-anchor="middle">wątek 3</text>
+    <text x="50" y="266" font-size="12" fill="#57606a">pthreadpool_parallelize_1d pod mutexem, wywołanie blokujące</text>
+    <text x="50" y="284" font-size="12" fill="#57606a">każde zadanie liczy całe wyjścia: wynik nie zależy od T</text>
+    <text x="50" y="308" font-size="12" font-weight="600">GRAIN_SIZE = 32768 elementów (jak w PyTorch)</text>
+    <text x="50" y="328" font-size="12" fill="#9a6700">wolny rdzeń zatrzymuje całą operację; brak pracy do przerzucenia</text>
+
+    <!-- right panel -->
+    <rect x="488" y="84" width="440" height="262" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600">Jedna pula na proces</text>
+    <rect x="506" y="126" width="214" height="54" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="518" y="146" font-size="13" font-weight="600">Delegat XNNPACK</text>
+    <text x="518" y="166" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">xnn_create_runtime_v4</text>
+    <rect x="506" y="190" width="214" height="54" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="518" y="210" font-size="13" font-weight="600">Custom ops LLM</text>
+    <text x="518" y="230" font-size="12" fill="#57606a">SDPA, Gated DeltaNet</text>
+    <rect x="506" y="254" width="214" height="54" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="518" y="274" font-size="13" font-weight="600">Kernele portable i optimized</text>
+    <text x="518" y="294" font-size="12" fill="#57606a">LayerNorm, slice_copy, elementwise</text>
+
+    <rect x="762" y="166" width="148" height="104" rx="8" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+    <text x="836" y="192" font-size="14" font-weight="600" text-anchor="middle" fill="#0969da">pthreadpool</text>
+    <text x="836" y="212" font-size="12" text-anchor="middle">std::shared_ptr</text>
+    <text x="836" y="230" font-size="12" text-anchor="middle" fill="#57606a">(PR #24770)</text>
+    <text x="836" y="252" font-size="12" text-anchor="middle">wątki = rdzenie P</text>
+    <line x1="722" y1="153" x2="760" y2="190" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="722" y1="217" x2="760" y2="217" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="722" y1="281" x2="760" y2="246" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="506" y="332" font-size="12" fill="#57606a">Apple: condvar zamiast GCD; FunctionRef bez alokacji</text>
+
+    <!-- bottom panel -->
+    <rect x="32" y="362" width="896" height="172" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="388" font-size="15" font-weight="600">Pomiary z PR</text>
+    <text x="50" y="416" font-size="13" font-weight="600" fill="#1a7f37">LayerNorm FP32 1 024 × 256: 328.4 → 39.7 µs</text>
+    <text x="50" y="434" font-size="12" fill="#57606a">16 wątków, 8.28×, AMD EPYC Genoa; wynik bit w bit (PR #25945)</text>
+    <text x="50" y="462" font-size="13" font-weight="600" fill="#1a7f37">embedding_bag na iPhone 17: 1 → 4 wątki 1.58×</text>
+    <text x="50" y="480" font-size="12" fill="#57606a">„iPhone 17 | 5.90× | 1.58×” (PR #24851)</text>
+    <text x="50" y="508" font-size="12" fill="#57606a">interpretacja: pułap skalowania operacji ograniczonej pamięcią</text>
+    <text x="540" y="416" font-size="13" font-weight="600" fill="#1a7f37">op_where: 313.8 → 296.0 ms (5.7%)</text>
+    <text x="540" y="434" font-size="12" fill="#57606a">model wewnętrzny, sprzęt niepodany (PR #9059)</text>
+    <text x="540" y="462" font-size="13" font-weight="600" fill="#cf222e">slice_copy: 5–10% czasu dużego prefillu</text>
+    <text x="540" y="480" font-size="12" fill="#57606a">przed zrównolegleniem, głównie RoPE (PR #16125)</text>
+    <text x="540" y="508" font-size="12" fill="#9a6700">revert aktualizacji pthreadpool: podejrzenie regresji (#20521)</text>
+  </g>
+</svg>

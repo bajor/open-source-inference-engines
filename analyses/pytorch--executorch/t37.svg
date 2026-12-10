@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T37. Pakiet .ptn: stałe mapowane w miejscu i bloki GGUF bez rozpakowania</title>
+  <desc id="desc">Plik .ptn to ZIP bez kompresji z grafem i safetensors, w którym od #26160 każda stała zaczyna się co 64 bajty. Z mapowania stała trafia do backendu przez dwie kopie (pierwszy czytnik), jedną kopię do anonimowego bufora ggml (HEAD) albo bez kopii, jak w llama.cpp; na dole koszt rozpakowania bloków GGUF.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Stałe z .ptn: od dwóch kopii do jednej; zero kopii ma dopiero llama.cpp</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">backends/native/runtime/deserialize/Package.cpp, GgmlExecutor.cpp; PR #22703, #23335, #23835, #26160; schematycznie</text>
+
+    <!-- file -->
+    <rect x="32" y="84" width="284" height="214" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="108" font-size="14" font-weight="600">model.ptn (ZIP bez kompresji)</text>
+    <rect x="48" y="120" width="252" height="32" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="60" y="141" font-size="13">program.ptg (graf metod)</text>
+    <rect x="48" y="162" width="252" height="92" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="60" y="182" font-size="13">program.safetensors</text>
+    <rect x="60" y="194" width="40" height="26" fill="#d0d7de"/>
+    <rect x="100" y="194" width="60" height="26" fill="#0969da" fill-opacity="0.25" stroke="#0969da"/>
+    <rect x="160" y="194" width="14" height="26" fill="#ffffff" stroke="#9a6700" stroke-dasharray="3 2"/>
+    <rect x="174" y="194" width="74" height="26" fill="#0969da" fill-opacity="0.25" stroke="#0969da"/>
+    <rect x="248" y="194" width="10" height="26" fill="#ffffff" stroke="#9a6700" stroke-dasharray="3 2"/>
+    <rect x="258" y="194" width="30" height="26" fill="#0969da" fill-opacity="0.25" stroke="#0969da"/>
+    <text x="80" y="212" font-size="12" text-anchor="middle">nagł.</text>
+    <text x="130" y="212" font-size="12" text-anchor="middle">stała</text>
+    <text x="211" y="212" font-size="12" text-anchor="middle">stała</text>
+    <text x="60" y="240" font-size="12" fill="#9a6700">luki __padding__: start co 64 B (#26160)</text>
+    <text x="48" y="284" font-size="12" fill="#57606a">stałe czytane na żądanie (#22703)</text>
+
+    <!-- mapping -->
+    <rect x="32" y="314" width="284" height="66" rx="10" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="48" y="338" font-size="14" font-weight="600" fill="#1a7f37">mmap całego pliku (#23335)</text>
+    <text x="48" y="358" font-size="12">strony z pliku: czyste, na iOS poza</text>
+    <text x="48" y="373" font-size="12">phys_footprint</text>
+    <line x1="174" y1="300" x2="174" y2="312" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- arrows to paths -->
+    <path d="M318,330 C330,330 330,124 352,124" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path d="M318,342 C334,342 334,218 352,218" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="318" y1="350" x2="352" y2="320" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- path 1 -->
+    <rect x="356" y="84" width="572" height="80" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="372" y="106" font-size="13" font-weight="600">Pierwszy czytnik: rozpakowanie przy ładowaniu</text>
+    <rect x="372" y="118" width="150" height="34" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="447" y="140" font-size="13" text-anchor="middle">kopia na stercie</text>
+    <line x1="524" y1="135" x2="552" y2="135" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="556" y="118" width="170" height="34" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="641" y="140" font-size="13" text-anchor="middle">bufor backendu</text>
+    <text x="912" y="140" font-size="14" font-weight="600" fill="#cf222e" text-anchor="end">2 kopie</text>
+
+    <!-- path 2 -->
+    <rect x="356" y="178" width="572" height="80" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="372" y="200" font-size="13" font-weight="600">HEAD, ggml-CPU (#23835): load_constant_into</text>
+    <rect x="372" y="212" width="354" height="34" rx="5" fill="#ffffff" stroke="#9a6700"/>
+    <text x="549" y="234" font-size="13" text-anchor="middle">bufor ggml CPU, pamięć anonimowa</text>
+    <text x="912" y="226" font-size="14" font-weight="600" fill="#9a6700" text-anchor="end">1 kopia</text>
+    <text x="912" y="244" font-size="12" fill="#9a6700" text-anchor="end">liczona do phys_footprint</text>
+
+    <!-- path 3 -->
+    <rect x="356" y="272" width="572" height="106" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="372" y="294" font-size="13" font-weight="600">Cel z #26160 (nie ma go w HEAD) = llama.cpp b12110</text>
+    <rect x="372" y="306" width="354" height="34" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="549" y="328" font-size="13" text-anchor="middle">tensor wskazuje adres w mapowaniu</text>
+    <text x="912" y="328" font-size="14" font-weight="600" fill="#1a7f37" text-anchor="end">0 kopii</text>
+    <text x="372" y="364" font-size="12" fill="#57606a">w ledgerze iOS unpolar wagi pico-t to 1,0 MB „mapped weights”</text>
+
+    <!-- bottom: GGUF blocks -->
+    <rect x="32" y="394" width="896" height="116" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="416" font-size="14" font-weight="600">Bloki GGUF bez rozpakowania (#25456, #25494)</text>
+    <text x="48" y="438" font-size="13" fill="#1a7f37">Q8_0 trafia do mul_mat w układzie z pliku; aktywacje kwantyzowane do bloków wag, jak w llama.cpp</text>
+    <text x="48" y="459" font-size="13" fill="#cf222e">Dekwantyzacja do F32 (opcja testowa w HEAD): q8_0 ~3.8x, q4_k ~7x, q2_k ~12x rozmiaru spakowanego</text>
+    <text x="48" y="480" font-size="13" fill="#cf222e">#25488: przestawione kolumny out_proj Qwen3.5 wymuszały dekwantyzację: +1.33 GB (9B), +5.19 GB (27B)</text>
+    <text x="48" y="499" font-size="12" fill="#57606a">poprawka: permutacja przeniesiona na wejście warstwy, wagi zostają w blokach</text>
+  </g>
+</svg>

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T40. Delegat Core ML dla ANE: cały graf, stan KV, kompresja wag i cache modeli</title>
+  <desc id="desc">U góry partycjonowanie modelu Llama: przed PR #2975 pominięte index_put cięło model na 13 części, po nim cały model trafia do jednego delegata z KV cache jako stanem Core ML. U dołu droga modelu od eksportu przez kompresję wag i kompilację do cache skompilowanego modelu i wykonania na ANE, GPU albo CPU.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Cały graf w jednym delegacie Core ML, KV cache jako jego stan</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">backends/apple/coreml/ i examples/apple/coreml/llama/; PR #2975, #5165, #5258, #8436, #13051, #16791, #18682, #24261</text>
+
+    <rect x="32" y="84" width="896" height="206" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Partycjonowanie modelu Llama (schematycznie)</text>
+
+    <text x="50" y="146" font-size="13" font-weight="600" fill="#cf222e">Przed #2975</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="160" y="128" width="96" height="28" rx="4" fill="#ffffff" stroke="#0969da"/><text x="208" y="147">Core ML</text>
+      <rect x="256" y="128" width="44" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="278" y="147" fill="#cf222e">CPU</text>
+      <rect x="300" y="128" width="96" height="28" rx="4" fill="#ffffff" stroke="#0969da"/><text x="348" y="147">Core ML</text>
+      <rect x="396" y="128" width="44" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="418" y="147" fill="#cf222e">CPU</text>
+      <rect x="440" y="128" width="96" height="28" rx="4" fill="#ffffff" stroke="#0969da"/><text x="488" y="147">Core ML</text>
+      <rect x="536" y="128" width="44" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="558" y="147" fill="#cf222e">CPU</text>
+      <text x="610" y="147" fill="#57606a">…</text>
+    </g>
+    <text x="650" y="140" font-size="12" fill="#cf222e">aten.index_put pominięte:</text>
+    <text x="650" y="156" font-size="12" fill="#cf222e">„into 13 pieces”, kopie na granicach</text>
+
+    <text x="50" y="206" font-size="13" font-weight="600" fill="#1a7f37">Po #2975</text>
+    <rect x="160" y="182" width="420" height="88" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+    <text x="172" y="202" font-size="13" font-weight="600">jeden delegat Core ML: cały model</text>
+    <rect x="172" y="212" width="196" height="48" rx="4" fill="#f6f8fa" stroke="#0969da"/>
+    <text x="182" y="231" font-size="12">KV cache jako stan Core ML</text>
+    <text x="182" y="249" font-size="12" fill="#57606a">#5165, iOS 18 / macOS 15</text>
+    <rect x="376" y="212" width="196" height="48" rx="4" fill="#f6f8fa" stroke="#0969da"/>
+    <text x="386" y="231" font-size="12">SDPA jako jedna operacja</text>
+    <text x="386" y="249" font-size="12" fill="#57606a">#5258, od iOS 18</text>
+    <text x="650" y="206" font-size="12" fill="#1a7f37">lower_full_graph (#12532): błąd,</text>
+    <text x="650" y="222" font-size="12" fill="#1a7f37">gdy coś zostaje poza delegatem</text>
+    <text x="650" y="250" font-size="12" fill="#57606a">ANE: statyczny model (static attention),</text>
+    <text x="650" y="266" font-size="12" fill="#57606a">K/V jako wejścia i wyjścia (#8436)</text>
+
+    <rect x="32" y="306" width="896" height="180" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="332" font-size="15" font-weight="600">Od eksportu do wykonania</text>
+    <g font-size="12">
+      <rect x="50" y="346" width="150" height="70" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="62" y="366" font-weight="600">eksport</text>
+      <text x="62" y="384">partitioner,</text>
+      <text x="62" y="400">pipeline passes</text>
+      <rect x="227" y="346" width="150" height="70" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="239" y="366" font-weight="600">kompresja wag</text>
+      <text x="239" y="384">c4w, 8a8w, LUT</text>
+      <text x="239" y="400">(#4458, #13051)</text>
+      <rect x="404" y="346" width="150" height="70" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="416" y="366" font-weight="600">kompilacja</text>
+      <text x="416" y="384">.mlpackage →</text>
+      <text x="416" y="400">.mlmodelc</text>
+      <rect x="581" y="346" width="150" height="70" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="593" y="366" font-weight="600">cache na dysku</text>
+      <text x="593" y="384">{identifier}.mlmodelc</text>
+      <text x="593" y="400">(#18682)</text>
+      <rect x="758" y="346" width="150" height="70" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="770" y="366" font-weight="600">wykonanie</text>
+      <text x="770" y="384">ANE, GPU albo CPU</text>
+      <text x="770" y="400">(compute_unit)</text>
+    </g>
+    <line x1="200" y1="381" x2="225" y2="381" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="377" y1="381" x2="402" y2="381" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="554" y1="381" x2="579" y2="381" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="731" y1="381" x2="756" y2="381" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="404" y="438" font-size="12" fill="#cf222e">przy pierwszym ładowaniu</text>
+    <text x="404" y="454" font-size="12" fill="#cf222e">nowego modelu</text>
+    <text x="581" y="438" font-size="12" fill="#1a7f37">kolejne ładowania</text>
+    <text x="581" y="454" font-size="12" fill="#1a7f37">bez kompilacji</text>
+    <text x="758" y="438" font-size="12" fill="#57606a">IOSurface fp16 bez kopii</text>
+    <text x="758" y="454" font-size="12" fill="#57606a">(#24261)</text>
+    <text x="50" y="438" font-size="12" fill="#57606a">ANE wymaga fp16 i wag c4w</text>
+    <text x="50" y="454" font-size="12" fill="#57606a">(export_static_llm_coreml.py)</text>
+    <text x="50" y="476" font-size="12" fill="#9a6700">Revert: przechowywanie skompilowanych modeli #13560 → #14383 → #14768</text>
+
+    <text x="32" y="512" font-size="13" fill="#57606a">Liczby z PR: „13 pieces” (#2975, liczba partycji) i „about 10-15%” po usunięciu repeat_interleave (#16144).</text>
+    <text x="32" y="530" font-size="13" fill="#cf222e">unpolar: Core ML wykluczony (brak eksportu GDN); w M24 z GPU 124–187 MB i wolniej niż CPU.</text>
+  </g>
+</svg>

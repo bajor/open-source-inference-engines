@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T60. Sampling: tańszy sampler na CPU i sampling w grafie</title>
+  <desc id="desc">Po lewej sampler na CPU: logity całego słownika kopiowane z urządzenia w każdym kroku, potem temperatura, softmax i sortowanie top-p. Po prawej sampling Gumbel-max w grafie: z urządzenia wraca tylko id tokenu. Na dole pomiary z PR #4644 i #18844 oraz powód oceny dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Sampling przy logitach: z urządzenia wraca jeden token zamiast słownika</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">extension/llm/sampler/sampler.cpp; PR #4656, #4644 (CPU), #18844 (CUDA), #20454 (MLX)</text>
+
+    <!-- left -->
+    <rect x="32" y="84" width="440" height="250" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600" fill="#cf222e">Sampler na CPU</text>
+    <rect x="50" y="122" width="404" height="30" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="252" y="142" font-size="13" text-anchor="middle">forward na urządzeniu → logity [vocab]</text>
+    <rect x="50" y="166" width="404" height="30" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="252" y="186" font-size="13" text-anchor="middle">kopia całego wektora na hosta w każdym kroku</text>
+    <rect x="50" y="210" width="404" height="74" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="64" y="230" font-size="13">× inv_temperature_ zamiast dzielenia (#4656)</text>
+    <text x="64" y="250" font-size="13">softmax po całym słowniku</text>
+    <text x="64" y="270" font-size="13">top-p: odcięcie progiem, std::sort zamiast qsort (#4644)</text>
+    <line x1="252" y1="153" x2="252" y2="163" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="252" y1="197" x2="252" y2="207" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="314" font-size="12" fill="#57606a">trwały Sampler w runnerze zamiast nowego na token (#19351)</text>
+
+    <!-- right -->
+    <rect x="488" y="84" width="440" height="250" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600" fill="#1a7f37">Sampling w grafie (Gumbel-max)</text>
+    <rect x="506" y="122" width="404" height="30" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="708" y="142" font-size="13" text-anchor="middle">forward na urządzeniu → logity [vocab]</text>
+    <rect x="506" y="166" width="404" height="50" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="708" y="186" font-size="13" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">argmax(logits / T + g)</text>
+    <text x="708" y="206" font-size="12" text-anchor="middle">g: szum Gumbela z RNG w grafie; T jako tensor wejściowy</text>
+    <rect x="506" y="230" width="404" height="30" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="708" y="250" font-size="13" text-anchor="middle">na hosta wraca tylko id tokenu</text>
+    <line x1="708" y1="153" x2="708" y2="163" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="708" y1="217" x2="708" y2="227" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="506" y="290" font-size="12" fill="#9a6700">liczone w FP32: w BF16 „log(0)=-inf → poisons argmax” (#20454)</text>
+    <text x="506" y="314" font-size="12" fill="#57606a">warunek CUDA graphs: dane zależne od wyniku zostają na GPU</text>
+
+    <!-- bottom -->
+    <rect x="32" y="352" width="500" height="132" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="376" font-size="14" font-weight="600">Pomiary</text>
+    <text x="50" y="400" font-size="13" fill="#1a7f37">#4644 (log QNN, słownik 128256): sampling 47.523 → 36.823 ms,</text>
+    <text x="50" y="418" font-size="13" fill="#1a7f37">end-to-end 149 → 116 ms</text>
+    <text x="50" y="444" font-size="13" fill="#1a7f37">#18844 (CUDA): decode 113.8 → 119.5 token/s</text>
+    <text x="50" y="470" font-size="12" fill="#57606a">#4656, #19351, #20454: bez pomiarów</text>
+
+    <rect x="552" y="352" width="376" height="132" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="570" y="376" font-size="14" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="570" y="400" font-size="13">nic nie jest próbkowane: po prefillu</text>
+    <text x="570" y="418" font-size="13">kilka logitów kodów opcji z ostatniej</text>
+    <text x="570" y="436" font-size="13">pozycji i softmax float32 liczony</text>
+    <text x="570" y="454" font-size="13">przez samego unpolar</text>
+  </g>
+</svg>

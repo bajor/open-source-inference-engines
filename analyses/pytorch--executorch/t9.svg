@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T9. Gated DeltaNet na CPU: dwa przejścia po stanie w decode i chunkowany prefill</title>
+  <desc id="desc">Po lewej decode: zamiast czterech przejść po macierzy stanu K×V na token kernel robi dwa. Po prawej prefill: tokeny w chunkach po 32, chunk liczony w postaci WY/UT, głowy równolegle w threadpoolu, a chunk zagrożony przepełnieniem expf wraca do dokładnej rekurencji.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Gated DeltaNet na CPU: 2 przejścia po stanie w decode, chunki po 32 w prefillu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Custom op llama::gated_delta_rule (extension/llm/custom_ops/op_sdpa.cpp), fp32; PR #21020, #21061, #21021, #21417, #21844</text>
+
+    <!-- left panel: decode -->
+    <rect x="32" y="84" width="430" height="440" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="16" font-weight="600">Decode (T = 1): przejścia po stanie S</text>
+    <text x="50" y="134" font-size="13" fill="#57606a">S to macierz K×V na głowę; każde przejście czyta ją całą</text>
+
+    <text x="50" y="166" font-size="14" font-weight="600" fill="#cf222e">Przed (#20913): 4 przejścia</text>
+    <rect x="50" y="178" width="394" height="30" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="62" y="198" font-size="13">1. S ← Diag(decay) · S</text>
+    <text x="432" y="198" font-size="12" fill="#cf222e" text-anchor="end">odczyt + zapis</text>
+    <rect x="50" y="214" width="394" height="30" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="62" y="234" font-size="13">2. v_pred = Sᵀ k</text>
+    <text x="432" y="234" font-size="12" fill="#cf222e" text-anchor="end">odczyt</text>
+    <rect x="50" y="250" width="394" height="30" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="62" y="270" font-size="13">3. S += k ⊗ β(v − v_pred)</text>
+    <text x="432" y="270" font-size="12" fill="#cf222e" text-anchor="end">odczyt + zapis</text>
+    <rect x="50" y="286" width="394" height="30" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="62" y="306" font-size="13">4. o = Sᵀ q</text>
+    <text x="432" y="306" font-size="12" fill="#cf222e" text-anchor="end">odczyt</text>
+
+    <line x1="247" y1="324" x2="247" y2="348" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="50" y="372" font-size="14" font-weight="600" fill="#1a7f37">Po (#21020, reland #21105): 2 przejścia</text>
+    <rect x="50" y="384" width="394" height="44" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="62" y="402" font-size="13">1. v_pred = (Diag(decay) S)ᵀ k</text>
+    <text x="62" y="420" font-size="12" fill="#57606a">decay wliczony w locie, S bez zmian</text>
+    <text x="432" y="402" font-size="12" fill="#1a7f37" text-anchor="end">odczyt</text>
+    <rect x="50" y="434" width="394" height="44" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="62" y="452" font-size="13">2. S = Diag(decay) S + k ⊗ δ;  o += S · q</text>
+    <text x="62" y="470" font-size="12" fill="#57606a">zapis wiersza i odczyt wyjścia w jednej pętli</text>
+    <text x="432" y="452" font-size="12" fill="#1a7f37" text-anchor="end">odczyt + zapis</text>
+    <text x="50" y="500" font-size="12" fill="#57606a">Kolejność mnożeń jak w wersji naiwnej,</text>
+    <text x="50" y="516" font-size="12" fill="#57606a">więc wynik ten sam (z dokładnością do FMA)</text>
+
+    <!-- right panel: prefill -->
+    <rect x="482" y="84" width="446" height="440" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="500" y="112" font-size="16" font-weight="600">Prefill (T &gt; 1): chunki po 32 tokeny (#21061)</text>
+    <text x="500" y="134" font-size="13" fill="#57606a">Rekurencja token po tokenie zamieniona na bloki macierzowe</text>
+
+    <text x="500" y="164" font-size="13" font-weight="600">Tokeny promptu</text>
+    <rect x="500" y="174" width="120" height="28" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="560" y="193" font-size="12" text-anchor="middle">chunk 0: 32</text>
+    <rect x="626" y="174" width="120" height="28" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="686" y="193" font-size="12" text-anchor="middle">chunk 1: 32</text>
+    <rect x="752" y="174" width="120" height="28" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="812" y="193" font-size="12" text-anchor="middle">chunk 2: 32</text>
+    <rect x="878" y="174" width="32" height="28" rx="4" fill="#ffffff" stroke="#0969da" stroke-dasharray="4 3"/>
+    <text x="894" y="222" font-size="12" fill="#57606a" text-anchor="middle">reszta</text>
+
+    <text x="500" y="250" font-size="13" font-weight="600">W każdym chunku</text>
+    <rect x="500" y="258" width="410" height="96" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="512" y="280" font-size="12">gc = cumsum(log decay), exp(gc), exp(−gc)</text>
+    <text x="512" y="298" font-size="12">A: odwrotność trójkątna (UT) z β, Aqk przyczynowo</text>
+    <text x="512" y="316" font-size="12">w = A·(exp(gc)·k), u = A·v, pv = u − w·S</text>
+    <text x="512" y="334" font-size="12">o = (q·exp gc)·S + Aqk·pv</text>
+    <text x="512" y="350" font-size="12">S z końca chunku przechodzi do następnego</text>
+
+    <text x="500" y="378" font-size="13" font-weight="600">Równolegle po (batch, head): parallel_for</text>
+    <rect x="500" y="386" width="96" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="548" y="406" font-size="12" text-anchor="middle">wątek 0: h0</text>
+    <rect x="604" y="386" width="96" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="652" y="406" font-size="12" text-anchor="middle">wątek 1: h1</text>
+    <rect x="708" y="386" width="96" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="756" y="406" font-size="12" text-anchor="middle">wątek 2: h2</text>
+    <rect x="812" y="386" width="96" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="860" y="406" font-size="12" text-anchor="middle">wątek 3: h3</text>
+    <text x="500" y="434" font-size="12" fill="#57606a">jedna alokacja scratch na op, slaby per wątek wyrównane do 64 B</text>
+
+    <rect x="500" y="446" width="410" height="66" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="512" y="466" font-size="13" font-weight="600" fill="#9a6700">Strażnik numeryczny (#21417)</text>
+    <text x="512" y="484" font-size="12">−Σ log(decay) w chunku &gt; 80 albo decay ≤ 0</text>
+    <text x="512" y="502" font-size="12">→ dokładna rekurencja (expf przepełnia się przy ~88,7: NaN)</text>
+
+    <text x="32" y="550" font-size="13" fill="#57606a">Pętle przestawione na ciągły wymiar głowy (#21021): na Androidzie kompilator je wektoryzuje, ale na iOS</text>
+    <text x="32" y="570" font-size="13" fill="#57606a">(Clang 21) zostały skalarne, więc dla __APPLE__ dodano ręczny NEON (#21479). Commity i PR nie podają czasów.</text>
+  </g>
+</svg>

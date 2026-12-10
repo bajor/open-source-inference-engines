@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 610" width="960" height="610" role="img" aria-labelledby="title desc">
+  <title id="title">T45. Vulkan: SDPA dla decode i prefill</title>
+  <desc id="desc">U góry SDPA w trzech dispatchach (QK z maską, softmax, mnożenie przez V), które zastąpiły shader flash attention. Na dole decode: przy GQA jedna work group czyta blok V raz dla wszystkich głów Q grupy, a przy krótkim kontekście QK i softmax liczy jeden dispatch.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="610" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">SDPA w trzech dispatchach; w decode V czytane raz na grupę GQA</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Delegat Vulkan, graph/ops/impl/SDPA.cpp w HEAD; PR #14139, #21063, #23003, #22941</text>
+
+    <!-- panel A: three dispatches -->
+    <rect x="32" y="84" width="896" height="176" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="15" font-weight="600">Trzy dispatche zamiast łańcucha op (#14139)</text>
+    <text x="912" y="110" font-size="12" fill="#cf222e" text-anchor="end">shader flash attention z #12654 usunięty po dwóch miesiącach</text>
+
+    <rect x="48" y="126" width="120" height="52" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="108" y="148" font-size="13" text-anchor="middle">Q, K cache</text>
+    <text x="108" y="166" font-size="12" text-anchor="middle" fill="#57606a">wejście</text>
+    <line x1="168" y1="152" x2="194" y2="152" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="196" y="126" width="210" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="301" y="148" font-size="13" text-anchor="middle">1. QKᵀ · skala + maska</text>
+    <text x="301" y="166" font-size="12" text-anchor="middle" fill="#57606a">zamaskowane można pominąć</text>
+    <line x1="406" y1="152" x2="432" y2="152" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="434" y="126" width="150" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="509" y="148" font-size="13" text-anchor="middle">2. softmax</text>
+    <text x="509" y="166" font-size="12" text-anchor="middle" fill="#57606a">po wierszu kontekstu</text>
+    <line x1="584" y1="152" x2="610" y2="152" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="612" y="126" width="150" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="687" y="148" font-size="13" text-anchor="middle">3. × V cache</text>
+    <text x="687" y="166" font-size="12" text-anchor="middle" fill="#57606a">wynik attention</text>
+    <line x1="762" y1="152" x2="788" y2="152" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="790" y="126" width="122" height="52" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="851" y="157" font-size="13" text-anchor="middle">wyjście</text>
+
+    <text x="196" y="204" font-size="12" fill="#57606a">Każdy dispatch ma wariant tiled (prefill) i coop (decode). Między 1 a 2 macierz wag attention</text>
+    <text x="196" y="222" font-size="12" fill="#57606a">(Hq × S × kontekst) leży w pamięci globalnej.</text>
+    <text x="196" y="246" font-size="13" font-weight="600" fill="#1a7f37">Llama 3.2 3B, ok. 250 tokenów: decode ~15 → ~21.5 tok/s (#14139)</text>
+
+    <!-- panel B: GQA -->
+    <rect x="32" y="276" width="440" height="314" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="302" font-size="15" font-weight="600">GQA w decode (#21063, #23003)</text>
+    <text x="48" y="322" font-size="12" fill="#57606a">schematycznie: grupa G = 4 głów Q na jedną głowę K/V</text>
+
+    <text x="48" y="350" font-size="13" font-weight="600" fill="#cf222e">Bez: WG na głowę Q</text>
+    <rect x="48" y="362" width="70" height="104" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="83" y="418" font-size="13" text-anchor="middle">V</text>
+    <rect x="160" y="362" width="74" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="197" y="378" font-size="12" text-anchor="middle">WG q0</text>
+    <rect x="160" y="389" width="74" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="197" y="405" font-size="12" text-anchor="middle">WG q1</text>
+    <rect x="160" y="416" width="74" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="197" y="432" font-size="12" text-anchor="middle">WG q2</text>
+    <rect x="160" y="443" width="74" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="197" y="459" font-size="12" text-anchor="middle">WG q3</text>
+    <line x1="118" y1="380" x2="158" y2="373" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="118" y1="404" x2="158" y2="400" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="118" y1="428" x2="158" y2="427" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="118" y1="452" x2="158" y2="454" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="48" y="486" font-size="12" fill="#cf222e">V czytane G razy</text>
+
+    <text x="262" y="350" font-size="13" font-weight="600" fill="#1a7f37">Z: WG na (d4, kv_h)</text>
+    <rect x="262" y="362" width="70" height="104" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="297" y="418" font-size="13" text-anchor="middle">V</text>
+    <line x1="332" y1="414" x2="358" y2="414" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="360" y="362" width="96" height="104" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="408" y="384" font-size="12" text-anchor="middle">jedna WG</text>
+    <text x="408" y="406" font-size="12" text-anchor="middle">q0 q1</text>
+    <text x="408" y="424" font-size="12" text-anchor="middle">q2 q3</text>
+    <text x="408" y="452" font-size="12" text-anchor="middle" fill="#57606a">G ≤ 8</text>
+    <text x="262" y="486" font-size="12" fill="#1a7f37">V czytane raz („~Gx” mniej)</text>
+
+    <text x="48" y="516" font-size="12">Redukcja drzewem wspólna dla głów: bariery 7 · G → 7 (#23003)</text>
+    <text x="48" y="538" font-size="12" font-weight="600" fill="#1a7f37">M1 Pro, MoltenVK, Qwen3-0.6B: +4.62% przy kontekście 41,</text>
+    <text x="48" y="556" font-size="12" font-weight="600" fill="#1a7f37">+8.13% przy 768; prefill bez zmian (#23003)</text>
+    <text x="48" y="578" font-size="12" fill="#57606a">#21064: kafel head_dim tylko na Adreno, na Mali „a regression”</text>
+
+    <!-- panel C: fused QK + softmax -->
+    <rect x="488" y="276" width="440" height="314" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="504" y="302" font-size="15" font-weight="600">Decode: QKᵀ i softmax razem (#22941)</text>
+    <text x="504" y="322" font-size="12" fill="#57606a">wszystkie trzy węzły zbudowane, nieużywany ma pustą siatkę</text>
+
+    <rect x="504" y="336" width="408" height="48" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="516" y="356" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">use_fused_qk_softmax()</text>
+    <text x="516" y="374" font-size="12" fill="#57606a">przy każdym tokenie: kontekst ≤ 256 i head_dim ≤ 64?</text>
+    <line x1="606" y1="384" x2="606" y2="408" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="810" y1="384" x2="810" y2="408" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="616" y="400" font-size="12" fill="#1a7f37">tak</text>
+    <text x="820" y="400" font-size="12" fill="#57606a">nie</text>
+    <rect x="504" y="410" width="204" height="56" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="606" y="432" font-size="12" text-anchor="middle">1 dispatch: WG na (s, q_h),</text>
+    <text x="606" y="450" font-size="12" text-anchor="middle">wiersz w shared memory</text>
+    <rect x="720" y="410" width="192" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="816" y="432" font-size="12" text-anchor="middle">osobna para:</text>
+    <text x="816" y="450" font-size="12" text-anchor="middle">QKᵀ, potem softmax</text>
+
+    <text x="504" y="490" font-size="12" font-weight="600">Adreno 840, Qwen3-0.6B, decode tok/s (mediany)</text>
+    <text x="504" y="510" font-size="12">prompt 16 tokenów:</text>
+    <text x="680" y="510" font-size="12" font-weight="600" fill="#1a7f37">90.9 → 97.1</text>
+    <text x="504" y="528" font-size="12">prompt 400 tokenów:</text>
+    <text x="680" y="528" font-size="12" font-weight="600" fill="#cf222e">69.4 → 67.5</text>
+    <text x="504" y="546" font-size="12">dispatchy na token:</text>
+    <text x="680" y="546" font-size="12">1668 → 1640</text>
+    <text x="504" y="566" font-size="12" fill="#9a6700">przecięcie ok. 220 tokenów, stąd próg 256;</text>
+    <text x="504" y="582" font-size="12" fill="#9a6700">pomiar sprzed bramki head_dim ≤ 64 (Qwen3 ma D128)</text>
+  </g>
+</svg>

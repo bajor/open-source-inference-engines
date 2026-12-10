@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T38. Widoki strided zamiast kopii w loweringu do ggml</title>
+  <desc id="desc">Łańcuch transpose, rope i transpose z powrotem: dosłowny lowering kopiuje aktywację dwa razy przez węzły CONT, a lowering z widokami zmienia tylko metadane i rope czyta strides. Na dole liczby węzłów z PR #25514 i #25515 oraz porównanie z llama.cpp.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Permute i slice z eksportu zostają widokami; kopię robi dopiero konsument</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">GgmlGraphBuilder.cpp, GgmlLowerShape.cpp; PR #23840, #23854, #25514, #25515; przykład: transpose → rope → transpose</text>
+
+    <!-- left: literal lowering -->
+    <rect x="32" y="84" width="430" height="250" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600" fill="#cf222e">Dosłowny lowering</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="110" y="124" width="274" height="30" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="247" y="144">q [B, T, H, D]</text>
+      <rect x="110" y="168" width="274" height="34" rx="5" fill="#ffffff" stroke="#cf222e"/>
+      <text x="247" y="190">permute_copy → CONT (kopia)</text>
+      <rect x="110" y="216" width="274" height="30" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="247" y="236">rope</text>
+      <rect x="110" y="260" width="274" height="34" rx="5" fill="#ffffff" stroke="#cf222e"/>
+      <text x="247" y="282">permute_copy → CONT (kopia)</text>
+    </g>
+    <line x1="247" y1="155" x2="247" y2="166" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="247" y1="203" x2="247" y2="214" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="247" y1="247" x2="247" y2="258" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="320" font-size="12" fill="#cf222e">każdy CONT: pełny odczyt i zapis aktywacji, osobny węzeł</text>
+
+    <!-- right: views -->
+    <rect x="498" y="84" width="430" height="250" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="516" y="110" font-size="15" font-weight="600" fill="#1a7f37">Lowering z widokami (#23854)</text>
+    <g font-size="13" text-anchor="middle">
+      <rect x="576" y="124" width="274" height="30" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="713" y="144">q [B, T, H, D]</text>
+      <rect x="576" y="168" width="274" height="34" rx="5" fill="#ffffff" stroke="#1a7f37" stroke-dasharray="5 3"/>
+      <text x="713" y="190">widok strided: tylko ne i nb</text>
+      <rect x="576" y="216" width="274" height="30" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="713" y="236">rope czyta strides</text>
+      <rect x="576" y="260" width="274" height="34" rx="5" fill="#ffffff" stroke="#1a7f37" stroke-dasharray="5 3"/>
+      <text x="713" y="282">widok strided</text>
+    </g>
+    <line x1="713" y1="155" x2="713" y2="166" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="713" y1="203" x2="713" y2="214" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="713" y1="247" x2="713" y2="258" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="516" y="320" font-size="12" fill="#1a7f37">„costs no copies at any length”; warunek: nic nie pisze w miejscu</text>
+
+    <!-- bottom left: numbers -->
+    <rect x="32" y="352" width="530" height="128" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="376" font-size="14" font-weight="600">Pomiary (Qwen3.5)</text>
+    <text x="50" y="400" font-size="13" fill="#1a7f37">#25514, krok decode: 488 → 468 węzłów ggml, 24 → 4 węzły CONT</text>
+    <text x="50" y="426" font-size="13" fill="#cf222e">#25515, chunk prefillu 512 tokenów na ggml-cuda: ok. 2,100</text>
+    <text x="50" y="444" font-size="13" fill="#cf222e">kerneli concat dla 69 węzłów concat, głównie z slice_scatter M-RoPE</text>
+    <text x="50" y="468" font-size="12" fill="#57606a">czasów commity nie podają</text>
+
+    <!-- bottom right: llama.cpp -->
+    <rect x="582" y="352" width="346" height="128" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="600" y="376" font-size="14" font-weight="600" fill="#9a6700">llama.cpp b12110 (unpolar)</text>
+    <text x="600" y="400" font-size="13">graf qwen35 pisany ręcznie</text>
+    <text x="600" y="418" font-size="13">na ggml_view, ggml_permute;</text>
+    <text x="600" y="436" font-size="13">M-RoPE to jedno ggml_rope_multi</text>
+    <text x="600" y="462" font-size="13" font-weight="600">→ tych kopii nie ma: brak</text>
+  </g>
+</svg>

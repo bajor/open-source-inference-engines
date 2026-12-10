@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T33. KV cache poza grafem, rosnący na żądanie</title>
+  <desc id="desc">U góry przepływ: eksportowany graf zawiera tylko op update_and_attend, a cache tworzy runner i publikuje pod kluczem w rejestrze, skąd biorą go backendy MLX, CUDA i ggml. W środku wzrost pamięci od initial_capacity przez podwajanie do capacity. U dołu porównanie szczytu dla KV unpolar: płaski bufor 12,6 MB kontra chwilowe 18,9 MB przy podwajaniu z 512 do 1024 wierszy.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Graf bez cache: KV należy do runtime, który zna długość i powiększa pamięć</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">extension/llm/cache; PR #21112, #21412, #21525 (MLX), #23293 (CUDA), #24637 (ggml), #25884</text>
+
+    <rect x="32" y="84" width="896" height="170" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="50" y="104" width="200" height="54" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="150" y="126" font-size="12" text-anchor="middle">plik .pte: graf funkcyjny</text>
+    <text x="150" y="144" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">update_and_attend</text>
+    <rect x="300" y="104" width="200" height="54" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="400" y="126" font-size="12" text-anchor="middle">rejestr procesu</text>
+    <text x="400" y="144" font-size="12" text-anchor="middle">klucz → obiekt cache</text>
+    <rect x="550" y="104" width="180" height="54" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="640" y="126" font-size="12" text-anchor="middle">SequenceCache</text>
+    <text x="640" y="144" font-size="12" text-anchor="middle">długość, rewind, plan</text>
+    <line x1="250" y1="131" x2="298" y2="131" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="500" y1="131" x2="548" y2="131" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="770" y="96" width="140" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="840" y="112" font-size="12" text-anchor="middle">MLX (GPU Apple)</text>
+    <rect x="770" y="122" width="140" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="840" y="138" font-size="12" text-anchor="middle">CUDA (AOTI)</text>
+    <rect x="770" y="148" width="140" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="840" y="164" font-size="12" text-anchor="middle">ggml (Native)</text>
+    <line x1="730" y1="131" x2="768" y2="131" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="190" font-size="12">#21112: „the exported .pte does not bake in cache size”. Runner tworzy cache, publikuje go pod kluczem i między</text>
+    <text x="50" y="208" font-size="12">forwardami cofa (rewind) albo czyści; backend przy init odnajduje cache po kluczu i sam układa bajty K/V.</text>
+    <text x="50" y="234" font-size="12" fill="#9a6700">Na CPU tylko przez silnik ggml (ExecuTorch Native); XNNPACK i custom_sdpa tej ścieżki nie mają.</text>
+
+    <rect x="32" y="270" width="896" height="130" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="296" font-size="15" font-weight="600">Wzrost na żądanie (#21525, #24637): initial_capacity, podwajanie do capacity</text>
+    <rect x="50" y="312" width="80" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="90" y="330" font-size="12" text-anchor="middle">start</text>
+    <line x1="134" y1="325" x2="164" y2="325" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="168" y="312" width="160" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="248" y="330" font-size="12" text-anchor="middle">× 2</text>
+    <line x1="332" y1="325" x2="362" y2="325" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="366" y="312" width="320" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="526" y="330" font-size="12" text-anchor="middle">× 2 … aż do capacity</text>
+    <text x="700" y="330" font-size="12" fill="#57606a">(schematycznie)</text>
+    <text x="50" y="362" font-size="12">„copying existing rows across. Short sequences don't pay for the full context.” Każdy wzrost to kopia wierszy</text>
+    <text x="50" y="380" font-size="12">i nowe grafy (ggml) albo ponowne nagranie CUDA graphs; ggml czyta max(position) + 1 wierszy, w górę do 256.</text>
+
+    <rect x="32" y="416" width="896" height="146" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="442" font-size="13" font-weight="600" fill="#9a6700">unpolar: szczyt wyznacza najdłuższy prompt (957 tokenów), który wypełnia prawie cały n_ctx 1024</text>
+    <text x="50" y="472" font-size="12">płaski KV</text>
+    <rect x="200" y="458" width="400" height="20" fill="#d0d7de"/>
+    <text x="610" y="473" font-size="12" font-weight="600">12,6 MB</text>
+    <text x="50" y="502" font-size="12">podwajanie</text>
+    <text x="50" y="518" font-size="12">512 → 1024</text>
+    <rect x="200" y="490" width="200" height="20" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="300" y="505" font-size="12" text-anchor="middle">stara 6,3 MB</text>
+    <rect x="400" y="490" width="400" height="20" fill="#d0d7de"/>
+    <text x="600" y="505" font-size="12" text-anchor="middle">nowa 12,6 MB</text>
+    <text x="810" y="505" font-size="12" font-weight="600" fill="#cf222e">18,9 MB</text>
+    <text x="50" y="546" font-size="12" fill="#57606a">Interpretacja: w czasie kopii istnieją obie alokacje. llama.cpp trzyma KV poza grafem od zawsze i w F16, typie czytanym przez FA.</text>
+  </g>
+</svg>
