@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T11. Częściowe snapshoty: kopiowany tylko stan lokalny i rekurencyjny, nigdy globalny KV</title>
+  <desc id="desc">Układ pamięci modelu hybrydowego: globalny KV warstw attention jest indeksowany pozycją i cofa się przesunięciem kroku bez kopii, a ring buffer lokalnej attention oraz stany Gated DeltaNet i konwolucji są kopiowane do snapshotu w pamięci hosta i wpisywane z powrotem w żywe bufory. Dół porównuje, ile kopiuje DeepCopy i SaveContext.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Kopiowany jest tylko stan, którego nie cofnie przesunięcie kroku</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">CopyLocalOrRecurrentState / RestoreLocalOrRecurrentState (d09104f29bc1), domyślnie na CPU i GPU (ff537252f4b1)</text>
+    <text x="32" y="102" font-size="14" font-weight="600">Żywe bufory modelu hybrydowego (aktywny bank)</text>
+    <text x="928" y="102" font-size="12" fill="#57606a" text-anchor="end">rozmiary schematycznie</text>
+
+    <!-- row 1: global KV -->
+    <text x="32" y="128" font-size="13"><tspan font-weight="600">Globalny KV warstw attention</tspan><tspan dx="10" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">TYPE_GLOBAL_KEY/VALUE_CACHE</tspan></text>
+    <rect x="32" y="136" width="368" height="30" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="400" y="136" width="220" height="30" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="216" y="156" font-size="12" text-anchor="middle">pozycje 0 … krok − 1</text>
+    <line x1="400" y1="130" x2="400" y2="172" stroke="#1f2328" stroke-width="3"/>
+    <text x="400" y="186" font-size="12" text-anchor="middle">krok</text>
+    <text x="660" y="150" font-size="13" font-weight="600" fill="#1a7f37">0 B: cofnięcie = przesunięcie kroku</text>
+    <text x="660" y="168" font-size="12" fill="#1a7f37">indeksowany pozycją, nie kopiowany</text>
+
+    <!-- row 2: local ring buffer -->
+    <text x="32" y="214" font-size="13"><tspan font-weight="600">Lokalna attention: ring buffer okna</tspan><tspan dx="10" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">TYPE_LOCAL_*</tspan></text>
+    <g fill="#fff8c5" stroke="#9a6700">
+      <rect x="32" y="222" width="25" height="28"/><rect x="57" y="222" width="25" height="28"/>
+      <rect x="82" y="222" width="25" height="28"/><rect x="107" y="222" width="25" height="28"/>
+      <rect x="132" y="222" width="25" height="28"/><rect x="157" y="222" width="25" height="28"/>
+      <rect x="182" y="222" width="25" height="28"/><rect x="207" y="222" width="25" height="28"/>
+    </g>
+    <path d="M219,252 C219,276 45,276 45,256" fill="none" stroke="#9a6700" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="246" y="236" font-size="12" fill="#57606a">zawija się: nowe tokeny</text>
+    <text x="246" y="252" font-size="12" fill="#57606a">nadpisują najstarsze</text>
+
+    <!-- row 3: Gated DeltaNet -->
+    <text x="32" y="304" font-size="13" font-weight="600">Stan liniowej attention (Gated DeltaNet)</text>
+    <text x="32" y="320" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">TYPE_LINEAR_ATTENTION · kv_cache_r_*</text>
+    <rect x="32" y="328" width="48" height="48" fill="#fff8c5" stroke="#9a6700"/>
+    <g stroke="#9a6700" stroke-width="0.8">
+      <line x1="44" y1="328" x2="44" y2="376"/><line x1="56" y1="328" x2="56" y2="376"/><line x1="68" y1="328" x2="68" y2="376"/>
+      <line x1="32" y1="340" x2="80" y2="340"/><line x1="32" y1="352" x2="80" y2="352"/><line x1="32" y1="364" x2="80" y2="364"/>
+    </g>
+    <text x="96" y="348" font-size="12">stały rozmiar, bez osi sekwencji</text>
+    <text x="96" y="366" font-size="12">aktualizowany w miejscu (gated_delta_update)</text>
+
+    <!-- row 4: conv state -->
+    <text x="32" y="408" font-size="13"><tspan font-weight="600">Stan konwolucji</tspan><tspan dx="10" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">kv_cache_c_*</tspan></text>
+    <g fill="#fff8c5" stroke="#9a6700">
+      <rect x="32" y="416" width="20" height="24"/><rect x="52" y="416" width="20" height="24"/>
+      <rect x="72" y="416" width="20" height="24"/><rect x="92" y="416" width="20" height="24"/>
+    </g>
+    <text x="124" y="433" font-size="12">odml.short_conv_step, stały rozmiar</text>
+
+    <!-- arrows -->
+    <text x="533" y="242" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">CopyLocalOrRecurrentState()</text>
+    <line x1="410" y1="252" x2="654" y2="252" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="533" y="332" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">RestoreLocalOrRecurrentState()</text>
+    <line x1="656" y1="342" x2="412" y2="342" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="528" y="360" font-size="12" text-anchor="middle" fill="#57606a">wpis w żywe bufory; uchwyty GPU zostają</text>
+
+    <!-- snapshot box -->
+    <rect x="660" y="200" width="268" height="268" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="676" y="224" font-size="14" font-weight="600">Snapshot w pamięci hosta</text>
+    <rect x="676" y="236" width="236" height="28" rx="4" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="794" y="255" font-size="12" text-anchor="middle">kopia ring buffera</text>
+    <rect x="676" y="272" width="236" height="28" rx="4" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="794" y="291" font-size="12" text-anchor="middle">kopia stanu Gated DeltaNet</text>
+    <rect x="676" y="308" width="236" height="28" rx="4" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="794" y="327" font-size="12" text-anchor="middle">kopia stanu konwolucji</text>
+    <rect x="676" y="344" width="236" height="28" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="794" y="363" font-size="12" text-anchor="middle">krok = liczba tokenów snapshotu</text>
+    <text x="676" y="398" font-size="13" font-weight="600" fill="#1a7f37">globalny KV: brak kopii</text>
+    <text x="676" y="418" font-size="12" fill="#57606a">jednorazowy:</text>
+    <text x="676" y="436" font-size="12" fill="#57606a">„Saved contexts are single-use and</text>
+    <text x="676" y="454" font-size="12" fill="#57606a">are consumed upon restore.”</text>
+
+    <!-- comparison -->
+    <line x1="32" y1="480" x2="928" y2="480" stroke="#d0d7de"/>
+    <text x="32" y="502" font-size="14" font-weight="600">Ile kopiuje każda droga</text>
+    <rect x="32" y="513" width="12" height="12" fill="#cf222e"/>
+    <text x="52" y="524" font-size="13"><tspan font-weight="600">DeepCopy (pełna kopia):</tspan> globalny KV w całej przydzielonej długości oraz stan lokalny i rekurencyjny</text>
+    <rect x="32" y="534" width="12" height="12" fill="#1a7f37"/>
+    <text x="52" y="545" font-size="13"><tspan font-weight="600">SaveContext, model hybrydowy:</tspan> tylko ring buffer i stany rekurencyjne aktywnego banku; globalny KV 0 B</text>
+    <rect x="32" y="555" width="12" height="12" fill="#1a7f37"/>
+    <text x="52" y="566" font-size="13"><tspan font-weight="600">SaveContext, sam globalny KV:</tspan> żaden bufor, zapis i cofnięcie samego licznika kroku</text>
+    <text x="32" y="589" font-size="12" fill="#57606a">IsRewindable() = false przy choć jednym buforze lokalnym albo liniowym, wtedy weryfikator MTP odmawia spekulacji.</text>
+    <text x="32" y="606" font-size="12" fill="#57606a">Stan rekurencyjny jest zerowany dla nowej sekwencji (e1f86b05bf8a, issue #3165).</text>
+    <text x="32" y="623" font-size="12" fill="#57606a">Interpretacja: 18 warstw Gated DeltaNet i 6 warstw attention to kopia 18 stanów o stałym rozmiarze i 0 B KV z 6 warstw attention.</text>
+  </g>
+</svg>

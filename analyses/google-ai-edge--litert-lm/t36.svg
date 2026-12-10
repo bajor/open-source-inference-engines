@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T36. Pomiary: TTFT, init-to-first-token i szczyt pamięci próbkowany przez cały przebieg</title>
+  <desc id="desc">Górny panel: TTFT wyliczany jako pierwszy prefill plus średni czas tokenu decode, bez inicjalizacji, kontra init-to-first-token mierzony jednym stoperem od tworzenia silnika. Lewy dolny panel: pamięć próbkowana co 50 ms od przed załadowaniem modelu łapie szczyt ładowania, który pojedynczy odczyt po przebiegu przegapia. Prawy dolny panel: resident_bytes liczy zmapowane wagi, a phys_footprint na Apple nie liczy czystych stron pliku.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Liczba z benchmarku zależy od definicji i od samego pomiaru</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Benchmark LiteRT-LM; commity bd4b72274a23, 6798b77e29bd, d502642a42ad, b80c5e1e6a45, e6973bb46658, 66d97b7ddec0</text>
+    <rect x="32" y="84" width="896" height="196" rx="10" fill="none" stroke="#d0d7de"/>
+    <text x="48" y="108" font-size="14" font-weight="600">1. Czas do pierwszego tokenu: dwie definicje (długości schematycznie)</text>
+    <path d="M500,146 v-6 h180 v6" fill="none" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="590" y="132" font-size="12" text-anchor="middle" fill="#9a6700">TTFT = pierwszy prefill + średni token decode, bez init</text>
+    <text x="48" y="170" font-size="13">przebieg</text>
+    <rect x="200" y="152" width="220" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="310" y="170" font-size="12" text-anchor="middle" fill="#1f2328">tworzenie silnika (init)</text>
+    <rect x="420" y="152" width="80" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="460" y="170" font-size="12" text-anchor="middle" fill="#1f2328">sesja</text>
+    <rect x="500" y="152" width="140" height="28" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="570" y="170" font-size="12" text-anchor="middle" fill="#1f2328">prefill</text>
+    <rect x="640" y="152" width="40" height="28" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="660" y="170" font-size="12" text-anchor="middle" fill="#1f2328">t1</text>
+    <rect x="680" y="152" width="40" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="700" y="170" font-size="12" text-anchor="middle" fill="#1f2328">t2</text>
+    <rect x="720" y="152" width="40" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="740" y="170" font-size="12" text-anchor="middle" fill="#1f2328">t3</text>
+    <rect x="760" y="152" width="40" height="28" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="780" y="170" font-size="12" text-anchor="middle" fill="#1f2328">t4</text>
+    <text x="808" y="171" font-size="13">…</text>
+    <text x="48" y="202" font-size="13">init async</text>
+    <rect x="330" y="186" width="250" height="24" rx="4" fill="#fff8c5" stroke="#9a6700" stroke-dasharray="5 3"/>
+    <text x="455" y="202" font-size="12" text-anchor="middle" fill="#1f2328">operacje asynchroniczne inicjalizacji</text>
+    <path d="M200,218 v6 h480 v-6" fill="none" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="440" y="242" font-size="12" text-anchor="middle" fill="#1a7f37">init-to-first-token: jeden stoper steady_clock od tworzenia silnika do pierwszego tokenu</text>
+    <text x="48" y="268" font-size="12" fill="#57606a">Suma faz jest niedokładna: „Async operations during engine initialization can overlap with session creation and prefill”.</text>
+    <rect x="32" y="294" width="484" height="246" rx="10" fill="none" stroke="#d0d7de"/>
+    <text x="48" y="318" font-size="14" font-weight="600">2. Szczyt pamięci hosta (schematycznie)</text>
+    <line x1="60" y1="460" x2="496" y2="460" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <line x1="60" y1="460" x2="60" y2="334" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <text x="66" y="340" font-size="12" fill="#57606a">pamięć</text>
+    <polyline points="60,452 90,452 130,400 165,344 180,340 200,372 215,392 260,388 320,384 380,390 440,386 470,388 490,388" fill="none" stroke="#1f2328" stroke-width="2"/>
+    <circle cx="70" cy="452" r="3" fill="#1a7f37"/>
+    <circle cx="85" cy="452" r="3" fill="#1a7f37"/>
+    <circle cx="100" cy="439" r="3" fill="#1a7f37"/>
+    <circle cx="115" cy="420" r="3" fill="#1a7f37"/>
+    <circle cx="130" cy="400" r="3" fill="#1a7f37"/>
+    <circle cx="145" cy="376" r="3" fill="#1a7f37"/>
+    <circle cx="160" cy="352" r="3" fill="#1a7f37"/>
+    <circle cx="175" cy="341" r="3" fill="#1a7f37"/>
+    <circle cx="190" cy="356" r="3" fill="#1a7f37"/>
+    <circle cx="205" cy="379" r="3" fill="#1a7f37"/>
+    <circle cx="220" cy="392" r="3" fill="#1a7f37"/>
+    <circle cx="235" cy="390" r="3" fill="#1a7f37"/>
+    <circle cx="250" cy="389" r="3" fill="#1a7f37"/>
+    <circle cx="265" cy="388" r="3" fill="#1a7f37"/>
+    <circle cx="280" cy="387" r="3" fill="#1a7f37"/>
+    <circle cx="295" cy="386" r="3" fill="#1a7f37"/>
+    <circle cx="310" cy="385" r="3" fill="#1a7f37"/>
+    <circle cx="325" cy="384" r="3" fill="#1a7f37"/>
+    <circle cx="340" cy="386" r="3" fill="#1a7f37"/>
+    <circle cx="355" cy="388" r="3" fill="#1a7f37"/>
+    <circle cx="370" cy="389" r="3" fill="#1a7f37"/>
+    <circle cx="385" cy="390" r="3" fill="#1a7f37"/>
+    <circle cx="400" cy="389" r="3" fill="#1a7f37"/>
+    <circle cx="415" cy="388" r="3" fill="#1a7f37"/>
+    <circle cx="430" cy="387" r="3" fill="#1a7f37"/>
+    <circle cx="445" cy="386" r="3" fill="#1a7f37"/>
+    <circle cx="460" cy="387" r="3" fill="#1a7f37"/>
+    <circle cx="475" cy="388" r="3" fill="#1a7f37"/>
+    <line x1="180" y1="340" x2="496" y2="340" stroke="#1a7f37" stroke-dasharray="4 3"/>
+    <text x="250" y="334" font-size="12" fill="#1a7f37">szczyt złapany przez próbki</text>
+    <circle cx="490" cy="388" r="6" fill="#cf222e"/>
+    <text x="490" y="414" font-size="12" text-anchor="end" fill="#cf222e">jeden odczyt po przebiegu</text>
+    <path d="M90,466 v6 h125 v-6" fill="none" stroke="#57606a"/>
+    <text x="152" y="486" font-size="12" text-anchor="middle" fill="#57606a">ładowanie, init</text>
+    <path d="M215,466 v6 h275 v-6" fill="none" stroke="#57606a"/>
+    <text x="352" y="486" font-size="12" text-anchor="middle" fill="#57606a">benchmark</text>
+    <circle cx="54" cy="505" r="3" fill="#1a7f37"/>
+    <text x="64" y="509" font-size="12">MemoryUsageMonitor: próbka co 50 ms od przed ładowaniem</text>
+    <circle cx="54" cy="525" r="5" fill="#cf222e"/>
+    <text x="64" y="529" font-size="12">wcześniej: „misses the actual peak” z ładowania i init</text>
+    <rect x="530" y="294" width="398" height="246" rx="10" fill="none" stroke="#d0d7de"/>
+    <text x="546" y="318" font-size="14" font-weight="600">3. Dwie liczby pamięci na system</text>
+    <path d="M546,354 v-6 h360 v6" fill="none" stroke="#9a6700" stroke-width="1.5"/>
+    <text x="726" y="340" font-size="12" text-anchor="middle" fill="#9a6700"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">resident_bytes</tspan> (RSS)</text>
+    <rect x="546" y="358" width="160" height="34" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="626" y="379" font-size="12" text-anchor="middle" fill="#1f2328">sterta, KV, bufory</text>
+    <rect x="706" y="358" width="200" height="34" rx="4" fill="#f6f8fa" stroke="#57606a" stroke-dasharray="5 3"/>
+    <text x="806" y="379" font-size="12" text-anchor="middle" fill="#1f2328">czyste strony mmap modelu</text>
+    <path d="M546,398 v6 h160 v-6" fill="none" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="546" y="422" font-size="12" fill="#1a7f37"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">platform_attributed_bytes</tspan></text>
+    <text x="546" y="438" font-size="12" fill="#1a7f37">(na Apple <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">phys_footprint</tspan>)</text>
+    <text x="906" y="438" font-size="12" text-anchor="end" fill="#57606a">proporcje schematycznie</text>
+    <text x="546" y="466" font-size="12">„the figure iOS enforces its per-process memory</text>
+    <text x="546" y="482" font-size="12">limit (jetsam) against … it does not count clean</text>
+    <text x="546" y="498" font-size="12">file-backed pages such as an mmap()ed model.”</text>
+    <text x="546" y="526" font-size="12" fill="#9a6700">Liczby z różnych systemów nie są porównywalne.</text>
+    <text x="32" y="566" font-size="13"><tspan font-weight="600" fill="#cf222e">Monitor pamięci akceleratora: −14% prefillu na Windows</tspan> w benchmarku CPU („wakes a sleeping discrete GPU</text>
+    <text x="32" y="584" font-size="13">and keeps it awake”); od 66d97b7ddec0 monitor działa tylko przy akceleratorze.</text>
+    <text x="32" y="606" font-size="12" fill="#57606a">Kilka iteracji: mediana (cb13f1b46d10), opcjonalna przerwa przeciw throttlingowi termicznemu (e5da87e8a47e).</text>
+  </g>
+</svg>

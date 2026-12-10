@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T32. Usuwanie tokenów myślenia z KV cache między turami poza ścieżką krytyczną</title>
+  <desc id="desc">Oś czasu dwóch tur rozmowy. Wcześniej cofnięcie do checkpointu i prefill widocznej odpowiedzi odbywały się na początku następnej tury i wydłużały jej czas do pierwszego tokenu. Teraz ta sama praca rusza zaraz po odpowiedzi, w tle, gdy użytkownik czyta. Na dole stan KV cache między turami: z tokenami myślenia i bez nich.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Sprzątanie tokenów myślenia zaraz po odpowiedzi, gdy użytkownik czyta</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Conversation: checkpoint przed decode, potem cofnięcie i prefill odpowiedzi bez kanału myślenia; 97e6dc7debf2, c3724b0d9e9d</text>
+    <text x="300" y="98" font-size="13" font-weight="600" text-anchor="middle">tura N</text>
+    <text x="780" y="98" font-size="13" font-weight="600" text-anchor="middle">tura N+1</text>
+    <line x1="640" y1="104" x2="640" y2="326" stroke="#57606a" stroke-dasharray="3 3"/>
+    <text x="32" y="126" font-size="13">użytkownik</text>
+    <rect x="450" y="110" width="190" height="26" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="545" y="127" font-size="12" text-anchor="middle">czyta odpowiedź</text>
+    <text x="646" y="128" font-size="12" fill="#57606a">wysyła turę N+1</text>
+    <text x="32" y="172" font-size="13" font-weight="600" fill="#cf222e">Przed</text>
+    <text x="32" y="189" font-size="12" fill="#57606a">leniwie, na</text>
+    <text x="32" y="204" font-size="12" fill="#57606a">starcie tury N+1</text>
+    <rect x="150" y="160" width="70" height="34" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="185" y="181" font-size="12" text-anchor="middle">prefill</text>
+    <rect x="220" y="160" width="140" height="34" rx="4" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="290" y="181" font-size="12" text-anchor="middle">decode: myślenie</text>
+    <rect x="360" y="160" width="90" height="34" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="405" y="181" font-size="12" text-anchor="middle">odpowiedź</text>
+    <rect x="640" y="160" width="120" height="34" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="700" y="181" font-size="12" text-anchor="middle">cofnięcie + prefill</text>
+    <rect x="760" y="160" width="60" height="34" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="790" y="181" font-size="12" text-anchor="middle">prefill</text>
+    <rect x="820" y="160" width="100" height="34" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="870" y="181" font-size="12" text-anchor="middle">decode</text>
+    <path d="M640,202 v6 h180 v-6" fill="none" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="730" y="224" font-size="12" text-anchor="middle" fill="#cf222e">TTFT tury N+1 obejmuje sprzątanie</text>
+    <text x="32" y="262" font-size="13" font-weight="600" fill="#1a7f37">Po</text>
+    <text x="32" y="279" font-size="12" fill="#57606a">zaraz po</text>
+    <text x="32" y="294" font-size="12" fill="#57606a">odpowiedzi, w tle</text>
+    <rect x="150" y="250" width="70" height="34" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="185" y="271" font-size="12" text-anchor="middle">prefill</text>
+    <rect x="220" y="250" width="140" height="34" rx="4" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="290" y="271" font-size="12" text-anchor="middle">decode: myślenie</text>
+    <rect x="360" y="250" width="90" height="34" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="405" y="271" font-size="12" text-anchor="middle">odpowiedź</text>
+    <rect x="450" y="250" width="120" height="34" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="510" y="271" font-size="12" text-anchor="middle">cofnięcie + prefill</text>
+    <rect x="640" y="250" width="60" height="34" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="670" y="271" font-size="12" text-anchor="middle">prefill</text>
+    <rect x="700" y="250" width="220" height="34" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="810" y="271" font-size="12" text-anchor="middle">decode</text>
+    <text x="510" y="302" font-size="12" text-anchor="middle" fill="#1a7f37">callback zakończenia od razu</text>
+    <path d="M640,292 v6 h60 v-6" fill="none" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="706" y="314" font-size="12" fill="#1a7f37">TTFT bez sprzątania</text>
+    <line x1="150" y1="336" x2="920" y2="336" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <text x="920" y="352" font-size="12" text-anchor="end" fill="#57606a">czas (długości schematycznie)</text>
+    <text x="32" y="384" font-size="14" font-weight="600">Stan KV cache między turami</text>
+    <text x="32" y="414" font-size="13" fill="#cf222e">przed</text>
+    <rect x="150" y="398" width="150" height="26" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="225" y="415" font-size="12" text-anchor="middle">prompt N</text>
+    <rect x="300" y="398" width="140" height="26" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="370" y="415" font-size="12" text-anchor="middle">tokeny myślenia</text>
+    <rect x="440" y="398" width="90" height="26" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="485" y="415" font-size="12" text-anchor="middle">odpowiedź</text>
+    <text x="542" y="415" font-size="12" fill="#cf222e">rozumowanie zostaje do następnej tury</text>
+    <text x="32" y="450" font-size="13" fill="#1a7f37">po</text>
+    <rect x="150" y="434" width="150" height="26" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="225" y="451" font-size="12" text-anchor="middle">prompt N</text>
+    <rect x="300" y="434" width="90" height="26" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="345" y="451" font-size="12" text-anchor="middle">odpowiedź</text>
+    <text x="402" y="451" font-size="12" fill="#1a7f37">cofnięcie do checkpointu sprzed decode, prefill samej widocznej odpowiedzi</text>
+    <text x="32" y="486" font-size="12" fill="#57606a">Ring buffer albo stan rekurencyjny: cofnięcie przez częściowy snapshot (T11). Commity nie podają pomiarów.</text>
+    <text x="32" y="506" font-size="12" fill="#9a6700">Koszt: jeden dodatkowy prefill widocznej odpowiedzi na turę, tylko przesunięty w czasie.</text>
+    <text x="32" y="524" font-size="12" fill="#9a6700">Pierwsza wersja w tle (3717c6daff64) zakleszczała gettery rozmowy: wycofana w b57ff168a6e8, przywrócona w c3724b0d9e9d.</text>
+  </g>
+</svg>

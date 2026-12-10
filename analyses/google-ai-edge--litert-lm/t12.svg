@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">T12. Klonowanie sesji w O(1) ze wspólnym kontekstem i kopią dopiero przy rozejściu</title>
+  <desc id="desc">A: dwie sesje po klonie O(1) dzielą jeden SharedProcessedContext, a DeepCopy powstaje raz, gdy sesja się rozchodzi. B: przy przełączeniu sesji wychodząca dostaje DeepCopy, a stan przychodzącej jest kopiowany w żywe bufory GPU, więc command buffery nagrane na te bufory pozostają ważne. C: przywracanie kPingPong kopiuje tylko aktywny bank zamiast obu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Klon dzieli kontekst; kopia dopiero przy rozejściu, przywracanie w żywe bufory</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">CloneContextHandler (e218f9e09af7), żywe bufory GPU (42f97b905810), tylko aktywny bank (d33b526583a0)</text>
+
+    <!-- A -->
+    <text x="32" y="102" font-size="14" font-weight="600">A. Klon O(1): wspólny kontekst, DeepCopy raz przy rozejściu</text>
+    <rect x="32" y="116" width="210" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="137" y="135" font-size="13" font-weight="600" text-anchor="middle">Sesja A</text>
+    <text x="137" y="153" font-size="12" text-anchor="middle">RuntimeConfig + RuntimeState</text>
+    <rect x="32" y="174" width="210" height="46" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="137" y="193" font-size="13" font-weight="600" text-anchor="middle">Sesja B = klon A</text>
+    <text x="137" y="211" font-size="12" text-anchor="middle">kopiuje tylko config i state</text>
+    <line x1="242" y1="139" x2="304" y2="156" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="242" y1="197" x2="304" y2="180" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="270" y="172" font-size="13" font-weight="600" fill="#1a7f37" text-anchor="middle">O(1)</text>
+    <rect x="308" y="126" width="270" height="84" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="443" y="148" font-size="13" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">SharedProcessedContext</text>
+    <text x="443" y="166" font-size="12" text-anchor="middle" fill="#57606a">(shared_ptr)</text>
+    <text x="443" y="184" font-size="12" text-anchor="middle">przetworzony kontekst + KV cache</text>
+    <text x="443" y="201" font-size="12" text-anchor="middle" fill="#1a7f37">jedna kopia dla obu sesji</text>
+    <line x1="578" y1="168" x2="638" y2="168" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="608" y="158" font-size="12" text-anchor="middle">rozejście</text>
+    <rect x="642" y="116" width="286" height="104" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="785" y="137" font-size="13" font-weight="600" text-anchor="middle" fill="#cf222e">DeepCopy raz: B dostaje własny KV</text>
+    <text x="656" y="158" font-size="12">gdy B: prefill niezgodny z historią,</text>
+    <text x="656" y="175" font-size="12">przycięcie przed decode, cofnięcie,</text>
+    <text x="656" y="192" font-size="12">reset albo przywrócenie przy</text>
+    <text x="656" y="209" font-size="12">wspólnym kontekście</text>
+
+    <!-- B -->
+    <line x1="32" y1="240" x2="928" y2="240" stroke="#d0d7de"/>
+    <text x="32" y="266" font-size="14" font-weight="600">B. Przełączenie sesji na GPU: stan wpisywany w żywe bufory zamiast podmiany obiektów</text>
+    <rect x="32" y="286" width="210" height="50" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="137" y="306" font-size="13" font-weight="600" text-anchor="middle">Sesja przychodząca</text>
+    <text x="137" y="324" font-size="12" text-anchor="middle">zapisany stan KV</text>
+    <line x1="242" y1="311" x2="352" y2="311" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="297" y="302" font-size="12" text-anchor="middle">2. kopia</text>
+    <rect x="356" y="280" width="250" height="62" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="481" y="304" font-size="13" font-weight="600" text-anchor="middle">Żywe bufory KV na GPU</text>
+    <text x="481" y="323" font-size="12" text-anchor="middle" fill="#1a7f37">te same uchwyty po przełączeniu</text>
+    <line x1="606" y1="311" x2="700" y2="311" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="653" y="302" font-size="12" text-anchor="middle">1. DeepCopy</text>
+    <rect x="704" y="286" width="224" height="50" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="816" y="306" font-size="13" font-weight="600" text-anchor="middle">Sesja wychodząca</text>
+    <text x="816" y="324" font-size="12" text-anchor="middle">snapshot jej stanu</text>
+    <line x1="481" y1="342" x2="481" y2="362" stroke="#0969da" stroke-width="1.5"/>
+    <rect x="356" y="362" width="250" height="46" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="481" y="381" font-size="12" text-anchor="middle">command buffery nagrane raz</text>
+    <text x="481" y="398" font-size="12" text-anchor="middle" fill="#1a7f37">nadal wskazują właściwe bufory</text>
+    <text x="640" y="370" font-size="12" font-weight="600" fill="#cf222e">Odrzucone: podmiana obiektów buforów KV</text>
+    <text x="640" y="388" font-size="12" fill="#57606a">„either re-records command buffers or</text>
+    <text x="640" y="404" font-size="12" fill="#57606a">replays command buffers bound to</text>
+    <text x="640" y="420" font-size="12" fill="#57606a">another context's KV cache”</text>
+
+    <!-- C -->
+    <line x1="32" y1="440" x2="928" y2="440" stroke="#d0d7de"/>
+    <text x="32" y="466" font-size="14" font-weight="600">C. Przywracanie stanu kPingPong w miejscu: kopia tylko aktywnego banku</text>
+    <text x="32" y="496" font-size="13" font-weight="600" fill="#cf222e">Przed</text>
+    <rect x="200" y="478" width="200" height="28" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="300" y="497" font-size="12" text-anchor="middle">bank 0: kopia</text>
+    <rect x="410" y="478" width="200" height="28" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="510" y="497" font-size="12" text-anchor="middle">bank 1: kopia</text>
+    <text x="630" y="497" font-size="13" font-weight="600" fill="#cf222e">2× kopii buforów</text>
+    <text x="32" y="534" font-size="13" font-weight="600" fill="#1a7f37">Po d33b526583a0</text>
+    <rect x="200" y="516" width="200" height="28" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="300" y="535" font-size="12" text-anchor="middle">aktywny bank: kopia</text>
+    <rect x="410" y="516" width="200" height="28" rx="4" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="4 3"/>
+    <text x="510" y="535" font-size="12" text-anchor="middle" fill="#57606a">drugi bank: bez kopii</text>
+    <text x="630" y="535" font-size="13" font-weight="600" fill="#1a7f37">1× kopii</text>
+    <text x="32" y="570" font-size="12" fill="#57606a">d33b526583a0: „performed twice as many buffer copies as needed … cutting the kPingPong restore copy cost in half”</text>
+    <text x="32" y="590" font-size="12" fill="#57606a">Też usunięte: „each clone allocated 52 new AHardwareBuffers via Gralloc IPC” (4a93c667eb58).</text>
+    <text x="32" y="610" font-size="12" fill="#57606a">WebGPU kopiuje bufory na urządzeniu (CopyBufferToBuffer, 9c190e5de120). Commity podają tylko liczby kopii, bez czasów.</text>
+  </g>
+</svg>

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 570" width="960" height="570" role="img" aria-labelledby="title desc">
+  <title id="title">T25. Kilka kroków dekodowania na synchronizację i command buffery przygotowane z wyprzedzeniem</title>
+  <desc id="desc">Dwie osie czasu: synchronizacja z hostem po każdym kroku decode zostawia GPU bezczynne między krokami, a przy 3 krokach na synchronizację GPU liczy kroki jeden za drugim i host odczytuje tokeny raz. Domyślne 3 wycofano po 9 dniach, bo psuło przetwarzanie logitów. Na dole kodowanie command bufferów w tle: 2 kroki naprzód przy ping-pongu KV i 1 krok przy jednym buforze KV.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="570" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Mniej postojów GPU: N kroków na sync i command buffery kodowane naprzód</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Artisan GPU: num_decode_steps_per_sync (9dcd6b67b475, 81f66c9576be); WebGPU: 948ac1bc645b, 4790839af2e6, 53d26c98bf1d</text>
+
+    <text x="32" y="102" font-size="14" font-weight="600" fill="#cf222e">num_decode_steps_per_sync = 1: synchronizacja z hostem po każdym kroku</text>
+    <text x="928" y="102" font-size="12" text-anchor="end" fill="#57606a">czas →</text>
+    <text x="32" y="131" font-size="12">GPU</text>
+    <text x="32" y="163" font-size="12">host</text>
+    <g fill="#ddf4ff" stroke="#0969da">
+      <rect x="180" y="114" width="130" height="24"/><rect x="370" y="114" width="130" height="24"/><rect x="560" y="114" width="130" height="24"/>
+    </g>
+    <text x="245" y="131" font-size="12" text-anchor="middle">krok 1</text>
+    <text x="435" y="131" font-size="12" text-anchor="middle">krok 2</text>
+    <text x="625" y="131" font-size="12" text-anchor="middle">krok 3</text>
+    <g fill="#ffffff" stroke="#8c959f" stroke-dasharray="3 3">
+      <rect x="310" y="114" width="60" height="24"/><rect x="500" y="114" width="60" height="24"/><rect x="690" y="114" width="60" height="24"/>
+    </g>
+    <text x="340" y="131" font-size="12" text-anchor="middle" fill="#57606a">czeka</text>
+    <text x="530" y="131" font-size="12" text-anchor="middle" fill="#57606a">czeka</text>
+    <text x="720" y="131" font-size="12" text-anchor="middle" fill="#57606a">czeka</text>
+    <g fill="#ffebe9" stroke="#cf222e">
+      <rect x="310" y="146" width="60" height="24"/><rect x="500" y="146" width="60" height="24"/><rect x="690" y="146" width="60" height="24"/>
+    </g>
+    <text x="340" y="163" font-size="12" text-anchor="middle" fill="#cf222e">sync</text>
+    <text x="530" y="163" font-size="12" text-anchor="middle" fill="#cf222e">sync</text>
+    <text x="720" y="163" font-size="12" text-anchor="middle" fill="#cf222e">sync</text>
+    <text x="762" y="163" font-size="12" fill="#cf222e">3 kroki = 3 synchronizacje</text>
+
+    <text x="32" y="200" font-size="14" font-weight="600" fill="#1a7f37">num_decode_steps_per_sync = 3: próbkowanie na GPU, host odczytuje tokeny raz</text>
+    <text x="32" y="229" font-size="12">GPU</text>
+    <text x="32" y="261" font-size="12">host</text>
+    <g fill="#ddf4ff" stroke="#0969da">
+      <rect x="180" y="212" width="130" height="24"/><rect x="310" y="212" width="130" height="24"/><rect x="440" y="212" width="130" height="24"/>
+    </g>
+    <text x="245" y="229" font-size="12" text-anchor="middle">krok 1</text>
+    <text x="375" y="229" font-size="12" text-anchor="middle">krok 2</text>
+    <text x="505" y="229" font-size="12" text-anchor="middle">krok 3</text>
+    <rect x="570" y="212" width="60" height="24" fill="#ffffff" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <text x="600" y="229" font-size="12" text-anchor="middle" fill="#57606a">czeka</text>
+    <rect x="570" y="244" width="60" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="600" y="261" font-size="12" text-anchor="middle" fill="#1a7f37">sync</text>
+    <text x="642" y="261" font-size="12" fill="#1a7f37">3 kroki = 1 synchronizacja</text>
+
+    <text x="180" y="292" font-size="12" fill="#57606a">sync: host odczytuje tokeny; między krokami działa tu przetwarzanie logitów. Długości schematycznie, bez pomiarów.</text>
+    <text x="180" y="310" font-size="12">9dcd6b67b475: „otherwise 3 is a more performant default”; 81f66c9576be po 9 dniach wraca do 1:</text>
+    <text x="180" y="328" font-size="12" fill="#cf222e">„can break logit processing features like repeated token penalties, and constrained decoding”</text>
+
+    <line x1="32" y1="344" x2="928" y2="344" stroke="#d0d7de"/>
+    <text x="32" y="368" font-size="14" font-weight="600">WebGPU: command buffery kodowane w wątku w tle, zanim GPU skończy bieżący krok</text>
+
+    <text x="32" y="394" font-size="13" font-weight="600">Ping-pong KV: 2 kroki naprzód</text>
+    <g fill="#ddf4ff" stroke="#0969da">
+      <rect x="32" y="406" width="130" height="46" rx="6"/><rect x="172" y="406" width="130" height="46" rx="6"/><rect x="312" y="406" width="130" height="46" rx="6"/>
+    </g>
+    <text x="97" y="425" font-size="12" text-anchor="middle" font-weight="600">krok n</text>
+    <text x="97" y="443" font-size="12" text-anchor="middle">czyta A, pisze B</text>
+    <text x="237" y="425" font-size="12" text-anchor="middle" font-weight="600">krok n+1</text>
+    <text x="237" y="443" font-size="12" text-anchor="middle">czyta B, pisze A</text>
+    <text x="377" y="425" font-size="12" text-anchor="middle" font-weight="600">krok n+2</text>
+    <text x="377" y="443" font-size="12" text-anchor="middle">czyta A, pisze B</text>
+    <rect x="32" y="466" width="150" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="107" y="483" font-size="12" text-anchor="middle">w tle: koduje CB n+2</text>
+    <path d="M182,478 H377 V456" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="32" y="512" font-size="12">„the GPU resource bindings are the same as</text>
+    <text x="32" y="528" font-size="12">the previous previous step” (948ac1bc645b)</text>
+
+    <text x="490" y="394" font-size="13" font-weight="600">Jeden bufor KV: 1 krok naprzód</text>
+    <g fill="#ddf4ff" stroke="#0969da">
+      <rect x="490" y="406" width="130" height="46" rx="6"/><rect x="630" y="406" width="130" height="46" rx="6"/>
+    </g>
+    <text x="555" y="425" font-size="12" text-anchor="middle" font-weight="600">krok n</text>
+    <text x="555" y="443" font-size="12" text-anchor="middle">czyta i pisze KV</text>
+    <text x="695" y="425" font-size="12" text-anchor="middle" font-weight="600">krok n+1</text>
+    <text x="695" y="443" font-size="12" text-anchor="middle">czyta i pisze KV</text>
+    <rect x="490" y="466" width="150" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="565" y="483" font-size="12" text-anchor="middle">w tle: koduje CB n+1</text>
+    <path d="M640,478 H695 V456" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="490" y="512" font-size="12">„all the inputs for each decode step is identical”</text>
+    <text x="490" y="528" font-size="12">(4790839af2e6)</text>
+
+    <text x="32" y="556" font-size="12" fill="#9a6700">Audio: wyłączone (53d26c98bf1d), bo kodowanie synchroniczne i powtórne w tle podwajało pracę CPU i rywalizowało o mutex urządzenia GPU.</text>
+  </g>
+</svg>

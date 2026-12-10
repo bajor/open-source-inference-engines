@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T33. Etapy modelu na różnych backendach: enkoder na GPU, mały dekoder na CPU</title>
+  <desc id="desc">Jeden plik .tflite Parakeet-TDT jest kompilowany dwa razy: enkoder jako CompiledModel na GPU, sygnatury dekodera TDT jako CompiledModel na CPU z własnym cache XNNPACK. Ramki enkodera trafiają do dekodera, który robi małe kroki sekwencyjne na CPU. Schematyczna oś czasu porównuje to z wariantem wszystko na GPU, w którym każdy krok dekodera płaci narzut wysłania i synchronizacji.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Backend na etap: enkoder na GPU, mały sekwencyjny dekoder na CPU</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Mowa (Parakeet ASR, Kokoro TTS); commity a85bb454b473, ea2b782eae2a, 7a01f227b6b2, 241b9eec2f32; PR #4122</text>
+    <rect x="200" y="88" width="728" height="92" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="212" y="108" font-size="13" font-weight="600" fill="#0969da">GPU</text>
+    <rect x="200" y="192" width="728" height="100" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="212" y="212" font-size="13" font-weight="600" fill="#1a7f37">CPU</text>
+    <rect x="32" y="148" width="136" height="80" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="100" y="176" font-size="13" text-anchor="middle" font-weight="600">jeden plik</text>
+    <text x="100" y="194" font-size="13" text-anchor="middle">.tflite</text>
+    <text x="100" y="212" font-size="12" text-anchor="middle" fill="#57606a">Parakeet-TDT</text>
+    <line x1="168" y1="170" x2="256" y2="140" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="168" y1="208" x2="256" y2="240" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="258" y="114" width="280" height="52" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="398" y="136" font-size="13" text-anchor="middle" font-weight="600">enkoder Parakeet</text>
+    <text x="398" y="154" font-size="12" text-anchor="middle">CompiledModel na GPU</text>
+    <text x="556" y="136" font-size="12">duże, równoległe obliczenia:</text>
+    <text x="556" y="152" font-size="12">tu GPU się opłaca</text>
+    <rect x="258" y="218" width="296" height="52" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="406" y="240" font-size="13" text-anchor="middle" font-weight="600">sygnatury dekodera TDT</text>
+    <text x="406" y="258" font-size="12" text-anchor="middle">CompiledModel na CPU, własny cache XNNPACK</text>
+    <line x1="398" y1="166" x2="398" y2="216" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="406" y="196" font-size="12" fill="#57606a">ramki enkodera (czytane przez wskaźnik, bez kopii)</text>
+    <rect x="570" y="230" width="30" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="585" y="249" font-size="12" text-anchor="middle">k1</text>
+    <line x1="600" y1="244" x2="610" y2="244" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <rect x="612" y="230" width="30" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="627" y="249" font-size="12" text-anchor="middle">k2</text>
+    <line x1="642" y1="244" x2="652" y2="244" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <rect x="654" y="230" width="30" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="669" y="249" font-size="12" text-anchor="middle">k3</text>
+    <line x1="684" y1="244" x2="694" y2="244" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <rect x="696" y="230" width="30" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="711" y="249" font-size="12" text-anchor="middle">k4</text>
+    <line x1="726" y1="244" x2="736" y2="244" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <rect x="738" y="230" width="30" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="753" y="249" font-size="12" text-anchor="middle">k5</text>
+    <line x1="768" y1="244" x2="778" y2="244" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <rect x="780" y="230" width="30" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="795" y="249" font-size="12" text-anchor="middle">k6</text>
+    <line x1="554" y1="244" x2="568" y2="244" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <text x="824" y="249" font-size="13">…</text>
+    <line x1="842" y1="244" x2="862" y2="244" stroke="#57606a" stroke-width="1.2" marker-end="url(#arrow)"/>
+    <rect x="864" y="230" width="56" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="892" y="249" font-size="12" text-anchor="middle">tekst</text>
+    <text x="570" y="282" font-size="12" fill="#57606a">małe kroki sekwencyjne, każdy zależy od poprzedniego</text>
+    <text x="32" y="326" font-size="14" font-weight="600">Ten sam przebieg na osi czasu (długości schematycznie)</text>
+    <text x="32" y="357" font-size="13" font-weight="600" fill="#cf222e">wszystko na GPU</text>
+    <text x="32" y="373" font-size="12" fill="#57606a"></text>
+    <rect x="200" y="340" width="200" height="26" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="300" y="358" font-size="12" text-anchor="middle">enkoder (GPU)</text>
+    <rect x="400" y="340" width="16" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="416" y="340" width="22" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="438" y="340" width="14" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="452" y="340" width="16" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="468" y="340" width="22" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="490" y="340" width="14" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="504" y="340" width="16" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="520" y="340" width="22" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="542" y="340" width="14" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="556" y="340" width="16" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="572" y="340" width="22" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="594" y="340" width="14" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="608" y="340" width="16" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="624" y="340" width="22" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="646" y="340" width="14" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="660" y="340" width="16" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="676" y="340" width="22" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="698" y="340" width="14" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="712" y="340" width="16" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="728" y="340" width="22" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="750" y="340" width="14" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="764" y="340" width="16" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="780" y="340" width="22" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="802" y="340" width="14" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="32" y="409" font-size="13" font-weight="600" fill="#1a7f37">GPU + CPU</text>
+    <text x="32" y="425" font-size="12" fill="#57606a"></text>
+    <rect x="200" y="392" width="200" height="26" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="300" y="410" font-size="12" text-anchor="middle">enkoder (GPU)</text>
+    <rect x="400" y="392" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="430" y="392" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="460" y="392" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="490" y="392" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="520" y="392" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="550" y="392" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="580" y="392" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="610" y="392" width="30" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="824" y="358" font-size="12" fill="#cf222e">koniec</text>
+    <text x="648" y="410" font-size="12" fill="#1a7f37">koniec</text>
+    <rect x="200" y="436" width="12" height="12" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="218" y="447" font-size="12">wysłanie pracy na GPU i synchronizacja przy każdym kroku</text>
+    <rect x="580" y="436" width="12" height="12" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="598" y="447" font-size="12">obliczenia na GPU</text>
+    <rect x="730" y="436" width="12" height="12" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="748" y="447" font-size="12">krok dekodera na CPU</text>
+    <text x="32" y="480" font-size="15" font-weight="600" fill="#1a7f37">Parakeet-TDT 20–70% szybciej niż wszystko na GPU</text>
+    <text x="32" y="500" font-size="12" fill="#57606a">PR #4122: „Parakeet-TDT is 20-70% faster on mobile GPU(encoder)+CPU(decoder) than all GPU” (urządzenie niepodane)</text>
+    <text x="32" y="530" font-size="12">Kokoro TTS: model akustyczny na CPU („The acoustic model is slower on GPU than on CPU in practice”), vocoder za backendem</text>
+    <text x="32" y="546" font-size="12">silnika; 241b9eec2f32 liczy jeden fragment tekstu na krok harmonogramu, więc kolejne etapy dostają go wcześniej.</text>
+    <text x="32" y="568" font-size="12" fill="#9a6700">Koszt: dwa skompilowane modele i dwa cache; przekazanie danych między backendami.</text>
+  </g>
+</svg>

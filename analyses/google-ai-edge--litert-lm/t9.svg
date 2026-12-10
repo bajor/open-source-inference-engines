@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T9. Adaptacyjne bramkowanie MTP i speculative lenience</title>
+  <desc id="desc">Maszyna stanów MtpGatingPolicy: kSpeculating, kBootstrapPlain, kDisabled i kProbing z przejściami zależnymi od porównania kosztu na token MTP i zwykłego decode (deadband 0.05, profit_margin 0.05, sonda co 64 kroki o długości 4). Obok wzór lenience r_i = (1 − c)·p_i + c·δ(x_i) z poglądowym wykresem rozkładów p i r.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">MTP włączone tylko, gdy koszt na token wygrywa ze zwykłym decode</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">MtpGatingPolicy (runtime/executor/mtp_gating_policy.cc); 2cd39a2f4996, 952bf286f92c (adaptive domyślnie); lenience 82b1c169dc6b</text>
+
+    <rect x="32" y="86" width="584" height="336" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="14" font-weight="600">Maszyna stanów (decyzja przed każdym krokiem decode)</text>
+
+    <rect x="48" y="146" width="190" height="56" rx="10" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="143" y="170" font-size="13" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">kSpeculating</text>
+    <text x="143" y="190" font-size="12" text-anchor="middle" fill="#57606a">MTP w każdym kroku</text>
+    <rect x="408" y="146" width="190" height="56" rx="10" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="503" y="170" font-size="13" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">kBootstrapPlain</text>
+    <text x="503" y="190" font-size="12" text-anchor="middle" fill="#57606a">plain: pomiar bazy, raz</text>
+    <rect x="408" y="280" width="190" height="56" rx="10" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="503" y="304" font-size="13" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">kDisabled</text>
+    <text x="503" y="324" font-size="12" text-anchor="middle" fill="#57606a">zwykły decode</text>
+    <rect x="48" y="280" width="190" height="56" rx="10" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="143" y="304" font-size="13" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">kProbing</text>
+    <text x="143" y="324" font-size="12" text-anchor="middle" fill="#57606a">krótka sonda MTP</text>
+
+    <line x1="238" y1="162" x2="404" y2="162" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="321" y="154" font-size="12" text-anchor="middle">po 16 rundach (raz)</text>
+    <line x1="408" y1="188" x2="242" y2="188" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="321" y="206" font-size="12" text-anchor="middle" fill="#57606a">nie ①</text>
+    <line x1="503" y1="202" x2="503" y2="276" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="512" y="245" font-size="16" font-weight="600" fill="#cf222e">①</text>
+    <line x1="218" y1="202" x2="410" y2="280" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="322" y="236" font-size="16" font-weight="600" fill="#cf222e">①</text>
+    <line x1="408" y1="296" x2="242" y2="296" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="300" y="288" font-size="12" text-anchor="middle">co 64 kroki</text>
+    <line x1="238" y1="322" x2="404" y2="322" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="321" y="352" font-size="12" text-anchor="middle" fill="#57606a">po 4 krokach, nie ②: odstęp ×2, do 128</text>
+    <line x1="143" y1="280" x2="143" y2="206" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="152" y="248" font-size="16" font-weight="600" fill="#1a7f37">②</text>
+
+    <text x="48" y="384" font-size="13"><tspan fill="#cf222e" font-weight="600">①</tspan> koszt MTP na token &gt; koszt plain na token · (1 + deadband), deadband = 0.05</text>
+    <text x="48" y="404" font-size="13"><tspan fill="#1a7f37" font-weight="600">②</tspan> koszt sondy na token &lt; plain · (1 − profit_margin), profit_margin = 0.05</text>
+
+    <rect x="632" y="86" width="296" height="336" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="648" y="110" font-size="14" font-weight="600">Speculative lenience</text>
+    <text x="648" y="128" font-size="12" fill="#57606a">82b1c169dc6b, 958c26a0146d</text>
+    <text x="648" y="152" font-size="12">przy niezgodności draft x i tak</text>
+    <text x="648" y="168" font-size="12">przyjęty z prawdopodobieństwem c:</text>
+    <text x="648" y="196" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="600">r_i = (1 − c)·p_i + c·δ(x_i)</text>
+    <rect x="648" y="212" width="12" height="12" fill="#d0d7de" stroke="#57606a"/>
+    <text x="666" y="222" font-size="12">p_i</text>
+    <rect x="700" y="212" width="12" height="12" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="718" y="222" font-size="12">r_i</text>
+    <text x="912" y="222" font-size="12" text-anchor="end" fill="#57606a">schematycznie, c = 0.5</text>
+    <line x1="648" y1="330" x2="912" y2="330" stroke="#57606a"/>
+    <rect x="672" y="270" width="22" height="60" fill="#d0d7de" stroke="#57606a"/>
+    <rect x="696" y="300" width="22" height="30" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="752" y="294" width="22" height="36" fill="#d0d7de" stroke="#57606a"/>
+    <rect x="776" y="312" width="22" height="18" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="832" y="306" width="22" height="24" fill="#d0d7de" stroke="#57606a"/>
+    <rect x="856" y="258" width="22" height="72" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="695" y="346" font-size="12" text-anchor="middle">a</text>
+    <text x="775" y="346" font-size="12" text-anchor="middle">b</text>
+    <text x="855" y="346" font-size="12" text-anchor="middle">x (draft)</text>
+    <text x="648" y="374" font-size="12">c = 0 (domyślnie): dokładna akceptacja</text>
+    <text x="648" y="392" font-size="12">c = 1: „accepts every drafted token”</text>
+    <text x="648" y="410" font-size="12" fill="#57606a">osobny RNG (sól „LENI”)</text>
+
+    <text x="32" y="450" font-size="12" fill="#57606a">Koszt na token: MTP = ema_round_ms / ema_round_tokens, plain = EMA czasu zwykłego kroku. Wartości domyślne (ustawienia, nie pomiary):</text>
+    <text x="32" y="468" font-size="12" fill="#57606a">półokres EMA 32 kroki, minimum 16 próbek, sonda co 64 kroki o długości 4, wydłużanie odstępu do 128, tłumienie przełączeń do 512.</text>
+    <text x="32" y="486" font-size="12" fill="#57606a">Pierwszy krok tury pomijany. Lenience: „This trades output quality for speed”; NPU i Artisan GPU zostają przy akceptacji dokładnej.</text>
+    <text x="32" y="504" font-size="12" fill="#57606a">Commity nie podają pomiarów. Przejścia odczytane z mtp_gating_policy.cc w HEAD.</text>
+  </g>
+</svg>

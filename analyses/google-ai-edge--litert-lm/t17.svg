@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T17. Ładowanie strumieniowe: wagi ze strumienia prosto do WebGPU bez kopii w pamięci WASM</title>
+  <desc id="desc">Przed: plik modelu był pobierany, kopiowany do wirtualnego systemu plików Emscripten i do pamięci WASM, a dopiero potem do GPU. Po: DataStream czyta plik raz w kolejności pliku, żądania wag są sortowane po offsecie i wysyłane kawałkami po 4 MB przez wgpu::Queue::WriteBuffer prosto do buforów WebGPU; wagi liczone na CPU trafiają do buforów hosta wyrównanych do 64 bajtów, a ReleaseWeights zwalnia kopie wag enkoderów po kompilacji na GPU.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">W przeglądarce wagi płyną ze strumienia prosto do buforów WebGPU</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">DataStream (f2fc83128128), wgrywanie do WebGPU (39ec3bcb6e76), ReleaseWeights (0da61d9de213), Web SDK (35b09b1874a3)</text>
+
+    <!-- before -->
+    <text x="32" y="102" font-size="14" font-weight="600" fill="#cf222e">Przed: plik kopiowany do wirtualnego systemu plików Emscripten</text>
+    <rect x="32" y="116" width="180" height="50" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="122" y="146" font-size="13" text-anchor="middle">pobranie pliku</text>
+    <line x1="212" y1="141" x2="244" y2="141" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="248" y="116" width="210" height="50" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="353" y="137" font-size="13" font-weight="600" text-anchor="middle">Emscripten VFS</text>
+    <text x="353" y="155" font-size="12" text-anchor="middle">kopia całego pliku</text>
+    <line x1="458" y1="141" x2="490" y2="141" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="494" y="116" width="210" height="50" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="599" y="137" font-size="13" font-weight="600" text-anchor="middle">pamięć WASM</text>
+    <text x="599" y="155" font-size="12" text-anchor="middle">32-bitowa, do 4 GiB</text>
+    <line x1="704" y1="141" x2="736" y2="141" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="740" y="116" width="188" height="50" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="834" y="146" font-size="13" text-anchor="middle">bufory GPU</text>
+    <text x="32" y="190" font-size="12" fill="#57606a">W przeglądarce nie ma mmap; kopiowanie modelu do wirtualnego systemu plików Emscripten podwajało pamięć.</text>
+
+    <!-- after -->
+    <line x1="32" y1="208" x2="928" y2="208" stroke="#d0d7de"/>
+    <text x="32" y="234" font-size="14" font-weight="600" fill="#1a7f37">Po: plik czytany raz, w kolejności pliku, wagi GPU bez kopii na hoście</text>
+    <rect x="32" y="250" width="140" height="56" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="102" y="273" font-size="13" font-weight="600" text-anchor="middle">strumień pliku</text>
+    <text x="102" y="292" font-size="12" text-anchor="middle">JS, teeStream</text>
+    <line x1="172" y1="278" x2="200" y2="278" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="204" y="250" width="160" height="56" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="284" y="273" font-size="13" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">DataStream</text>
+    <text x="284" y="292" font-size="12" text-anchor="middle">odczyt sekwencyjny</text>
+    <line x1="364" y1="278" x2="392" y2="278" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="396" y="250" width="190" height="56" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="491" y="273" font-size="13" font-weight="600" text-anchor="middle">kawałki po 4 MB</text>
+    <text x="491" y="292" font-size="12" text-anchor="middle">sortowane po offsecie</text>
+    <line x1="586" y1="278" x2="614" y2="278" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="618" y="250" width="172" height="56" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="704" y="273" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">wgpu::Queue::</text>
+    <text x="704" y="292" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">WriteBuffer</text>
+    <line x1="790" y1="278" x2="818" y2="278" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="822" y="250" width="106" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="875" y="273" font-size="13" font-weight="600" text-anchor="middle">bufory</text>
+    <text x="875" y="292" font-size="13" font-weight="600" text-anchor="middle">WebGPU</text>
+
+    <line x1="284" y1="306" x2="284" y2="340" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="204" y="344" width="396" height="68" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="218" y="364" font-size="13" font-weight="600">Wagi liczone na CPU</text>
+    <text x="218" y="383" font-size="12">embedder, per-layer embedder, adaptery</text>
+    <text x="218" y="401" font-size="12">→ bufory hosta wyrównane do 64 bajtów</text>
+    <line x1="875" y1="306" x2="875" y2="340" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="620" y="344" width="308" height="68" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="634" y="364" font-size="13" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ReleaseWeights</text>
+    <text x="634" y="383" font-size="12">kopie wag enkoderów w pamięci hosta</text>
+    <text x="634" y="401" font-size="12">zwalniane po kompilacji na GPU</text>
+    <text x="32" y="436" font-size="12" fill="#57606a">0da61d9de213: „We only need to keep the encoder weights in host memory when running on CPU.”</text>
+    <text x="32" y="456" font-size="12" fill="#57606a">JS: teeStream dzieli jeden ograniczony bufor między pobieranie, zapis do cache i ładowanie.</text>
+
+    <line x1="32" y1="472" x2="928" y2="472" stroke="#d0d7de"/>
+    <text x="32" y="496" font-size="12" fill="#9a6700">Koszt: strumień czytany raz, więc modele kompilują się w kolejności pliku, a leniwe enkodery (T6) nie działają.</text>
+    <text x="32" y="516" font-size="12" fill="#9a6700">Wagi dla CPU nadal muszą być w całości w pamięci hosta. Commity nie podają pomiarów.</text>
+  </g>
+</svg>

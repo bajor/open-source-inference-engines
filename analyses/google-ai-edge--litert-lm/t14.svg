@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T14. KV cache dopasowany do użycia: ring buffer dla lokalnej attention i kubełki rozmiarów na NPU</title>
+  <desc id="desc">A: warstwa globalna trzyma KV na cały kontekst, a warstwa lokalnej attention zamiast pełnego bufora ma ring buffer wielkości okna. B: na NPU największy rozmiar kontekstu jest właścicielem buforów, a mniejsze rozmiary cache są ich aliasami. C: KV modeli dynamicznych rośnie skokami po 512 tokenów, nie dalej niż limit logiczny.</desc>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#ffebe9"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#cf222e" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">KV na miarę użycia: ring wielkości okna, aliasy na NPU, wzrost o 512 tokenów</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">ring buffery (3568271748bf), kilka rozmiarów KV na NPU (90f4214039e9), wzrost na żądanie (5e3bd637758f)</text>
+
+    <!-- A -->
+    <text x="32" y="102" font-size="14" font-weight="600">A. Warstwy lokalne: ring buffer wielkości okna zamiast bufora na cały kontekst</text>
+    <text x="928" y="102" font-size="12" fill="#57606a" text-anchor="end">długości schematycznie</text>
+    <text x="32" y="136" font-size="13">warstwa globalna</text>
+    <rect x="220" y="118" width="680" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="560" y="136" font-size="12" text-anchor="middle">KV na cały kontekst</text>
+    <text x="32" y="172" font-size="13">lokalna, pełny bufor</text>
+    <rect x="220" y="154" width="540" height="26" fill="url(#hatch)" stroke="#cf222e"/>
+    <text x="490" y="172" font-size="12" text-anchor="middle" fill="#cf222e" font-weight="600" stroke="#ffebe9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">poza oknem: pamięć bez użytku</text>
+    <rect x="760" y="154" width="140" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="830" y="172" font-size="12" text-anchor="middle">okno</text>
+    <text x="32" y="208" font-size="13" font-weight="600" fill="#1a7f37">lokalna, ring buffer</text>
+    <rect x="220" y="190" width="140" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="290" y="208" font-size="12" text-anchor="middle">okno</text>
+    <text x="376" y="208" font-size="12">NPU: zapis na start_pos % cache_seq, przy zawinięciu dwa memcpy</text>
+    <text x="32" y="240" font-size="12" fill="#57606a">3568271748bf: „Prevents instantaneous rewinding, but saves a lot of memory, especially for large models.”</text>
+
+    <!-- B -->
+    <line x1="32" y1="258" x2="928" y2="258" stroke="#d0d7de"/>
+    <text x="32" y="284" font-size="14" font-weight="600">B. NPU: sygnatury dla kilku rozmiarów cache, mniejsze są aliasami największego bufora</text>
+    <text x="32" y="312" font-size="13">globalny KV na NPU</text>
+    <rect x="220" y="296" width="680" height="28" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="560" y="315" font-size="12" text-anchor="middle">master hardware buffers: największy rozmiar kontekstu</text>
+    <path d="M220,334 L220,342 L390,342 L390,334" fill="none" stroke="#0969da" stroke-width="1.5"/>
+    <text x="398" y="346" font-size="12" fill="#0969da">mniejszy rozmiar: alias</text>
+    <path d="M220,354 L220,362 L590,362 L590,354" fill="none" stroke="#0969da" stroke-width="1.5"/>
+    <text x="598" y="366" font-size="12" fill="#0969da">średni rozmiar: alias</text>
+    <text x="32" y="394" font-size="12" fill="#57606a">90f4214039e9: „the largest context size owns the master hardware buffers, smaller context sizes (if any) alias into them”</text>
+    <text x="32" y="414" font-size="12" fill="#9a6700">Przejście do większego rozmiaru kosztuje kopię: aktywne tokeny są przepisywane w miejscu od końca.</text>
+
+    <!-- C -->
+    <line x1="32" y1="432" x2="928" y2="432" stroke="#d0d7de"/>
+    <text x="32" y="458" font-size="14" font-weight="600">C. Modele dynamiczne: KV rośnie skokami, domyślnie o 512 tokenów</text>
+    <text x="32" y="490" font-size="13">KV przydzielony</text>
+    <rect x="220" y="472" width="96" height="28" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="268" y="491" font-size="12" text-anchor="middle">512</text>
+    <rect x="316" y="472" width="96" height="28" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="364" y="491" font-size="12" text-anchor="middle">+512</text>
+    <rect x="412" y="472" width="96" height="28" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="460" y="491" font-size="12" text-anchor="middle">+512</text>
+    <rect x="508" y="472" width="384" height="28" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="4 3"/>
+    <text x="700" y="491" font-size="12" text-anchor="middle" fill="#57606a">jeszcze nieprzydzielone</text>
+    <line x1="892" y1="464" x2="892" y2="508" stroke="#1f2328" stroke-width="2"/>
+    <text x="892" y="522" font-size="12" text-anchor="end">limit logiczny</text>
+    <line x1="492" y1="466" x2="492" y2="506" stroke="#1a7f37" stroke-width="3"/>
+    <text x="492" y="522" font-size="12" text-anchor="middle" fill="#1a7f37">użyte tokeny</text>
+    <text x="32" y="544" font-size="12" fill="#57606a">„Grow by at least the configured step to amortize re-allocations, but never beyond the logical limit.”</text>
+
+    <text x="32" y="570" font-size="12" fill="#57606a">Artisan GPU: attention prefillu w grupach głów zapytań „to reduce peak intermediate score buffer size”, domyślnie do 768 MiB.</text>
+    <text x="32" y="588" font-size="12" fill="#57606a">Koszt ring buffera: brak cofania krokiem (snapshoty z T11) i brak ponownego użycia prefiksu między sesjami.</text>
+    <text x="32" y="606" font-size="12" fill="#57606a">Opcjonalnie globalny KV w dynamicznym INT8. Commity podają tylko jakościowe „saves a lot of memory”.</text>
+  </g>
+</svg>

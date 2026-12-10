@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 510" width="960" height="510" role="img" aria-labelledby="title desc">
+  <title id="title">T3. Pętla dekodowania na GPU: sampler top-k na urządzeniu sam przygotowuje następny krok</title>
+  <desc id="desc">Dwie osie czasu z torami GPU i host. Wcześniej logity [1, V] po każdym decode wracały na hosta, CPU próbkowało i wpisywało token i pozycję, a GPU czekało. Z samplerem na GPU próbkowanie i przygotowanie wejścia następnego kroku idą w tym samym command bufferze, następny decode jest już w kolejce, a host asynchronicznie czyta tylko id int32.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="510" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Pętla decode zostaje na GPU, host czyta tylko id int32</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">TopKGpuSampler (graf ML Drift) i graf wejścia następnego kroku; 855fcfa57acd, faba35075c7c, f55d3f27cab7</text>
+
+    <text x="32" y="102" font-size="14" font-weight="600" fill="#cf222e">Bez: logity na hoście (przed 855fcfa57acd)</text>
+    <text x="32" y="136" font-size="13" font-weight="600">GPU</text>
+    <text x="32" y="190" font-size="13" font-weight="600">Host</text>
+    <rect x="120" y="116" width="130" height="30" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="185" y="136" font-size="12" text-anchor="middle">decode t</text>
+    <rect x="250" y="116" width="430" height="30" rx="4" fill="#ffffff" stroke="#cf222e" stroke-dasharray="5 4"/>
+    <text x="465" y="136" font-size="12" text-anchor="middle" fill="#cf222e">GPU bezczynne: czeka na CPU</text>
+    <rect x="680" y="116" width="130" height="30" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="745" y="136" font-size="12" text-anchor="middle">decode t+1</text>
+    <rect x="810" y="116" width="118" height="30" rx="4" fill="#ffffff" stroke="#cf222e" stroke-dasharray="5 4"/>
+    <text x="869" y="136" font-size="12" text-anchor="middle" fill="#cf222e">czeka…</text>
+
+    <rect x="250" y="170" width="150" height="30" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="325" y="190" font-size="12" text-anchor="middle">kopia logitów [1, V]</text>
+    <rect x="400" y="170" width="100" height="30" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="450" y="190" font-size="12" text-anchor="middle">sampling CPU</text>
+    <rect x="500" y="170" width="180" height="30" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="590" y="190" font-size="12" text-anchor="middle">token, pozycja → GPU</text>
+    <rect x="810" y="170" width="118" height="30" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="869" y="190" font-size="12" text-anchor="middle">kopia logitów</text>
+    <line x1="242" y1="146" x2="258" y2="168" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="672" y1="170" x2="688" y2="148" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="802" y1="146" x2="818" y2="168" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="32" y="226" font-size="12" fill="#57606a">Dwa przejścia host–urządzenie na token; komentarz w kodzie: „for GPU we are using OpenCL buffer for output logits”.</text>
+
+    <line x1="32" y1="242" x2="928" y2="242" stroke="#d0d7de"/>
+
+    <text x="32" y="268" font-size="14" font-weight="600" fill="#1a7f37">Z: sampling i wejście następnego kroku na GPU (855fcfa57acd, faba35075c7c)</text>
+    <text x="32" y="302" font-size="13" font-weight="600">GPU</text>
+    <text x="32" y="356" font-size="13" font-weight="600">Host</text>
+    <rect x="120" y="282" width="140" height="30" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="190" y="302" font-size="12" text-anchor="middle">decode t</text>
+    <rect x="260" y="282" width="110" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="315" y="302" font-size="12" text-anchor="middle">sampling top-k</text>
+    <rect x="370" y="282" width="110" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="425" y="302" font-size="12" text-anchor="middle">wejście t+1</text>
+    <rect x="480" y="282" width="140" height="30" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="550" y="302" font-size="12" text-anchor="middle">decode t+1</text>
+    <rect x="620" y="282" width="110" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="675" y="302" font-size="12" text-anchor="middle">sampling top-k</text>
+    <rect x="730" y="282" width="110" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="785" y="302" font-size="12" text-anchor="middle">wejście t+2</text>
+    <rect x="840" y="282" width="88" height="30" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="884" y="302" font-size="12" text-anchor="middle">decode t+2</text>
+
+    <rect x="392" y="336" width="240" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="512" y="356" font-size="12" text-anchor="middle">odczyt id int32 (asynchronicznie)</text>
+    <rect x="752" y="336" width="176" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="840" y="356" font-size="12" text-anchor="middle">odczyt id int32</text>
+    <line x1="356" y1="312" x2="390" y2="338" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="722" y1="312" x2="752" y2="336" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="120" y="356" font-size="12" fill="#57606a">DecodeInternal wraca od razu</text>
+    <text x="32" y="390" font-size="12" fill="#57606a">Sampling, wejście t+1 i decode t+1 są w kolejce, zanim host zacznie czekać na id; GPU nie czeka na CPU (oś czasu schematycznie).</text>
+
+    <rect x="32" y="404" width="896" height="90" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="424" font-size="13">• sampling: logity [B,1,S,V] w FP16 albo FP32 → TopK(max_top_k) → softmax po top-k z temperaturą i top-p → id int32</text>
+    <text x="48" y="443" font-size="13">• wejście t+1: „input_token = last_output_token”, „input_position = prev_input_position + 1”, przesunięta maska, parametry KV</text>
+    <text x="48" y="462" font-size="13">• liczbę losową losuje host tak samo jak sampler CPU; podwójne bufory pozycji i maski zamieniane co krok</text>
+    <text x="48" y="483" font-size="12" fill="#57606a">Commity nie podają pomiarów. Wejście na GPU wyłączone przy speculative decoding, lokalnej masce i embeddingu liczonym na CPU.</text>
+  </g>
+</svg>

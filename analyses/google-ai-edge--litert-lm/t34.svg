@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T34. Preprocessing multimodalny: obraz w jednym przebiegu SIMD i enkoder audio bez zbędnych odczytów</title>
+  <desc id="desc">Górny panel: wcześniej obraz przechodził przez resize, pełny obraz float, osobne przeskalowanie, normalizację i podział na łatki; teraz po resize jeden przebieg Highway SIMD zamienia wiersze uint8 wprost w znormalizowane łatki, ze skalą i przesunięciem na kanał, co daje 3 do 3,7 razy szybszy preprocessing. Dolny panel: enkoder audio czyta maskę z GPU raz na fragment, bo każdy odczyt WebGPU kosztuje około 0,4 ms CPU.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Obraz: z wierszy uint8 prosto do znormalizowanych łatek w jednym przebiegu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Commity 726952306cfa, a5bd534a5453 (obraz), 71ee8380b783, 599a1e2c6e24 (audio); PR #4352, #4863</text>
+    <rect x="32" y="84" width="896" height="270" rx="10" fill="none" stroke="#d0d7de"/>
+    <text x="48" y="108" font-size="14" font-weight="600">1. Preprocessing obrazu dla enkodera wizyjnego</text>
+    <text x="48" y="138" font-size="13" font-weight="600" fill="#cf222e">Bez</text>
+    <rect x="90" y="124" width="96" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="138" y="140" font-size="12" text-anchor="middle">obraz</text>
+    <text x="138" y="156" font-size="12" text-anchor="middle">uint8</text>
+    <rect x="204" y="124" width="80" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="244" y="148" font-size="12" text-anchor="middle">resize</text>
+    <rect x="302" y="124" width="110" height="40" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="357" y="140" font-size="12" text-anchor="middle">pełny obraz</text>
+    <text x="357" y="156" font-size="12" text-anchor="middle">float</text>
+    <rect x="430" y="124" width="92" height="40" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="476" y="148" font-size="12" text-anchor="middle">rescale</text>
+    <rect x="540" y="124" width="132" height="40" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="606" y="140" font-size="12" text-anchor="middle">normalize</text>
+    <text x="606" y="156" font-size="12" text-anchor="middle">(x − mean) / std</text>
+    <rect x="690" y="124" width="94" height="40" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="737" y="148" font-size="12" text-anchor="middle">patchify</text>
+    <rect x="802" y="124" width="110" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="857" y="148" font-size="12" text-anchor="middle">łatki float</text>
+    <line x1="186" y1="144" x2="202" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="284" y1="144" x2="300" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="412" y1="144" x2="428" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="522" y1="144" x2="538" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="672" y1="144" x2="688" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="784" y1="144" x2="800" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="302" y="182" font-size="12" fill="#cf222e">pośredni obraz float i osobne przebiegi po pamięci (liczba przebiegów schematycznie)</text>
+    <text x="48" y="222" font-size="13" font-weight="600" fill="#1a7f37">Z</text>
+    <rect x="90" y="206" width="96" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="138" y="222" font-size="12" text-anchor="middle">obraz</text>
+    <text x="138" y="238" font-size="12" text-anchor="middle">uint8</text>
+    <rect x="204" y="206" width="150" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="279" y="222" font-size="12" text-anchor="middle">resize</text>
+    <text x="279" y="238" font-size="12" text-anchor="middle">stb_image_resize2</text>
+    <rect x="372" y="200" width="412" height="52" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="578" y="222" font-size="12" text-anchor="middle">jeden przebieg Highway SIMD: wiersze uint8 →</text>
+    <text x="578" y="238" font-size="12" text-anchor="middle">y = scale_c · x + offset_c → wprost do łatek</text>
+    <rect x="802" y="206" width="110" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="857" y="230" font-size="12" text-anchor="middle">łatki float</text>
+    <line x1="186" y1="226" x2="202" y2="226" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="354" y1="226" x2="370" y2="226" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="784" y1="226" x2="800" y2="226" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="372" y="274" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">(r · x − mean_c) / std_c = scale_c · x + offset_c</text>
+    <text x="372" y="292" font-size="12" fill="#57606a">rescale (współczynnik r) i normalizacja: jedna skala i przesunięcie na kanał c</text>
+    <text x="372" y="310" font-size="12" fill="#57606a">ConvertUint8ToFloat, wybór instrukcji w czasie działania:</text>
+    <text x="372" y="326" font-size="12" fill="#57606a">NEON, SVE, SSE4, AVX2, AVX-512, WASM</text>
+    <text x="90" y="292" font-size="28" font-weight="700" fill="#1a7f37">3–3,7×</text>
+    <text x="90" y="312" font-size="12">szybszy preprocessing obrazu</text>
+    <text x="90" y="328" font-size="12" fill="#57606a">#4352, bez sprzętu i rozmiaru obrazu</text>
+    <text x="48" y="346" font-size="12" fill="#9a6700">Część zysku może pochodzić z innej biblioteki skalowania; PR nie rozdziela udziałów.</text>
+    <rect x="32" y="368" width="896" height="200" rx="10" fill="none" stroke="#d0d7de"/>
+    <text x="48" y="392" font-size="14" font-weight="600">2. Enkoder audio: maska czytana z GPU raz na fragment</text>
+    <text x="48" y="424" font-size="13" fill="#cf222e">przed</text>
+    <rect x="100" y="408" width="150" height="26" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="175" y="425" font-size="12" text-anchor="middle">enkoder (GPU)</text>
+    <rect x="250" y="408" width="62" height="26" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="281" y="425" font-size="12" text-anchor="middle">odczyt</text>
+    <rect x="312" y="408" width="62" height="26" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="343" y="425" font-size="12" text-anchor="middle">odczyt</text>
+    <rect x="374" y="408" width="62" height="26" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="405" y="425" font-size="12" text-anchor="middle">odczyt</text>
+    <text x="444" y="426" font-size="12" fill="#57606a">kilka odczytów, schematycznie</text>
+    <text x="48" y="462" font-size="13" fill="#1a7f37">po</text>
+    <rect x="100" y="446" width="150" height="26" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="175" y="463" font-size="12" text-anchor="middle">enkoder (GPU)</text>
+    <rect x="250" y="446" width="62" height="26" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="281" y="463" font-size="12" text-anchor="middle">odczyt</text>
+    <text x="324" y="464" font-size="12" fill="#1a7f37">jeden odczyt maski na fragment</text>
+    <text x="48" y="498" font-size="12">Enkoder na GPU i adapter na CPU nie dzielą już bufora. Każdy odczyt na WebGPU/Dawn:</text>
+    <text x="48" y="514" font-size="12">„a staging copy, a queue submission and a map/wait, which costs about 0.4 ms of CPU regardless of the buffer's size”</text>
+    <text x="48" y="538" font-size="12">Stan strumienia audio nie jest klonowany po każdym wywołaniu (wcześniej: mapowanie stanu Conformera na hosta i upload).</text>
+    <text x="48" y="556" font-size="12">#4863 (host, mediana 21 przebiegów, okno 1.50 MiB): 1.420 ms -> 1.287 ms (-0.133 ms / -9.4% host copy overhead)</text>
+    <text x="32" y="588" font-size="12" fill="#57606a">CountTokens czyta tylko nagłówki mediów, bo wywołujący „ended up preprocessing every image and audio clip twice”.</text>
+  </g>
+</svg>

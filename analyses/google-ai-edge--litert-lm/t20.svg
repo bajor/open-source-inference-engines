@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T20. Precyzja na GPU: FP16 domyślnie, FP16 z akumulacją FP32 i int8 FC tylko dla znanych modeli</title>
+  <desc id="desc">Drabina precyzji: FP32, FP16 z akumulacją FP32, FP16 jako domyślne dla LLM tekstowego na GPU i int8 FC/conv tylko dla znanych modeli. Obok przykłady modeli, którym FP16 nie wystarcza, a na dole oś zakresu FP16 ze skończoną stałą maski −45824 zamiast −∞.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Precyzja per model: FP16 domyślnie, wyżej tylko tam, gdzie FP16 zawodzi</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Pierwszeństwo: ustawienie użytkownika, potem prefer_activation_type w metadanych modelu, potem domyślne</text>
+    <text x="32" y="88" font-size="12" fill="#57606a">Wartości: fp16, fp32, fp32_fp16, fp16_fp32_accum; commity d3e47e04826c, 1298f7c63a4a, 8bae4e083a9d, 0466404a12b5</text>
+
+    <text x="64" y="116" font-size="14" font-weight="600">Drabina precyzji</text>
+    <line x1="44" y1="420" x2="44" y2="128" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+    <text transform="translate(36,274) rotate(-90)" font-size="12" text-anchor="middle" fill="#57606a">← szybciej, mniej pamięci · większy zakres →</text>
+
+    <rect x="64" y="128" width="460" height="62" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="78" y="152" font-size="14" font-weight="600">FP32</text>
+    <text x="510" y="152" font-size="12" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#57606a">fp32</text>
+    <text x="78" y="176" font-size="12">enkodery vision i audio; modele, które FP16 przepełnia</text>
+
+    <rect x="64" y="200" width="460" height="62" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="78" y="224" font-size="14" font-weight="600">FP16 z akumulacją FP32</text>
+    <text x="510" y="224" font-size="12" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#57606a">fp16_fp32_accum</text>
+    <text x="78" y="248" font-size="12">„accumulation = fp32, others = fp16” (kFp16WithFp32Accum)</text>
+
+    <rect x="64" y="272" width="460" height="62" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="78" y="296" font-size="14" font-weight="600">FP16: domyślne dla LLM tekstowego na GPU</text>
+    <text x="510" y="296" font-size="12" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#57606a">fp16</text>
+    <text x="78" y="320" font-size="12">połowa pamięci aktywacji, szybciej; zakres tylko do 65504</text>
+
+    <rect x="64" y="344" width="460" height="76" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="78" y="368" font-size="14" font-weight="600">int8 FC/conv: tylko znane modele</text>
+    <text x="78" y="390" font-size="12">„If it's well-known, the quality is acceptable</text>
+    <text x="78" y="408" font-size="12">with int8 quantized fc/conv ops.” (0466404a12b5)</text>
+
+    <text x="556" y="116" font-size="14" font-weight="600">Kiedy FP16 nie wystarcza (commity omni)</text>
+    <rect x="556" y="128" width="372" height="74" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="570" y="150" font-size="13" font-weight="600" fill="#cf222e">TinyGemma-ASR: przepełnienie</text>
+    <text x="570" y="170" font-size="12">„post-FFW RMSNorm activations reach ~4,179</text>
+    <text x="570" y="188" font-size="12">so x^2 overflows FP16 65504”</text>
+
+    <rect x="556" y="212" width="372" height="74" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="570" y="234" font-size="13" font-weight="600" fill="#cf222e">MiniCPM-o: NaN z maski</text>
+    <text x="570" y="254" font-size="12">„0.0 * (-inf) = NaN in vision attention mask</text>
+    <text x="570" y="272" font-size="12">under FP16”</text>
+
+    <rect x="556" y="296" width="372" height="74" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="570" y="318" font-size="13" font-weight="600" fill="#1a7f37">Moonshine: FP16 z akumulacją FP32</text>
+    <text x="570" y="338" font-size="12">„matches FP32 transcription quality</text>
+    <text x="570" y="356" font-size="12">without FP32 tensor footprint”</text>
+
+    <text x="556" y="396" font-size="12" fill="#57606a">Brak pomiarów szybkości dla FP16 i int8 FC/conv;</text>
+    <text x="556" y="414" font-size="12" fill="#57606a">każdy model trzeba sprawdzić osobno.</text>
+
+    <line x1="32" y1="440" x2="928" y2="440" stroke="#d0d7de"/>
+    <text x="32" y="468" font-size="14" font-weight="600">Maska attention w FP16: skończona stała zamiast −∞ (608a9ad69cbe)</text>
+
+    <rect x="140" y="502" width="108" height="16" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="140" y="494" font-size="12" fill="#9a6700">margines ~19680 przed przepełnieniem do −inf</text>
+    <text x="680" y="494" font-size="12" text-anchor="middle" fill="#57606a">zakres FP16 (skala liniowa)</text>
+    <line x1="140" y1="510" x2="860" y2="510" stroke="#57606a" stroke-width="1.5"/>
+    <line x1="70" y1="510" x2="112" y2="510" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <path d="M118,518 l6,-16 M126,518 l6,-16" stroke="#57606a" stroke-width="1.5"/>
+    <circle cx="70" cy="510" r="5" fill="#cf222e"/>
+    <line x1="140" y1="502" x2="140" y2="518" stroke="#57606a" stroke-width="1.5"/>
+    <circle cx="248" cy="510" r="6" fill="#1a7f37"/>
+    <line x1="500" y1="502" x2="500" y2="518" stroke="#57606a" stroke-width="1.5"/>
+    <line x1="860" y1="502" x2="860" y2="518" stroke="#57606a" stroke-width="1.5"/>
+
+    <text x="70" y="536" font-size="12" text-anchor="middle" font-weight="600" fill="#cf222e">−∞</text>
+    <text x="140" y="536" font-size="12" text-anchor="middle">−65504</text>
+    <text x="248" y="536" font-size="12" text-anchor="middle" font-weight="600" fill="#1a7f37">−45824</text>
+    <text x="500" y="536" font-size="12" text-anchor="middle">0</text>
+    <text x="860" y="536" font-size="12" text-anchor="middle">65504</text>
+    <text x="248" y="560" font-size="12" fill="#1a7f37">stała maski: „approximately -0.7 * MaxFloat16 (65504)”, wartość skończona</text>
+    <text x="32" y="582" font-size="12" fill="#cf222e">−∞ w masce: 0.0 · (−inf) = NaN (MiniCPM-o powyżej); ze skończoną stałą iloczyn zostaje skończony</text>
+  </g>
+</svg>

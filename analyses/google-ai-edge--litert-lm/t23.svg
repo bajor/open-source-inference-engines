@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 490" width="960" height="490" role="img" aria-labelledby="title desc">
+  <title id="title">T23. Executor CPU z dynamicznymi kształtami i stałym chunkiem prefill</title>
+  <desc id="desc">Statyczna sygnatura prefill dopełnia 300 tokenów promptu paddingiem do swojej stałej długości. Executor dynamiczny na CPU zmienia kształt wejścia na dokładną liczbę tokenów i dzieli prompt chunkiem 128 na 128, 128 i 44 tokeny. KV cache statyczny zajmuje maksymalny kontekst od startu, dynamiczny rośnie po 16 pozycji.</desc>
+  <defs>
+    <pattern id="pad" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#ffebe9"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#cf222e" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="490" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Prefill na CPU bez paddingu: 300 tokenów = 128 + 128 + 44</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">LlmLiteRtCompiledModelExecutorDynamic: długość prefillu i KV cache mają wymiar −1; tylko CPU, batch 1</text>
+    <text x="32" y="86" font-size="12" fill="#57606a">Commity af6959b6ae36 (wprowadzenie), 2db3d05dc38d (stały chunk prefill); wspólna skala tokenów we wszystkich wierszach</text>
+
+    <text x="32" y="114" font-size="14" font-weight="600" fill="#cf222e">Statyczna sygnatura (T1): wejście dopełniane do stałej długości</text>
+    <text x="32" y="140" font-size="12">sygnatura</text>
+    <text x="32" y="156" font-size="12" fill="#57606a">np. 512 (T1)</text>
+    <rect x="180" y="126" width="420" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="390" y="148" font-size="12" text-anchor="middle">300 tokenów promptu</text>
+    <rect x="600" y="126" width="297" height="34" fill="url(#pad)" stroke="#cf222e"/>
+    <rect x="690" y="135" width="118" height="17" rx="3" fill="#ffffff"/>
+    <text x="749" y="148" font-size="12" text-anchor="middle" font-weight="600" fill="#cf222e">padding</text>
+    <text x="180" y="178" font-size="12" fill="#57606a">schematycznie: jedna dopełniona sygnatura; faktyczny podział na sygnatury wybiera reguła z T1</text>
+
+    <text x="32" y="212" font-size="14" font-weight="600" fill="#1a7f37">Dynamiczne kształty: ResizeInputTensor na dokładną liczbę tokenów</text>
+    <text x="32" y="238" font-size="12">prefill_chunk_size</text>
+    <text x="32" y="254" font-size="12" fill="#57606a">128</text>
+    <rect x="180" y="224" width="178.2" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="269" y="246" font-size="13" text-anchor="middle" font-weight="600">128</text>
+    <rect x="359.2" y="224" width="178.2" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="448" y="246" font-size="13" text-anchor="middle" font-weight="600">128</text>
+    <rect x="538.4" y="224" width="61.6" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="569" y="246" font-size="13" text-anchor="middle" font-weight="600">44</text>
+    <text x="614" y="246" font-size="12" fill="#1a7f37">3 wywołania, zero paddingu</text>
+    <text x="180" y="274" font-size="12" text-anchor="middle" fill="#57606a">0</text>
+    <text x="359" y="274" font-size="12" text-anchor="middle" fill="#57606a">128</text>
+    <text x="600" y="274" font-size="12" text-anchor="middle" fill="#57606a">300</text>
+    <text x="180" y="296" font-size="12">„a chunk size of 128 with an input length of 300 results in 3 chunks: 128, 128, and 44 tokens.”</text>
+    <text x="180" y="314" font-size="12" fill="#57606a">Mniejszy chunk: niższy szczyt pamięci i szybsze anulowanie długiego wejścia (komentarz CpuConfig).</text>
+
+    <text x="32" y="348" font-size="14" font-weight="600">KV cache</text>
+    <text x="32" y="377" font-size="12" fill="#cf222e">statyczny</text>
+    <rect x="180" y="360" width="717" height="24" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="538" y="377" font-size="12" text-anchor="middle" fill="#cf222e">maksymalny kontekst przydzielony od startu (schematycznie)</text>
+    <text x="32" y="411" font-size="12" fill="#1a7f37">dynamiczny</text>
+    <g fill="#dafbe1" stroke="#1a7f37">
+      <rect x="180" y="394" width="22.4" height="24"/><rect x="202.4" y="394" width="22.4" height="24"/><rect x="224.8" y="394" width="22.4" height="24"/><rect x="247.2" y="394" width="22.4" height="24"/><rect x="269.6" y="394" width="22.4" height="24"/><rect x="292" y="394" width="22.4" height="24"/>
+      <rect x="314.4" y="394" width="22.4" height="24"/><rect x="336.8" y="394" width="22.4" height="24"/><rect x="359.2" y="394" width="22.4" height="24"/><rect x="381.6" y="394" width="22.4" height="24"/><rect x="404" y="394" width="22.4" height="24"/><rect x="426.4" y="394" width="22.4" height="24"/>
+      <rect x="448.8" y="394" width="22.4" height="24"/><rect x="471.2" y="394" width="22.4" height="24"/><rect x="493.6" y="394" width="22.4" height="24"/><rect x="516" y="394" width="22.4" height="24"/><rect x="538.4" y="394" width="22.4" height="24"/><rect x="560.8" y="394" width="22.4" height="24"/>
+    </g>
+    <rect x="583.2" y="394" width="22.4" height="24" fill="#ffffff" stroke="#1a7f37" stroke-dasharray="3 2"/>
+    <text x="616" y="411" font-size="12" fill="#1a7f37">rośnie o kv_increment_size = 16 pozycji (domyślnie)</text>
+    <text x="180" y="436" font-size="12" fill="#57606a">schematycznie: 1 blok = 16 pozycji; ostatni blok przydzielony, ale niezapełniony</text>
+
+    <text x="32" y="466" font-size="12" fill="#9a6700">Koszt: ponowna alokacja KV co 16 tokenów i zmiana kształtu przy każdej nowej długości prefillu; commity nie podają pomiarów.</text>
+  </g>
+</svg>

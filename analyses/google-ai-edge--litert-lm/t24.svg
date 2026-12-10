@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 550" width="960" height="550" role="img" aria-labelledby="title desc">
+  <title id="title">T24. Czekanie na GPU bez usypiania wątku: WFE na Metal, mapAsync w przeglądarce, odczyt w głównej kolejce OpenCL</title>
+  <desc id="desc">Dwie osie czasu dla Metal: z waitUntilCompleted wątek decode śpi, iOS przenosi go na rdzenie efektywne i praca CPU między krokami GPU trwa dłużej; z czekaniem WFE wątek zostaje na swoim rdzeniu, a rdzeń śpi w trybie niskiego poboru do sygnału SEV. Mały panel: w przeglądarce odpytywanie przez emscripten_sleep z timerem co najmniej 4 ms kontra czekanie wprost na mapAsync.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <pattern id="wfe" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#f6f8fa"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#d0d7de" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="550" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Czekanie przez WFE: wątek decode zostaje na wydajnym rdzeniu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Metal na arm64: 39889f6f685e (PR #4495); WebGPU w przeglądarce: fd03d1c32628; OpenCL: 20ca83b31e0b</text>
+
+    <text x="32" y="102" font-size="14" font-weight="600" fill="#cf222e">Bez: -[MTLCommandBuffer waitUntilCompleted] usypia wątek na cały krok</text>
+    <text x="928" y="102" font-size="12" text-anchor="end" fill="#57606a">czas →, schematycznie</text>
+    <text x="32" y="131" font-size="12">GPU</text>
+    <text x="32" y="175" font-size="12">wątek decode</text>
+    <rect x="180" y="114" width="200" height="24" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="280" y="131" font-size="12" text-anchor="middle">krok decode N</text>
+    <rect x="380" y="114" width="150" height="24" fill="#ffffff" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <text x="455" y="131" font-size="12" text-anchor="middle" fill="#57606a">GPU bezczynne</text>
+    <rect x="530" y="114" width="200" height="24" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="630" y="131" font-size="12" text-anchor="middle">krok decode N+1</text>
+    <rect x="730" y="114" width="150" height="24" fill="#ffffff" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <text x="805" y="131" font-size="12" text-anchor="middle" fill="#57606a">GPU bezczynne</text>
+    <rect x="180" y="158" width="200" height="24" fill="#ffffff" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <text x="280" y="175" font-size="12" text-anchor="middle" fill="#57606a">uśpiony</text>
+    <rect x="380" y="158" width="150" height="24" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="455" y="175" font-size="12" text-anchor="middle" fill="#cf222e">CPU na rdzeniu E</text>
+    <rect x="530" y="158" width="200" height="24" fill="#ffffff" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <text x="630" y="175" font-size="12" text-anchor="middle" fill="#57606a">uśpiony</text>
+    <rect x="730" y="158" width="150" height="24" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="805" y="175" font-size="12" text-anchor="middle" fill="#cf222e">CPU na rdzeniu E</text>
+    <text x="180" y="204" font-size="12">iOS przenosi uśpiony wątek na rdzenie efektywne; praca CPU między krokami trwa kilka razy dłużej:</text>
+    <text x="180" y="222" font-size="13" font-weight="600" fill="#cf222e">„decode was 15-25% slower on iPhone 15 Pro”</text>
+
+    <text x="32" y="254" font-size="14" font-weight="600" fill="#1a7f37">Z: handler zakończenia robi SEV, wątek czeka w pętli LDAEX + WFE</text>
+    <text x="32" y="283" font-size="12">GPU</text>
+    <text x="32" y="327" font-size="12">wątek decode</text>
+    <rect x="180" y="266" width="200" height="24" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="280" y="283" font-size="12" text-anchor="middle">krok decode N</text>
+    <rect x="380" y="266" width="50" height="24" fill="#ffffff" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="430" y="266" width="200" height="24" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="530" y="283" font-size="12" text-anchor="middle">krok decode N+1</text>
+    <rect x="630" y="266" width="50" height="24" fill="#ffffff" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <rect x="680" y="266" width="200" height="24" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="780" y="283" font-size="12" text-anchor="middle">krok decode N+2</text>
+    <rect x="180" y="310" width="200" height="24" fill="url(#wfe)" stroke="#8c959f"/>
+    <rect x="230" y="315" width="100" height="15" rx="3" fill="#ffffff"/>
+    <text x="280" y="327" font-size="12" text-anchor="middle">WFE</text>
+    <rect x="380" y="310" width="50" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="405" y="327" font-size="12" text-anchor="middle" fill="#1a7f37">CPU</text>
+    <rect x="430" y="310" width="200" height="24" fill="url(#wfe)" stroke="#8c959f"/>
+    <rect x="480" y="315" width="100" height="15" rx="3" fill="#ffffff"/>
+    <text x="530" y="327" font-size="12" text-anchor="middle">WFE</text>
+    <rect x="630" y="310" width="50" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="655" y="327" font-size="12" text-anchor="middle" fill="#1a7f37">CPU</text>
+    <rect x="680" y="310" width="200" height="24" fill="url(#wfe)" stroke="#8c959f"/>
+    <rect x="730" y="315" width="100" height="15" rx="3" fill="#ffffff"/>
+    <text x="780" y="327" font-size="12" text-anchor="middle">WFE</text>
+    <line x1="380" y1="290" x2="380" y2="308" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="386" y="304" font-size="12" fill="#1a7f37">SEV</text>
+    <line x1="630" y1="290" x2="630" y2="308" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="636" y="304" font-size="12" fill="#1a7f37">SEV</text>
+    <text x="180" y="356" font-size="12">Rdzeń śpi w WFE w trybie niskiego poboru, ale wątek zostaje na swoim rdzeniu i rusza zaraz po SEV.</text>
+    <text x="180" y="374" font-size="12" fill="#9a6700">Odrzucone: kręcenie na std::atomic::load trzyma wątek na rdzeniu, ale grzeje go i urządzenie szybciej dławi.</text>
+    <text x="180" y="392" font-size="12" fill="#57606a">Koszt: WFE czeka bez limitu czasu („a committed command buffer cannot be cancelled”).</text>
+
+    <line x1="32" y1="408" x2="928" y2="408" stroke="#d0d7de"/>
+    <text x="32" y="432" font-size="14" font-weight="600">Przeglądarka (WebGPU): czekanie na mapAsync zamiast odpytywania timerem</text>
+    <text x="32" y="461" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#cf222e">emscripten_sleep(1)</text>
+    <line x1="180" y1="456" x2="420" y2="456" stroke="#8c959f"/>
+    <g stroke="#cf222e" stroke-width="2">
+      <line x1="200" y1="446" x2="200" y2="466"/><line x1="270" y1="446" x2="270" y2="466"/><line x1="340" y1="446" x2="340" y2="466"/><line x1="410" y1="446" x2="410" y2="466"/>
+    </g>
+    <rect x="290" y="450" width="50" height="12" fill="#ffebe9" stroke="#cf222e"/>
+    <line x1="290" y1="440" x2="290" y2="470" stroke="#0969da" stroke-width="2"/>
+    <text x="290" y="484" font-size="12" text-anchor="middle" fill="#0969da">wynik GPU gotowy</text>
+    <text x="32" y="511" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#1a7f37">await mapAsync</text>
+    <line x1="180" y1="506" x2="420" y2="506" stroke="#8c959f"/>
+    <line x1="290" y1="494" x2="290" y2="518" stroke="#0969da" stroke-width="2"/>
+    <line x1="292" y1="506" x2="330" y2="506" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="338" y="510" font-size="12" fill="#1a7f37">od razu</text>
+    <text x="440" y="452" font-size="12">Odpytywanie idzie przez zagnieżdżone setTimeout(), które przeglądarki</text>
+    <text x="440" y="470" font-size="12">przycinają do „&gt;= 4 ms, adding up to ~4 ms per decode step.”</text>
+    <text x="440" y="488" font-size="12" fill="#57606a">Kreski: kolejne wybudzenia timera; czerwony odcinek: opóźnienie.</text>
+    <text x="440" y="511" font-size="12">EM_ASYNC_JS czeka wprost na buffer.mapAsync przez JSPI.</text>
+    <text x="32" y="538" font-size="12" fill="#57606a">OpenCL: nieblokujący clEnqueueReadBuffer w głównej kolejce zaraz za próbkowaniem; id są gotowe, gdy GPU liczy następny krok.</text>
+  </g>
+</svg>

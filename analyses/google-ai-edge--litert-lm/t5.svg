@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 554" width="960" height="554" role="img" aria-labelledby="title desc">
+  <title id="title">T5. Cache skompilowanych artefaktów: programy i wagi GPU, kompilacja NPU i silniki TensorRT</title>
+  <desc id="desc">Pierwsze ładowanie przepisuje wagi do układu GPU, kompiluje shadery, kompiluje model NPU i buduje silniki TensorRT, a wyniki zapisuje do plików obok modelu. Kolejne ładowanie wylicza klucz z nazwy, czasu modyfikacji i rozmiaru pliku i czyta gotowe artefakty. Wykres słupkowy: Init Executor na NPU spada z około 69 s do 2.3 s przy drugim ładowaniu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="554" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Kompilacja raz, potem odczyt z cache: NPU 69 s → 2.3 s</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">8e8373aab30c, f33d0469d06f (GPU), 258f40e636db (NPU), 1c1cbd79caf6 (TensorRT-RTX), 7aee34c5d0b7 (klucz)</text>
+
+    <text x="32" y="102" font-size="14" font-weight="600" fill="#cf222e">Pierwsze ładowanie: praca przy każdym starcie bez cache</text>
+    <rect x="32" y="152" width="118" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="91" y="171" font-size="13" text-anchor="middle">model</text>
+    <text x="91" y="188" font-size="12" text-anchor="middle" fill="#57606a">.litertlm</text>
+    <rect x="190" y="114" width="350" height="32" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="202" y="135" font-size="13">GPU: wagi do układu GPU, kompilacja shaderów</text>
+    <rect x="190" y="158" width="350" height="32" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="202" y="179" font-size="13">NPU: kompilacja modelu na urządzeniu (JIT)</text>
+    <rect x="190" y="202" width="350" height="32" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="202" y="223" font-size="13">NVIDIA: silnik TensorRT dla każdej sygnatury</text>
+    <line x1="150" y1="166" x2="187" y2="132" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="150" y1="174" x2="187" y2="174" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="150" y1="182" x2="187" y2="216" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="540" y1="130" x2="577" y2="130" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="540" y1="174" x2="577" y2="174" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="540" y1="218" x2="577" y2="218" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="580" y="114" width="348" height="120" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="592" y="134" font-size="13" font-weight="600">zapis obok modelu (albo w cache_dir):</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <text x="592" y="156">&lt;klucz&gt;_mldrift_weight_cache.bin</text>
+      <text x="592" y="174">&lt;klucz&gt;_mldrift_program_cache.bin</text>
+      <text x="592" y="200">kCompilerCacheDir</text>
+      <text x="592" y="224">litert_nvidia_tensorrt_aot_cache</text>
+    </g>
+    <text x="738" y="200" font-size="12" fill="#57606a">(model NPU)</text>
+
+    <text x="32" y="270" font-size="14" font-weight="600" fill="#1a7f37">Kolejne ładowanie: klucz z tożsamości pliku, odczyt zamiast kompilacji</text>
+    <rect x="32" y="284" width="118" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="91" y="303" font-size="13" text-anchor="middle">model</text>
+    <text x="91" y="320" font-size="12" text-anchor="middle" fill="#57606a">stat / fstat</text>
+    <line x1="150" y1="306" x2="187" y2="306" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="190" y="284" width="350" height="44" rx="6" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="202" y="302" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">&lt;model&gt;&lt;submodel&gt;_&lt;mtime&gt;_&lt;rozmiar&gt;</text>
+    <text x="202" y="320" font-size="12" fill="#57606a">deskryptor od hosta: <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">fd_&lt;mtime&gt;_&lt;rozmiar&gt;</tspan></text>
+    <line x1="540" y1="306" x2="577" y2="306" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="580" y="284" width="348" height="44" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="592" y="302" font-size="13" font-weight="600">plik jest: odczyt gotowych artefaktów</text>
+    <text x="592" y="320" font-size="12" fill="#57606a">brak pliku: DeleteStaleCaches, potem kompilacja</text>
+    <text x="32" y="348" font-size="12" fill="#57606a">Osobny sufiks i klucz dla enkoderów, draftera MTP, modeli omni i precyzji; „:nocache” wyłącza cache.</text>
+    <text x="32" y="364" font-size="12" fill="#57606a">NVIDIA domyślnie kompiluje tylko największą sygnaturę prefill (637f0801b73b).</text>
+
+    <line x1="32" y1="380" x2="928" y2="380" stroke="#d0d7de"/>
+    <text x="32" y="406" font-size="14" font-weight="600">„Init Executor” z --benchmark, Galaxy S26, Qwen3-0.6B, cache kompilacji NPU (#4971)</text>
+    <text x="32" y="434" font-size="13">bez cache</text>
+    <rect x="230" y="418" width="600" height="26" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="840" y="436" font-size="13" font-weight="600" fill="#cf222e">ok. 69 s</text>
+    <text x="32" y="472" font-size="13">drugie ładowanie z cache</text>
+    <rect x="230" y="456" width="20" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="260" y="474" font-size="13" font-weight="600" fill="#1a7f37">2.3 s</text>
+    <text x="32" y="508" font-size="12" fill="#57606a">Cytat: „took about 69 s without this change and 2.3 s on the second load with it.” Długości słupków w skali. Dla cache GPU brak liczb.</text>
+    <text x="32" y="528" font-size="12" fill="#57606a">Koszt: miejsce na dysku („no limit is set on their total size”); mtime i rozmiar to nie hash treści.</text>
+  </g>
+</svg>

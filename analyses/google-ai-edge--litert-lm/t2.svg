@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T2. Magic numbers: długość kontekstu i prefillu podstawiana w grafie przy ładowaniu</title>
+  <desc id="desc">Model jest eksportowany z wymiarami-zaślepkami M i P w wejściach mask i pos. MagicNumberConfigsHelper przekazuje LiteRT pary zaślepka i cel jako opcje Environment, a LiteRT przed kompilacją zamienia te wymiary na max_num_tokens i prefill_batch_size. Zamiana zmienia flatbuffer modelu w miejscu, więc model musi leżeć w zapisywalnym buforze.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jeden eksport, długość kontekstu ustalana przy ładowaniu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">MagicNumberConfigsHelper → opcje LiteRT Environment; f23784c4af6c, 9fb398fc4fab, 261c60df7d6e (PR #3018)</text>
+
+    <rect x="32" y="92" width="260" height="218" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="116" font-size="14" font-weight="600">Wyeksportowany model</text>
+    <text x="48" y="134" font-size="12" fill="#57606a">jeden plik, wymiary-zaślepki</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <text x="48" y="162">prefill:</text><text x="118" y="162">*mask* [.., <tspan fill="#cf222e" font-weight="600">M</tspan>]</text>
+      <text x="118" y="180">*pos* [.., <tspan fill="#cf222e" font-weight="600">P</tspan>]</text>
+      <text x="48" y="198">decode:</text><text x="118" y="198">*mask* [.., <tspan fill="#cf222e" font-weight="600">M</tspan>]</text>
+    </g>
+    <text x="48" y="224" font-size="12">KV cache i maska: długość <tspan fill="#cf222e" font-weight="600">M</tspan></text>
+    <text x="48" y="252" font-size="12" fill="#57606a">M, P: nieparzyste liczby pierwsze</text>
+    <text x="48" y="268" font-size="12" fill="#57606a">≥ 11 (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">IsMagicNumber</tspan>), ostatni</text>
+    <text x="48" y="284" font-size="12" fill="#57606a">wymiar wejść <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">*mask*</tspan> i <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">*pos*</tspan></text>
+
+    <line x1="292" y1="200" x2="328" y2="200" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="332" y="92" width="300" height="218" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="348" y="116" font-size="14" font-weight="600">Opcje LiteRT Environment</text>
+    <text x="348" y="134" font-size="12" fill="#57606a">trójki od MagicNumberConfigsHelper:</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <text x="348" y="154">{magic_number, target_number,</text>
+      <text x="348" y="170"> signature_prefix}</text>
+      <text x="348" y="198"><tspan fill="#cf222e" font-weight="600">M</tspan> → <tspan fill="#1a7f37" font-weight="600">max_num_tokens</tspan></text>
+      <text x="348" y="250"><tspan fill="#cf222e" font-weight="600">P</tspan> → <tspan fill="#1a7f37" font-weight="600">prefill_batch_size</tspan></text>
+    </g>
+    <text x="348" y="216" font-size="12" fill="#57606a">w sygnaturach prefill i decode</text>
+    <text x="348" y="268" font-size="12" fill="#57606a">w sygnaturach prefill; przy kilku:</text>
+    <text x="348" y="284" font-size="12" fill="#57606a">najmniejsza zaślepka większa</text>
+    <text x="348" y="300" font-size="12" fill="#57606a">od prefill batch size (9fb398fc4fab)</text>
+
+    <line x1="632" y1="200" x2="668" y2="200" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="672" y="92" width="256" height="218" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="688" y="116" font-size="14" font-weight="600">Graf po kompilacji</text>
+    <text x="688" y="134" font-size="12" fill="#57606a">LiteRT zamienia każdy wymiar</text>
+    <text x="688" y="150" font-size="12" fill="#57606a">równy zaślepce przed kompilacją</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <text x="688" y="176">*mask* [.., <tspan fill="#1a7f37" font-weight="600">max_num_tokens</tspan>]</text>
+      <text x="688" y="194">*pos* [.., <tspan fill="#1a7f37" font-weight="600">prefill_batch_size</tspan>]</text>
+    </g>
+    <text x="688" y="218" font-size="12">KV cache i maska dla <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#1a7f37" font-weight="600">max_num_tokens</tspan></text>
+    <text x="688" y="246" font-size="12" fill="#57606a">Interpretacja: mniejszy KV cache,</text>
+    <text x="688" y="262" font-size="12" fill="#57606a">maska i praca attention bez</text>
+    <text x="688" y="278" font-size="12" fill="#57606a">osobnego eksportu. Opcjonalnie:</text>
+    <text x="688" y="294" font-size="12" fill="#57606a">porównanie z <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">test_prefill*</tspan></text>
+
+    <rect x="32" y="326" width="896" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="346" font-size="13"><tspan font-weight="600">Cel bez ustawień:</tspan> wyprowadzany z promptów, z marginesem 2 tokenów „for start/end tokens”;</text>
+    <text x="48" y="364" font-size="13">dla zaślepki &gt; 256 zaokrąglenie w dół do wielokrotności 256, poniżej największa z 256, 128, 64…, która się mieści.</text>
+
+    <rect x="32" y="390" width="896" height="90" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="48" y="412" font-size="13" font-weight="600" fill="#9a6700">Koszt: zamiana „mutates the model flatbuffer in place” (261c60df7d6e)</text>
+    <text x="48" y="432" font-size="13">• model musi leżeć w zapisywalnym buforze: na Apple <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">MAP_PRIVATE</tspan> z prawem zapisu; ładowanie wprost z pliku wyłączone</text>
+    <text x="48" y="450" font-size="13">• zapisane strony <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">MAP_PRIVATE</tspan> stają się prywatne (Interpretacja: liczą się do <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">phys_footprint</tspan>)</text>
+    <text x="48" y="468" font-size="13">• kontekst ustalony przy ładowaniu; dłuższy wymaga ponownego załadowania</text>
+  </g>
+</svg>

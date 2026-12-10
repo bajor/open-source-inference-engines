@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T22. Ścieżka CPU: konfiguracja XNNPACK i YNNPACK włączany według operacji SDPA</title>
+  <desc id="desc">Po lewej decyzja trybu auto: YNNPACK przejmuje operacje jako pierwszy tylko w buildzie z YNNPACK, gdy model ma złożoną operację SDPA, nie jest z rodziny Gemma i nie ma fused_sdpa_cache_update; w pozostałych przypadkach działa sam XNNPACK. Po prawej flagi XNNPACK łączone z domyślnymi i stos wątku wykonawczego zwiększony z 512 KiB do 1 MiB po awarii SIGBUS.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">YNNPACK według operacji SDPA w modelu, reszta operacji na XNNPACK</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Tryb auto domyślny (5762b8d058fc, 2ac0160ad277); wyłączenia 87709762b634 i 22c01803b38f bez podanego powodu</text>
+
+    <rect x="32" y="92" width="330" height="32" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="197" y="113" font-size="13" text-anchor="middle">model na ścieżce CPU</text>
+    <line x1="197" y1="124" x2="197" y2="140" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="32" y="144" width="330" height="48" rx="8" fill="#ffffff" stroke="#57606a"/>
+    <text x="46" y="164" font-size="13" font-weight="600">build z YNNPACK?</text>
+    <text x="46" y="183" font-size="12" fill="#57606a">tak: Linux, macOS, iOS · nie: Android, Windows</text>
+    <line x1="197" y1="192" x2="197" y2="208" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="205" y="205" font-size="12" fill="#1a7f37">tak</text>
+
+    <rect x="32" y="212" width="330" height="64" rx="8" fill="#ffffff" stroke="#57606a"/>
+    <text x="46" y="232" font-size="13" font-weight="600">złożona operacja SDPA w modelu?</text>
+    <text x="46" y="250" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#57606a">odml.scaled_dot_product_attention</text>
+    <text x="46" y="267" font-size="12" fill="#57606a">lub <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">odml.sdpa_transposed</tspan></text>
+    <line x1="197" y1="276" x2="197" y2="292" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="205" y="289" font-size="12" fill="#1a7f37">tak</text>
+
+    <rect x="32" y="296" width="330" height="36" rx="8" fill="#ffffff" stroke="#57606a"/>
+    <text x="46" y="319" font-size="13" font-weight="600">rodzina Gemma?</text>
+    <line x1="197" y1="332" x2="197" y2="348" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="205" y="345" font-size="12" fill="#1a7f37">nie</text>
+
+    <rect x="32" y="352" width="330" height="36" rx="8" fill="#ffffff" stroke="#57606a"/>
+    <text x="46" y="375" font-size="13" font-weight="600">ma <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="400">odml.fused_sdpa_cache_update</tspan>?</text>
+    <line x1="197" y1="388" x2="197" y2="404" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="205" y="401" font-size="12" fill="#1a7f37">nie</text>
+
+    <rect x="32" y="408" width="330" height="48" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="197" y="428" font-size="13" text-anchor="middle" font-weight="600" fill="#1a7f37">YNNPACK przejmuje swoje operacje</text>
+    <text x="197" y="446" font-size="12" text-anchor="middle">jako pierwszy, resztę bierze XNNPACK</text>
+
+    <rect x="400" y="144" width="120" height="244" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="460" y="260" font-size="13" text-anchor="middle" font-weight="600">tylko</text>
+    <text x="460" y="278" font-size="13" text-anchor="middle" font-weight="600">XNNPACK</text>
+    <line x1="362" y1="168" x2="396" y2="168" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="368" y="162" font-size="12" fill="#cf222e">nie</text>
+    <line x1="362" y1="244" x2="396" y2="244" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="368" y="238" font-size="12" fill="#cf222e">nie</text>
+    <line x1="362" y1="314" x2="396" y2="314" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="368" y="308" font-size="12" fill="#cf222e">tak</text>
+    <line x1="362" y1="370" x2="396" y2="370" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="368" y="364" font-size="12" fill="#cf222e">tak</text>
+
+    <text x="32" y="484" font-size="12" fill="#57606a">Windows: slinky, zależność YNNPACK, nie kompiluje się w MSVC.</text>
+    <text x="32" y="502" font-size="12" fill="#57606a">Żądanie YNNPACK w buildzie bez niego to błąd kompilacji modelu,</text>
+    <text x="32" y="520" font-size="12" fill="#57606a">stąd tryb auto zależny od buildu. Brak pomiarów przepustowości.</text>
+
+    <line x1="536" y1="92" x2="536" y2="520" stroke="#d0d7de"/>
+    <text x="552" y="102" font-size="14" font-weight="600">Flagi XNNPACK w SetCpuOptions()</text>
+    <rect x="552" y="114" width="376" height="44" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="566" y="132" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">TfLiteXNNPackDelegateOptionsDefault().flags</text>
+    <text x="566" y="150" font-size="12">bity domyślne: QS8 | QU8, … (kernele int8)</text>
+    <text x="740" y="173" font-size="14" text-anchor="middle" font-weight="600">|</text>
+    <rect x="552" y="180" width="376" height="26" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="566" y="198" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">DYNAMIC_FULLY_CONNECTED</text>
+    <text x="740" y="221" font-size="14" text-anchor="middle" font-weight="600">|</text>
+    <rect x="552" y="228" width="376" height="26" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="566" y="246" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ENABLE_LATEST_OPERATORS</text>
+    <text x="552" y="276" font-size="12" fill="#cf222e">Wcześniej łączenie flag nadpisywało bity domyślne;</text>
+    <text x="552" y="292" font-size="12" fill="#cf222e">f3e06419949b i 7042bc2ac99c dodają flagi przez OR.</text>
+    <text x="552" y="314" font-size="12">Wątki: domyślnie 4, bez wykrywania rdzeni wydajnych.</text>
+
+    <text x="552" y="350" font-size="14" font-weight="600">Stos wątku wykonawczego na Apple</text>
+    <rect x="552" y="362" width="140" height="24" fill="#cf222e"/>
+    <text x="622" y="379" font-size="12" text-anchor="middle" font-weight="600" fill="#ffffff">512 KiB</text>
+    <text x="700" y="379" font-size="12" fill="#cf222e">domyślny: SIGBUS</text>
+    <rect x="552" y="394" width="280" height="24" fill="#1a7f37"/>
+    <text x="692" y="411" font-size="12" text-anchor="middle" font-weight="600" fill="#ffffff">1 MiB</text>
+    <text x="840" y="411" font-size="12" fill="#1a7f37">exit 0</text>
+    <text x="552" y="438" font-size="12" fill="#57606a">84a5c530f5a3: prefill YNNPACK, 128 tokenów, Qwen3-0.6B</text>
+    <text x="552" y="454" font-size="12" fill="#57606a">(litert-community), iPhone 18 Pro i macOS, main 7486853c</text>
+
+    <text x="552" y="490" font-size="14" font-weight="600">Pixel z Tensor G3–G6</text>
+    <text x="552" y="510" font-size="12">wątek silnika przypięty do rdzeni średnich i dużych</text>
+  </g>
+</svg>

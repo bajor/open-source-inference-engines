@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T16. Wagi zewnętrzne w osobnych sekcjach pliku i deduplikacja tied embedding między modelami</title>
+  <desc id="desc">Układ pliku .litertlm przed i po. Przed: embedder i dekoder to FlatBuffery TFLite z wagami inline, a tablica embeddingów jest zapisana dwa razy, bo dekoder używa jej jako projekcji wyjściowej. Po: grafy są małe, wagi leżą w sekcjach TFLiteWeights na końcu pliku, a dekoder wskazuje sekcję embeddera przez tflite_weights:model_type, więc druga kopia tablicy znika.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0969da"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wagi w sekcjach na końcu pliku; tablica embeddingów zapisana tylko raz</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">sekcja TFLiteWeights (86413518ea91), deduplikacja tied embedding (90aac9c20cdc), domyślnie w litert-lm pack (df8bb66c15d5)</text>
+
+    <!-- before -->
+    <text x="32" y="102" font-size="14" font-weight="600" fill="#cf222e">Przed: wagi inline w FlatBufferach TFLite</text>
+    <text x="928" y="102" font-size="12" fill="#57606a" text-anchor="end">szerokości schematycznie</text>
+    <path d="M84,134 L84,128 L320,128 L320,134" fill="none" stroke="#57606a" stroke-width="1.2"/>
+    <text x="202" y="123" font-size="12" text-anchor="middle" fill="#57606a">embedder .tflite</text>
+    <path d="M324,134 L324,128 L870,128 L870,134" fill="none" stroke="#57606a" stroke-width="1.2"/>
+    <text x="597" y="123" font-size="12" text-anchor="middle" fill="#57606a">dekoder .tflite</text>
+    <rect x="32" y="138" width="50" height="44" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="57" y="164" font-size="12" text-anchor="middle">nagł.</text>
+    <rect x="82" y="138" width="70" height="44" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="117" y="164" font-size="12" text-anchor="middle">graf</text>
+    <rect x="152" y="138" width="170" height="44" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="237" y="157" font-size="12" text-anchor="middle">tablica embeddingów E</text>
+    <text x="237" y="173" font-size="12" text-anchor="middle" fill="#57606a">inline</text>
+    <rect x="322" y="138" width="90" height="44" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="367" y="164" font-size="12" text-anchor="middle">graf</text>
+    <rect x="412" y="138" width="290" height="44" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="557" y="157" font-size="12" text-anchor="middle">wagi FC, Conv2D, DepthwiseConv2D, …</text>
+    <text x="557" y="173" font-size="12" text-anchor="middle" fill="#57606a">inline</text>
+    <rect x="702" y="138" width="170" height="44" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="787" y="157" font-size="12" text-anchor="middle">tablica E jeszcze raz</text>
+    <text x="787" y="173" font-size="12" text-anchor="middle" fill="#cf222e">tied: projekcja wyjściowa</text>
+    <text x="32" y="206" font-size="12" fill="#57606a">Duże stałe zbliżają FlatBuffer do limitu 2 GiB i są mapowane razem z grafem; ta sama tablica E jest w pliku dwa razy.</text>
+
+    <!-- after -->
+    <line x1="32" y1="224" x2="928" y2="224" stroke="#d0d7de"/>
+    <text x="32" y="250" font-size="14" font-weight="600" fill="#1a7f37">Po: grafy małe, wagi w sekcjach TFLiteWeights na końcu pliku</text>
+    <path d="M84,282 L84,276 L240,276 L240,282" fill="none" stroke="#57606a" stroke-width="1.2"/>
+    <text x="162" y="271" font-size="12" text-anchor="middle" fill="#57606a">grafy</text>
+    <path d="M244,282 L244,276 L700,276 L700,282" fill="none" stroke="#57606a" stroke-width="1.2"/>
+    <text x="472" y="271" font-size="12" text-anchor="middle" fill="#57606a">sekcje TFLiteWeights, wyrównanie 64 B</text>
+    <rect x="32" y="286" width="50" height="44" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="57" y="312" font-size="12" text-anchor="middle">nagł.</text>
+    <rect x="82" y="286" width="70" height="44" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="117" y="312" font-size="12" text-anchor="middle">graf emb.</text>
+    <rect x="152" y="286" width="90" height="44" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="197" y="312" font-size="12" text-anchor="middle">graf dek.</text>
+    <rect x="242" y="286" width="170" height="44" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="327" y="305" font-size="12" text-anchor="middle">tablica E</text>
+    <text x="327" y="321" font-size="12" text-anchor="middle" fill="#57606a">grupa embeddera</text>
+    <rect x="412" y="286" width="290" height="44" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="557" y="305" font-size="12" text-anchor="middle">wagi dekodera</text>
+    <text x="557" y="321" font-size="12" text-anchor="middle" fill="#57606a">FC, Conv2D, DepthwiseConv2D, …</text>
+    <rect x="702" y="286" width="170" height="44" fill="#ffffff" stroke="#1a7f37" stroke-dasharray="5 3"/>
+    <text x="787" y="305" font-size="12" text-anchor="middle" fill="#1a7f37" font-weight="600">druga kopia E: brak</text>
+    <text x="787" y="321" font-size="12" text-anchor="middle" fill="#1a7f37">deduplikacja</text>
+    <path d="M197,332 C197,372 327,372 327,336" fill="none" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="345" y="364" font-size="12"><tspan fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">tflite_weights:&lt;model_type&gt;</tspan><tspan dx="6">dekoder wskazuje grupę wag w sekcji embeddera</tspan></text>
+
+    <text x="32" y="400" font-size="12">Runtime przekazuje LiteRT trójki (deskryptor, offset, długość) zamiast mapowania tych wag.</text>
+    <text x="32" y="420" font-size="12">Właścicielem wspólnej grupy może być tylko embedder albo per-layer embedder: „Every runtime keeps these models' weights in host memory”.</text>
+    <line x1="32" y1="436" x2="928" y2="436" stroke="#d0d7de"/>
+    <text x="32" y="458" font-size="12" fill="#57606a">Koszt: pliki wymagają LiteRT-LM ≥ 0.19.0, runtime potrzebuje deskryptora pliku obok mapowania, wagi MoE domyślnie nie są wydzielane.</text>
+    <text x="32" y="478" font-size="12" fill="#57606a">Commity nie podają pomiarów; web (c30ab949d560): „WASM memory use matches the non-deduplicated file”.</text>
+  </g>
+</svg>

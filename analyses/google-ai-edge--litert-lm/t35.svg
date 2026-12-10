@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 636" width="960" height="636" role="img" aria-labelledby="title desc">
+  <title id="title">T35. Strojenie backendów GPU pod platformę: bufory na Apple, argument buffers, residency sets i płynność UI</title>
+  <desc id="desc">Macierz ustawień delegata GPU dla Apple Metal, OpenCL i WebGPU: układ wag (bufory na Apple, tekstury gdzie indziej), konwersja wag na GPU, argument buffers i residency sets na Metal, flush co kilka kerneli dla płynności interfejsu, synchronizacja na AMD i Mali oraz wątki wgrywania WebGPU. Na dole historia argument buffers i powód ich wyłączenia.</desc>
+  <rect width="960" height="636" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jeden delegat GPU, inne ustawienia na Apple, OpenCL i WebGPU</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">SetCommonGpuOptions i GpuOptions; commity 4e4d717bc4ae, 08ec69e620f5, 2e544f46f952, cc0e318574eb, 6b1eb35a23cf</text>
+    <rect x="214" y="84" width="238" height="32" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="333" y="105" font-size="13" font-weight="600" text-anchor="middle">Apple (Metal)</text>
+    <rect x="452" y="84" width="238" height="32" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="571" y="105" font-size="13" font-weight="600" text-anchor="middle">OpenCL (Android, desktop)</text>
+    <rect x="690" y="84" width="238" height="32" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="809" y="105" font-size="13" font-weight="600" text-anchor="middle">WebGPU (przeglądarka)</text>
+    <rect x="32" y="116" width="182" height="40" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="44" y="141" font-size="13" font-weight="600">wagi w pamięci</text>
+    <rect x="214" y="116" width="238" height="40" fill="#dafbe1" stroke="#d0d7de"/>
+    <text x="333" y="132" font-size="12" text-anchor="middle" fill="#1f2328">bufory, nie tekstury</text>
+    <text x="333" y="148" font-size="12" text-anchor="middle" fill="#1f2328">„perform better with Buffers”</text>
+    <rect x="452" y="116" width="476" height="40" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="690" y="140" font-size="12" text-anchor="middle" fill="#1f2328">tekstury: SetCommonGpuOptions preferuje je poza Apple</text>
+    <rect x="32" y="156" width="182" height="40" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="44" y="181" font-size="13" font-weight="600">układ wag</text>
+    <rect x="214" y="156" width="238" height="40" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="333" y="180" font-size="12" text-anchor="middle" fill="#57606a">—</text>
+    <rect x="452" y="156" width="476" height="40" fill="#ddf4ff" stroke="#d0d7de"/>
+    <text x="690" y="172" font-size="12" text-anchor="middle" fill="#1f2328">konwersja wag do układu GPU liczona na GPU</text>
+    <text x="690" y="188" font-size="12" text-anchor="middle" fill="#1f2328">(domyślnie od 6b1eb35a23cf)</text>
+    <rect x="32" y="196" width="182" height="40" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="44" y="221" font-size="13" font-weight="600">argument buffers</text>
+    <rect x="214" y="196" width="238" height="40" fill="#fff8c5" stroke="#d0d7de"/>
+    <text x="333" y="212" font-size="12" text-anchor="middle" fill="#1f2328">wyłączone w 11.2026</text>
+    <text x="333" y="228" font-size="12" text-anchor="middle" fill="#1f2328">(08ec69e620f5)</text>
+    <rect x="452" y="196" width="476" height="40" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="690" y="220" font-size="12" text-anchor="middle" fill="#57606a">nie dotyczy (tylko Metal)</text>
+    <rect x="32" y="236" width="182" height="40" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="44" y="261" font-size="13" font-weight="600">residency sets</text>
+    <rect x="214" y="236" width="238" height="40" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="333" y="252" font-size="12" text-anchor="middle" fill="#1f2328">MTLResidencySet: przełącznik,</text>
+    <text x="333" y="268" font-size="12" text-anchor="middle" fill="#1f2328">domyślnie wyłączony</text>
+    <rect x="452" y="236" width="476" height="40" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="690" y="260" font-size="12" text-anchor="middle" fill="#57606a">nie dotyczy (tylko Metal)</text>
+    <rect x="32" y="276" width="182" height="40" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="44" y="301" font-size="13" font-weight="600">płynność UI</text>
+    <rect x="214" y="276" width="714" height="40" fill="#dafbe1" stroke="#d0d7de"/>
+    <text x="571" y="292" font-size="12" text-anchor="middle" fill="#1f2328">flush poleceń co kilka kerneli (GpuOptions::SetKernelBatchSize):</text>
+    <text x="571" y="308" font-size="12" text-anchor="middle" fill="#1f2328">„smaller positive numbers (e.g. 4) for applications that are sensitive to UI stuttering”</text>
+    <rect x="32" y="316" width="182" height="40" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="44" y="341" font-size="13" font-weight="600">synchronizacja</text>
+    <rect x="214" y="316" width="238" height="40" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="333" y="340" font-size="12" text-anchor="middle" fill="#57606a">—</text>
+    <rect x="452" y="316" width="238" height="40" fill="#fff8c5" stroke="#d0d7de"/>
+    <text x="571" y="332" font-size="12" text-anchor="middle" fill="#1f2328">AMD i Mali: czekanie na koniec</text>
+    <text x="571" y="348" font-size="12" text-anchor="middle" fill="#1f2328">każdej inferencji (jakość)</text>
+    <rect x="690" y="316" width="238" height="40" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="809" y="340" font-size="12" text-anchor="middle" fill="#57606a">—</text>
+    <rect x="32" y="356" width="182" height="40" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="44" y="381" font-size="13" font-weight="600">priorytet kolejki</text>
+    <rect x="214" y="356" width="238" height="40" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="333" y="380" font-size="12" text-anchor="middle" fill="#57606a">—</text>
+    <rect x="452" y="356" width="238" height="40" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="571" y="372" font-size="12" text-anchor="middle" fill="#1f2328">niski wymuszony (34429212c049),</text>
+    <text x="571" y="388" font-size="12" text-anchor="middle" fill="#1f2328">cofnięty po 19 dniach</text>
+    <rect x="690" y="356" width="238" height="40" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="809" y="380" font-size="12" text-anchor="middle" fill="#57606a">—</text>
+    <rect x="32" y="396" width="182" height="40" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="44" y="421" font-size="13" font-weight="600">ładowanie</text>
+    <rect x="214" y="396" width="476" height="40" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="452" y="420" font-size="12" text-anchor="middle" fill="#57606a">—</text>
+    <rect x="690" y="396" width="238" height="40" fill="#ddf4ff" stroke="#d0d7de"/>
+    <text x="809" y="412" font-size="12" text-anchor="middle" fill="#1f2328">osobne wątki wgrywania</text>
+    <text x="809" y="428" font-size="12" text-anchor="middle" fill="#1f2328">i kompilacji (007aa603966c)</text>
+    <rect x="32" y="452" width="896" height="150" rx="10" fill="none" stroke="#d0d7de"/>
+    <text x="48" y="476" font-size="14" font-weight="600">Metal argument buffers: włączone, kilka prób wyłączenia, wyłączone</text>
+    <line x1="60" y1="514" x2="440" y2="514" stroke="#57606a" stroke-width="1.5"/>
+    <circle cx="60" cy="514" r="6" fill="#1a7f37"/>
+    <text x="60" y="502" font-size="12" text-anchor="start" font-weight="600">12.2025</text>
+    <text x="60" y="536" font-size="12" text-anchor="start">włączone</text>
+    <text x="60" y="552" font-size="12" text-anchor="start" fill="#57606a">896f336369e0</text>
+    <circle cx="250" cy="514" r="6" fill="#9a6700"/>
+    <text x="250" y="502" font-size="12" text-anchor="middle" font-weight="600">próby</text>
+    <text x="250" y="536" font-size="12" text-anchor="middle">172d6806a73a,</text>
+    <text x="250" y="552" font-size="12" text-anchor="middle" fill="#57606a">ba96f6fb2821, d053a1aecc41</text>
+    <circle cx="440" cy="514" r="6" fill="#cf222e"/>
+    <text x="440" y="502" font-size="12" text-anchor="end" font-weight="600">11.2026</text>
+    <text x="440" y="536" font-size="12" text-anchor="end">wyłączone</text>
+    <text x="440" y="552" font-size="12" text-anchor="end" fill="#57606a">08ec69e620f5</text>
+    <text x="48" y="576" font-size="12" fill="#57606a">172d6806a73a nie zadziałało na ścieżce LLM:</text>
+    <text x="48" y="592" font-size="12" fill="#57606a">późniejsze SetCommonGpuOptions ustawiało true.</text>
+    <text x="480" y="502" font-size="13" font-weight="600">Dlaczego: bez Indirect Command Buffers</text>
+    <text x="480" y="522" font-size="12">• rejestracja zasobów i tak przy każdym dispatchu,</text>
+    <text x="480" y="540" font-size="12">• plus dodatkowa pośredniość wskaźnika w pamięci</text>
+    <text x="492" y="556" font-size="12">urządzenia wewnątrz każdego shadera.</text>
+    <text x="480" y="582" font-size="12" fill="#57606a">„… still incur per-dispatch resource registration …”</text>
+    <text x="32" y="626" font-size="12" fill="#57606a">Pomiarów brak: „Apple devices perform better with Buffers” i „runs slightly faster” to opisy jakościowe.</text>
+  </g>
+</svg>

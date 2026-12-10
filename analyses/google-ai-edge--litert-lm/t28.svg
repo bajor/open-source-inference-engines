@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 550" width="960" height="550" role="img" aria-labelledby="title desc">
+  <title id="title">T28. Rozmiar binarki: flagi funkcji z celami no-op, ukryte symbole i koniec whole-archive</title>
+  <desc id="desc">Lewy panel: flaga Starlark wybiera dla tego samego nagłówka prawdziwy podsystem albo cel no-op zwracający UnimplementedError. Prawy panel: biblioteka C API eksportuje tylko symbole litert_lm_*, więc linker usuwa kod nieosiągalny, a bez whole-archive nie wciąga archiwów przechodnich. Dolny pasek: sampler .so zmalał z 2,7 MB do 1,2 MB, a liblitertlm_jni.so o około 56 KiB VM.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="550" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wyłączony podsystem to cel no-op, a eksport tylko litert_lm_* odcina resztę</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Bazel/Starlark i linkowanie biblioteki C API; commity 200545f757ed, 0c74dd3b5815, a741d4cee062, 82f685aed279, 7bd76bd3d19c</text>
+
+    <!-- Panel 1: flags -->
+    <rect x="32" y="86" width="436" height="252" rx="10" fill="none" stroke="#d0d7de"/>
+    <text x="48" y="112" font-size="14" font-weight="600">1. Flaga builda wybiera cel o tym samym nagłówku</text>
+    <rect x="52" y="124" width="396" height="48" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="250" y="144" font-size="13" text-anchor="middle">ten sam nagłówek C++ (np. tokenizer, constraint)</text>
+    <text x="250" y="162" font-size="12" text-anchor="middle" fill="#57606a">Pimpl i deklaracje wyprzedzające, bez nagłówków FFI Rust</text>
+    <line x1="250" y1="172" x2="250" y2="190" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="92" y="192" width="316" height="34" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="250" y="214" font-size="13" text-anchor="middle">flaga Starlark, np. <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">enable_llguidance</tspan></text>
+    <line x1="200" y1="226" x2="146" y2="252" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="300" y1="226" x2="350" y2="252" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="52" y="254" width="180" height="70" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="142" y="275" font-size="13" text-anchor="middle" font-weight="600">true: cel prawdziwy</text>
+    <text x="142" y="294" font-size="12" text-anchor="middle">crate Rust, ANTLR,</text>
+    <text x="142" y="311" font-size="12" text-anchor="middle">dostawca FST</text>
+    <rect x="244" y="254" width="204" height="70" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="346" y="275" font-size="13" text-anchor="middle" font-weight="600">false: cel *_noop</text>
+    <text x="346" y="294" font-size="12" text-anchor="middle">zwraca UnimplementedError,</text>
+    <text x="346" y="311" font-size="12" text-anchor="middle">zależność wypada z linkowania</text>
+
+    <!-- Panel 2: exported symbols -->
+    <rect x="492" y="86" width="436" height="252" rx="10" fill="none" stroke="#d0d7de"/>
+    <text x="508" y="112" font-size="14" font-weight="600">2. Biblioteka C API eksportuje tylko litert_lm_*</text>
+    <rect x="508" y="124" width="200" height="38" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="608" y="148" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">litert_lm_* (C API)</text>
+    <text x="720" y="140" font-size="12" font-weight="600" fill="#1a7f37">eksportowane</text>
+    <text x="720" y="156" font-size="12" fill="#57606a">version script, -exported_symbol</text>
+    <rect x="508" y="168" width="200" height="38" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="608" y="192" font-size="12" text-anchor="middle">kod osiągalny z litert_lm_*</text>
+    <text x="720" y="184" font-size="12" font-weight="600">zostaje, symbole ukryte</text>
+    <text x="720" y="200" font-size="12" fill="#57606a">(Apple: -Wl,-x, strip)</text>
+    <rect x="508" y="212" width="200" height="38" rx="6" fill="#ffebe9" stroke="#cf222e" stroke-dasharray="5 3"/>
+    <text x="608" y="236" font-size="12" text-anchor="middle">kod nieosiągalny</text>
+    <text x="720" y="228" font-size="12" font-weight="600" fill="#cf222e">usuwa --gc-sections</text>
+    <text x="720" y="244" font-size="12" fill="#57606a">(Apple: -dead_strip)</text>
+    <rect x="508" y="256" width="200" height="46" rx="6" fill="#ffebe9" stroke="#cf222e" stroke-dasharray="5 3"/>
+    <text x="608" y="275" font-size="12" text-anchor="middle">archiwa przechodnie, np.</text>
+    <text x="608" y="292" font-size="12" text-anchor="middle">Rust profiler_builtins</text>
+    <text x="720" y="275" font-size="12" font-weight="600" fill="#cf222e">nie są wciągane: bez</text>
+    <text x="720" y="292" font-size="12" fill="#57606a">whole-archive (a741d4cee062)</text>
+    <text x="508" y="326" font-size="12" fill="#57606a">Linia przerywana: kod, który nie trafia do binarki.</text>
+
+    <!-- Panel 3: effect -->
+    <rect x="32" y="356" width="896" height="152" rx="10" fill="none" stroke="#d0d7de"/>
+    <text x="48" y="382" font-size="14" font-weight="600">3. Efekt: liczby z dwóch zmian (pozostałe commity nie podają liczb)</text>
+    <text x="48" y="412" font-size="13">sampler .so, przed</text>
+    <rect x="210" y="397" width="540" height="22" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="758" y="413" font-size="13" font-weight="600" fill="#cf222e">2,7 MB</text>
+    <text x="48" y="442" font-size="13">po (82f685aed279)</text>
+    <rect x="210" y="427" width="240" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="458" y="443" font-size="13" font-weight="600" fill="#1a7f37">1,2 MB</text>
+    <text x="48" y="474" font-size="13">liblitertlm_jni.so (Android), miniaudio tylko razem z dekoderem (7bd76bd3d19c, #4498):</text>
+    <text x="48" y="494" font-size="13">~56 KiB VM mniej (~48 KiB pliku, arm64-v8a i x86_64); skompresowany litertlm_aar.aar ~49 KiB mniej</text>
+
+    <text x="32" y="532" font-size="12" fill="#9a6700">Koszt: wyłączona funkcja zwraca błąd dopiero w czasie działania; MA_DR_FLAC_NO_SIMD zostawia tylko skalarny dekoder FLAC.</text>
+  </g>
+</svg>

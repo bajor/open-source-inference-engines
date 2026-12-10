@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 496" width="960" height="496" role="img" aria-labelledby="title desc">
+  <title id="title">T27. Bazowy zestaw instrukcji całego buildu: AVX2 zamiast AVX</title>
+  <desc id="desc">Słupki z commita 4e1ee1d7eec3: prefill 23.70 przy -mavx i 35.32 przy -mavx2, decode 8.71 i 10.93, w jednostkach z commita, bez podanego sprzętu i modelu. Obok schemat: flaga bazowa obejmuje cały build Bazel, czyli LiteRT-LM, LiteRT i kod XNNPACK bez flag per plik, a kernele XNNPACK i tak wybierają instrukcje w czasie działania.</desc>
+  <rect width="960" height="496" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">AVX2 zamiast AVX w całym buildzie: prefill 23.70 → 35.32</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">4e1ee1d7eec3: „Benchmark results”, sprzęt i model niepodane; jednostki jak w commicie (prawdopodobnie tokeny/s)</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">Wynik z commita</text>
+    <rect x="200" y="92" width="14" height="14" fill="#cf222e"/>
+    <text x="220" y="104" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">-mavx</text>
+    <rect x="280" y="92" width="14" height="14" fill="#1a7f37"/>
+    <text x="300" y="104" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">-mavx2</text>
+
+    <g stroke="#eaeef2">
+      <line x1="80" y1="340" x2="500" y2="340"/><line x1="80" y1="280" x2="500" y2="280"/><line x1="80" y1="220" x2="500" y2="220"/><line x1="80" y1="160" x2="500" y2="160"/>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="end">
+      <text x="72" y="404">0</text><text x="72" y="344">10</text><text x="72" y="284">20</text><text x="72" y="224">30</text><text x="72" y="164">40</text>
+    </g>
+    <line x1="80" y1="400" x2="500" y2="400" stroke="#57606a" stroke-width="1.5"/>
+
+    <rect x="110" y="257.8" width="64" height="142.2" fill="#cf222e"/>
+    <text x="142" y="250" font-size="13" text-anchor="middle" font-weight="600">23.70</text>
+    <rect x="184" y="188.1" width="64" height="211.9" fill="#1a7f37"/>
+    <text x="216" y="180" font-size="13" text-anchor="middle" font-weight="600">35.32</text>
+    <text x="179" y="420" font-size="13" text-anchor="middle">prefill</text>
+
+    <rect x="330" y="347.7" width="64" height="52.3" fill="#cf222e"/>
+    <text x="362" y="340" font-size="13" text-anchor="middle" font-weight="600">8.71</text>
+    <rect x="404" y="334.4" width="64" height="65.6" fill="#1a7f37"/>
+    <text x="436" y="327" font-size="13" text-anchor="middle" font-weight="600">10.93</text>
+    <text x="399" y="420" font-size="13" text-anchor="middle">decode</text>
+
+    <text x="32" y="446" font-size="12" fill="#57606a">Interpretacja z raportu: +49% prefillu z samej flagi bazowej,</text>
+    <text x="32" y="462" font-size="12" fill="#57606a">więc spora część czasu przypadała na kod spoza kerneli</text>
+    <text x="32" y="478" font-size="12" fill="#57606a">(operacje zapasowe, dekwantyzacja, sampler).</text>
+
+    <line x1="536" y1="88" x2="536" y2="480" stroke="#d0d7de"/>
+    <text x="552" y="104" font-size="14" font-weight="600">Flaga bazowa obejmuje cały build Bazel</text>
+    <rect x="552" y="116" width="376" height="30" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="566" y="136" font-size="13">LiteRT-LM</text>
+    <rect x="552" y="152" width="376" height="30" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="566" y="172" font-size="13">LiteRT</text>
+    <rect x="552" y="188" width="376" height="30" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="566" y="208" font-size="13">części XNNPACK bez flag per plik</text>
+    <rect x="552" y="224" width="376" height="30" rx="6" fill="#ffffff" stroke="#8c959f" stroke-dasharray="4 3"/>
+    <text x="566" y="244" font-size="12" fill="#57606a">kernele XNNPACK: wybór instrukcji w czasie działania</text>
+    <rect x="552" y="264" width="12" height="12" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="570" y="275" font-size="12">kompilowane z flagą bazową</text>
+    <rect x="752" y="264" width="12" height="12" fill="#ffffff" stroke="#8c959f" stroke-dasharray="3 2"/>
+    <text x="770" y="275" font-size="12">niezależne od flagi</text>
+
+    <text x="552" y="306" font-size="13" font-weight="600">.bazelrc w HEAD</text>
+    <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="552" y="326">build:linux_x86_64 --copt=-mavx2</text>
+      <text x="552" y="344">build:windows_x86_64 --copt=/arch:AVX2</text>
+      <text x="552" y="362">ARM64 Linux: -march=armv8-a -O3</text>
+    </g>
+    <text x="552" y="392" font-size="12" fill="#9a6700">-march=native wycofane tego samego dnia (6cef2716405e):</text>
+    <text x="552" y="408" font-size="12" fill="#9a6700">„seems to let bazel rebuild things again”; Mac bez różnicy.</text>
+    <text x="552" y="432" font-size="12" fill="#57606a">Koszt: AVX2 wyklucza procesory sprzed Haswella;</text>
+    <text x="552" y="448" font-size="12" fill="#57606a">-mavx2 trafiało do buildów nie-x86 do ed7e01919be8.</text>
+  </g>
+</svg>

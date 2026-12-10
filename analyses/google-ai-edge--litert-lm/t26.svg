@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T26. Narzut hosta na token: jednokierunkowe locki, uruchomienia asynchroniczne, bufory tworzone raz i wykonanie bez przeskoku wątku</title>
+  <desc id="desc">Cztery panele. Lock ReadWrite bufora urządzenia to dwa transfery, lock tylko do zapisu albo tylko do odczytu to jeden. Wywołanie synchroniczne wykonuje się na wątku wołającego zamiast w puli. Bufory wejścia prefill i enkodera powstają raz na sygnaturę zamiast przy każdym wywołaniu. Na GPU kawałki prefillu poza ostatnim idą przez RunAsync, a sampler pisze wprost do tensora wyjścia.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Host na token: 1 transfer zamiast 2, bufory raz, bez przeskoku wątku</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Locki: 46eda40190b8, da8b92d20ba1 · wątki: 71e7057c6271, c76260d32f1e · bufory: 1d92102242fe, babf8ca67e77, d78488c4f21a</text>
+    <line x1="486" y1="88" x2="486" y2="566" stroke="#d0d7de"/>
+    <line x1="32" y1="336" x2="928" y2="336" stroke="#d0d7de"/>
+
+    <text x="32" y="104" font-size="14" font-weight="600">Lock bufora urządzenia w jednym kierunku</text>
+    <text x="205" y="124" font-size="12" text-anchor="middle" fill="#57606a">pamięć GPU</text>
+    <text x="430" y="124" font-size="12" text-anchor="middle" fill="#57606a">host</text>
+    <rect x="170" y="130" width="70" height="152" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="400" y="130" width="60" height="152" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="32" y="150" font-size="13" font-weight="600" fill="#cf222e">ReadWrite</text>
+    <text x="32" y="168" font-size="12" fill="#cf222e">2 transfery</text>
+    <line x1="240" y1="150" x2="396" y2="150" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="320" y="145" font-size="12" text-anchor="middle">lock: pobranie</text>
+    <line x1="400" y1="174" x2="244" y2="174" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="320" y="169" font-size="12" text-anchor="middle">unlock: wysłanie</text>
+    <text x="32" y="212" font-size="13" font-weight="600" fill="#1a7f37">Write (wejścia)</text>
+    <text x="32" y="230" font-size="12" fill="#1a7f37">1 transfer</text>
+    <line x1="400" y1="222" x2="244" y2="222" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="320" y="217" font-size="12" text-anchor="middle">unlock: wysłanie</text>
+    <text x="32" y="260" font-size="13" font-weight="600" fill="#1a7f37">Read (wyjścia)</text>
+    <text x="32" y="278" font-size="12" fill="#1a7f37">1 transfer</text>
+    <line x1="240" y1="268" x2="396" y2="268" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="320" y="263" font-size="12" text-anchor="middle">lock: pobranie</text>
+    <text x="32" y="304" font-size="12">„ReadWrite causes 2 I/Os which would be expensive</text>
+    <text x="32" y="320" font-size="12">when target device is not CPU” (da8b92d20ba1)</text>
+
+    <text x="500" y="104" font-size="14" font-weight="600">Wywołanie synchroniczne bez przeskoku wątku</text>
+    <text x="500" y="128" font-size="12" font-weight="600" fill="#cf222e">Przed: zadanie w puli, wołający czeka</text>
+    <text x="500" y="153" font-size="12">wołający</text>
+    <text x="500" y="195" font-size="12">pula</text>
+    <rect x="580" y="138" width="50" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="605" y="153" font-size="12" text-anchor="middle">zleca</text>
+    <rect x="630" y="138" width="170" height="22" fill="#ffffff" stroke="#8c959f" stroke-dasharray="3 3"/>
+    <text x="715" y="153" font-size="12" text-anchor="middle" fill="#57606a">czeka</text>
+    <rect x="800" y="138" width="60" height="22" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="830" y="153" font-size="12" text-anchor="middle">odbiera</text>
+    <rect x="650" y="180" width="130" height="22" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="715" y="195" font-size="12" text-anchor="middle">wykonuje zadanie</text>
+    <line x1="622" y1="161" x2="652" y2="180" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="778" y1="180" x2="806" y2="162" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="580" y="222" font-size="12" fill="#cf222e">2 przeskoki między wątkami i wybudzenie wołającego</text>
+    <text x="500" y="244" font-size="12" font-weight="600" fill="#1a7f37">Po: wykonanie na wątku wołającego (71e7057c6271)</text>
+    <text x="500" y="269" font-size="12">wołający</text>
+    <rect x="580" y="254" width="130" height="22" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="645" y="269" font-size="12" text-anchor="middle">wykonuje zadanie</text>
+    <text x="500" y="300" font-size="12">SerialExecutionManager wykonuje zadania w WaitUntilDone</text>
+    <text x="500" y="316" font-size="12">na wątku wołającego (c76260d32f1e, 90616a7d2fd2); schematycznie.</text>
+
+    <text x="32" y="362" font-size="14" font-weight="600">Bufory wejścia: raz na sygnaturę, nie na wywołanie</text>
+    <text x="32" y="386" font-size="12" font-weight="600" fill="#cf222e">Przed: przy każdym wywołaniu</text>
+    <g fill="#ffebe9" stroke="#cf222e">
+      <rect x="32" y="396" width="80" height="24"/><rect x="172" y="396" width="80" height="24"/><rect x="312" y="396" width="80" height="24"/>
+    </g>
+    <g fill="#ddf4ff" stroke="#0969da">
+      <rect x="112" y="396" width="44" height="24"/><rect x="252" y="396" width="44" height="24"/><rect x="392" y="396" width="44" height="24"/>
+    </g>
+    <text x="72" y="413" font-size="12" text-anchor="middle">utwórz</text>
+    <text x="212" y="413" font-size="12" text-anchor="middle">utwórz</text>
+    <text x="352" y="413" font-size="12" text-anchor="middle">utwórz</text>
+    <text x="134" y="413" font-size="12" text-anchor="middle">run</text>
+    <text x="274" y="413" font-size="12" text-anchor="middle">run</text>
+    <text x="414" y="413" font-size="12" text-anchor="middle">run</text>
+    <text x="32" y="446" font-size="12" font-weight="600" fill="#1a7f37">Po: utworzone raz, potem ponownie używane</text>
+    <rect x="32" y="456" width="80" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="72" y="473" font-size="12" text-anchor="middle">utwórz</text>
+    <g fill="#ddf4ff" stroke="#0969da">
+      <rect x="112" y="456" width="44" height="24"/><rect x="172" y="456" width="44" height="24"/><rect x="232" y="456" width="44" height="24"/>
+    </g>
+    <text x="134" y="473" font-size="12" text-anchor="middle">run</text>
+    <text x="194" y="473" font-size="12" text-anchor="middle">run</text>
+    <text x="254" y="473" font-size="12" text-anchor="middle">run</text>
+    <text x="32" y="504" font-size="12">„on accelerator backends also avoids registering them</text>
+    <text x="32" y="520" font-size="12">with the accelerator again on every call” (d78488c4f21a)</text>
+    <text x="32" y="544" font-size="12" fill="#9a6700">Klucz: sygnatura i nazwa wejścia; sama nazwa była błędna</text>
+    <text x="32" y="560" font-size="12" fill="#9a6700">przy kilku sygnaturach (babf8ca67e77).</text>
+
+    <text x="500" y="362" font-size="14" font-weight="600">Pozostałe: RunAsync, sampler, muteks</text>
+    <text x="500" y="386" font-size="12">Prefill: kawałki poza ostatnim przez RunAsync (dcf7e289fa57)</text>
+    <g fill="#ddf4ff" stroke="#0969da">
+      <rect x="500" y="396" width="130" height="24"/><rect x="630" y="396" width="130" height="24"/>
+    </g>
+    <text x="565" y="413" font-size="12" text-anchor="middle">1: RunAsync</text>
+    <text x="695" y="413" font-size="12" text-anchor="middle">2: RunAsync</text>
+    <rect x="760" y="396" width="120" height="24" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="820" y="413" font-size="12" text-anchor="middle">ostatni: Run</text>
+    <text x="500" y="438" font-size="12" fill="#57606a">host czeka tylko na ostatni kawałek</text>
+    <text x="500" y="466" font-size="12">Sampler pisze wprost do tensora wyjścia decode zamiast</text>
+    <text x="500" y="482" font-size="12">tworzyć bufor wielkości słownika na krok (4ac66be37ede).</text>
+    <text x="500" y="508" font-size="12">Bez muteksu ustawień na każdym prefillu (9f5c5595fc3f).</text>
+    <text x="500" y="534" font-size="12" fill="#9a6700">Ograniczenie: buforów wyjściowych WebGPU i Metal</text>
+    <text x="500" y="550" font-size="12" fill="#9a6700">nie da się użyć ponownie.</text>
+    <text x="928" y="550" font-size="12" text-anchor="end" fill="#57606a">Bez pomiarów w commitach.</text>
+  </g>
+</svg>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 530" width="960" height="530" role="img" aria-labelledby="title desc">
+  <title id="title">T1. Statyczne sygnatury prefill i podział promptu na grupy robocze metodą cautious greedy</title>
+  <desc id="desc">Paski tokenów w jednej skali pokazują, jak prompt 768 tokenów przy sygnaturach 512, 128 i 32 oraz prompt 130 tokenów przy sygnaturach 512 i 128 dzielą się na wywołania według reguły z importu, metody cautious greedy i kaskady na CPU. Zielone są tokeny promptu, czerwone kreskowane to padding.</desc>
+  <defs>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#ffebe9"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#cf222e" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="530" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">GPU podnosi resztę ≥ połowy sygnatury, CPU schodzi kaskadą w dół</text>
+    <text x="32" y="68" font-size="13" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GetOptimizedPrefillWorkGroups</tspan> (runtime/executor/litert_compiled_model_executor_utils.cc); 8cafae389ca9, 1b7910a96c20</text>
+
+    <rect x="32" y="86" width="16" height="14" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="54" y="98" font-size="12">tokeny promptu (liczba w pasku)</text>
+    <rect x="266" y="86" width="16" height="14" fill="url(#hatch)" stroke="#cf222e"/>
+    <text x="288" y="98" font-size="12">padding (dopełnienie do długości sygnatury)</text>
+    <text x="590" y="98" font-size="12" fill="#57606a">wspólna skala dla wszystkich pasków: 1 px = 2 tokeny</text>
+
+    <text x="32" y="134" font-size="15" font-weight="600">L = 768 tokenów, sygnatury {512, 128, 32}</text>
+
+    <text x="32" y="158" font-size="14" font-weight="600">Reguła z importu</text>
+    <text x="32" y="174" font-size="12" fill="#57606a">największa S do wyczerpania</text>
+    <rect x="250" y="146" width="256" height="28" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="378" y="165" font-size="13" text-anchor="middle">512</text>
+    <rect x="512" y="146" width="128" height="28" fill="#dafbe1"/>
+    <rect x="640" y="146" width="128" height="28" fill="url(#hatch)"/>
+    <rect x="512" y="146" width="256" height="28" fill="none" stroke="#1a7f37"/>
+    <text x="576" y="165" font-size="13" text-anchor="middle">256</text>
+    <text x="784" y="158" font-size="13" font-weight="600">512 + 512</text>
+    <text x="784" y="174" font-size="12" fill="#cf222e">padding: 256 tokenów</text>
+
+    <text x="32" y="202" font-size="14" font-weight="600">Cautious greedy</text>
+    <text x="32" y="218" font-size="12" fill="#57606a">reszta 256 ≥ 512/2 → pełne 512</text>
+    <rect x="250" y="190" width="256" height="28" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="378" y="209" font-size="13" text-anchor="middle">512</text>
+    <rect x="512" y="190" width="128" height="28" fill="#dafbe1"/>
+    <rect x="640" y="190" width="128" height="28" fill="url(#hatch)"/>
+    <rect x="512" y="190" width="256" height="28" fill="none" stroke="#1a7f37"/>
+    <text x="576" y="209" font-size="13" text-anchor="middle">256</text>
+    <text x="784" y="202" font-size="13" font-weight="600">512 + 512</text>
+    <text x="784" y="218" font-size="12" fill="#cf222e">padding: 256 tokenów</text>
+
+    <text x="32" y="246" font-size="14" font-weight="600">Kaskada na CPU</text>
+    <text x="32" y="262" font-size="12" fill="#57606a">bez podnoszenia (1b7910a96c20)</text>
+    <rect x="250" y="234" width="256" height="28" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="378" y="253" font-size="13" text-anchor="middle">512</text>
+    <rect x="512" y="234" width="64" height="28" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="544" y="253" font-size="13" text-anchor="middle">128</text>
+    <rect x="582" y="234" width="64" height="28" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="614" y="253" font-size="13" text-anchor="middle">128</text>
+    <text x="784" y="246" font-size="13" font-weight="600">512 + 128 + 128</text>
+    <text x="784" y="262" font-size="12" fill="#1a7f37">padding: 0, 3 wywołania</text>
+
+    <line x1="32" y1="284" x2="928" y2="284" stroke="#d0d7de"/>
+
+    <text x="32" y="312" font-size="15" font-weight="600">L = 130 tokenów, sygnatury {512, 128}</text>
+
+    <text x="32" y="336" font-size="14" font-weight="600">Reguła z importu</text>
+    <text x="32" y="352" font-size="12" fill="#57606a">reszta: najmniejsza mieszcząca S</text>
+    <rect x="250" y="324" width="65" height="28" fill="#dafbe1"/>
+    <rect x="315" y="324" width="191" height="28" fill="url(#hatch)"/>
+    <rect x="250" y="324" width="256" height="28" fill="none" stroke="#cf222e"/>
+    <text x="282" y="343" font-size="13" text-anchor="middle">130</text>
+    <text x="784" y="336" font-size="13" font-weight="600">jedno 512</text>
+    <text x="784" y="352" font-size="12" fill="#cf222e">74,6% paddingu</text>
+
+    <text x="32" y="380" font-size="14" font-weight="600">Cautious greedy</text>
+    <text x="32" y="396" font-size="12" fill="#57606a">130 &lt; 512/2 → schodzi do 128</text>
+    <rect x="250" y="368" width="64" height="28" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="282" y="387" font-size="13" text-anchor="middle">128</text>
+    <rect x="320" y="368" width="2" height="28" fill="#dafbe1"/>
+    <rect x="322" y="368" width="62" height="28" fill="url(#hatch)"/>
+    <rect x="320" y="368" width="64" height="28" fill="none" stroke="#1a7f37"/>
+    <text x="394" y="387" font-size="12" fill="#57606a">← reszta: 2 tokeny w 128</text>
+    <text x="784" y="380" font-size="13" font-weight="600">128 + 128</text>
+    <text x="784" y="396" font-size="12" fill="#1a7f37">256 tokenów, nie 512</text>
+
+    <rect x="32" y="420" width="896" height="92" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="442" font-size="13" font-weight="600">Dla każdej sygnatury S od największej (sygnatury dłuższe niż wolne miejsce w KV cache odpadają, df1af0794fff):</text>
+    <text x="48" y="462" font-size="13">1) tyle pełnych wywołań S, ile się mieści  2) resztę bierze następna S′, jeśli 2·S′ ≥ S i reszta mieści się w S′ (fallback)</text>
+    <text x="48" y="480" font-size="13">3) inaczej reszta ≥ S/2 → jedno dopełnione S (cautious upgrade)  4) inaczej reszta schodzi niżej; najmniejsza S ją dopełnia</text>
+    <text x="48" y="500" font-size="12" fill="#57606a">CPU: „compute scales linearly and kernel launch overhead is negligible”. Commity i PR nie podają pomiarów; podziały wyliczone z reguły.</text>
+  </g>
+</svg>

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T13. Executor NPU: model pocięty na skompilowane części i komponenty pisane ręcznie na hoście</title>
+  <desc id="desc">Górny rząd: skompilowane części modelu na NPU (embedder, model pomocniczy z maską i RoPE, transformer prefill_128 i decode, aktualizacja cache) połączone wspólnymi TensorBuffer. Środkowy rząd: komponenty pisane ręcznie na hoście (per-layer embedding w NEON, maska, zapis KV przez memcpy, argmax NEON na logitach int8 i int16) zastępują wywołania NPU. Dół: tryb wydajności NPU włączany tylko na czas inferencji.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <marker id="arrowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Statyczne grafy NPU w częściach, klej między nimi na hoście w SIMD</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Executor NPU (2259bf0ef8af); komponenty ręczne kWH = „handwritten” (4d288b56ced5, 17aca0beaf8a, cc1d024b5828, 989e841ebf3b)</text>
+
+    <text x="32" y="102" font-size="14" font-weight="600">Części skompilowane AOT na NPU, połączone wspólnymi TensorBuffer</text>
+    <rect x="126" y="112" width="552" height="140" rx="10" fill="none" stroke="#0969da" stroke-dasharray="6 4"/>
+    <text x="134" y="246" font-size="12" fill="#0969da">NPU</text>
+
+    <rect x="32" y="126" width="74" height="50" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="69" y="156" font-size="13" text-anchor="middle">tokeny</text>
+    <line x1="106" y1="151" x2="138" y2="151" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="142" y="126" width="120" height="50" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="202" y="156" font-size="13" font-weight="600" text-anchor="middle">embedder</text>
+    <line x1="262" y1="151" x2="282" y2="151" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="286" y="126" width="164" height="50" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="368" y="147" font-size="13" font-weight="600" text-anchor="middle">model pomocniczy</text>
+    <text x="368" y="165" font-size="12" text-anchor="middle">maska, RoPE</text>
+    <line x1="450" y1="151" x2="470" y2="151" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="474" y="126" width="190" height="50" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="569" y="147" font-size="13" font-weight="600" text-anchor="middle">transformer</text>
+    <text x="569" y="165" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">prefill_128 / decode</text>
+    <line x1="569" y1="176" x2="569" y2="194" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="474" y="198" width="190" height="40" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="569" y="223" font-size="13" text-anchor="middle">aktualizacja cache</text>
+    <line x1="664" y1="151" x2="696" y2="151" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="700" y="126" width="104" height="50" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="752" y="147" font-size="13" text-anchor="middle">logity</text>
+    <text x="752" y="165" font-size="12" text-anchor="middle">int8 / int16</text>
+    <line x1="804" y1="151" x2="824" y2="151" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="828" y="126" width="100" height="50" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="878" y="156" font-size="13" text-anchor="middle">sampler</text>
+
+    <!-- handwritten components -->
+    <line x1="137" y1="304" x2="196" y2="180" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowb)"/>
+    <line x1="363" y1="304" x2="366" y2="180" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowb)"/>
+    <line x1="589" y1="304" x2="580" y2="242" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowb)"/>
+    <line x1="819" y1="304" x2="870" y2="180" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrowb)"/>
+
+    <text x="32" y="286" font-size="14" font-weight="600" fill="#1a7f37" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" paint-order="stroke">Komponenty pisane ręcznie na hoście (kWH) zastępują wywołania NPU</text>
+    <rect x="32" y="306" width="210" height="104" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="44" y="326" font-size="13" font-weight="600">Per-layer embedding</text>
+    <text x="44" y="346" font-size="12">tablice INT4 wprost z modelu</text>
+    <text x="44" y="364" font-size="12">rozpakowanie w NEON</text>
+    <text x="44" y="382" font-size="12">prefetch następnego wiersza</text>
+
+    <rect x="258" y="306" width="210" height="104" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="270" y="326" font-size="13" font-weight="600">Maska attention</text>
+    <text x="270" y="346" font-size="12">liczona na hoście zamiast</text>
+    <text x="270" y="364" font-size="12">wywołania modelu</text>
+    <text x="270" y="382" font-size="12">pomocniczego</text>
+
+    <rect x="484" y="306" width="210" height="104" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="496" y="326" font-size="13" font-weight="600">Zapis KV: memcpy</text>
+    <text x="496" y="346" font-size="12">kolejność, która „ensures</text>
+    <text x="496" y="364" font-size="12">sequential writes to dst</text>
+    <text x="496" y="382" font-size="12">(enables write-coalescing on</text>
+    <text x="496" y="400" font-size="12">uncached memory)”</text>
+
+    <rect x="710" y="306" width="218" height="104" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="722" y="326" font-size="13" font-weight="600">Argmax NEON</text>
+    <text x="722" y="346" font-size="12">wprost na logitach int8, int16</text>
+    <text x="722" y="364" font-size="12">albo float</text>
+    <text x="722" y="382" font-size="12">wcześniej poza Androidem:</text>
+    <text x="722" y="400" font-size="12">skalarna pętla po słowniku</text>
+
+    <!-- performance mode -->
+    <line x1="32" y1="430" x2="928" y2="430" stroke="#d0d7de"/>
+    <text x="32" y="456" font-size="14" font-weight="600">Tryb wydajności NPU tylko na czas inferencji (46e5ec50692b)</text>
+    <text x="928" y="456" font-size="12" fill="#57606a" text-anchor="end">oś czasu schematycznie</text>
+    <rect x="32" y="468" width="200" height="30" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="132" y="488" font-size="12" text-anchor="middle" fill="#57606a">bezczynność: kAuto</text>
+    <rect x="232" y="468" width="230" height="30" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="347" y="488" font-size="12" text-anchor="middle">inferencja: tryb wydajności</text>
+    <rect x="462" y="468" width="170" height="30" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="547" y="488" font-size="12" text-anchor="middle" fill="#57606a">kAuto (niski pobór)</text>
+    <rect x="632" y="468" width="190" height="30" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="727" y="488" font-size="12" text-anchor="middle">inferencja</text>
+    <rect x="822" y="468" width="106" height="30" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="875" y="488" font-size="12" text-anchor="middle" fill="#57606a">kAuto</text>
+    <text x="32" y="520" font-size="12" fill="#57606a">„applied before each inference and released shortly after it, so that the NPU can return to a low power state while idle”</text>
+
+    <text x="32" y="552" font-size="12" fill="#57606a">Prefill kawałkami po 128 tokenów; na granicach host kwantyzuje i dekwantyzuje do int16. Leniwy warm-up: tylko pierwsza grupa rozmiaru kontekstu.</text>
+    <text x="32" y="572" font-size="12" fill="#57606a">W v0.20.0 komponenty ręczne są domyślnie wyłączone, jeśli metadane modelu ich nie włączają. Commity nie podają pomiarów.</text>
+  </g>
+</svg>

@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 606" width="960" height="606" role="img" aria-labelledby="title desc">
+  <title id="title">T29. Sampler CPU: softmax tylko po top-k, argmax kafelkowy i top-k na kopcu z SIMD</title>
+  <desc id="desc">Górny panel: argmax dzieli 256 000 logitów na kafelki po 128, w każdym liczy tylko maksimum, a indeksu szuka tylko w kafelku, który pobił bieżące maksimum; obok czasy z PR #4491. Dolny panel: top-k trzyma kopiec k elementów, pomija bloki 4 wektorów, w których nic nie przebija korzenia, i liczy softmax tylko po k; obok czasy z PR #4867.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="606" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Argmax kafelkami, top-k kopcem: tanie przejście po 256 000 logitach</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Sampler CPU; commity 240f23974207, a669e5e61c75 (Highway), 78ed3362870b, 4dcc05f8a32c, c38d43252451</text>
+    <rect x="32" y="86" width="896" height="232" rx="10" fill="none" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="14" font-weight="600">1. Argmax w kafelkach po 128 logitów (greedy, k = 1, bez softmaxu)</text>
+    <rect x="48" y="124" width="40" height="72" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="62" y="170" width="12" height="20" fill="#0969da"/>
+    <rect x="93" y="124" width="40" height="72" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="107" y="158" width="12" height="32" fill="#0969da"/>
+    <rect x="138" y="124" width="40" height="72" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="152" y="172" width="12" height="18" fill="#8c959f"/>
+    <rect x="183" y="124" width="40" height="72" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="197" y="164" width="12" height="26" fill="#8c959f"/>
+    <rect x="228" y="124" width="40" height="72" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="242" y="160" width="12" height="30" fill="#8c959f"/>
+    <rect x="273" y="124" width="40" height="72" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="287" y="146" width="12" height="44" fill="#0969da"/>
+    <rect x="318" y="124" width="40" height="72" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="332" y="168" width="12" height="22" fill="#8c959f"/>
+    <rect x="363" y="124" width="40" height="72" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="377" y="150" width="12" height="40" fill="#8c959f"/>
+    <rect x="408" y="124" width="40" height="72" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="422" y="154" width="12" height="36" fill="#8c959f"/>
+    <rect x="453" y="124" width="40" height="72" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="467" y="162" width="12" height="28" fill="#8c959f"/>
+    <rect x="498" y="124" width="40" height="72" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="512" y="144" width="12" height="46" fill="#0969da"/>
+    <rect x="543" y="124" width="40" height="72" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="557" y="160" width="12" height="30" fill="#8c959f"/>
+    <polyline points="48,170 93,170 93,158 138,158 138,158 183,158 183,158 228,158 228,158 273,158 273,146 318,146 318,146 363,146 363,146 408,146 408,146 453,146 453,146 498,146 498,144 543,144 543,144 583,144" fill="none" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="48" y="216" font-size="12" fill="#57606a">12 z 2000 kafelków (256 000 / 128), wysokości schematycznie</text>
+    <rect x="48" y="230" width="12" height="12" fill="#f6f8fa" stroke="#8c959f"/>
+    <text x="68" y="241" font-size="12">tylko maksimum kafelka: redukcja w wektorach Highway</text>
+    <rect x="48" y="252" width="12" height="12" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="68" y="263" font-size="12">pobił bieżące maksimum: indeks szukany tylko w tych 128</text>
+    <line x1="48" y1="280" x2="60" y2="280" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="68" y="285" font-size="12">bieżące maksimum; „Most tiles do not contain the max”</text>
+    <text x="48" y="306" font-size="12" fill="#57606a">Highway, bo „some toolchains (e.g. the Android arm64 opt build) do not autovectorize the scalar loop”</text>
+    <text x="620" y="126" font-size="12" fill="#57606a">PR #4491: greedy, słownik 256 000,</text>
+    <text x="620" y="142" font-size="12" fill="#57606a">Android arm64, jeden rdzeń, mediana 8 rund</text>
+    <text x="620" y="178" font-size="13">Mid core</text>
+    <rect x="700" y="156" width="114" height="16" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="820" y="169" font-size="12" fill="#cf222e">0.190 ms</text>
+    <rect x="700" y="176" width="43" height="16" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="749" y="189" font-size="12" fill="#1a7f37">0.071 ms −63% (2.7x)</text>
+    <text x="620" y="230" font-size="13">Big core</text>
+    <rect x="700" y="208" width="72" height="16" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="778" y="221" font-size="12" fill="#cf222e">0.120 ms</text>
+    <rect x="700" y="228" width="19" height="16" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="725" y="241" font-size="12" fill="#1a7f37">0.032 ms −73% (3.8x)</text>
+    <rect x="620" y="264" width="12" height="12" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="638" y="275" font-size="12">przed</text>
+    <rect x="686" y="264" width="12" height="12" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="704" y="275" font-size="12">po (ta sama skala ms)</text>
+    <rect x="32" y="334" width="896" height="232" rx="10" fill="none" stroke="#d0d7de"/>
+    <text x="48" y="358" font-size="14" font-weight="600">2. Top-k (k ≤ 1024): kopiec k elementów, odcinanie bloków progiem, softmax tylko po k</text>
+    <rect x="48" y="380" width="44" height="66" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="53" y="426" width="7" height="14" fill="#8c959f"/>
+    <rect x="63" y="418" width="7" height="22" fill="#8c959f"/>
+    <rect x="73" y="422" width="7" height="18" fill="#8c959f"/>
+    <rect x="83" y="414" width="7" height="26" fill="#8c959f"/>
+    <rect x="98" y="380" width="44" height="66" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="103" y="420" width="7" height="20" fill="#8c959f"/>
+    <rect x="113" y="428" width="7" height="12" fill="#8c959f"/>
+    <rect x="123" y="410" width="7" height="30" fill="#8c959f"/>
+    <rect x="133" y="424" width="7" height="16" fill="#8c959f"/>
+    <rect x="148" y="380" width="44" height="66" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="153" y="416" width="7" height="24" fill="#8c959f"/>
+    <rect x="163" y="392" width="7" height="48" fill="#0969da"/>
+    <rect x="173" y="422" width="7" height="18" fill="#8c959f"/>
+    <rect x="183" y="430" width="7" height="10" fill="#8c959f"/>
+    <rect x="198" y="380" width="44" height="66" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="203" y="424" width="7" height="16" fill="#8c959f"/>
+    <rect x="213" y="412" width="7" height="28" fill="#8c959f"/>
+    <rect x="223" y="418" width="7" height="22" fill="#8c959f"/>
+    <rect x="233" y="428" width="7" height="12" fill="#8c959f"/>
+    <rect x="248" y="380" width="44" height="66" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="253" y="410" width="7" height="30" fill="#8c959f"/>
+    <rect x="263" y="422" width="7" height="18" fill="#8c959f"/>
+    <rect x="273" y="426" width="7" height="14" fill="#8c959f"/>
+    <rect x="283" y="416" width="7" height="24" fill="#8c959f"/>
+    <rect x="298" y="380" width="44" height="66" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="303" y="428" width="7" height="12" fill="#8c959f"/>
+    <rect x="313" y="420" width="7" height="20" fill="#8c959f"/>
+    <rect x="323" y="414" width="7" height="26" fill="#8c959f"/>
+    <rect x="333" y="408" width="7" height="32" fill="#8c959f"/>
+    <rect x="348" y="380" width="44" height="66" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="353" y="418" width="7" height="22" fill="#8c959f"/>
+    <rect x="363" y="426" width="7" height="14" fill="#8c959f"/>
+    <rect x="373" y="412" width="7" height="28" fill="#8c959f"/>
+    <rect x="383" y="422" width="7" height="18" fill="#8c959f"/>
+    <rect x="398" y="380" width="44" height="66" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="403" y="422" width="7" height="18" fill="#8c959f"/>
+    <rect x="413" y="414" width="7" height="26" fill="#8c959f"/>
+    <rect x="423" y="390" width="7" height="50" fill="#0969da"/>
+    <rect x="433" y="420" width="7" height="20" fill="#8c959f"/>
+    <line x1="44" y1="404" x2="446" y2="404" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="535" y1="400" x2="505" y2="436" stroke="#57606a"/>
+    <line x1="535" y1="400" x2="565" y2="436" stroke="#57606a"/>
+    <line x1="505" y1="436" x2="490" y2="466" stroke="#57606a"/>
+    <line x1="505" y1="436" x2="520" y2="466" stroke="#57606a"/>
+    <line x1="565" y1="436" x2="550" y2="466" stroke="#57606a"/>
+    <line x1="565" y1="436" x2="580" y2="466" stroke="#57606a"/>
+    <circle cx="535" cy="396" r="18" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="535" y="400" font-size="12" text-anchor="middle">próg</text>
+    <circle cx="505" cy="436" r="10" fill="#f6f8fa" stroke="#57606a"/>
+    <circle cx="565" cy="436" r="10" fill="#f6f8fa" stroke="#57606a"/>
+    <circle cx="490" cy="466" r="7" fill="#f6f8fa" stroke="#57606a"/>
+    <circle cx="520" cy="466" r="7" fill="#f6f8fa" stroke="#57606a"/>
+    <circle cx="550" cy="466" r="7" fill="#f6f8fa" stroke="#57606a"/>
+    <circle cx="580" cy="466" r="7" fill="#f6f8fa" stroke="#57606a"/>
+    <line x1="444" y1="398" x2="513" y2="396" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="535" y="492" font-size="12" text-anchor="middle">kopiec k elementów,</text>
+    <text x="535" y="508" font-size="12" text-anchor="middle">korzeń = najmniejszy</text>
+    <rect x="48" y="456" width="12" height="12" fill="#f6f8fa" stroke="#8c959f"/>
+    <text x="68" y="467" font-size="12">blok (4 wektory) pod progiem: pominięty</text>
+    <rect x="48" y="476" width="12" height="12" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="68" y="487" font-size="12">coś przebija próg: wstaw do kopca</text>
+    <line x1="48" y1="502" x2="60" y2="502" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="68" y="507" font-size="12">próg = korzeń kopca (porównanie SIMD)</text>
+    <rect x="48" y="522" width="150" height="32" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="123" y="543" font-size="13" text-anchor="middle">logity, V = 256 000</text>
+    <line x1="198" y1="538" x2="226" y2="538" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="228" y="522" width="150" height="32" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="303" y="543" font-size="13" text-anchor="middle">top-k: kopiec</text>
+    <line x1="378" y1="538" x2="406" y2="538" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="408" y="522" width="230" height="32" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="523" y="543" font-size="13" text-anchor="middle">exp i softmax tylko po k</text>
+    <line x1="638" y1="538" x2="666" y2="538" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="668" y="522" width="90" height="32" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="713" y="543" font-size="13" text-anchor="middle">próbka</text>
+    <text x="772" y="534" font-size="12" fill="#57606a">przed c38d43252451:</text>
+    <text x="772" y="550" font-size="12" fill="#57606a">softmax po słowniku</text>
+    <text x="620" y="382" font-size="12" fill="#57606a">PR #4867: host, słownik 256k,</text>
+    <text x="620" y="398" font-size="12" fill="#57606a">mediana 40 przebiegów</text>
+    <text x="620" y="434" font-size="13">TopK=40</text>
+    <rect x="700" y="412" width="106" height="16" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="812" y="425" font-size="12" fill="#cf222e">0.177 ms</text>
+    <rect x="700" y="432" width="22" height="16" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="728" y="445" font-size="12" fill="#1a7f37">0.037 ms (~4.8x)</text>
+    <text x="620" y="486" font-size="13">TopK=256</text>
+    <rect x="700" y="464" width="151" height="16" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="857" y="477" font-size="12" fill="#cf222e">0.252 ms</text>
+    <rect x="700" y="484" width="71" height="16" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="777" y="497" font-size="12" fill="#1a7f37">0.119 ms (~2.1x)</text>
+    <text x="32" y="590" font-size="12" fill="#9a6700">Koszt: prawdopodobieństwa normalizowane po top-k, nie po słowniku („only an approximation of the true probabilities”).</text>
+  </g>
+</svg>

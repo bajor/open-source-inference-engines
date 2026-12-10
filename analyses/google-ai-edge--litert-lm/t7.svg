@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="title desc">
+  <title id="title">T7. Cache spakowanych wag XNNPACK w pliku mapowanym zamiast na stercie</title>
+  <desc id="desc">Pamięć procesu podzielona na anonimową (sterta, liczona do phys_footprint) i strony z pliku. Bez cache XNNPACK przy każdym ładowaniu pakuje wagi na stertę. Z cache pierwsze ładowanie zapisuje spakowane wagi do pliku .xnnpack_cache, a kolejne mapują ten plik, więc spakowane wagi są czystymi stronami z pliku.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="460" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Spakowane wagi XNNPACK w pliku mapowanym zamiast na stercie</text>
+    <text x="32" y="68" font-size="13" fill="#57606a"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">&lt;model&gt;_&lt;mtime&gt;_&lt;rozmiar&gt;.xnnpack_cache</tspan>; 63e5edac5f00, 3e85809ed848, f12a3eea9708, 3bfe402b59ae (PR #3985)</text>
+
+    <rect x="32" y="86" width="428" height="248" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="14" font-weight="600" fill="#cf222e">Bez cache: pakowanie przy każdym ładowaniu</text>
+    <text x="48" y="130" font-size="12" fill="#57606a">wagi z modelu → XNNPACK przepakowuje → wynik na stercie</text>
+    <rect x="48" y="142" width="396" height="78" rx="6" fill="#ffffff" stroke="#cf222e" stroke-dasharray="5 4"/>
+    <text x="60" y="160" font-size="12" font-weight="600">anonimowa pamięć (sterta)</text>
+    <text x="432" y="160" font-size="12" text-anchor="end" fill="#cf222e">liczona do phys_footprint</text>
+    <rect x="60" y="172" width="250" height="36" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="185" y="195" font-size="13" text-anchor="middle">spakowane wagi XNNPACK</text>
+    <rect x="48" y="228" width="396" height="66" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-dasharray="5 4"/>
+    <text x="60" y="246" font-size="12" font-weight="600">strony z pliku (czyste)</text>
+    <text x="432" y="246" font-size="12" text-anchor="end" fill="#1a7f37">poza phys_footprint na Apple</text>
+    <text x="60" y="276" font-size="12" fill="#57606a">spakowanych wag tu nie ma</text>
+    <text x="48" y="318" font-size="12" fill="#cf222e">każdy start: czas pakowania i sterta rzędu rozmiaru wag</text>
+
+    <rect x="492" y="86" width="436" height="248" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="508" y="110" font-size="14" font-weight="600" fill="#1a7f37">Z cache: pakowanie raz, potem mmap</text>
+    <text x="508" y="130" font-size="12" fill="#57606a">1. ładowanie pakuje i zapisuje plik; kolejne tylko mapują plik</text>
+    <rect x="508" y="142" width="404" height="78" rx="6" fill="#ffffff" stroke="#cf222e" stroke-dasharray="5 4"/>
+    <text x="520" y="160" font-size="12" font-weight="600">anonimowa pamięć (sterta)</text>
+    <text x="900" y="160" font-size="12" text-anchor="end" fill="#cf222e">liczona do phys_footprint</text>
+    <text x="520" y="196" font-size="12" fill="#57606a">spakowanych wag tu nie ma</text>
+    <rect x="508" y="228" width="404" height="66" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-dasharray="5 4"/>
+    <text x="520" y="246" font-size="12" font-weight="600">strony z pliku (czyste)</text>
+    <text x="900" y="246" font-size="12" text-anchor="end" fill="#1a7f37">poza phys_footprint na Apple</text>
+    <rect x="520" y="254" width="250" height="32" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="645" y="275" font-size="13" text-anchor="middle">spakowane wagi XNNPACK</text>
+    <rect x="804" y="254" width="96" height="32" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="852" y="275" font-size="12" text-anchor="middle">plik na dysku</text>
+    <line x1="802" y1="270" x2="774" y2="270" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="508" y="318" font-size="12" fill="#57606a">plik obok modelu, w cache_dir albo deskryptor od hosta</text>
+
+    <rect x="32" y="350" width="896" height="94" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="372" font-size="13">„CPU: XNNPack packed weights in &lt;key&gt;.xnnpack_cache (mmap'ed instead of held in the native heap)” (3bfe402b59ae)</text>
+    <text x="48" y="391" font-size="13">phys_footprint na Apple: „it does not count clean file-backed pages such as an mmap()ed model” (e6973bb46658)</text>
+    <text x="48" y="410" font-size="13">Wariant z deskryptorem: MemoryMappedFile::CreateMutable (PROT_READ|PROT_WRITE, MAP_SHARED).</text>
+    <text x="48" y="432" font-size="12" fill="#57606a">Koszt: drugi plik o rozmiarze spakowanych wag; pierwsze ładowanie płaci za pakowanie. Brak pomiarów; rozmiary schematycznie.</text>
+  </g>
+</svg>

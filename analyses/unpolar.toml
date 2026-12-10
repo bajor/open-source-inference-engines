@@ -851,3 +851,52 @@ technique = "T17. Wybór kernela dotprod w czasie działania w jednej binarce si
 fit = "partial"
 reason = "Odpowiada na problem karty O06: slice iOS z GGML_NATIVE=OFF prawdopodobnie nie używa dotprod ani i8mm, a silnik Cactus wybiera kernel dotprod w czasie działania; kodu nie ma, wzór jest w MNN, a zysk daje dopiero ścieżka int8 (karta O07)."
 commits = ["eb57267f713f9bda0638ba92f7602083e85a6b62"]
+
+[[optimization]]
+engine = "google-ai-edge/LiteRT-LM"
+technique = "T5. Cache skompilowanych artefaktów: programy i wagi GPU, kompilacja NPU i silniki TensorRT"
+fit = "partial"
+reason = "Na iOS (CPU, mapowane wagi bez repackingu) nie ma czego cache'ować; na Macu b12110 kompiluje biblioteki shaderów Metal przy starcie, więc skompilowany metallib może skrócić pierwszy element świeżego procesu (karta O13)."
+commits = ["258f40e636db375d27dc4b2c4bae193fa7e91cac", "f33d0469d06ffca7bd84eca60eea123e2a7f7cc4", "7aee34c5d0b7c97e813707f1d5e677f4749cdcd1"]
+
+[[optimization]]
+engine = "google-ai-edge/LiteRT-LM"
+technique = "T7. Cache spakowanych wag XNNPACK w pliku mapowanym zamiast na stercie"
+fit = "partial"
+reason = "Przepakowane wagi Q8_0 w pliku mapowanym tylko do odczytu byłyby czystymi stronami poza phys_footprint, co otwiera kernele int8 bez anonimowej pamięci (O07); wymaga patcha, zmiany reguły o repackingu i miejsca na drugi plik ok. 575 MB."
+commits = ["3e85809ed8486624094ce8a712833f978f79649a", "f12a3eea97089701f6922b765e601bbf7e7b50f5"]
+
+[[optimization]]
+engine = "google-ai-edge/LiteRT-LM"
+technique = "T11. Częściowe snapshoty: kopiowany tylko stan lokalny i rekurencyjny, nigdy globalny KV"
+fit = "partial"
+reason = "Kopii wymaga tylko stan rekurencyjny; na iOS przy 0 lub 1 pytaniu pytanie na sekwencji 0 z n_seq_max = 1 zdejmuje ok. 20 MB z 40,4 MB stanu rekurencyjnego (raport llama.cpp T44), a sam snapshot do pamięci hosta łamie PERF-08."
+commits = ["d09104f29bc1a33f7c6196642779dbea5696c530", "ff537252f4b19f37c98b6925efd817f312b60442", "e1f86b05bf8a731331622a2622440e9f93d9a9f5"]
+
+[[optimization]]
+engine = "google-ai-edge/LiteRT-LM"
+technique = "T19. Pomijanie zerowania KV cache przy tworzeniu executora"
+fit = "partial"
+reason = "Element zajmuje ok. 300-340 z 1024 komórek KV, więc zerowanie bufora KV przy tworzeniu kontekstu może wliczać do phys_footprint ok. 8 MB nieużywanych stron z 12,6 MB; do sprawdzenia w b12110 i zmierzenia na floor iPhonie (karty O12, O10)."
+commits = ["852326095d5a8c506fb9cdfffd16275af2b433dc", "8cd9c91e29c502ff56e86860e91d790cef57380f"]
+
+[[optimization]]
+engine = "google-ai-edge/LiteRT-LM"
+technique = "T21. Dynamiczne wagi INT8 zamiast FP16 rozszerzanego do FP32 na CPU"
+fit = "partial"
+reason = "Ta sama patologia co 26,9 MB scratchu Accelerate (Q8_0 dekwantyzowane do F32 przed cblas_sgemm): w LiteRT-LM INT8 zamiast rozszerzania do FP32 dało 71 zamiast 190 ms na ramkę i 415 MB mniej RSS; argument dla karty O07, ale z innego workloadu."
+commits = ["c31744fe85fb14eb9d46305e98030667b709a437"]
+
+[[optimization]]
+engine = "google-ai-edge/LiteRT-LM"
+technique = "T27. Bazowy zestaw instrukcji całego buildu: AVX2 zamiast AVX"
+fit = "partial"
+reason = "Flaga bazowa całego buildu dała w LiteRT-LM prefill 35,32 zamiast 23,70; slice iOS z GGML_NATIVE=OFF bez GGML_CPU_ARM_ARCH prawdopodobnie nie używa SDOT ani i8mm (karta O06), ale zysk przyjdzie dopiero ze ścieżką int8 (O07)."
+commits = ["4e1ee1d7eec3cc6fa094dcb7fc6e2127b65fb1ed", "ed7e01919be8f5a62fe0f5e5b481f882b5a3b5f0"]
+
+[[optimization]]
+engine = "google-ai-edge/LiteRT-LM"
+technique = "T31. Decision engine: odpowiedzi z prawdopodobieństw etykiet opcji bez generowania"
+fit = "partial"
+reason = "Ten sam workload co unpolar (logity etykiet opcji bez generowania), ale BasalRuntime robi go szybciej; przenoszą się kalibracja temperatury przez NLL, zmierzona linia przeciw prompt injection (33 i 27 procent błędnych D) i zbędność softmaxu po słowniku."
+commits = ["f979a9cafc2f22a9f9ec7a7efbb92c1669015c04", "67f4a8a2866ee7e938754551c1903e2daeffd8b2"]

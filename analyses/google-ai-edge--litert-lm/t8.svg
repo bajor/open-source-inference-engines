@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T8. MTP speculative decoding: drafter czyta KV modelu bazowego, weryfikacja jedną sygnaturą</title>
+  <desc id="desc">Drafter MTP nie ma własnego KV cache: jego wejścia kv_cache_* są związane z buforami modelu bazowego. Drafter proponuje greedy γ tokenów, model bazowy sprawdza je jednym przebiegiem sygnatury verify o szerokości W = γ + 1, sampler losuje wszystkie W pozycji naraz, przyjmowany jest najdłuższy zgodny prefiks i jeden token modelu, a aktywacje ostatniego przyjętego tokenu zasilają następną rundę.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Drafter bez własnego KV, weryfikacja jednym przebiegiem W = γ + 1</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">głowica MTP jako sekcja .litertlm; 7fb5f82d5a5f (KV modelu bazowego), abd8c2d12cb6 (sampling W pozycji), 920b8452e5a0 (NPU)</text>
+
+    <rect x="32" y="92" width="220" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="142" y="114" font-size="14" font-weight="600" text-anchor="middle">Model bazowy</text>
+    <text x="142" y="132" font-size="12" text-anchor="middle" fill="#57606a">sygnatury prefill, decode, verify</text>
+    <rect x="32" y="178" width="220" height="56" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="142" y="201" font-size="14" font-weight="600" text-anchor="middle">KV cache</text>
+    <text x="142" y="220" font-size="12" text-anchor="middle">bufory modelu bazowego</text>
+    <rect x="32" y="270" width="220" height="64" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="142" y="292" font-size="14" font-weight="600" text-anchor="middle">Drafter MTP</text>
+    <text x="142" y="309" font-size="12" text-anchor="middle">mała głowica, bez własnego KV;</text>
+    <text x="142" y="325" font-size="12" text-anchor="middle" fill="#57606a">embedding ⊕ rzutowane aktywacje</text>
+    <line x1="142" y1="236" x2="142" y2="266" stroke="#0969da" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
+    <text x="150" y="256" font-size="12" fill="#0969da">czyta kv_cache_*</text>
+
+    <rect x="296" y="92" width="340" height="128" rx="8" fill="#ffffff" stroke="#0969da"/>
+    <text x="312" y="114" font-size="14" font-weight="600">Przebieg verify (jedna sygnatura)</text>
+    <text x="312" y="134" font-size="12" fill="#57606a">wejście: W = γ + 1 tokenów</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">
+      <rect x="312" y="144" width="44" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="334" y="162">t</text>
+      <rect x="356" y="144" width="44" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="378" y="162">d1</text>
+      <rect x="400" y="144" width="44" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="422" y="162">d2</text>
+      <rect x="444" y="144" width="44" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="466" y="162">d3</text>
+    </g>
+    <text x="312" y="192" font-size="12">wyjście: logity [1, W, V] i aktywacje</text>
+    <text x="312" y="210" font-size="12" fill="#57606a">KV zapisywany jak w prefillu</text>
+    <line x1="252" y1="118" x2="292" y2="118" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="296" y1="206" x2="256" y2="206" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="500" y="292" font-size="12" fill="#57606a">γ draftów greedy</text>
+    <text x="500" y="308" font-size="12" fill="#57606a">(przykład: γ = 3)</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">
+      <rect x="356" y="282" width="44" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="378" y="300">d1</text>
+      <rect x="400" y="282" width="44" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="422" y="300">d2</text>
+      <rect x="444" y="282" width="44" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="466" y="300">d3</text>
+    </g>
+    <line x1="252" y1="295" x2="352" y2="295" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="422" y1="280" x2="422" y2="224" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="680" y="92" width="248" height="78" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="696" y="112" font-size="13" font-weight="600">Sampler: W pozycji naraz</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">
+      <rect x="696" y="126" width="44" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="718" y="144">y1</text>
+      <rect x="740" y="126" width="44" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="762" y="144">y2</text>
+      <rect x="784" y="126" width="44" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="806" y="144">y3</text>
+      <rect x="828" y="126" width="44" height="26" fill="#f6f8fa" stroke="#d0d7de"/><text x="850" y="144">y4</text>
+    </g>
+    <line x1="636" y1="139" x2="676" y2="139" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="680" y="196" width="248" height="120" rx="8" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="696" y="216" font-size="13" font-weight="600">Akceptacja</text>
+    <text x="696" y="236" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"><tspan fill="#1a7f37">d1 = y1 ✓</tspan>  <tspan fill="#1a7f37">d2 = y2 ✓</tspan></text>
+    <text x="696" y="254" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#cf222e">d3 ≠ y3 ✗</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">
+      <rect x="696" y="264" width="44" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="718" y="282">d1</text>
+      <rect x="740" y="264" width="44" height="26" fill="#dafbe1" stroke="#1a7f37"/><text x="762" y="282">d2</text>
+      <rect x="784" y="264" width="44" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="806" y="282">y3</text>
+    </g>
+    <text x="836" y="282" font-size="12" fill="#57606a">3 tokeny</text>
+    <text x="696" y="306" font-size="12" fill="#57606a">zgodny prefiks + 1 token modelu</text>
+    <line x1="804" y1="170" x2="804" y2="192" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <path d="M804,316 L804,362 L142,362 L142,338" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="473" y="354" font-size="12" text-anchor="middle" fill="#1a7f37">aktywacje ostatniego przyjętego tokenu zasilają następną rundę draftu</text>
+
+    <rect x="32" y="378" width="896" height="108" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="401" font-size="13">• drafty greedy: „keeps the exact-match acceptance lossless with respect to the verifier's distribution”</text>
+    <text x="48" y="420" font-size="13">• NPU: akceptacja greedy, do KV tylko przyjęte tokeny; inaczej ring buffer potrzebowałby „window + verify_len - 1” slotów</text>
+    <text x="48" y="439" font-size="13">• głowica centroidowa: logity tylko dla klastrów, token wybiera drafter_scan na CPU („off the NPU”)</text>
+    <text x="48" y="458" font-size="13">• tylko batch 1, ten sam słownik; draft może też podać aplikacja (9d613ac5bb59)</text>
+    <text x="48" y="476" font-size="12" fill="#57606a">Commity nie podają współczynnika akceptacji ani przyspieszenia; γ = 3 to przykład.</text>
+  </g>
+</svg>

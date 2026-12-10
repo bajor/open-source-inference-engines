@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 570" width="960" height="570" role="img" aria-labelledby="title desc">
+  <title id="title">T15. Mapowanie modelu z pliku: sekcje mapowane leniwie, MAP_PRIVATE z MADV_DONTNEED na Apple i rachunek phys_footprint</title>
+  <desc id="desc">A: plik modelu, w którym najpierw mapowany jest nagłówek 16 KiB, a sekcje dopiero przy pierwszym żądaniu. B: słupki w skali dla Gemma 4 E2B na GPU na MacBook Pro M5 Pro: 1757.83 MB rezydentne w RAM wobec 786.91 MB przypisanych procesowi przez OS, bo 764.89 MB zmapowanych wag to czyste strony pliku. C: trzy rodzaje stron i import Metal bez kopii.</desc>
+  <rect width="960" height="570" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Na Apple zmapowane wagi są w RAM, ale nie liczą się do phys_footprint</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">sekcje na żądanie (693119b0a287), MAP_PRIVATE z MADV_DONTNEED (33d4b6cfdc47), rachunek pamięci (9319704c893f)</text>
+
+    <!-- A -->
+    <text x="32" y="102" font-size="14" font-weight="600">A. Leniwe mapowanie pliku .litertlm: najpierw nagłówek, sekcja przy pierwszym żądaniu</text>
+    <text x="928" y="102" font-size="12" fill="#57606a" text-anchor="end">sekcje schematycznie</text>
+    <rect x="32" y="114" width="120" height="32" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="92" y="135" font-size="12" text-anchor="middle">nagłówek 16 KiB</text>
+    <rect x="152" y="114" width="200" height="32" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="252" y="135" font-size="12" text-anchor="middle">sekcja zażądana: zmapowana</text>
+    <rect x="352" y="114" width="180" height="32" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="4 3"/>
+    <text x="442" y="135" font-size="12" text-anchor="middle" fill="#57606a">jeszcze bez mapowania</text>
+    <rect x="532" y="114" width="250" height="32" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="657" y="135" font-size="12" text-anchor="middle">sekcja zażądana: zmapowana</text>
+    <rect x="782" y="114" width="146" height="32" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="4 3"/>
+    <text x="855" y="135" font-size="12" text-anchor="middle" fill="#57606a">bez mapowania</text>
+    <text x="32" y="168" font-size="12" fill="#57606a">„This will help reduce the memory pressure on platforms that are sensitive mmaping.”</text>
+    <text x="32" y="186" font-size="12">Apple: PROT_READ | PROT_WRITE, MAP_PRIVATE, MADV_DONTNEED, bo „It's to support dynamic shapes on GPU.”; inne POSIX: MADV_WILLNEED</text>
+
+    <!-- B -->
+    <line x1="32" y1="202" x2="928" y2="202" stroke="#d0d7de"/>
+    <text x="32" y="228" font-size="14" font-weight="600">B. Szczyt pamięci: Gemma 4 E2B na GPU, MacBook Pro M5 Pro</text>
+    <text x="928" y="228" font-size="12" fill="#57606a" text-anchor="end">słupki w skali: 100 MB = 40 px</text>
+
+    <path d="M423.4,256 L423.4,250 L903.2,250 L903.2,256" fill="none" stroke="#57606a" stroke-width="1.2"/>
+    <text x="663" y="245" font-size="12" text-anchor="middle" fill="#57606a">accelerator 1199.39 MB</text>
+    <text x="32" y="276" font-size="13" font-weight="600">rezydentne w RAM</text>
+    <text x="32" y="293" font-size="13">1757.83 MB</text>
+    <rect x="200" y="260" width="223.4" height="36" fill="#eaeef2" stroke="#57606a"/>
+    <text x="311.7" y="283" font-size="12" text-anchor="middle">CPU 558.44 MB</text>
+    <rect x="423.4" y="260" width="173.8" height="36" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="510.3" y="283" font-size="12" text-anchor="middle">graphics 434.50 MB</text>
+    <rect x="597.2" y="260" width="306" height="36" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="750.2" y="283" font-size="12" text-anchor="middle">mapped weights 764.89 MB</text>
+
+    <text x="32" y="330" font-size="13" font-weight="600">przypisane przez OS</text>
+    <text x="32" y="347" font-size="13">786.91 MB</text>
+    <rect x="200" y="314" width="141" height="36" fill="#eaeef2" stroke="#57606a"/>
+    <text x="270.5" y="337" font-size="12" text-anchor="middle">CPU 352.41 MB</text>
+    <rect x="341" y="314" width="173.8" height="36" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="427.9" y="337" font-size="12" text-anchor="middle">graphics 434.50 MB</text>
+    <text x="536" y="329" font-size="12" fill="#1a7f37" font-weight="600">mapped weights 764.89 MB: poza phys_footprint</text>
+    <text x="536" y="346" font-size="12" fill="#1a7f37">(czyste strony pliku)</text>
+    <text x="32" y="378" font-size="12" fill="#57606a">„Peak memory resident in RAM” wobec „Peak memory attributed to the process by the OS” (9319704c893f)</text>
+
+    <!-- C -->
+    <line x1="32" y1="394" x2="928" y2="394" stroke="#d0d7de"/>
+    <rect x="32" y="408" width="286" height="92" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="44" y="428" font-size="13" font-weight="600">Czyste strony pliku</text>
+    <text x="44" y="447" font-size="12">wagi tylko czytane: poza phys_footprint;</text>
+    <text x="44" y="465" font-size="12">po odczycie przez GPU przez MAP_PRIVATE</text>
+    <text x="44" y="483" font-size="12">opuszczają też resident set</text>
+    <rect x="336" y="408" width="286" height="92" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="348" y="428" font-size="13" font-weight="600">Strony zapisane przez MAP_PRIVATE</text>
+    <text x="348" y="447" font-size="12">łatki magic numbers (T2): strony stają</text>
+    <text x="348" y="465" font-size="12">się prywatne i brudne, więc liczą się</text>
+    <text x="348" y="483" font-size="12">do phys_footprint (Interpretacja)</text>
+    <rect x="640" y="408" width="288" height="92" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="652" y="428" font-size="13" font-weight="600">Metal bez kopii</text>
+    <text x="652" y="447" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">newBufferWithBytesNoCopy</text>
+    <text x="652" y="465" font-size="12">importuje zmapowany plik</text>
+    <text x="652" y="483" font-size="12">bez kopii</text>
+
+    <text x="32" y="528" font-size="12" fill="#57606a">37284f1c597b: „litert_lm_main reports the same peak memory footprint on MacOS without any performance regression.”</text>
+    <text x="32" y="548" font-size="12" fill="#57606a">Flagi mapowania na Apple zmieniły się trzy razy w 15 dni; „very bad performance” z MAP_PRIVATE na iOS nie ma liczb.</text>
+  </g>
+</svg>

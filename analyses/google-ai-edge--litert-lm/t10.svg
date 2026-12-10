@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T10. Checkpointy i prefix cache: cofanie przez przesunięcie kroku zamiast kopii KV</title>
+  <desc id="desc">Górny panel: globalny KV cache indeksowany pozycją; checkpoint zapisuje tylko numer kroku, a RewindToStep przesuwa wskaźnik kroku wstecz, więc wpisy za nim są maskowane i potem nadpisywane, bez kopii KV. Dolny panel: PrefixCache porównuje nowe zapytanie z zapamiętaną sekwencją tokenów i haszy mediów, cofa sesję do końca najdłuższego wspólnego prefiksu i robi prefill tylko reszty. Ramka ostrzega, że to błędne dla ring buffera i stanu rekurencyjnego.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#fff8c5"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#9a6700" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Punkt powrotu to numer kroku: cofnięcie maskuje KV za krokiem, bez kopii</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">SaveCheckpoint / RewindToStep (018c45dab898, 5dc3e96cfd4b); CachedSession i PrefixCache (4912f2d872e8)</text>
+
+    <text x="32" y="104" font-size="14" font-weight="600">A. Globalny KV indeksowany pozycją: checkpoint zapisuje tylko numer kroku</text>
+    <text x="928" y="104" font-size="12" fill="#57606a" text-anchor="end">16 pozycji schematycznie</text>
+
+    <!-- checkpoint line -->
+    <line x1="472" y1="124" x2="472" y2="240" stroke="#0969da" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="472" y="120" font-size="12" fill="#0969da" text-anchor="middle" font-weight="600">checkpoint: krok 8</text>
+
+    <!-- row 1 -->
+    <text x="32" y="150" font-size="13" font-weight="600">Przed cofnięciem</text>
+    <text x="32" y="168" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">current_step = 13</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="200" y="134" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="217" y="156">0</text>
+      <rect x="234" y="134" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="251" y="156">1</text>
+      <rect x="268" y="134" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="285" y="156">2</text>
+      <rect x="302" y="134" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="319" y="156">3</text>
+      <rect x="336" y="134" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="353" y="156">4</text>
+      <rect x="370" y="134" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="387" y="156">5</text>
+      <rect x="404" y="134" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="421" y="156">6</text>
+      <rect x="438" y="134" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="455" y="156">7</text>
+      <rect x="472" y="134" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="489" y="156">8</text>
+      <rect x="506" y="134" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="523" y="156">9</text>
+      <rect x="540" y="134" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="557" y="156">10</text>
+      <rect x="574" y="134" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="591" y="156">11</text>
+      <rect x="608" y="134" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="625" y="156">12</text>
+      <rect x="642" y="134" width="34" height="34" fill="#f6f8fa" stroke="#d0d7de"/><text x="659" y="156" fill="#57606a">13</text>
+      <rect x="676" y="134" width="34" height="34" fill="#f6f8fa" stroke="#d0d7de"/><text x="693" y="156" fill="#57606a">14</text>
+      <rect x="710" y="134" width="34" height="34" fill="#f6f8fa" stroke="#d0d7de"/><text x="727" y="156" fill="#57606a">15</text>
+    </g>
+    <line x1="642" y1="128" x2="642" y2="174" stroke="#1f2328" stroke-width="3"/>
+    <text x="764" y="148" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">SaveCheckpoint(label)</text>
+    <text x="764" y="166" font-size="12" fill="#57606a">zapamiętuje: krok 8</text>
+
+    <!-- row 2 -->
+    <text x="32" y="216" font-size="13" font-weight="600">Po RewindToStep(8)</text>
+    <text x="32" y="234" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">SetCurrentStep(8)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="200" y="200" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="217" y="222">0</text>
+      <rect x="234" y="200" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="251" y="222">1</text>
+      <rect x="268" y="200" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="285" y="222">2</text>
+      <rect x="302" y="200" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="319" y="222">3</text>
+      <rect x="336" y="200" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="353" y="222">4</text>
+      <rect x="370" y="200" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="387" y="222">5</text>
+      <rect x="404" y="200" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="421" y="222">6</text>
+      <rect x="438" y="200" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="455" y="222">7</text>
+      <rect x="472" y="200" width="170" height="34" fill="url(#hatch)" stroke="#9a6700"/>
+      <rect x="642" y="200" width="34" height="34" fill="#f6f8fa" stroke="#d0d7de"/><text x="659" y="222" fill="#57606a">13</text>
+      <rect x="676" y="200" width="34" height="34" fill="#f6f8fa" stroke="#d0d7de"/><text x="693" y="222" fill="#57606a">14</text>
+      <rect x="710" y="200" width="34" height="34" fill="#f6f8fa" stroke="#d0d7de"/><text x="727" y="222" fill="#57606a">15</text>
+    </g>
+    <line x1="472" y1="194" x2="472" y2="240" stroke="#1f2328" stroke-width="3"/>
+    <text x="557" y="256" font-size="12" fill="#9a6700" text-anchor="middle">8–12: maskowane, potem nadpisywane</text>
+    <text x="764" y="214" font-size="13" font-weight="600" fill="#1a7f37">0 B skopiowanego KV</text>
+    <text x="764" y="232" font-size="12" fill="#1a7f37">zmienia się tylko krok</text>
+
+    <!-- panel B -->
+    <text x="32" y="300" font-size="14" font-weight="600">B. PrefixCache w CachedSession: najdłuższy wspólny prefiks, prefill tylko reszty</text>
+    <text x="928" y="300" font-size="12" fill="#57606a" text-anchor="end">tokeny schematycznie</text>
+
+    <text x="32" y="336" font-size="13" font-weight="600">Zapamiętana</text>
+    <text x="32" y="352" font-size="12" fill="#57606a">sekwencja</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="200" y="318" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="217" y="340">a</text>
+      <rect x="234" y="318" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="251" y="340">b</text>
+      <rect x="268" y="318" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="285" y="340">c</text>
+      <rect x="302" y="318" width="230" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="417" y="340" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">MediaHash{hash, token_length}</text>
+      <rect x="532" y="318" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="549" y="340">d</text>
+      <rect x="566" y="318" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="583" y="340">e</text>
+      <rect x="600" y="318" width="34" height="34" fill="#f6f8fa" stroke="#d0d7de"/><text x="617" y="340" fill="#57606a">f</text>
+    </g>
+
+    <text x="32" y="390" font-size="13" font-weight="600">Nowe zapytanie</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="200" y="372" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="217" y="394">a</text>
+      <rect x="234" y="372" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="251" y="394">b</text>
+      <rect x="268" y="372" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="285" y="394">c</text>
+      <rect x="302" y="372" width="230" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="417" y="394" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">MediaHash{hash, token_length}</text>
+      <rect x="532" y="372" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="549" y="394">d</text>
+      <rect x="566" y="372" width="34" height="34" fill="#ddf4ff" stroke="#0969da"/><text x="583" y="394">e</text>
+      <rect x="600" y="372" width="34" height="34" fill="#dafbe1" stroke="#1a7f37"/><text x="617" y="394">g</text>
+      <rect x="634" y="372" width="34" height="34" fill="#dafbe1" stroke="#1a7f37"/><text x="651" y="394">h</text>
+      <rect x="668" y="372" width="34" height="34" fill="#dafbe1" stroke="#1a7f37"/><text x="685" y="394">i</text>
+      <rect x="702" y="372" width="34" height="34" fill="#dafbe1" stroke="#1a7f37"/><text x="719" y="394">j</text>
+    </g>
+    <path d="M200,414 L200,420 L598,420 L598,414" fill="none" stroke="#0969da" stroke-width="1.5"/>
+    <text x="399" y="438" font-size="12" fill="#0969da" text-anchor="middle">wspólny prefiks: sesja cofnięta do tego kroku, bez prefillu</text>
+    <path d="M602,414 L602,420 L736,420 L736,414" fill="none" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="669" y="438" font-size="12" fill="#1a7f37" text-anchor="middle" font-weight="600">prefill tylko reszty</text>
+    <text x="770" y="336" font-size="12" fill="#57606a">jedna sekwencja</text>
+    <text x="770" y="352" font-size="12" fill="#57606a">na CachedSession,</text>
+    <text x="770" y="368" font-size="12" fill="#57606a">bez drzewa prefiksów</text>
+
+    <!-- warning -->
+    <rect x="32" y="458" width="896" height="80" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="48" y="480" font-size="13" font-weight="600" fill="#9a6700">Uwaga: błędne dla stanu, który nie jest indeksowany pozycją</text>
+    <text x="48" y="500" font-size="12">Ring buffer lokalnej attention i stan rekurencyjny (liniowa attention, konwolucja) nie cofają się razem z krokiem: potrzebne snapshoty z T11.</text>
+    <text x="48" y="520" font-size="12" fill="#57606a">f979a9cafc2f: „Models with recurrent or convolutional state (e.g. hybrid linear-attention models) cannot be rewound this way.”</text>
+  </g>
+</svg>

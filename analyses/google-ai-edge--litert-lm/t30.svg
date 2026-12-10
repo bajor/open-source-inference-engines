@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T30. Constrained decoding: maski logitów jako bitmapy i maskowanie na urządzeniu</title>
+  <desc id="desc">Górny panel: BitmapLogitMask przegląda maskę 64-bitowymi słowami; słowo z samymi jedynkami jest pomijane, słowo z samymi zerami ustawia 64 logity na minus nieskończoność hurtem, a tylko słowo mieszane jest sprawdzane bit po bicie. Dolny panel: zamiast kopiować logity z GPU na hosta i z powrotem, LiteRtLogitMaskRunner maskuje je w miejscu leniwie kompilowanym grafem na urządzeniu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <marker id="arrowr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/>
+    </marker>
+    <pattern id="bits" x="110" y="0" width="5" height="24" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="24" stroke="#ffffff" stroke-width="0.8"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Maska jako bitmapa 64-bitowych słów, maskowanie tam, gdzie leżą logity</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">BitmapLogitMask, CompositeLogitMask, LiteRtLogitMaskRunner; commity 331e76cf98ab, ade63ee387e2, 46de5eacc439 (PR #3668)</text>
+    <rect x="32" y="86" width="896" height="226" rx="10" fill="none" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="14" font-weight="600">1. BitmapLogitMask: decyzja najpierw dla całego 64-bitowego słowa</text>
+    <text x="48" y="141" font-size="13">słowo 0</text>
+    <rect x="110" y="124" width="320" height="24" fill="#4ac26b"/>
+    <rect x="110" y="124" width="320" height="24" fill="url(#bits)"/>
+    <rect x="110" y="124" width="320" height="24" fill="none" stroke="#57606a"/>
+    <line x1="436" y1="136" x2="462" y2="136" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="470" y="141" font-size="13" fill="#1a7f37">same 1: wszystkie dozwolone → słowo pominięte</text>
+    <text x="48" y="175" font-size="13">słowo 1</text>
+    <rect x="110" y="158" width="320" height="24" fill="#ff8182"/>
+    <rect x="110" y="158" width="320" height="24" fill="url(#bits)"/>
+    <rect x="110" y="158" width="320" height="24" fill="none" stroke="#57606a"/>
+    <line x1="436" y1="170" x2="462" y2="170" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="470" y="175" font-size="13" fill="#cf222e">same 0: wszystkie zabronione → 64 logity = −∞ hurtem</text>
+    <text x="48" y="209" font-size="13">słowo 2</text>
+    <rect x="110" y="192" width="5" height="24" fill="#4ac26b"/>
+    <rect x="115" y="192" width="10" height="24" fill="#ff8182"/>
+    <rect x="125" y="192" width="15" height="24" fill="#4ac26b"/>
+    <rect x="140" y="192" width="5" height="24" fill="#ff8182"/>
+    <rect x="145" y="192" width="5" height="24" fill="#4ac26b"/>
+    <rect x="150" y="192" width="15" height="24" fill="#ff8182"/>
+    <rect x="165" y="192" width="10" height="24" fill="#4ac26b"/>
+    <rect x="175" y="192" width="5" height="24" fill="#ff8182"/>
+    <rect x="180" y="192" width="20" height="24" fill="#4ac26b"/>
+    <rect x="200" y="192" width="10" height="24" fill="#ff8182"/>
+    <rect x="210" y="192" width="5" height="24" fill="#4ac26b"/>
+    <rect x="215" y="192" width="5" height="24" fill="#ff8182"/>
+    <rect x="220" y="192" width="10" height="24" fill="#4ac26b"/>
+    <rect x="230" y="192" width="5" height="24" fill="#ff8182"/>
+    <rect x="235" y="192" width="5" height="24" fill="#4ac26b"/>
+    <rect x="240" y="192" width="10" height="24" fill="#ff8182"/>
+    <rect x="250" y="192" width="15" height="24" fill="#4ac26b"/>
+    <rect x="265" y="192" width="10" height="24" fill="#ff8182"/>
+    <rect x="275" y="192" width="10" height="24" fill="#4ac26b"/>
+    <rect x="285" y="192" width="5" height="24" fill="#ff8182"/>
+    <rect x="290" y="192" width="5" height="24" fill="#4ac26b"/>
+    <rect x="295" y="192" width="15" height="24" fill="#ff8182"/>
+    <rect x="310" y="192" width="10" height="24" fill="#4ac26b"/>
+    <rect x="320" y="192" width="5" height="24" fill="#ff8182"/>
+    <rect x="325" y="192" width="15" height="24" fill="#4ac26b"/>
+    <rect x="340" y="192" width="10" height="24" fill="#ff8182"/>
+    <rect x="350" y="192" width="5" height="24" fill="#4ac26b"/>
+    <rect x="355" y="192" width="5" height="24" fill="#ff8182"/>
+    <rect x="360" y="192" width="10" height="24" fill="#4ac26b"/>
+    <rect x="370" y="192" width="10" height="24" fill="#ff8182"/>
+    <rect x="380" y="192" width="5" height="24" fill="#4ac26b"/>
+    <rect x="385" y="192" width="5" height="24" fill="#ff8182"/>
+    <rect x="390" y="192" width="15" height="24" fill="#4ac26b"/>
+    <rect x="405" y="192" width="5" height="24" fill="#ff8182"/>
+    <rect x="410" y="192" width="5" height="24" fill="#4ac26b"/>
+    <rect x="415" y="192" width="10" height="24" fill="#ff8182"/>
+    <rect x="425" y="192" width="5" height="24" fill="#4ac26b"/>
+    <rect x="110" y="192" width="320" height="24" fill="url(#bits)"/>
+    <rect x="110" y="192" width="320" height="24" fill="none" stroke="#57606a"/>
+    <line x1="436" y1="204" x2="462" y2="204" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="470" y="209" font-size="13" fill="#9a6700">mieszane → bit po bicie: −∞ tam, gdzie bit = 0</text>
+    <text x="48" y="243" font-size="13">słowo 3</text>
+    <rect x="110" y="226" width="320" height="24" fill="#4ac26b"/>
+    <rect x="110" y="226" width="320" height="24" fill="url(#bits)"/>
+    <rect x="110" y="226" width="320" height="24" fill="none" stroke="#57606a"/>
+    <line x1="436" y1="238" x2="462" y2="238" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="470" y="243" font-size="13" fill="#1a7f37">same 1 → pominięte</text>
+    <rect x="110" y="266" width="12" height="12" fill="#4ac26b"/>
+    <text x="128" y="277" font-size="12">bit 1: token dozwolony</text>
+    <rect x="290" y="266" width="12" height="12" fill="#ff8182"/>
+    <text x="308" y="277" font-size="12">bit 0: token zabroniony; jeden pasek = 64 bity = 64 tokeny słownika</text>
+    <text x="48" y="300" font-size="12" fill="#57606a">CompositeLogitMask: AND kilku bitmap w locie i −∞ w jednym przejściu; maska llguidance (u32) opakowana bez kopiowania.</text>
+    <rect x="32" y="326" width="896" height="200" rx="10" fill="none" stroke="#d0d7de"/>
+    <text x="48" y="350" font-size="14" font-weight="600">2. Gdzie maskować logity z akceleratora</text>
+    <text x="48" y="382" font-size="13" font-weight="600" fill="#cf222e">Bez</text>
+    <rect x="92" y="364" width="140" height="30" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="162" y="384" font-size="13" text-anchor="middle">logity na GPU</text>
+    <rect x="332" y="364" width="170" height="30" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="417" y="384" font-size="13" text-anchor="middle">maskowanie na CPU</text>
+    <rect x="602" y="364" width="150" height="30" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="677" y="384" font-size="13" text-anchor="middle">logity znów na GPU</text>
+    <rect x="792" y="364" width="110" height="30" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="847" y="384" font-size="13" text-anchor="middle">sampler</text>
+    <line x1="232" y1="379" x2="330" y2="379" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrowr)"/>
+    <text x="281" y="410" font-size="12" text-anchor="middle" fill="#cf222e">odczyt na hosta</text>
+    <line x1="502" y1="379" x2="600" y2="379" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrowr)"/>
+    <text x="551" y="410" font-size="12" text-anchor="middle" fill="#cf222e">kopia z powrotem</text>
+    <line x1="752" y1="379" x2="790" y2="379" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="48" y="456" font-size="13" font-weight="600" fill="#1a7f37">Z</text>
+    <rect x="92" y="438" width="140" height="30" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="162" y="458" font-size="13" text-anchor="middle">logity na GPU</text>
+    <rect x="332" y="438" width="420" height="30" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="542" y="458" font-size="13" text-anchor="middle">graf LiteRT maskuje logity w miejscu na urządzeniu</text>
+    <rect x="792" y="438" width="110" height="30" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="847" y="458" font-size="13" text-anchor="middle">sampler</text>
+    <line x1="232" y1="453" x2="330" y2="453" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="752" y1="453" x2="790" y2="453" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="542" y="490" font-size="12" text-anchor="middle">wejście grafu: maska z hosta; wariant grafu kompilowany leniwie</text>
+    <text x="48" y="514" font-size="12" fill="#57606a">Logity w pamięci hosta są maskowane w miejscu na CPU; maski własne i zagnieżdżone złożone nadal wracają na hosta.</text>
+    <text x="32" y="550" font-size="12">„masked in place on device by a lazily compiled graph, avoiding a device-to-host readback stall”</text>
+    <text x="32" y="568" font-size="12">Najtańszy z 7 wariantów grafu, bo „one vocab-sized upload dominates the cost of a masking step”.</text>
+    <text x="32" y="588" font-size="12" fill="#9a6700">Commity nie podają pomiarów. Koszt: pierwsze użycie wariantu kompiluje graf; WebGPU i Vulkan wymagają grafu kopiującego.</text>
+  </g>
+</svg>

@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T21. Dynamiczne wagi INT8 zamiast FP16 rozszerzanego do FP32 na CPU</title>
+  <desc id="desc">Drafter MTP w Qwen3-TTS przed zmianą: wagi FP16 rozszerzane do FP32 przy ładowaniu, 440 MB wag czytanych na krok i wszystkie 15 głowic liczonych, choć potrzebna jest jedna. Po zmianie: dynamiczne wagi INT8 w pliku 111 MB i osobna sygnatura na głowicę. Słupki: 190 → 71 ms/frame i Peak RSS 2,376 → 1,961 MB.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wagi zostają w INT8 i liczy się tylko potrzebna głowica: 190 → 71 ms/frame</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Qwen3-TTS, drafter MTP (predyktor kolejnych codebooków, 5 warstw, 110M parametrów); c31744fe85fb, PR #4264</text>
+
+    <text x="32" y="102" font-size="14" font-weight="600" fill="#cf222e">Bez: wagi FP16 rozszerzane do FP32 przy ładowaniu</text>
+    <rect x="32" y="114" width="150" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="107" y="136" font-size="13" text-anchor="middle">plik modelu</text>
+    <text x="107" y="155" font-size="12" text-anchor="middle" fill="#57606a">wagi FP16</text>
+    <line x1="182" y1="140" x2="204" y2="140" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="208" y="114" width="210" height="52" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="313" y="136" font-size="13" text-anchor="middle">delegat CPU</text>
+    <text x="313" y="155" font-size="12" text-anchor="middle">upcast do FP32 przy ładowaniu</text>
+    <line x1="418" y1="140" x2="440" y2="140" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="444" y="114" width="156" height="52" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="522" y="136" font-size="13" text-anchor="middle">wagi FP32 w RAM</text>
+    <text x="522" y="155" font-size="12" text-anchor="middle" font-weight="600" fill="#cf222e">845 MB RSS</text>
+
+    <text x="32" y="190" font-size="12" fill="#57606a">Każdy krok draftera:</text>
+    <rect x="32" y="198" width="150" height="34" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="107" y="220" font-size="12" text-anchor="middle">5 warstw</text>
+    <g fill="#ffebe9" stroke="#cf222e">
+      <rect x="200" y="198" width="22" height="34" rx="3"/><rect x="225" y="198" width="22" height="34" rx="3"/><rect x="250" y="198" width="22" height="34" rx="3"/><rect x="275" y="198" width="22" height="34" rx="3"/><rect x="300" y="198" width="22" height="34" rx="3"/>
+      <rect x="350" y="198" width="22" height="34" rx="3"/><rect x="375" y="198" width="22" height="34" rx="3"/><rect x="400" y="198" width="22" height="34" rx="3"/><rect x="425" y="198" width="22" height="34" rx="3"/><rect x="450" y="198" width="22" height="34" rx="3"/>
+      <rect x="475" y="198" width="22" height="34" rx="3"/><rect x="500" y="198" width="22" height="34" rx="3"/><rect x="525" y="198" width="22" height="34" rx="3"/><rect x="550" y="198" width="22" height="34" rx="3"/>
+    </g>
+    <rect x="325" y="198" width="22" height="34" rx="3" fill="#ffebe9" stroke="#1f2328" stroke-width="2.5"/>
+    <text x="336" y="248" font-size="12" text-anchor="middle" font-weight="600">t−1</text>
+    <text x="200" y="266" font-size="12">15 głowic LM codebooków (29% wag) liczonych w każdym kroku,</text>
+    <text x="200" y="282" font-size="12">choć używana jest tylko głowica t−1</text>
+    <text x="32" y="266" font-size="13" font-weight="600" fill="#cf222e">440 MB wag</text>
+    <text x="32" y="282" font-size="12" fill="#cf222e">czytanych na krok</text>
+    <text x="32" y="298" font-size="12" fill="#57606a">memory-bandwidth bound</text>
+
+    <text x="32" y="322" font-size="14" font-weight="600" fill="#1a7f37">Z: dynamiczne wagi INT8 i osobna sygnatura na głowicę</text>
+    <rect x="32" y="334" width="150" height="52" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="107" y="356" font-size="13" text-anchor="middle">plik modelu</text>
+    <text x="107" y="375" font-size="12" text-anchor="middle" font-weight="600" fill="#1a7f37">wagi INT8: 111 MB</text>
+    <line x1="182" y1="360" x2="204" y2="360" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="208" y="334" width="210" height="52" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="313" y="356" font-size="13" text-anchor="middle">delegat CPU: bez upcastu</text>
+    <text x="313" y="375" font-size="12" text-anchor="middle">aktywacje kwantyzowane w locie</text>
+    <line x1="418" y1="360" x2="440" y2="360" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="444" y="334" width="156" height="52" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="522" y="356" font-size="13" text-anchor="middle">wagi int8 w RAM</text>
+    <text x="522" y="375" font-size="12" text-anchor="middle">bez kopii FP32</text>
+
+    <text x="32" y="410" font-size="12" fill="#57606a">Każdy krok draftera:</text>
+    <rect x="32" y="418" width="150" height="34" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="107" y="440" font-size="12" text-anchor="middle">5 warstw</text>
+    <g fill="#ffffff" stroke="#8c959f" stroke-dasharray="3 3">
+      <rect x="200" y="418" width="22" height="34" rx="3"/><rect x="225" y="418" width="22" height="34" rx="3"/><rect x="250" y="418" width="22" height="34" rx="3"/><rect x="275" y="418" width="22" height="34" rx="3"/><rect x="300" y="418" width="22" height="34" rx="3"/>
+      <rect x="350" y="418" width="22" height="34" rx="3"/><rect x="375" y="418" width="22" height="34" rx="3"/><rect x="400" y="418" width="22" height="34" rx="3"/><rect x="425" y="418" width="22" height="34" rx="3"/><rect x="450" y="418" width="22" height="34" rx="3"/>
+      <rect x="475" y="418" width="22" height="34" rx="3"/><rect x="500" y="418" width="22" height="34" rx="3"/><rect x="525" y="418" width="22" height="34" rx="3"/><rect x="550" y="418" width="22" height="34" rx="3"/>
+    </g>
+    <rect x="325" y="418" width="22" height="34" rx="3" fill="#dafbe1" stroke="#1a7f37" stroke-width="2.5"/>
+    <text x="336" y="468" font-size="12" text-anchor="middle" font-weight="600" fill="#1a7f37">head_&lt;t−1&gt;</text>
+    <text x="200" y="486" font-size="12">15 osobnych sygnatur head_&lt;i&gt;; krok uruchamia tylko potrzebną</text>
+    <text x="200" y="504" font-size="12" fill="#57606a">bufory maski i embeddingu tworzone raz, poza pętlą</text>
+
+    <line x1="620" y1="92" x2="620" y2="504" stroke="#d0d7de"/>
+    <text x="640" y="102" font-size="14" font-weight="600">Efekt: PR #4264</text>
+    <text x="640" y="120" font-size="12" fill="#57606a">„cloudtop CPU (4 threads)”</text>
+
+    <text x="640" y="150" font-size="12" font-weight="600">MTP, ms/frame (ramka audio 80 ms)</text>
+    <text x="640" y="175" font-size="12">przed</text>
+    <rect x="690" y="160" width="199.5" height="22" fill="#cf222e"/>
+    <text x="883" y="175" font-size="12" text-anchor="end" font-weight="600" fill="#ffffff">190</text>
+    <text x="640" y="203" font-size="12">po</text>
+    <rect x="690" y="188" width="74.6" height="22" fill="#1a7f37"/>
+    <text x="758" y="203" font-size="12" text-anchor="end" font-weight="600" fill="#ffffff">71</text>
+    <text x="772" y="203" font-size="12" fill="#1a7f37">4.5 ms/step</text>
+    <text x="640" y="231" font-size="12" fill="#57606a">talker</text>
+    <rect x="690" y="216" width="29.4" height="22" fill="#8c959f"/>
+    <text x="726" y="231" font-size="12" fill="#57606a">28 ms/frame (28 warstw)</text>
+
+    <text x="640" y="270" font-size="12" font-weight="600">Peak RSS, MB</text>
+    <text x="640" y="295" font-size="12">przed</text>
+    <rect x="690" y="280" width="190.1" height="22" fill="#cf222e"/>
+    <text x="874" y="295" font-size="12" text-anchor="end" font-weight="600" fill="#ffffff">2,376</text>
+    <text x="640" y="323" font-size="12">po</text>
+    <rect x="690" y="308" width="156.9" height="22" fill="#1a7f37"/>
+    <text x="841" y="323" font-size="12" text-anchor="end" font-weight="600" fill="#ffffff">1,961</text>
+    <text x="854" y="323" font-size="12" font-weight="600" fill="#1a7f37">−415 MB</text>
+
+    <text x="640" y="360" font-size="12" font-weight="600">RTF end-to-end</text>
+    <text x="640" y="378" font-size="12">en-US 2.73 → 1.55, zh-CN 2.83 → 1.32</text>
+
+    <rect x="640" y="398" width="288" height="106" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="654" y="420" font-size="12" font-weight="600" fill="#9a6700">Zastrzeżenia</text>
+    <text x="654" y="440" font-size="12">Pomiar łączy dwie zmiany (INT8</text>
+    <text x="654" y="456" font-size="12">i osobne głowice), bez podziału udziału.</text>
+    <text x="654" y="476" font-size="12">Jakość sprawdzona pośrednio: transkrypcje</text>
+    <text x="654" y="492" font-size="12">Gemma4 ASR bez zmian.</text>
+  </g>
+</svg>

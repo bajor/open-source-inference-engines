@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T18. Podpowiedź o pełnej delegacji: bez aren CPU dla operacji przejmowanych przez GPU</title>
+  <desc id="desc">Lewa część: bez hintu LiteRT przygotowuje kernele CPU przed delegacją, a każde wywołanie odml.rms_norm i odml.rope dostaje własną arenę CPU na pełną długość sekwencji, której nikt nie zwalnia po przejęciu węzłów przez delegat GPU; z hintem kernele CPU nie są przygotowywane. Prawa część: słupki z PR #3982 przed i po dla PrivateUsage i sterty procesu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Hint o pełnej delegacji: brak aren CPU dla węzłów, które i tak przejmie GPU</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">GpuOptions::SetHintFullyDelegatedToSingleDelegate(true): prefill i decode LLM (2326a6175c5e), enkodery (903455d18d77)</text>
+
+    <!-- left: why -->
+    <text x="32" y="102" font-size="14" font-weight="600" fill="#cf222e">Bez hintu (903455d18d77)</text>
+    <rect x="32" y="114" width="420" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="46" y="132" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Subgraph::ModifyGraphWithDelegateImpl</text>
+    <text x="46" y="150" font-size="12">przygotowuje wszystkie kernele CPU przed delegacją</text>
+    <line x1="242" y1="158" x2="242" y2="172" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="32" y="174" width="420" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="46" y="192" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">STABLEHLO_COMPOSITE::Prepare</text>
+    <text x="46" y="210" font-size="12">AllocateTensors() na każdym podgrafie dekompozycji</text>
+    <line x1="242" y1="218" x2="242" y2="232" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="32" y="234" width="420" height="74" rx="8" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="46" y="252" font-size="12">każde wywołanie odml.rms_norm / odml.rope dostaje</text>
+    <text x="46" y="270" font-size="12">własną arenę CPU na pełną długość sekwencji</text>
+    <g fill="#ffffff" stroke="#cf222e">
+      <rect x="46" y="280" width="54" height="18" rx="3"/><rect x="108" y="280" width="54" height="18" rx="3"/>
+      <rect x="170" y="280" width="54" height="18" rx="3"/><rect x="232" y="280" width="54" height="18" rx="3"/>
+      <rect x="294" y="280" width="54" height="18" rx="3"/>
+    </g>
+    <g font-size="12" text-anchor="middle" fill="#cf222e">
+      <text x="73" y="293">arena</text><text x="135" y="293">arena</text><text x="197" y="293">arena</text>
+      <text x="259" y="293">arena</text><text x="321" y="293">arena</text>
+    </g>
+    <text x="364" y="293" font-size="12" fill="#cf222e">…</text>
+    <line x1="242" y1="308" x2="242" y2="322" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="32" y="324" width="420" height="32" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="46" y="345" font-size="12">delegat GPU zastępuje węzły composite</text>
+    <text x="32" y="378" font-size="12" fill="#cf222e" font-weight="600">„but those arenas are never released.”</text>
+
+    <rect x="32" y="394" width="420" height="64" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="46" y="414" font-size="13" font-weight="600" fill="#1a7f37">Z hintem: graf w całości do jednego delegata</text>
+    <text x="46" y="433" font-size="12">LiteRT nie przygotowuje kerneli CPU,</text>
+    <text x="46" y="450" font-size="12">więc areny nie powstają</text>
+
+    <!-- right: bars -->
+    <text x="490" y="102" font-size="14" font-weight="600">PR #3982: Windows, WebGPU na zintegrowanym GPU</text>
+    <text x="490" y="120" font-size="12" fill="#57606a">embeddinggemma-2-735m-omni, tekst i obraz</text>
+    <rect x="490" y="132" width="12" height="12" fill="#cf222e"/>
+    <text x="508" y="143" font-size="12">przed</text>
+    <rect x="556" y="132" width="12" height="12" fill="#1a7f37"/>
+    <text x="574" y="143" font-size="12">po</text>
+    <text x="928" y="143" font-size="12" fill="#57606a" text-anchor="end">skala: 1 GB = 120 px</text>
+
+    <text x="490" y="174" font-size="13" font-weight="600">Peak PrivateUsage (vision load)</text>
+    <rect x="490" y="182" width="292.8" height="20" fill="#cf222e"/>
+    <text x="790.8" y="197" font-size="12">~2.44 GB</text>
+    <rect x="490" y="206" width="142.8" height="20" fill="#1a7f37"/>
+    <text x="640.8" y="221" font-size="12">~1.19 GB</text>
+
+    <text x="490" y="256" font-size="13" font-weight="600">Steady-state PrivateUsage</text>
+    <rect x="490" y="264" width="337.2" height="20" fill="#cf222e"/>
+    <text x="835.2" y="279" font-size="12">~2.81 GB</text>
+    <rect x="490" y="288" width="165.6" height="20" fill="#1a7f37"/>
+    <text x="663.6" y="303" font-size="12">~1.38 GB</text>
+
+    <text x="490" y="338" font-size="13" font-weight="600">Process heap in use</text>
+    <rect x="490" y="346" width="199.2" height="20" fill="#cf222e"/>
+    <text x="697.2" y="361" font-size="12">~1.66 GB</text>
+    <rect x="490" y="370" width="27.6" height="20" fill="#1a7f37"/>
+    <text x="525.6" y="385" font-size="12">~0.23 GB</text>
+
+    <rect x="490" y="404" width="438" height="50" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="504" y="424" font-size="13" font-weight="600">Gemma 3n 4B: 3 GB mniej na Windows</text>
+    <text x="504" y="443" font-size="12" fill="#57606a">2326a6175c5e: „For Gemma 3n 4B, this saves 3GB on Windows.”</text>
+
+    <line x1="32" y1="474" x2="928" y2="474" stroke="#d0d7de"/>
+    <text x="32" y="498" font-size="12" fill="#9a6700">Poprawne tylko, gdy cały graf naprawdę trafia do jednego delegata: „Prefill and decode are always fully delegated to single delegate.”</text>
+    <text x="32" y="518" font-size="12" fill="#57606a">Interpretacja: Windows liczy cały zarezerwowany commit, iOS tylko zapisane strony, więc zysk na iOS byłby mniejszy.</text>
+  </g>
+</svg>
