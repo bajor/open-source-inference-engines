@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 572" width="960" height="572" role="img" aria-labelledby="title desc">
+  <title id="title">T40. MicroServing: rozdzielenie prefill i decode z transferem KV</title>
+  <desc id="desc">Diagram sekwencji jednego żądania: router prosi serwer decode o rezerwację stron KV, serwer prefill liczy prefill i zapisuje KV wprost do stron serwera decode przez NVSHMEM, potem serwer decode kończy prefill i generuje. U dołu podział promptu między prefiks z cache, serwer P i serwer D oraz ocena dla unpolar: brak.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/>
+    </marker>
+  </defs>
+  <rect width="960" height="572" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Prefill na P, decode na D: KV trafia wprost do stron D</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Router MicroServing (#3064, nazwy API po #3071); tylko CUDA, serwery w jednym świecie NVSHMEM</text>
+
+    <rect x="32" y="84" width="896" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="90" y="98" width="120" height="30" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="150" y="118" font-size="13" font-weight="600" text-anchor="middle">Router</text>
+    <rect x="400" y="98" width="160" height="30" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="480" y="118" font-size="13" font-weight="600" text-anchor="middle" fill="#0969da">serwer D (decode)</text>
+    <rect x="720" y="98" width="160" height="30" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="800" y="118" font-size="13" font-weight="600" text-anchor="middle" fill="#0969da">serwer P (prefill)</text>
+    <g stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="4 4">
+      <line x1="150" y1="128" x2="150" y2="372"/>
+      <line x1="480" y1="128" x2="480" y2="372"/>
+      <line x1="800" y1="128" x2="800" y2="372"/>
+    </g>
+
+    <text x="164" y="152" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">1. /microserving/prep_recv</text>
+    <line x1="150" y1="160" x2="476" y2="160" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="466" y="180" font-size="12" text-anchor="end" fill="#57606a">D: dopasuj prefix cache, zarezerwuj strony KV</text>
+    <text x="164" y="204" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#57606a">kv_append_metadata</text>
+    <line x1="480" y1="212" x2="154" y2="212" stroke="#57606a" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
+
+    <text x="164" y="240" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">2. /microserving/remote_send: prompt[prefix_matched_length:kv_window_end]</text>
+    <line x1="150" y1="248" x2="796" y2="248" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="790" y="256" width="20" height="40" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="820" y="281" font-size="12" fill="#0969da">prefill</text>
+    <text x="640" y="278" font-size="12" text-anchor="middle" fill="#1a7f37">KV zapisywane do stron D (NVSHMEM)</text>
+    <line x1="790" y1="290" x2="484" y2="290" stroke="#1a7f37" stroke-width="2.5" marker-end="url(#arrowg)"/>
+
+    <text x="164" y="324" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">3. /microserving/start_generate</text>
+    <line x1="150" y1="332" x2="476" y2="332" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="470" y="336" width="20" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="500" y="352" font-size="12" fill="#0969da">prefill reszty, decode, strumień tokenów</text>
+
+    <rect x="32" y="398" width="896" height="90" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="422" font-size="15" font-weight="600">Prompt jednego żądania (schematycznie)</text>
+    <rect x="50" y="434" width="150" height="26" fill="#eaeef2" stroke="#d0d7de"/>
+    <text x="125" y="452" font-size="12" text-anchor="middle" fill="#57606a">prefiks z cache D</text>
+    <rect x="200" y="434" width="360" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="380" y="452" font-size="12" text-anchor="middle" fill="#0969da">prefill na P</text>
+    <rect x="560" y="434" width="120" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="620" y="452" font-size="12" text-anchor="middle" fill="#1a7f37">prefill na D</text>
+    <text x="696" y="452" font-size="12" fill="#57606a">część D = pd_balance_factor</text>
+    <text x="50" y="478" font-size="12" fill="#57606a">PR bez pomiarów; P zawsze endpoint 0; każde żądanie to trzy wywołania HTTP; wysyłka KV jest w paged KV cache TVM</text>
+
+    <rect x="32" y="500" width="896" height="56" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="523" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="543" font-size="12">nic nie jest generowane, nie ma serwera ani drugiego GPU; jeden element naraz w jednym procesie na urządzeniu</text>
+  </g>
+</svg>

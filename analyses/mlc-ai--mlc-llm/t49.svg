@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 556" width="960" height="556" role="img" aria-labelledby="title desc">
+  <title id="title">T49. MoE: grupowanie tokenów po ekspertach i grouped GEMM</title>
+  <desc id="desc">Przykład czterech tokenów z dwoma ekspertami na token: indeksy CSR układają wiersze ciągle po ekspertach, jeden grouped GEMM z trwałymi blokami wątków liczy kafelki wszystkich ekspertów, potem wyniki wracają na miejsca i są sumowane z wagami routingu. Osobno ścieżka jednego tokenu (GEMV tylko dla k aktywnych ekspertów) i kolejność wyboru kerneli w nn/expert.py.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="556" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Tokeny posortowane po ekspertach, jeden grouped GEMM zamiast pętli</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">op/moe_misc.py, op/moe_matmul.py, nn/expert.py; #1529 (Mixtral, według MegaBlocks), #1697, #1988. Przykład schematyczny.</text>
+
+    <rect x="32" y="84" width="896" height="226" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="14" font-weight="600">Prefill i batch</text>
+    <g font-size="12">
+      <text x="50" y="136" fill="#57606a">token → eksperci (k = 2)</text>
+      <text x="50" y="160">t0 → E0, E2</text>
+      <text x="50" y="182">t1 → E1, E2</text>
+      <text x="50" y="204">t2 → E0, E1</text>
+      <text x="50" y="226">t3 → E1, E2</text>
+    </g>
+    <line x1="196" y1="190" x2="222" y2="190" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <g font-size="12" text-anchor="middle">
+      <rect x="224" y="140" width="164" height="100" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="306" y="162">moe_cumsum</text>
+      <text x="306" y="182">get_indices</text>
+      <text x="306" y="202">get_indptr (CSR)</text>
+      <text x="306" y="222">take: gather tokenów</text>
+    </g>
+    <line x1="388" y1="190" x2="414" y2="190" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <g font-size="12">
+      <rect x="416" y="122" width="150" height="18" fill="#ddf4ff" stroke="#0969da"/><text x="424" y="135">E0: t0</text>
+      <rect x="416" y="140" width="150" height="18" fill="#ddf4ff" stroke="#0969da"/><text x="424" y="153">E0: t2</text>
+      <rect x="416" y="162" width="150" height="18" fill="#dafbe1" stroke="#1a7f37"/><text x="424" y="175">E1: t1</text>
+      <rect x="416" y="180" width="150" height="18" fill="#dafbe1" stroke="#1a7f37"/><text x="424" y="193">E1: t2</text>
+      <rect x="416" y="198" width="150" height="18" fill="#dafbe1" stroke="#1a7f37"/><text x="424" y="211">E1: t3</text>
+      <rect x="416" y="220" width="150" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="424" y="233">E2: t0</text>
+      <rect x="416" y="238" width="150" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="424" y="251">E2: t1</text>
+      <rect x="416" y="256" width="150" height="18" fill="#fff8c5" stroke="#9a6700"/><text x="424" y="269">E2: t3</text>
+      <text x="416" y="294" fill="#57606a">indptr = [0, 2, 5, 8]</text>
+    </g>
+    <line x1="566" y1="190" x2="592" y2="190" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <g font-size="12" text-anchor="middle">
+      <rect x="594" y="130" width="176" height="120" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="682" y="152" font-weight="600">group_gemm</text>
+      <text x="682" y="172">CTA_COUNT 1024 (trwałe)</text>
+      <text x="682" y="192">kafelki 8 × 128, numer</text>
+      <text x="682" y="212">przez granice ekspertów</text>
+      <text x="682" y="232">X, W w pamięci shared</text>
+    </g>
+    <line x1="770" y1="190" x2="796" y2="190" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <g font-size="12" text-anchor="middle">
+      <rect x="798" y="140" width="112" height="100" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="854" y="162">scatter_output</text>
+      <text x="854" y="182">× wagi</text>
+      <text x="854" y="198">routingu</text>
+      <text x="854" y="222">moe_sum</text>
+    </g>
+
+    <rect x="32" y="326" width="896" height="74" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="350" font-size="14" font-weight="600">Decode, jeden token</text>
+    <text x="50" y="374" font-size="12">indptr = indeksy k ekspertów [1, k]; gemv albo dequantize_gemv wiąże ekspertów z blockIdx.y,</text>
+    <text x="50" y="392" font-size="12" fill="#1a7f37">więc czyta tylko wagi k aktywnych ekspertów, a nie wszystkich E</text>
+
+    <rect x="32" y="416" width="560" height="120" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="50" y="440" font-size="14" font-weight="600">Wybór kernela w nn/expert.py (HEAD)</text>
+    <text x="50" y="464" font-size="12">1. CUTLASS group GEMM: f16 i bf16, sm_90a i sm_100a (od #1988)</text>
+    <text x="50" y="484" font-size="12">2. FasterTransformer MoE GEMM: f16 (od #1697)</text>
+    <text x="50" y="504" font-size="12">3. TIR group_gemm (#1529); jeden token zawsze TIR gemv</text>
+    <text x="50" y="524" font-size="12" fill="#57606a">FP8: grouped GEMM z CUTLASS i Triton (#2079, #3192, #3260)</text>
+
+    <rect x="608" y="416" width="320" height="120" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="626" y="440" font-size="14" font-weight="600" fill="#cf222e">unpolar: brak</text>
+    <text x="626" y="464" font-size="12">qwen35 nie ma ekspertów:</text>
+    <text x="626" y="482" font-size="12">jeden gęsty Qwen35MLP na warstwę</text>
+    <text x="626" y="520" font-size="12" fill="#57606a">Commity nie podają pomiarów szybkości.</text>
+  </g>
+</svg>

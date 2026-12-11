@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T52. Akumulacja w float32 w attention i projekcjach Qwen3.5 zamiast fp16</title>
+  <desc id="desc">Po lewej błąd zakresu: iloczyn dwóch wartości rzędu kilkuset przekracza maksimum fp16, co w Phi-2 dawało NaN. Po prawej błąd zaokrągleń z testu Qwen3.5: suma w fp16 gubi jedynki, a akumulacja float32 daje oczekiwane 64. Na dole pasek bramki 0,01 dla Maca z różnicą 9,675e-03 między macOS i iOS.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Float32 tam, gdzie fp16 traci zakres albo małe składniki</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">#1638, #1870 (2024), Qwen3.5 #3449, #3604 (2026); poprawki dokładności, nie przyspieszenia; MLC nie podaje pomiarów</text>
+
+    <rect x="32" y="84" width="440" height="212" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Zakres: iloczyny attention (#1638, #1870)</text>
+    <text x="50" y="132" font-size="12" fill="#57606a">Phi-2: Q/K/V „at the level of a few hundreds”</text>
+    <rect x="50" y="144" width="404" height="40" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="62" y="162" font-size="12" fill="#cf222e">iloczyn w fp16: 300 × 300 = 90 000 &gt; 65 504 (maks. fp16)</text>
+    <text x="62" y="178" font-size="12" fill="#cf222e">→ INF w Q@K, „attention result being NAN sometimes”</text>
+    <rect x="50" y="192" width="404" height="40" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="62" y="210" font-size="12" fill="#1a7f37">S += f32(Q)·f32(K), O += S·f32(V) w kernelach TIR</text>
+    <text x="62" y="226" font-size="12" fill="#1a7f37">(akumulatory były już float32; zmienia się iloczyn)</text>
+    <text x="50" y="256" font-size="12">FlashInfer: allow_fp16_qk_reduction = 0 przy qk_dtype float32</text>
+    <text x="50" y="282" font-size="12" fill="#57606a">Interpretacja: 300 × 300 to przykład wartości „kilkuset”</text>
+
+    <rect x="488" y="84" width="440" height="212" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600">Małe składniki: projekcje Qwen3.5 (#3604)</text>
+    <text x="506" y="132" font-size="12" fill="#57606a">test_projection_retains_small_terms: wagi = 1,</text>
+    <text x="506" y="148" font-size="12" fill="#57606a">wejście fp16 [2048, 1, −2048, 1] powtórzone 32 razy</text>
+    <rect x="506" y="160" width="404" height="40" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="518" y="178" font-size="12" fill="#cf222e">suma w fp16 po kolei: 2048 + 1 → 2048 (odstęp fp16 to 2)</text>
+    <text x="518" y="194" font-size="12" fill="#cf222e">2048, 2048, 0, 1, 2048, 2048, 0, 1, … → wynik 1</text>
+    <rect x="506" y="208" width="404" height="40" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="518" y="226" font-size="12" fill="#1a7f37">out_dtype float32, potem .astype(fp16) → 64,</text>
+    <text x="518" y="242" font-size="12" fill="#1a7f37">wynik oczekiwany w teście</text>
+    <text x="506" y="266" font-size="12">tied lm_head (wspólny z embeddingiem) nie jest objęty</text>
+    <text x="506" y="286" font-size="12" fill="#57606a">Interpretacja: kolejność sumowania w kernelu nieznana</text>
+
+    <rect x="32" y="310" width="896" height="132" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="334" font-size="15" font-weight="600">Gdzie to ma znaczenie w unpolar</text>
+    <text x="50" y="358" font-size="12"><tspan font-weight="600">iPhone (CPU):</tspan> Q8_0 dekwantyzowane do F32 i cblas_sgemm, FA zamienia kafle K/V z F16 na F32: nic do zyskania.</text>
+    <text x="50" y="382" font-size="12"><tspan font-weight="600">Mac (Metal):</tspan> odczyty muszą zostać w 0,01 od buildu CPU (M27i: macOS i iOS różnią się już o 9,675e-03)</text>
+    <rect x="50" y="396" width="600" height="20" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="50" y="396" width="580" height="20" fill="#9a6700"/>
+    <text x="340" y="411" font-size="12" text-anchor="middle" fill="#ffffff">macOS wobec iOS: 9,675e-03 (M27i)</text>
+    <line x1="650" y1="390" x2="650" y2="422" stroke="#cf222e" stroke-width="2"/>
+    <text x="660" y="411" font-size="12" fill="#cf222e">limit 0,01</text>
+    <text x="50" y="434" font-size="12" fill="#57606a">skala paska: 0 do 0,01, liniowo</text>
+
+    <rect x="32" y="456" width="896" height="86" rx="10" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="50" y="480" font-size="13" font-weight="600" fill="#1a7f37">unpolar: częściowa (tylko Mac, margines bramki 0,01, nie szybkość)</text>
+    <text x="50" y="502" font-size="12">1. M4: maksymalna różnica odczytów Metal wobec CPU b12110, trzy świeże procesy na build.</text>
+    <text x="50" y="518" font-size="12">2. Powyżej 0,005: cb_eval na wyjściach 6 warstw attention i projekcji GDN, pierwszy rozjeżdżający się węzeł.</text>
+    <text x="50" y="534" font-size="12">3. Wyższa precyzja tylko w tych węzłach (kopia b12110, karta O12); pomiar ms na element (p95) i odczytów.</text>
+  </g>
+</svg>

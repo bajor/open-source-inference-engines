@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T13. Hybrid prefill: tokeny decode doklejane do batcha prefill</title>
+  <desc id="desc">Dwa schematyczne przebiegi kroków silnika: w trybie chunked trwające żądania B i C czekają przez trzy kroki prefillu długiego promptu A, w trybie hybrid każdy krok prefillu zawiera też po jednym tokenie decode B i C. U dołu powód oceny brak dla unpolar.</desc>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Krok prefill posuwa też decode trwających żądań</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">batch_prefill_base.cc, PrefillMode::kHybrid (domyślny w HEAD); #2604, #2668, #2701, #2705 (2024); schematycznie</text>
+
+    <g font-size="12" text-anchor="middle" fill="#57606a">
+      <text x="255" y="100">krok 1</text><text x="385" y="100">krok 2</text><text x="515" y="100">krok 3</text>
+      <text x="645" y="100">krok 4</text><text x="775" y="100">krok 5</text>
+    </g>
+
+    <rect x="32" y="108" width="896" height="132" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="132" font-size="14" font-weight="600" fill="#cf222e">prefill_mode = chunked</text>
+    <text x="50" y="160" font-size="12">A: nowy długi prompt</text>
+    <text x="50" y="188" font-size="12">B: trwa decode</text>
+    <text x="50" y="216" font-size="12">C: trwa decode</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="196" y="144" width="118" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="255" y="160" fill="#0969da">P: chunk 1</text>
+      <rect x="326" y="144" width="118" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="385" y="160" fill="#0969da">P: chunk 2</text>
+      <rect x="456" y="144" width="118" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="515" y="160" fill="#0969da">P: chunk 3</text>
+      <rect x="586" y="144" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="645" y="160" fill="#1a7f37">D</text>
+      <rect x="716" y="144" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="775" y="160" fill="#1a7f37">D</text>
+      <text x="385" y="188" fill="#cf222e">czeka (3 kroki)</text>
+      <text x="385" y="216" fill="#cf222e">czeka (3 kroki)</text>
+      <rect x="586" y="172" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="645" y="188" fill="#1a7f37">D</text>
+      <rect x="716" y="172" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="775" y="188" fill="#1a7f37">D</text>
+      <rect x="586" y="200" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="645" y="216" fill="#1a7f37">D</text>
+      <rect x="716" y="200" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="775" y="216" fill="#1a7f37">D</text>
+    </g>
+    <text x="852" y="188" font-size="12" fill="#cf222e">B, C: +2</text>
+    <text x="852" y="204" font-size="12" fill="#cf222e">tokeny</text>
+
+    <rect x="32" y="252" width="896" height="170" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="276" font-size="14" font-weight="600" fill="#1a7f37">prefill_mode = hybrid</text>
+    <text x="50" y="304" font-size="12">A: nowy długi prompt</text>
+    <text x="50" y="332" font-size="12">B: trwa decode</text>
+    <text x="50" y="360" font-size="12">C: trwa decode</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="190" y="282" width="130" height="92" rx="6" fill="none" stroke="#0969da" stroke-dasharray="5 3"/>
+      <rect x="320" y="282" width="130" height="92" rx="6" fill="none" stroke="#0969da" stroke-dasharray="5 3"/>
+      <rect x="450" y="282" width="130" height="92" rx="6" fill="none" stroke="#0969da" stroke-dasharray="5 3"/>
+      <rect x="196" y="288" width="118" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="255" y="304" fill="#0969da">P: chunk 1</text>
+      <rect x="326" y="288" width="118" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="385" y="304" fill="#0969da">P: chunk 2</text>
+      <rect x="456" y="288" width="118" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="515" y="304" fill="#0969da">P: chunk 3</text>
+      <rect x="586" y="288" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="645" y="304" fill="#1a7f37">D</text>
+      <rect x="716" y="288" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="775" y="304" fill="#1a7f37">D</text>
+      <rect x="196" y="316" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="255" y="332" fill="#1a7f37">D (is_decode)</text>
+      <rect x="326" y="316" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="385" y="332" fill="#1a7f37">D (is_decode)</text>
+      <rect x="456" y="316" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="515" y="332" fill="#1a7f37">D (is_decode)</text>
+      <rect x="586" y="316" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="645" y="332" fill="#1a7f37">D</text>
+      <rect x="716" y="316" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="775" y="332" fill="#1a7f37">D</text>
+      <rect x="196" y="344" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="255" y="360" fill="#1a7f37">D (is_decode)</text>
+      <rect x="326" y="344" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="385" y="360" fill="#1a7f37">D (is_decode)</text>
+      <rect x="456" y="344" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="515" y="360" fill="#1a7f37">D (is_decode)</text>
+      <rect x="586" y="344" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="645" y="360" fill="#1a7f37">D</text>
+      <rect x="716" y="344" width="118" height="24" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="775" y="360" fill="#1a7f37">D</text>
+    </g>
+    <text x="852" y="332" font-size="12" fill="#1a7f37">B, C: +5</text>
+    <text x="852" y="348" font-size="12" fill="#1a7f37">tokenów</text>
+    <text x="196" y="396" font-size="12" fill="#0969da">kreska przerywana = jedno wywołanie batch_prefill; budżet prefill_chunk_size = tokeny chunka A</text>
+    <text x="196" y="412" font-size="12" fill="#0969da">+ po 1 tokenie na każde trwające żądanie; przy speculative decoding silnik wraca do trybu chunked</text>
+
+    <rect x="32" y="436" width="896" height="68" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="462" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="484" font-size="12">unpolar nie generuje tokenów i liczy jedno żądanie naraz, więc nie ma trwającego decode, który mógłby czekać za cudzym prefillem.</text>
+  </g>
+</svg>

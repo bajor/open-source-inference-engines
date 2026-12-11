@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T59. KV cache liczony z głów KV (GQA, MQA) i prealokowany na pełną długość</title>
+  <desc id="desc">U góry cache jednej warstwy liczony z głów zapytań wobec głów KV, mniejszy o rozmiar grupy, oraz prealokacja na pełną długość zamiast wzrostu z realokacjami. Niżej attention w starym flow, które nadal powielało K/V przez repeat, i późniejsze kernele bez tej kopii.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">KV cache z głów KV, nie z głów zapytań, zaalokowany raz na pełną długość</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">#179 (2023-05), #567 i #576 (2023-07), stary flow usunięty w #1928; rozmiary schematycznie, grupa GQA 4</text>
+
+    <rect x="32" y="84" width="896" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="15" font-weight="600">Cache K jednej warstwy (V tak samo)</text>
+    <text x="50" y="136" font-size="12" fill="#cf222e">przed #567</text>
+    <rect x="160" y="122" width="480" height="22" fill="#cf222e"/>
+    <text x="400" y="138" font-size="12" text-anchor="middle" fill="#ffffff">[max_sequence_length, h_q, head_dim]</text>
+    <text x="50" y="170" font-size="12" fill="#1a7f37">od #567</text>
+    <rect x="160" y="156" width="120" height="22" fill="#1a7f37"/>
+    <text x="290" y="172" font-size="12">[max_sequence_length, h_kv, head_dim]: mniej o rozmiar grupy h_q / h_kv</text>
+    <text x="50" y="204" font-size="12">QKV: szerokość (h_q + 2·h_kv)·d, podział w [h_q·d, (h_q + h_kv)·d]; #576: h_kv = h_q, gdy num_key_value_heads to None</text>
+    <text x="50" y="222" font-size="12" fill="#57606a">#179: kształt (1, heads, head_dim) z realokacją przy dopisywaniu → (max_sequence_length, heads, head_dim) raz przy ładowaniu</text>
+
+    <rect x="32" y="248" width="896" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="272" font-size="15" font-weight="600">Odczyt w attention</text>
+    <rect x="50" y="288" width="130" height="40" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="115" y="312" font-size="12" text-anchor="middle">cache, h_kv głów</text>
+    <rect x="216" y="288" width="210" height="40" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="321" y="306" font-size="12" text-anchor="middle" fill="#cf222e">relax.op.repeat(n_rep, axis=2)</text>
+    <text x="321" y="322" font-size="12" text-anchor="middle" fill="#cf222e">kopia z h_q głowami, co krok</text>
+    <rect x="462" y="288" width="200" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="562" y="312" font-size="12" text-anchor="middle">matmul → softmax → matmul</text>
+    <line x1="180" y1="308" x2="214" y2="308" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="426" y1="308" x2="460" y2="308" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="680" y="304" font-size="12" fill="#cf222e">stary flow: oszczędność pamięci,</text>
+    <text x="680" y="320" font-size="12" fill="#cf222e">ale nie przepustowości attention</text>
+    <text x="50" y="356" font-size="12" fill="#1a7f37">Bez kopii: #990 podaje Flash Attention K/V bez repeat; FlashInfer z grupami 1, 4, 6, 8; kernele TIR (#1570)</text>
+    <text x="50" y="374" font-size="12" fill="#1a7f37">pakują wszystkie głowy zapytań grupy w jeden blok, który raz ładuje kafel K/V.</text>
+    <text x="50" y="390" font-size="12" fill="#57606a">HEAD: create_generic(num_key_value_heads // tensor_parallel_shards); repeat został tylko w fallbacku bez stron</text>
+
+    <rect x="32" y="412" width="896" height="90" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="436" font-size="13" font-weight="600" fill="#9a6700">unpolar (llama.cpp b12110): brak, to już jest</text>
+    <text x="50" y="458" font-size="12">K i V każdej warstwy attention mają szerokość głów KV i są alokowane raz dla n_ctx komórek. Ledger iOS: KV 12,6 MB, 6 warstw.</text>
+    <text x="50" y="476" font-size="12" fill="#57606a">Interpretacja: 12,6 MB / (6 × 1 024 × K i V × 2 B) ≈ 512 wartości na token = głowy KV × head_dim;</text>
+    <text x="50" y="492" font-size="12" fill="#57606a">przy head_dim 256 (domyślne w Qwen35Config MLC) to 2 głowy KV. Commity i PR nie podają pomiarów.</text>
+  </g>
+</svg>

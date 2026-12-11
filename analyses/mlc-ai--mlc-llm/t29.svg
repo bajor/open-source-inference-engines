@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T29. Pojemność KV cache liczona z pamięci urządzenia i limit 32768 tokenów na Metal</title>
+  <desc id="desc">U góry wzór MLC: od pamięci GPU razy gpu_memory_utilization odejmowane są wagi, bufor tymczasowy i workspace'y, reszta dzielona przez bajty KV na token daje pojemność, na Metal ucinaną do 32768. Niżej przykład z PR #1603 i ledger iOS unpolar, w którym stan rekurencyjny, pomijany przez estymator MLC dla hybryd, jest ponad trzy razy większy od KV cache.</desc>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">KV dostaje to, co zostaje z pamięci GPU; na Metal najwyżej 32768 tokenów</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cpp/serve/config.cc: EstimateMemoryUsageOnMode; #1603 (2024-01), #1943 (2024-03), #3449 (hybrydy, 2026-03)</text>
+
+    <!-- formula -->
+    <rect x="32" y="84" width="896" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Budżet w HEAD</text>
+    <text x="50" y="136" font-size="13">gpu_size × gpu_memory_utilization (domyślnie 0,85)</text>
+    <text x="50" y="158" font-size="13">− parametry − maks. memory_usage × 2 („for safety”) − workspace KV, modelu i logit processora</text>
+    <text x="50" y="180" font-size="13">= pamięć na KV; ÷ kv_bytes_per_token (head_dim × kv_heads × warstwy attention × 4 + 1,25) = tokeny</text>
+    <text x="50" y="204" font-size="13" fill="#cf222e">Metal: min(…, 32768), bo duży bufor spowalnia kernel, nawet gdy kernel czyta go mało (#1943)</text>
+    <text x="50" y="224" font-size="12" fill="#57606a">tryb local: dodatkowo min(…, 8192); OpenCL: pamięć podnoszona do co najmniej 5 GB</text>
+
+    <!-- example bar -->
+    <rect x="32" y="248" width="896" height="110" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="274" font-size="15" font-weight="600">Wyjście estymatora, PR #1603 (GPU i model niepodane)</text>
+    <rect x="50" y="288" width="473" height="30" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="286" y="308" font-size="12" text-anchor="middle">parametry 12852.51 MB</text>
+    <rect x="523" y="288" width="353" height="30" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="699" y="308" font-size="12" text-anchor="middle">KVCache 9590.18 MB = 18267 tokenów</text>
+    <rect x="876" y="288" width="34" height="30" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="910" y="338" font-size="12" text-anchor="end" fill="#9a6700">bufor tymczasowy 932.00 MB</text>
+    <text x="50" y="338" font-size="12" fill="#57606a">suma 23374.68 MB; szerokości w skali</text>
+
+    <!-- unpolar ledger -->
+    <rect x="32" y="372" width="896" height="172" rx="10" fill="#f6f8fa" stroke="#9a6700"/>
+    <text x="50" y="398" font-size="15" font-weight="600" fill="#9a6700">unpolar: stałe n_ctx, pik mierzony; ledger iOS 121,8 MB przy limicie 130 MB</text>
+    <rect x="50" y="414" width="267" height="32" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="183" y="435" font-size="12" text-anchor="middle">stan rekurencyjny 40,4</text>
+    <rect x="317" y="414" width="83" height="32" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="358" y="435" font-size="12" text-anchor="middle">KV 12,6</text>
+    <rect x="400" y="414" width="455" height="32" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="627" y="435" font-size="12" text-anchor="middle" fill="#57606a">pozostałe pozycje ledgera: 68,8 (m.in. scratch 26,9, słownik 14,7)</text>
+    <line x1="910" y1="406" x2="910" y2="454" stroke="#cf222e" stroke-width="2"/>
+    <text x="904" y="470" font-size="12" text-anchor="end" fill="#cf222e">130 MB</text>
+    <text x="50" y="470" font-size="12" fill="#57606a">MB, szerokości w skali (D29 §29.4)</text>
+    <text x="50" y="496" font-size="13">Estymator MLC dla hybryd liczy tylko warstwy attention (zielone); RNNState (czerwone) pomija.</text>
+    <text x="50" y="518" font-size="13">W unpolar stan rekurencyjny jest ponad trzy razy większy od KV; limit 32768 leży daleko nad n_ctx 2 048 Maca.</text>
+  </g>
+</svg>

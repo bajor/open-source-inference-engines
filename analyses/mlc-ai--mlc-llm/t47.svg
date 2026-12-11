@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T47. FP8 per-tensor W8A8: kalibracja skal aktywacji i GEMM FP8</title>
+  <desc id="desc">U góry przebieg kalibracji: osobny build uruchamia próbki, obserwator trzyma maksimum skali aktywacji, a polecenie calibrate zapisuje ją do wag. W środku forward e4m3_e4m3_f16: aktywacja dzielona przez skalę i rzutowana do fp8, matmul fp8 × fp8 z wyjściem f32 w CUTLASS lub cuBLAS, potem mnożenie przez iloczyn skal. Na dole historia commitów i ocena dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Skala aktywacji z kalibracji, potem iloczyn fp8 × fp8 i jedno skalowanie wyjścia</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">quantization/per_tensor_quantization.py, e4m3_e4m3_f16; tylko CUDA (cuBLAS, CUTLASS sm_90a), ROCm przez hipBLAS</text>
+
+    <rect x="32" y="84" width="896" height="118" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="14" font-weight="600">Kalibracja (#2454), raz przed wdrożeniem</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="122" width="210" height="52" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="155" y="143">build</text><text x="155" y="161">e4m3_e4m3_f16_max_calibrate</text>
+      <rect x="284" y="122" width="180" height="52" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="374" y="143">AsyncMLCEngine</text><text x="374" y="161">próbki promptów z datasetu</text>
+      <rect x="488" y="122" width="200" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="588" y="143">calibration_observer</text><text x="588" y="161">max, all-reduce max (TP)</text>
+      <rect x="714" y="122" width="196" height="52" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="812" y="143">mlc_llm calibrate</text><text x="812" y="161">q_calibration_scale → wagi</text>
+    </g>
+    <line x1="260" y1="148" x2="282" y2="148" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="464" y1="148" x2="486" y2="148" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="688" y1="148" x2="712" y2="148" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="192" font-size="12" fill="#57606a">jedna statyczna skala f32 na tensor aktywacji; skala wag = max(max|w|/448, 1/(448·512)), minimum „taken from TRT-LLM”</text>
+
+    <rect x="32" y="218" width="896" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="242" font-size="14" font-weight="600">Forward warstwy liniowej (HEAD)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="256" width="150" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="125" y="274">x f16</text><text x="125" y="291">/ skala aktywacji</text>
+      <rect x="226" y="256" width="130" height="44" rx="6" fill="#ffffff" stroke="#9a6700"/>
+      <text x="291" y="274">x fp8 e4m3</text><text x="291" y="291">(W8A8)</text>
+      <rect x="226" y="312" width="130" height="44" rx="6" fill="#ffffff" stroke="#9a6700"/>
+      <text x="291" y="330">w float8_e4m3fn</text><text x="291" y="347">1 skala f32</text>
+      <rect x="384" y="270" width="250" height="58" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="509" y="290">matmul fp8 × fp8, wyjście f32</text>
+      <text x="509" y="306">M ≠ 1: CUTLASS sm_90a (#2936)</text>
+      <text x="509" y="321">inaczej cuBLAS (BLASDispatch)</text>
+      <rect x="662" y="270" width="248" height="58" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="786" y="292">· (x_scale · w_scale) → f16</text>
+      <text x="786" y="310">skale f32 od #2505: „matmul</text>
+      <text x="786" y="324">scaling pattern in cublas”</text>
+    </g>
+    <line x1="200" y1="278" x2="224" y2="278" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="356" y1="278" x2="382" y2="290" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="356" y1="334" x2="382" y2="312" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="634" y1="299" x2="660" y2="299" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="330" font-size="12" fill="#57606a">embedding i lm_head</text>
+    <text x="50" y="346" font-size="12" fill="#57606a">bez kwantyzacji</text>
+
+    <rect x="32" y="384" width="560" height="156" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="50" y="408" font-size="14" font-weight="600">Historia</text>
+    <g font-size="12">
+      <text x="50" y="432">2024-04-03 #2079</text><text x="190" y="432">e5m2_e5m2_f16, bez kalibracji, bez skal</text>
+      <text x="50" y="452">2024-04-17 #2154</text><text x="190" y="452">e4m3 i natywne fp8 (bez przesunięć bitowych)</text>
+      <text x="50" y="472" fill="#cf222e">2024-04-18 #2158</text><text x="190" y="472" fill="#cf222e">revert (błąd CI)</text>
+      <text x="50" y="492">2024-04-19 #2161</text><text x="190" y="492">ponowne wprowadzenie</text>
+      <text x="50" y="512">2024-05-29 #2454</text><text x="190" y="512">kalibracja; #2505 skale f32; #2936 CUTLASS</text>
+    </g>
+    <text x="50" y="532" font-size="12" fill="#57606a">Commity i PR nie podają pomiarów.</text>
+
+    <rect x="608" y="384" width="320" height="156" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="626" y="408" font-size="14" font-weight="600" fill="#cf222e">unpolar: brak</text>
+    <text x="626" y="434" font-size="12">iloczyny fp8 tylko na GPU NVIDIA</text>
+    <text x="626" y="454" font-size="12">e4m3 z jedną skalą na tensor</text>
+    <text x="626" y="474" font-size="12">to nie Q8_0 (MODEL-04)</text>
+    <text x="626" y="494" font-size="12">aktywacje fp8 zamiast F32 przesunęłyby</text>
+    <text x="626" y="514" font-size="12">odczyty wobec stockowego b12110</text>
+  </g>
+</svg>

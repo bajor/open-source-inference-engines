@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T26. Mniej synchronizacji urządzenia: bez zbędnych barier, osobny copy stream i pinned memory</title>
+  <desc id="desc">Schematyczna oś czasu kroku na GPU przed zmianami i po nich: bez bariery TVMSynchronize po forwardzie host od razu kolejkuje kernele logitów, a małe kopie idą osobnym copy streamem z zależnością SyncStreamFromTo. Niżej targety każdej zmiany i powód oceny brak dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0969da"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Host czeka tylko przy odczycie tokenów, małe kopie idą osobnym streamem</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">model.cc, logit_processor.cc, gpu_sampler.cc, support/device.h; #2041, #2058, #2260, #2468 (2024); oś czasu schematycznie</text>
+
+    <rect x="32" y="84" width="896" height="250" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="14" font-weight="600" fill="#cf222e">przed</text>
+    <text x="60" y="134" font-size="12" fill="#57606a">host</text>
+    <text x="60" y="162" font-size="12" fill="#57606a">compute stream</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="170" y="120" width="60" height="22" rx="3" fill="#ffffff" stroke="#d0d7de"/><text x="200" y="135">launch</text>
+      <rect x="232" y="120" width="300" height="22" rx="3" fill="#ffffff" stroke="#cf222e" stroke-dasharray="4 3"/><text x="382" y="135" fill="#cf222e">TVMSynchronize: host czeka</text>
+      <rect x="534" y="120" width="80" height="22" rx="3" fill="#ffffff" stroke="#d0d7de"/><text x="574" y="135">kopie H2D</text>
+      <rect x="616" y="120" width="60" height="22" rx="3" fill="#ffffff" stroke="#d0d7de"/><text x="646" y="135">launch</text>
+      <rect x="678" y="120" width="200" height="22" rx="3" fill="#ffffff" stroke="#57606a" stroke-dasharray="4 3"/><text x="778" y="135" fill="#57606a">czeka na tokeny</text>
+      <rect x="232" y="148" width="300" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/><text x="382" y="163">forward modelu</text>
+      <rect x="616" y="148" width="60" height="22" rx="3" fill="#ddf4ff" stroke="#0969da"/><text x="646" y="163">H2D</text>
+      <rect x="678" y="148" width="200" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/><text x="778" y="163">logity + sampling</text>
+      <text x="574" y="163" fill="#cf222e">bezczynny</text>
+    </g>
+
+    <text x="50" y="206" font-size="14" font-weight="600" fill="#1a7f37">po</text>
+    <text x="60" y="230" font-size="12" fill="#57606a">host</text>
+    <text x="60" y="258" font-size="12" fill="#57606a">copy stream</text>
+    <text x="60" y="286" font-size="12" fill="#57606a">compute stream</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="170" y="216" width="60" height="22" rx="3" fill="#ffffff" stroke="#d0d7de"/><text x="200" y="231">launch</text>
+      <rect x="232" y="216" width="60" height="22" rx="3" fill="#ffffff" stroke="#d0d7de"/><text x="262" y="231">kopie</text>
+      <rect x="294" y="216" width="60" height="22" rx="3" fill="#ffffff" stroke="#d0d7de"/><text x="324" y="231">launch</text>
+      <rect x="356" y="216" width="378" height="22" rx="3" fill="#ffffff" stroke="#57606a" stroke-dasharray="4 3"/><text x="545" y="231" fill="#57606a">czeka na tokeny (StreamSync przy odczycie)</text>
+      <rect x="294" y="244" width="100" height="22" rx="3" fill="#ddf4ff" stroke="#0969da"/><text x="344" y="259">H2D (pinned)</text>
+      <rect x="232" y="272" width="300" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/><text x="382" y="287">forward modelu</text>
+      <rect x="534" y="272" width="200" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/><text x="634" y="287">logity + sampling</text>
+    </g>
+    <path d="M394,256 L516,256 L532,270" fill="none" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="402" y="251" font-size="12" fill="#0969da">SyncStreamFromTo</text>
+    <rect x="736" y="216" width="142" height="78" rx="4" fill="#ffffff" stroke="#1a7f37" stroke-dasharray="4 3"/>
+    <text x="807" y="250" font-size="12" text-anchor="middle" fill="#1a7f37">krótszy krok</text>
+    <text x="807" y="268" font-size="12" text-anchor="middle" fill="#1a7f37">(schematycznie)</text>
+    <text x="170" y="318" font-size="12" fill="#57606a">#2041: „It can help some logit process kernels launching earlier.” Zależność stream–stream nie zatrzymuje hosta.</text>
+
+    <rect x="32" y="346" width="896" height="128" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="370" font-size="15" font-weight="600">Gdzie działa (HEAD)</text>
+    <g font-size="12">
+      <text x="50" y="394" font-weight="600">#2041</text><text x="104" y="394">bez TVMSynchronize po forwardzie (zostaje przy tracingu)</text><text x="560" y="394" fill="#57606a">wszystkie targety natywne</text>
+      <text x="50" y="414" font-weight="600">#2058</text><text x="104" y="414">copy stream w LogitProcessor i GPUSampler</text><text x="560" y="414" fill="#57606a">CUDA i ROCm (sampler GPU: tylko CUDA)</text>
+      <text x="50" y="434" font-weight="600">#2260</text><text x="104" y="434">weryfikator na GPU bez synchronizacji hosta</text><text x="560" y="434" fill="#57606a">samplery GPU, tylko speculative decoding</text>
+      <text x="50" y="454" font-weight="600">#2468</text><text x="104" y="454">pinned memory dla tablic hosta</text><text x="560" y="454" fill="#57606a">CUDA i ROCm; inne: zwykła pamięć CPU</text>
+    </g>
+
+    <rect x="32" y="486" width="896" height="78" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="512" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="534" font-size="12">iOS: llama.cpp tylko na CPU, bez streamów i kopii na urządzenie. Mac: pamięć zunifikowana, llama.cpp wysyła już</text>
+    <text x="50" y="552" font-size="12">asynchroniczne command buffery, a unpolar czyta jeden wiersz logitów na pytanie i nie robi samplingu na GPU.</text>
+  </g>
+</svg>

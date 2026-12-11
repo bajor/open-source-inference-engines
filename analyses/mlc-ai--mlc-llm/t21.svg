@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T21. Osobne funkcje prefill i decode dla jednej sekwencji</title>
+  <desc id="desc">Po lewej kolejność warunków w ModelImpl::BatchPrefill w HEAD: modele token-aware i hybrydy kHybrid zawsze idą do funkcji batch, jedna niedopełniona sekwencja do funkcji prefill o kształcie batch 1. Po prawej sygnatury funkcji Llamy i lista funkcji, które eksportuje Qwen3.5; u dołu powód oceny brak dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jedna sekwencja w kroku: osobna funkcja o kształcie batch 1</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cpp/serve/model.cc BatchPrefill i BatchDecode (HEAD); #1724 (2024-02-07), wyjątek hybryd z #3449 (2026-03)</text>
+
+    <rect x="32" y="84" width="500" height="312" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">ModelImpl::BatchPrefill: wybór funkcji</text>
+
+    <rect x="50" y="124" width="250" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="62" y="149" font-size="12">model token-aware?</text>
+    <rect x="50" y="190" width="250" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="62" y="215" font-size="12">kv_state_kind == kHybrid (Qwen3.5)?</text>
+    <rect x="50" y="256" width="250" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="62" y="281" font-size="12">seq_ids.size() == 1 &amp;&amp; !padded?</text>
+    <rect x="50" y="322" width="250" height="56" rx="6" fill="#ffffff" stroke="#57606a"/>
+    <text x="62" y="345" font-size="12">batch_prefill z logit_positions</text>
+    <text x="62" y="364" font-size="12" fill="#57606a">(kilka sekwencji albo dopełnienie)</text>
+
+    <line x1="175" y1="164" x2="175" y2="188" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="175" y1="230" x2="175" y2="254" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="175" y1="296" x2="175" y2="320" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="182" y="181" font-size="12" fill="#57606a">nie</text>
+    <text x="182" y="247" font-size="12" fill="#57606a">nie</text>
+    <text x="182" y="313" font-size="12" fill="#57606a">nie</text>
+
+    <rect x="340" y="124" width="176" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="352" y="149" font-size="12">token_prefill</text>
+    <rect x="340" y="190" width="176" height="40" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="352" y="209" font-size="12" fill="#9a6700">batch_prefill zawsze</text>
+    <text x="352" y="224" font-size="12" fill="#57606a">batch 1 ma inne arg. GDN</text>
+    <rect x="340" y="256" width="176" height="40" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="352" y="275" font-size="12" fill="#1a7f37">prefill (batch 1)</text>
+    <text x="352" y="290" font-size="12" fill="#57606a">albo extend, gdy jest KV</text>
+
+    <line x1="300" y1="144" x2="338" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="300" y1="210" x2="338" y2="210" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="300" y1="276" x2="338" y2="276" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="308" y="138" font-size="12" fill="#57606a">tak</text>
+    <text x="308" y="204" font-size="12" fill="#57606a">tak</text>
+    <text x="308" y="270" font-size="12" fill="#57606a">tak</text>
+    <text x="340" y="345" font-size="12" fill="#57606a">BatchDecode: ta sama</text>
+    <text x="340" y="362" font-size="12" fill="#57606a">reguła, warunek size == 1</text>
+    <text x="340" y="379" font-size="12" fill="#57606a">BatchTreeDecode: if (0 &amp;&amp; ...)</text>
+
+    <rect x="548" y="84" width="380" height="312" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="566" y="110" font-size="15" font-weight="600">Sygnatury (Llama, HEAD)</text>
+    <g font-size="12">
+      <text x="566" y="138" font-weight="600">batch_prefill</text>
+      <text x="566" y="156" fill="#57606a">[1, seq_len, hidden] + logit_positions</text>
+      <text x="566" y="172" fill="#57606a">[batch_size] → op.take</text>
+      <text x="566" y="198" font-weight="600" fill="#1a7f37">prefill</text>
+      <text x="566" y="216" fill="#57606a">[1, seq_len, hidden] → index_last_token</text>
+      <text x="566" y="242" font-weight="600">batch_decode</text>
+      <text x="566" y="260" fill="#57606a">[batch_size, 1, hidden]</text>
+      <text x="566" y="286" font-weight="600" fill="#1a7f37">decode</text>
+      <text x="566" y="304" fill="#57606a">[1, 1, hidden]: stały kształt, interpretacja:</text>
+      <text x="566" y="320" fill="#57606a">harmonogramy GEMV z dlight</text>
+      <text x="566" y="350" font-weight="600" fill="#9a6700">Qwen3.5 eksportuje tylko</text>
+      <text x="566" y="368" fill="#57606a">embed, batch_prefill, batch_decode,</text>
+      <text x="566" y="384" fill="#57606a">batch_verify i funkcje tworzenia stanu</text>
+    </g>
+
+    <rect x="32" y="412" width="896" height="92" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="438" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="460" font-size="12">llama.cpp buduje graf przy każdym llama_decode z faktyczną liczbą tokenów i sekwencji, a unpolar podaje zawsze jedną sekwencję,</text>
+    <text x="50" y="480" font-size="12">więc nie ma ogólnej wersji do zastąpienia. Zysk GEMV dotyczy decode, a unpolar liczy tylko prefill 38–960 tokenów;</text>
+    <text x="50" y="498" font-size="12">hybryda Qwen3.5 w MLC i tak idzie ścieżką batch.</text>
+  </g>
+</svg>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T25. Mniejszy narzut CPU w pętli silnika: zapamiętane uchwyty funkcji i odroczone obliczenia</title>
+  <desc id="desc">U góry schematyczna oś kroku decode przed i po zmianach: przed nimi praca hosta między kernelami zostawia GPU bezczynne, po nich host robi mniej, a zapis do prefix cache nakłada się na pracę GPU. Niżej tabela siedmiu zmian z lat 2024 i powód oceny brak dla unpolar.</desc>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Mniej pracy CPU między kernelami w każdym kroku silnika</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cpp/serve/: function_table.cc, engine_state.h, prefix_cache.cc, request.h; #1192 (2024-01) i seria #2629–#2756 (2024-07/08)</text>
+
+    <rect x="32" y="84" width="896" height="176" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="15" font-weight="600">Krok decode na GPU (schematycznie, bez skali czasu)</text>
+
+    <text x="50" y="138" font-size="13" font-weight="600" fill="#cf222e">przed</text>
+    <text x="110" y="138" font-size="12" fill="#57606a">CPU</text>
+    <text x="110" y="166" font-size="12" fill="#57606a">GPU</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="150" y="124" width="136" height="22" rx="3" fill="#ffffff" stroke="#cf222e"/><text x="218" y="139">GetFunction(nazwa)</text>
+      <rect x="290" y="124" width="80" height="22" rx="3" fill="#ffffff" stroke="#cf222e"/><text x="330" y="139">3 × embed</text>
+      <rect x="448" y="124" width="150" height="22" rx="3" fill="#ffffff" stroke="#cf222e"/><text x="523" y="139">lista running od nowa</text>
+      <rect x="602" y="124" width="136" height="22" rx="3" fill="#ffffff" stroke="#cf222e"/><text x="670" y="139">alokacje post-proc.</text>
+      <rect x="742" y="124" width="150" height="22" rx="3" fill="#ffffff" stroke="#cf222e"/><text x="817" y="139">prefix cache: commit</text>
+      <rect x="374" y="152" width="70" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/><text x="409" y="167">kernele</text>
+      <rect x="448" y="152" width="444" height="22" rx="3" fill="#ffffff" stroke="#cf222e" stroke-dasharray="4 3"/><text x="670" y="167" fill="#cf222e">GPU czeka na host</text>
+    </g>
+
+    <text x="50" y="208" font-size="13" font-weight="600" fill="#1a7f37">po</text>
+    <text x="110" y="208" font-size="12" fill="#57606a">CPU</text>
+    <text x="110" y="236" font-size="12" fill="#57606a">GPU</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="150" y="194" width="80" height="22" rx="3" fill="#ffffff" stroke="#1a7f37"/><text x="190" y="209">1 × embed</text>
+      <rect x="318" y="194" width="220" height="22" rx="3" fill="#ffffff" stroke="#1a7f37"/><text x="428" y="209">commit prefix cache (odroczony)</text>
+      <rect x="542" y="194" width="150" height="22" rx="3" fill="#ffffff" stroke="#1a7f37"/><text x="617" y="209">post-proc. w buforach</text>
+      <rect x="234" y="222" width="80" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/><text x="274" y="237">kernele</text>
+      <rect x="318" y="222" width="220" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/><text x="428" y="237">logity → prawdopodobieństwa</text>
+    </g>
+    <text x="706" y="209" font-size="12" fill="#1a7f37">commit nakłada się na GPU;</text>
+    <text x="706" y="237" font-size="12" fill="#1a7f37">uchwyty funkcji z ładowania</text>
+
+    <rect x="32" y="272" width="896" height="214" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="296" font-size="15" font-weight="600">Zmiany (wszystkie są w HEAD; żaden PR nie podaje pomiarów)</text>
+    <g font-size="12">
+      <text x="50" y="322" font-weight="600">#1192</text><text x="104" y="322" fill="#57606a">2024-01-12</text><text x="190" y="322">uchwyty PackedFunc rozwiązywane raz, przy ładowaniu (FunctionTable::_InitFunctions)</text>
+      <text x="50" y="345" font-weight="600">#2629</text><text x="104" y="345" fill="#57606a">2024-07-07</text><text x="190" y="345">tokeny wszystkich wpisów prefill w jednym wywołaniu embed</text>
+      <text x="50" y="368" font-weight="600">#2653</text><text x="104" y="368" fill="#57606a">2024-07-13</text><text x="190" y="368">mniej kopii i alokacji w post-processingu, szczegółowsze zakresy NVTX</text>
+      <text x="50" y="391" font-weight="600">#2654</text><text x="104" y="391" fill="#57606a">2024-07-14</text><text x="190" y="391">rozszerzenie prefix cache odroczone, „to overlap this commit with the GPU execution”</text>
+      <text x="50" y="414" font-weight="600">#2655</text><text x="104" y="414" fill="#57606a">2024-07-15</text><text x="190" y="414">lista działających wpisów przeliczana tylko po zmianie (flaga running_rsentries_changed)</text>
+      <text x="50" y="437" font-weight="600">#2668</text><text x="104" y="437" fill="#57606a">2024-07-17</text><text x="190" y="437">wejścia decode dla hybrid prefill zbierane dopiero, gdy prefill się odbędzie</text>
+      <text x="50" y="460" font-weight="600">#2756</text><text x="104" y="460" fill="#57606a">2024-08-05</text><text x="190" y="460">std::vector zamiast tablic TVM, bufory wyjść ponownie używane, wskaźnik rstate zamiast mapy</text>
+    </g>
+
+    <rect x="32" y="498" width="896" height="86" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="524" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="546" font-size="12">To koszty serwera wielu żądań: wyszukiwanie po nazwie, listy żądań, prefix cache, wyniki do Pythona. unpolar woła llama_decode</text>
+    <text x="50" y="566" font-size="12">kilka razy na element (1 339 ms na iPhone Air), a llama.cpp nie szuka funkcji po nazwie przy wywołaniu.</text>
+  </g>
+</svg>

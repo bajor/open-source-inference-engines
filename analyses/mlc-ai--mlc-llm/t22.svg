@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">T22. GEMM dla małych batchy kierowany do harmonogramu w stylu GEMV</title>
+  <desc id="desc">U góry pass LowBatchGemvSpecialize: jeden PrimFunc z trzema ścieżkami wybieranymi według liczby wierszy n (GEMV z kubełkiem 2, GEMV z kubełkiem 4, kafelkowany Matmul). U dołu odpowiednik w llama.cpp b12110 na CPU: vec_dot, tinyBLAS i BLAS według liczby wierszy, oraz rozmiary ubatchy w unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="440" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Trzy ścieżki w jednym kernelu według liczby wierszy: GEMV dla 2–8</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">compiler_pass/low_batch_specialization.py; PR #1769, #3082; działa przez reguły dlight dla GPU</text>
+
+    <rect x="32" y="84" width="896" height="172" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="14" font-weight="600">MLC: wybór ścieżki wewnątrz jednego PrimFunc (GPU)</text>
+    <rect x="50" y="122" width="200" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="150" y="141" font-size="12" text-anchor="middle">GEMM z jedną zmienną n</text>
+    <rect x="272" y="122" width="190" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="367" y="141" font-size="12" text-anchor="middle">LowBatchGemvSpecialize</text>
+    <rect x="484" y="122" width="420" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="694" y="141" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">if n&lt;=2: gemv_2 elif n&lt;=8: gemv_4 else: matmul</text>
+    <line x1="250" y1="136" x2="270" y2="136" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="462" y1="136" x2="482" y2="136" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="195" font-size="12" font-weight="600">n (wiersze)</text>
+    <rect x="170" y="176" width="90" height="28" fill="#d0d7de"/>
+    <text x="215" y="195" font-size="12" text-anchor="middle">1: GEMV</text>
+    <rect x="260" y="176" width="150" height="28" fill="#1a7f37"/>
+    <text x="335" y="195" font-size="12" text-anchor="middle" fill="#ffffff">2: LowBatchGEMV(2)</text>
+    <rect x="410" y="176" width="220" height="28" fill="#1a7f37" opacity="0.8"/>
+    <text x="520" y="195" font-size="12" text-anchor="middle" fill="#ffffff">3–8: LowBatchGEMV(4)</text>
+    <rect x="630" y="176" width="280" height="28" fill="#d0d7de"/>
+    <text x="770" y="195" font-size="12" text-anchor="middle">≥ 9: dl.gpu.Matmul (kafle)</text>
+    <text x="170" y="228" font-size="12" fill="#57606a">zielone: ścieżki dodane przez pass, czyli decode 2–8 sekwencji naraz; szare: zwykłe reguły dlight</text>
+    <text x="170" y="246" font-size="12" fill="#9a6700">Interpretacja: na llvm reguły GPU nie pasują, więc pass pomija funkcję</text>
+
+    <rect x="32" y="272" width="896" height="140" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="296" font-size="13" font-weight="600" fill="#9a6700">unpolar (llama.cpp b12110, CPU): wybór według liczby wierszy już istnieje</text>
+    <text x="50" y="331" font-size="12" font-weight="600">n (wiersze)</text>
+    <rect x="170" y="312" width="90" height="28" fill="#d0d7de"/>
+    <text x="215" y="331" font-size="12" text-anchor="middle">1: vec_dot</text>
+    <rect x="260" y="312" width="300" height="28" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="410" y="331" font-size="12" text-anchor="middle">2–31: tinyBLAS (z dotprod) albo vec_dot</text>
+    <rect x="560" y="312" width="350" height="28" fill="#d0d7de"/>
+    <text x="735" y="331" font-size="12" text-anchor="middle">≥ 32: BLAS (Accelerate)</text>
+    <text x="170" y="366" font-size="12">ubatch stanu: 64 albo 128 tokenów → BLAS; pytanie 38–80 tokenów, np. 64 + 6 (ogon na CPU); LM head: 1 wiersz</text>
+    <text x="170" y="390" font-size="12" fill="#57606a">Pass z MLC celuje w decode kilku sekwencji, a unpolar ma jedną sekwencję i nic nie generuje.</text>
+    <text x="32" y="432" font-size="12" fill="#57606a">Osie n schematycznie, nie w skali.</text>
+  </g>
+</svg>

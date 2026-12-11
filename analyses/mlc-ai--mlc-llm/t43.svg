@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T43. Offload GEMM do cuBLAS i hipBLAS z pominięciem pojedynczego decode</title>
+  <desc id="desc">Tabela: które funkcje modelu trafiają do cuBLAS przy filtrze z #2315 i przy filtrze z #2343 (HEAD). Pierwszy filtr wyłączał BLAS we wszystkich funkcjach batch_*, drugi wyłącza go tylko w decode jednej sekwencji. Na dole porównanie z ggml-blas w llama.cpp b12110, który bierze mnożenia od 32 wierszy i dekwantyzuje Q8_0 do F32.</desc>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">cuBLAS dla wielu wierszy, GEMV z TIR dla decode jednej sekwencji</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">compiler_pass/blas_dispatch.py: cuBLAS na CUDA, hipBLAS na ROCm (#2830); tylko q0f16, q0bf16, q0f32 i FP8</text>
+
+    <rect x="32" y="84" width="896" height="236" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="14" font-weight="600">Filtr nazw funkcji w BLASDispatch: gdzie trafia matmul</text>
+    <text x="50" y="140" font-size="12" font-weight="600" fill="#57606a">funkcja modelu</text>
+    <text x="300" y="134" font-size="12" font-weight="600">#2315 (2024-05-10)</text>
+    <text x="300" y="150" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#57606a">"batch" not in name</text>
+    <text x="610" y="134" font-size="12" font-weight="600">#2343 (2024-05-14) = HEAD</text>
+    <text x="610" y="150" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#57606a">"batch" in name or "decode" not in name</text>
+    <line x1="50" y1="158" x2="910" y2="158" stroke="#d0d7de"/>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">
+      <text x="50" y="182">prefill</text>
+      <text x="50" y="210">decode</text>
+      <text x="50" y="238">batch_prefill</text>
+      <text x="50" y="266">batch_decode</text>
+      <text x="50" y="294">batch_verify</text>
+    </g>
+    <g font-size="12">
+      <rect x="300" y="168" width="200" height="20" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="310" y="182">cuBLAS</text>
+      <rect x="300" y="196" width="200" height="20" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="310" y="210">cuBLAS (wbrew tytułowi PR)</text>
+      <rect x="300" y="224" width="200" height="20" rx="4" fill="#ffebe9" stroke="#cf222e"/><text x="310" y="238">TIR (błąd filtra)</text>
+      <rect x="300" y="252" width="200" height="20" rx="4" fill="#ffebe9" stroke="#cf222e"/><text x="310" y="266">TIR (błąd filtra)</text>
+      <rect x="300" y="280" width="200" height="20" rx="4" fill="#ffebe9" stroke="#cf222e"/><text x="310" y="294">TIR (błąd filtra)</text>
+      <rect x="610" y="168" width="200" height="20" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="620" y="182">cuBLAS</text>
+      <rect x="610" y="196" width="200" height="20" rx="4" fill="#ffffff" stroke="#0969da"/><text x="620" y="210">TIR: GEMV z dlight</text>
+      <rect x="610" y="224" width="200" height="20" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="620" y="238">cuBLAS</text>
+      <rect x="610" y="252" width="200" height="20" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="620" y="266">cuBLAS</text>
+      <rect x="610" y="280" width="200" height="20" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="620" y="294">cuBLAS</text>
+    </g>
+    <text x="828" y="210" font-size="12" fill="#0969da">1 wiersz</text>
+
+    <rect x="32" y="336" width="440" height="184" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="50" y="360" font-size="14" font-weight="600">MLC (HEAD)</text>
+    <text x="50" y="384" font-size="12">granica: nazwa funkcji, ustalona przy kompilacji</text>
+    <text x="50" y="404" font-size="12">BLAS tylko dla wag q0 (f16, bf16, f32) i FP8</text>
+    <text x="50" y="424" font-size="12" fill="#1a7f37">matmul z wagami int4 zostaje w TIR z dekwantyzacją</text>
+    <text x="50" y="444" font-size="12" fill="#57606a">flaga cublas_gemm włączona w domyślnym O2</text>
+    <text x="50" y="472" font-size="12" fill="#57606a">Commity i PR nie podają pomiarów.</text>
+
+    <rect x="488" y="336" width="440" height="184" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="506" y="360" font-size="14" font-weight="600">llama.cpp b12110 na iOS (raport llama.cpp, T16)</text>
+    <text x="506" y="384" font-size="12">granica: ne0, ne1, ne10 ≥ 32, sprawdzana przy każdym grafie</text>
+    <text x="506" y="404" font-size="12">LM head (1 wiersz) zostaje na CPU, jak decode w MLC</text>
+    <text x="506" y="424" font-size="12" fill="#cf222e">BLAS przyjmuje Q8_0: cała macierz → F32 w work_data</text>
+    <text x="506" y="444" font-size="12" fill="#cf222e">„Accelerate scratch” 26,9 MB w ledgerze iOS</text>
+    <text x="506" y="472" font-size="13" font-weight="600" fill="#cf222e">unpolar: brak</text>
+    <text x="506" y="492" font-size="12">podział już jest; cuBLAS i hipBLAS poza Apple;</text>
+    <text x="506" y="510" font-size="12">wagi skwantyzowane poza BLAS-em to karta O07</text>
+  </g>
+</svg>

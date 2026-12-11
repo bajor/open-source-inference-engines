@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T20. Prefill modeli rekurencyjnych: projekcje jako GEMM i jedna sekwencyjna rekurencja w kernelu</title>
+  <desc id="desc">Przed #615 prefill RWKV wołał decode dla każdego tokenu, z projekcjami jako GEMV. Od #615 projekcje liczą się raz na cały prompt jako GEMM, a rekurencja to jeden kernel z szeregową pętlą po tokenach. Niżej porównanie Gated DeltaNet w MLC z opem GATED_DELTA_NET w llama.cpp b12110.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Projekcje na cały prompt jako GEMM, rekurencja szeregowo w jednym kernelu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">RWKV-4 #615 (2023-08); ten sam wzór: RWKV5 #1787, RWKV6 #1977, Gated DeltaNet w Qwen3.5 #3449; schematycznie</text>
+
+    <rect x="32" y="84" width="300" height="214" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600" fill="#cf222e">Przed #615: decode n razy</text>
+    <rect x="50" y="124" width="264" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="182" y="142" font-size="12" text-anchor="middle">token 1: cała sieć, projekcje GEMV</text>
+    <rect x="50" y="156" width="264" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="182" y="174" font-size="12" text-anchor="middle">token 2: cała sieć, projekcje GEMV</text>
+    <text x="182" y="198" font-size="14" text-anchor="middle" fill="#57606a">…</text>
+    <rect x="50" y="208" width="264" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="182" y="226" font-size="12" text-anchor="middle">token n: cała sieć, projekcje GEMV</text>
+    <text x="50" y="254" font-size="12" fill="#cf222e">O(n) wywołań na warstwę</text>
+    <text x="50" y="272" font-size="12" fill="#57606a">„running decode function when prefill</text>
+    <text x="50" y="287" font-size="12" fill="#57606a">is not available” (llm_chat.cc)</text>
+
+    <rect x="348" y="84" width="580" height="214" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="366" y="110" font-size="15" font-weight="600" fill="#1a7f37">Od #615: jedna funkcja prefill, input_ids (1, n)</text>
+    <rect x="366" y="124" width="166" height="62" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="449" y="146" font-size="12" text-anchor="middle">token shift i mieszanie</text>
+    <text x="449" y="164" font-size="12" text-anchor="middle">po [n, hidden], op TE</text>
+    <rect x="556" y="124" width="166" height="62" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="639" y="146" font-size="12" text-anchor="middle">key, value, receptance</text>
+    <text x="639" y="164" font-size="12" text-anchor="middle">GEMM po [n, hidden]</text>
+    <rect x="746" y="124" width="166" height="62" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="829" y="146" font-size="12" text-anchor="middle">WKV: 1 kernel,</text>
+    <text x="829" y="164" font-size="12" text-anchor="middle">wątek na kanał</text>
+    <line x1="532" y1="155" x2="554" y2="155" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="722" y1="155" x2="744" y2="155" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="746" y="208" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">for j in range(n):</text>
+    <text x="746" y="226" font-size="12">szeregowo, stan A, B, P</text>
+    <text x="746" y="244" font-size="12">w rejestrach, float32</text>
+    <text x="366" y="214" font-size="12">po ostatniej warstwie tylko ostatni token</text>
+    <text x="366" y="232" font-size="12">przechodzi przez ln_out i LM head</text>
+    <text x="366" y="262" font-size="12" fill="#1a7f37">O(1) wywołań na warstwę; PR #615: „speed up prefill</text>
+    <text x="366" y="280" font-size="12" fill="#1a7f37">stage more than 10x” (sprzęt niepodany)</text>
+
+    <rect x="32" y="312" width="896" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="336" font-size="15" font-weight="600">Ten sam wzór dla Gated DeltaNet w obu silnikach</text>
+    <text x="230" y="360" font-size="12" font-weight="600" fill="#0969da">MLC, Qwen3.5 (#3449, tylko GPU)</text>
+    <text x="590" y="360" font-size="12" font-weight="600" fill="#0969da">llama.cpp b12110, CPU (iOS w unpolar)</text>
+    <line x1="50" y1="368" x2="910" y2="368" stroke="#d0d7de"/>
+    <text x="50" y="388" font-size="12" font-weight="600">projekcje</text>
+    <text x="230" y="388" font-size="12">in_proj_* na całą sekwencję</text>
+    <text x="590" y="388" font-size="12">na cały ubatch, BLAS od 32 tokenów</text>
+    <text x="50" y="412" font-size="12" font-weight="600">rekurencja</text>
+    <text x="230" y="412" font-size="12">wątek na kolumnę stanu 128 × 128,</text>
+    <text x="230" y="428" font-size="12">fp32, szeregowo po tokenach</text>
+    <text x="590" y="412" font-size="12">op GATED_DELTA_NET, F32, token po tokenie,</text>
+    <text x="590" y="428" font-size="12">równolegle tylko po 16 głowach</text>
+    <text x="50" y="452" font-size="12" font-weight="600">forma chunked</text>
+    <text x="230" y="452" font-size="12" fill="#cf222e">brak</text>
+    <text x="590" y="452" font-size="12" fill="#cf222e">brak na CPU (stara ścieżka grafowa to martwy kod)</text>
+
+    <rect x="32" y="476" width="896" height="66" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="500" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="522" font-size="12">b12110 ma już oba elementy; dźwignią karty O08 jest forma chunked (bloki tokenów jako mnożenia macierzy),</text>
+    <text x="50" y="538" font-size="12">której MLC nie ma ani dla RWKV, ani dla Qwen3.5.</text>
+  </g>
+</svg>

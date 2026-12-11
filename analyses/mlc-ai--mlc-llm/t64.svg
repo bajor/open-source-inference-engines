@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 496" width="960" height="496" role="img" aria-labelledby="title desc">
+  <title id="title">T64. Jump-forward decoding przy wyjściu ograniczonym gramatyką</title>
+  <desc id="desc">U góry początek wyjścia JSON: bez jump-forward każdy wymuszony token kosztuje forward modelu, z jump-forward wymuszony ciąg jest dopisany bez modelu i policzony razem z następnym krokiem. U dołu przepustowość decode z PR #2551 dla batchy 1, 4, 8 i 16 oraz ocena dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="496" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Tekst wymuszony przez gramatykę dopisany bez forwardu modelu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cpp/serve/engine_actions/batch_jumpforward.cc; PR #2551, #3015 (matcher z XGrammar)</text>
+
+    <rect x="32" y="84" width="896" height="112" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="106" font-size="13" font-weight="600">Początek JSON (tokeny schematycznie)</text>
+    <text x="50" y="136" font-size="12" fill="#cf222e">bez:</text>
+    <rect x="100" y="118" width="44" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="122.0" y="136" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">{"</text>
+    <rect x="150" y="118" width="78" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="189.0" y="136" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">product</text>
+    <rect x="234" y="118" width="44" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="256.0" y="136" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">_id</text>
+    <rect x="284" y="118" width="44" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="306.0" y="136" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">": </text>
+    <rect x="334" y="118" width="44" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="356.0" y="136" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">123</text>
+    <text x="390" y="136" font-size="12" fill="#cf222e">5 forwardów modelu</text>
+    <text x="50" y="176" font-size="12" fill="#1a7f37">z:</text>
+    <rect x="100" y="158" width="250" height="26" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="225" y="176" font-size="12" text-anchor="middle"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">{"product_id": </tspan> bez modelu, p = 1.0</text>
+    <line x1="350" y1="171" x2="368" y2="171" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="370" y="158" width="190" height="26" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="465" y="176" font-size="12" text-anchor="middle">1 forward: zaległe + <tspan font-family="ui-monospace, SFMono-Regular, Menlo, monospace">123</tspan></text>
+    <text x="590" y="122" font-size="12">retokenizacja ≤ 10 ostatnich tokenów</text>
+    <text x="590" y="140" font-size="12">końcowy „prefix token” pominięty</text>
+    <text x="590" y="158" font-size="12">10 wolnych stron KV na żądanie</text>
+    <text x="590" y="176" font-size="12" fill="#57606a">nie przy logprobs i speculative decoding</text>
+
+    <rect x="32" y="212" width="560" height="268" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="236" font-size="15" font-weight="600">PR #2551: decode_tokens_per_s bez i z jump-forward</text>
+    <text x="50" y="256" font-size="12" fill="#57606a">„AMD Ryzen 9 5900X, NVIDIA 3080 10G”, schemat Pydantic Product; zaokrąglone</text>
+    <text x="50" y="290" font-size="12">batch 1</text>
+    <rect x="120" y="272" width="66.1" height="14" fill="#d0d7de"/>
+    <text x="192.1" y="284" font-size="12" fill="#57606a">132,3</text>
+    <rect x="120" y="288" width="91.3" height="14" fill="#1a7f37"/>
+    <text x="217.3" y="300" font-size="12" fill="#1a7f37">182,6</text>
+    <text x="50" y="334" font-size="12">batch 4</text>
+    <rect x="120" y="316" width="143.3" height="14" fill="#d0d7de"/>
+    <text x="269.3" y="328" font-size="12" fill="#57606a">286,6</text>
+    <rect x="120" y="332" width="194.4" height="14" fill="#1a7f37"/>
+    <text x="320.4" y="344" font-size="12" fill="#1a7f37">388,7</text>
+    <text x="50" y="378" font-size="12">batch 8</text>
+    <rect x="120" y="360" width="165.6" height="14" fill="#d0d7de"/>
+    <text x="291.6" y="372" font-size="12" fill="#57606a">331,2</text>
+    <rect x="120" y="376" width="249.8" height="14" fill="#1a7f37"/>
+    <text x="375.8" y="388" font-size="12" fill="#1a7f37">499,6</text>
+    <text x="50" y="422" font-size="12">batch 16</text>
+    <rect x="120" y="404" width="230.4" height="14" fill="#d0d7de"/>
+    <text x="356.4" y="416" font-size="12" fill="#57606a">460,9</text>
+    <rect x="120" y="420" width="379.2" height="14" fill="#1a7f37"/>
+    <text x="505.2" y="432" font-size="12" fill="#1a7f37">758,4</text>
+    <rect x="50" y="452" width="12" height="12" fill="#d0d7de"/>
+    <text x="68" y="463" font-size="12">bez</text>
+    <rect x="104" y="452" width="12" height="12" fill="#1a7f37"/>
+    <text x="122" y="463" font-size="12">z jump-forward; batch 1: 28 z 68 tokenów bez forwardu</text>
+
+    <rect x="608" y="212" width="320" height="268" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="626" y="236" font-size="15" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="626" y="260" font-size="12">nie ma kroków decode do pominięcia</text>
+    <text x="626" y="284" font-size="12">szablon, element i pytanie są znane</text>
+    <text x="626" y="302" font-size="12">z góry i trafiają do modelu jako</text>
+    <text x="626" y="320" font-size="12">prefill</text>
+    <text x="626" y="344" font-size="12">jump-forward zamienia wymuszony</text>
+    <text x="626" y="362" font-size="12">decode w prefill; w unpolar wszystko</text>
+    <text x="626" y="380" font-size="12">już jest prefillem</text>
+  </g>
+</svg>

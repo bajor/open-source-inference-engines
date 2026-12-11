@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T45. Import gotowych checkpointów int4: AutoGPTQ i AWQ z zero-pointami</title>
+  <desc id="desc">U góry droga checkpointu AutoAWQ: loader bez kwantyzacji, dekwantyzacja z zero-pointem i fuzja z matmulem. U dołu bity na wagę: q4f16_autoawq ok. 4,16, q4f16_1 4,5 i Q8_0 8,5; formaty int4 leżą poniżej jedynego formatu, który dopuszcza unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Checkpoint AWQ: własny loader, ta sama fuzja dekwantyzacji z matmulem</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">quantization/awq_quantization.py: q4f16_autoawq (#1114, #1229, #1362); AutoGPTQ (#506, #694) usunięty ze starym flow</text>
+
+    <rect x="32" y="84" width="896" height="170" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="104" width="196" height="96" rx="6" fill="#ffffff" stroke="#9a6700"/>
+      <text x="148" y="124" font-weight="600">checkpoint AutoAWQ</text>
+      <text x="148" y="144">qweight int4, KN [K, N/8]</text>
+      <text x="148" y="162">qzeros int4, scales f16</text>
+      <text x="148" y="180">grupa 128</text>
+      <rect x="272" y="104" width="196" height="96" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="370" y="124" font-weight="600">loader MLC</text>
+      <text x="370" y="144">bez kwantyzacji (tylko</text>
+      <text x="370" y="162">wagi już skwantyzowane);</text>
+      <text x="370" y="180">łączy q, k, v oraz gate i up</text>
+      <rect x="494" y="104" width="196" height="96" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="592" y="124" font-weight="600">dequantize</text>
+      <text x="592" y="144">rozpakowanie wag i zer</text>
+      <text x="592" y="162">transpozycja do [N, K]</text>
+      <text x="592" y="180">(q − z) · s</text>
+      <rect x="716" y="104" width="196" height="96" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="814" y="124" font-weight="600">matmul</text>
+      <text x="814" y="144">FuseDequantizeMatmulEwise:</text>
+      <text x="814" y="162">jeden kernel, jak q4f16_1</text>
+      <text x="814" y="180">(harmonogram dlight)</text>
+    </g>
+    <line x1="246" y1="152" x2="270" y2="152" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="468" y1="152" x2="492" y2="152" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="690" y1="152" x2="714" y2="152" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="226" font-size="12" fill="#57606a">lm_head i bramka MoE zostają bez kwantyzacji. Stary AutoGPTQ: (q − (z+1)) · s, grupa przez g_idx (act-order), grupa 128 albo na kanał.</text>
+    <text x="50" y="244" font-size="12" fill="#57606a">Commity i PR nie podają pomiarów szybkości; #694: pierwsza kwantyzacja AutoGPTQ „may take around 10 min”.</text>
+
+    <rect x="32" y="270" width="896" height="190" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="50" y="296" font-size="14" font-weight="600">Bity na wagę (z wagą skal i zer, wyliczone z konfiguracji)</text>
+    <g font-size="12">
+      <text x="50" y="332">q4f16_autoawq</text>
+      <rect x="200" y="318" width="250" height="20" fill="#cf222e"/>
+      <text x="460" y="332">ok. 4,16 = 4 + 16/128 + 4/128</text>
+      <text x="50" y="368">q4f16_1 (MLC)</text>
+      <rect x="200" y="354" width="270" height="20" fill="#cf222e"/>
+      <text x="480" y="368">4,5 = 4 + 16/32</text>
+      <text x="50" y="404">Q8_0 (unpolar)</text>
+      <rect x="200" y="390" width="510" height="20" fill="#1a7f37"/>
+      <text x="720" y="404">8,5 = 8 + 16/32</text>
+    </g>
+    <line x1="200" y1="312" x2="200" y2="418" stroke="#57606a"/>
+    <text x="50" y="442" font-size="12" fill="#cf222e">czerwone: poniżej Q8_0, czyli poza regułą unpolar (MODEL-04)</text>
+    <text x="560" y="442" font-size="12" fill="#1a7f37">zielone: jedyny dozwolony format</text>
+  </g>
+</svg>

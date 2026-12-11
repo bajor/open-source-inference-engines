@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T62. Top-p przez wyszukiwanie pivota zamiast sortowania</title>
+  <desc id="desc">Po lewej top-p przez sortowanie całego wiersza prawdopodobieństw; po prawej ten sam nieposortowany wiersz z trzema kandydatami na próg, z których jeden wyznacza zachowane tokeny. U dołu renormalizacja, pomiar z PR #2272 i ocena dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Top-p bez sortowania: znaleźć próg (pivot), zamaskować i renormalizować</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">python/mlc_llm/op/top_p_pivot.py, gpu_sampler.cc BatchRenormalizeProbsByTopP; PR #2221, #2272. Słupki schematycznie</text>
+
+    <rect x="32" y="84" width="440" height="256" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="15" font-weight="600" fill="#cf222e">Przed #2272: argsort wiersza</text>
+    <line x1="56" y1="270" x2="448" y2="270" stroke="#57606a"/>
+    <rect x="60" y="150" width="20" height="120" fill="#1a7f37"/>
+    <rect x="84" y="180" width="20" height="90" fill="#1a7f37"/>
+    <rect x="108" y="200" width="20" height="70" fill="#1a7f37"/>
+    <rect x="132" y="215" width="20" height="55" fill="#1a7f37"/>
+    <rect x="156" y="228" width="20" height="42" fill="#1a7f37"/>
+    <rect x="180" y="236" width="20" height="34" fill="#d0d7de"/>
+    <rect x="204" y="242" width="20" height="28" fill="#d0d7de"/>
+    <rect x="228" y="248" width="20" height="22" fill="#d0d7de"/>
+    <rect x="252" y="252" width="20" height="18" fill="#d0d7de"/>
+    <rect x="276" y="255" width="20" height="15" fill="#d0d7de"/>
+    <rect x="300" y="258" width="20" height="12" fill="#d0d7de"/>
+    <rect x="324" y="260" width="20" height="10" fill="#d0d7de"/>
+    <rect x="348" y="262" width="20" height="8" fill="#d0d7de"/>
+    <rect x="372" y="264" width="20" height="6" fill="#d0d7de"/>
+    <rect x="396" y="265" width="20" height="5" fill="#d0d7de"/>
+    <rect x="420" y="266" width="20" height="4" fill="#d0d7de"/>
+    <text x="50" y="292" font-size="12" fill="#cf222e">sortowanie V elementów, potem suma od największego</text>
+    <text x="50" y="310" font-size="12" fill="#1a7f37">zielone: najmniejszy zbiór o masie ≥ top_p</text>
+    <text x="50" y="328" font-size="12" fill="#57606a">16 słupków zamiast V tokenów</text>
+
+    <rect x="488" y="84" width="440" height="256" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="108" font-size="15" font-weight="600" fill="#1a7f37">#2272 (HEAD): 3 pivoty na przejście</text>
+    <line x1="502" y1="270" x2="862" y2="270" stroke="#57606a"/>
+    <rect x="506" y="248" width="18" height="22" fill="#d0d7de"/>
+    <rect x="528" y="180" width="18" height="90" fill="#1a7f37"/>
+    <rect x="550" y="264" width="18" height="6" fill="#d0d7de"/>
+    <rect x="572" y="228" width="18" height="42" fill="#1a7f37"/>
+    <rect x="594" y="258" width="18" height="12" fill="#d0d7de"/>
+    <rect x="616" y="150" width="18" height="120" fill="#1a7f37"/>
+    <rect x="638" y="255" width="18" height="15" fill="#d0d7de"/>
+    <rect x="660" y="266" width="18" height="4" fill="#d0d7de"/>
+    <rect x="682" y="215" width="18" height="55" fill="#1a7f37"/>
+    <rect x="704" y="262" width="18" height="8" fill="#d0d7de"/>
+    <rect x="726" y="242" width="18" height="28" fill="#d0d7de"/>
+    <rect x="748" y="260" width="18" height="10" fill="#d0d7de"/>
+    <rect x="770" y="200" width="18" height="70" fill="#1a7f37"/>
+    <rect x="792" y="265" width="18" height="5" fill="#d0d7de"/>
+    <rect x="814" y="236" width="18" height="34" fill="#d0d7de"/>
+    <rect x="836" y="252" width="18" height="18" fill="#d0d7de"/>
+    <line x1="502" y1="230" x2="862" y2="230" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="6 3"/>
+    <line x1="502" y1="245" x2="862" y2="245" stroke="#57606a" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="502" y1="260" x2="862" y2="260" stroke="#57606a" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="868" y="234" font-size="12" fill="#1a7f37">t₁ ok</text>
+    <text x="868" y="249" font-size="12" fill="#57606a">t₂</text>
+    <text x="868" y="264" font-size="12" fill="#57606a">t₃</text>
+    <text x="506" y="292" font-size="12">jedno przejście: lsum, lmin, cmin dla 3 kandydatów naraz</text>
+    <text x="506" y="310" font-size="12">t poprawny: lsum ≥ top_p &gt; lsum − cmin·lmin</text>
+    <text x="506" y="328" font-size="12" fill="#57606a">inaczej zawęź [R, L] i rozłóż 3 nowe, aż L − R ≤ 1e-7</text>
+
+    <rect x="32" y="356" width="560" height="104" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="50" y="380" font-size="15" font-weight="600">Potem renormalizacja i zwykłe losowanie</text>
+    <text x="50" y="402" font-size="12">top_p_renorm: p/lsum dla p ≥ pivot, 0 dla reszty (512 bloków na batch)</text>
+    <text x="50" y="420" font-size="12">multinomial z top_p = 1, bez sortowania; argsort tylko dla logprobs</text>
+    <text x="50" y="442" font-size="12" fill="#1a7f37">#2272 (CUDA, bez liczb): „a few times faster than the current sort-based top-p”</text>
+
+    <rect x="608" y="356" width="320" height="104" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="626" y="380" font-size="15" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="626" y="402" font-size="12">bez top-p i samplingu: softmax</text>
+    <text x="626" y="420" font-size="12">po kilku logitach kodów opcji</text>
+    <text x="626" y="442" font-size="12">kernel na blokach wątków GPU; iOS: CPU</text>
+  </g>
+</svg>

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T39. Pipeline parallelism na grupach workerów Disco</title>
+  <desc id="desc">U góry model podzielony na dwie grupy GPU połączone przez send i recv, z tensor parallelism wewnątrz grupy i logitami wracającymi do workera 0. Na dole schematyczna oś czasu: bez micro-batchy w danej chwili liczy jedna grupa, oraz przykład rozjazdu dwóch wzorów podziału warstw. Dla unpolar brak.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Etapy na grupach GPU liczą po kolei: pojemność, nie szybkość</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">PipelineParallelRewrite i grupy workerów Disco (#2757); przykład S = 2 etapy po 2 GPU, schematycznie</text>
+
+    <rect x="32" y="84" width="896" height="204" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Podział modelu (Llama w HEAD)</text>
+
+    <rect x="50" y="150" width="100" height="48" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="100" y="178" font-size="12" text-anchor="middle">token ids</text>
+
+    <rect x="170" y="122" width="250" height="110" rx="8" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="295" y="142" font-size="12" font-weight="600" text-anchor="middle" fill="#0969da">grupa 0: warstwy 0 … k−1</text>
+    <rect x="186" y="154" width="106" height="32" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="239" y="175" font-size="12" text-anchor="middle">GPU 0</text>
+    <rect x="300" y="154" width="106" height="32" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="353" y="175" font-size="12" text-anchor="middle">GPU 1</text>
+    <text x="295" y="214" font-size="12" text-anchor="middle" fill="#57606a">TP w grupie; KV tylko tych warstw</text>
+
+    <rect x="560" y="122" width="250" height="110" rx="8" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="685" y="142" font-size="12" font-weight="600" text-anchor="middle" fill="#0969da">grupa 1: warstwy k … L−1, norma</text>
+    <rect x="576" y="154" width="106" height="32" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="629" y="175" font-size="12" text-anchor="middle">GPU 2</text>
+    <rect x="690" y="154" width="106" height="32" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="743" y="175" font-size="12" text-anchor="middle">GPU 3</text>
+    <text x="685" y="214" font-size="12" text-anchor="middle" fill="#57606a">TP w grupie; KV tylko tych warstw</text>
+
+    <rect x="830" y="150" width="80" height="48" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="870" y="170" font-size="12" text-anchor="middle" fill="#1a7f37">logity</text>
+    <text x="870" y="186" font-size="12" text-anchor="middle" fill="#1a7f37">→ worker 0</text>
+
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="150" y1="174" x2="168" y2="174" marker-end="url(#arrow)"/>
+      <line x1="420" y1="177" x2="558" y2="177" marker-end="url(#arrow)"/>
+      <line x1="810" y1="174" x2="828" y2="174" marker-end="url(#arrow)"/>
+    </g>
+    <line x1="490" y1="122" x2="490" y2="232" stroke="#9a6700" stroke-dasharray="4 3"/>
+    <text x="482" y="168" font-size="12" text-anchor="end" fill="#57606a">send</text>
+    <text x="498" y="168" font-size="12" fill="#57606a">recv</text>
+    <text x="490" y="250" font-size="12" text-anchor="middle" fill="#9a6700">pipeline_stage_boundary</text>
+    <text x="50" y="274" font-size="12" fill="#57606a">embedding i osobny (untied) lm_head: kopia w każdym etapie; DispatchFunctionByGroup uruchamia funkcję &lt;func&gt;_stage&lt;i&gt; swojej grupy</text>
+
+    <rect x="32" y="302" width="560" height="168" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="328" font-size="15" font-weight="600">Dwa kroki modelu (schematycznie)</text>
+    <text x="50" y="360" font-size="12">grupa 0</text>
+    <text x="50" y="394" font-size="12">grupa 1</text>
+    <rect x="130" y="346" width="100" height="22" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="180" y="361" font-size="12" text-anchor="middle">krok 1</text>
+    <rect x="230" y="346" width="100" height="22" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <text x="280" y="361" font-size="12" text-anchor="middle" fill="#57606a">czeka</text>
+    <rect x="330" y="346" width="100" height="22" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="380" y="361" font-size="12" text-anchor="middle">krok 2</text>
+    <rect x="430" y="346" width="100" height="22" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <text x="480" y="361" font-size="12" text-anchor="middle" fill="#57606a">czeka</text>
+    <rect x="130" y="380" width="100" height="22" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <text x="180" y="395" font-size="12" text-anchor="middle" fill="#57606a">czeka</text>
+    <rect x="230" y="380" width="100" height="22" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="280" y="395" font-size="12" text-anchor="middle">krok 1</text>
+    <rect x="330" y="380" width="100" height="22" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <text x="380" y="395" font-size="12" text-anchor="middle" fill="#57606a">czeka</text>
+    <rect x="430" y="380" width="100" height="22" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="480" y="395" font-size="12" text-anchor="middle">krok 2</text>
+    <text x="50" y="430" font-size="12" fill="#cf222e">bez micro-batchy w każdej chwili liczy jedna grupa</text>
+    <text x="50" y="450" font-size="12" fill="#57606a">micro-batchy nie dodano do HEAD; PR bez pomiarów</text>
+
+    <rect x="608" y="302" width="320" height="168" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="626" y="328" font-size="15" font-weight="600">Dwa wzory podziału</text>
+    <text x="626" y="352" font-size="12" fill="#57606a">Interpretacja (notatki), L = 80, S = 3:</text>
+    <text x="626" y="374" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">layer_partition: [0,27,54,80]</text>
+    <text x="626" y="394" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">_set_pp: layer_id // 26</text>
+    <text x="626" y="418" font-size="12" fill="#cf222e">warstwy 78–79 → etap 3, którego nie ma</text>
+    <text x="626" y="440" font-size="12" fill="#57606a">sufit kontra podłoga; zgodne tylko,</text>
+    <text x="626" y="456" font-size="12" fill="#57606a">gdy L dzieli się przez S</text>
+
+    <rect x="32" y="484" width="896" height="58" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="507" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="527" font-size="12">pico-t (575,6 MB, Q8_0) mieści się na jednym urządzeniu, a unpolar liczy jeden element naraz; nie ma czego dzielić na etapy</text>
+  </g>
+</svg>

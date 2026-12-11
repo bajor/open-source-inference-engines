@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 524" width="960" height="524" role="img" aria-labelledby="title desc">
+  <title id="title">T28. Pass ScatterTupleGetItem skracający ścieżkę CPU w maszynie wirtualnej</title>
+  <desc id="desc">Po lewej fragment funkcji Relax przed passem, z setkami TupleGetItem na początku, i po passie, gdzie każde wyjęcie wagi stoi tuż przed jej użyciem. Po prawej schematyczna oś czasu CPU i GPU: ta sama praca CPU, ale GPU zaczyna wcześniej. U dołu: na targecie CPU nie ma z czym nakładać pracy, więc dla unpolar brak.</desc>
+  <rect width="960" height="524" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wyjęcie wagi tuż przed użyciem: GPU rusza wcześniej</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">compiler_pass/scatter_tuple_get_item.py (#1775); kolejność wiązań w funkcji Relax wykonywanej przez VM</text>
+
+    <rect x="32" y="84" width="330" height="270" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Funkcja Relax (fragment)</text>
+    <text x="50" y="134" font-size="13" font-weight="600" fill="#cf222e">przed passem</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <text x="50" y="156">w0 = params[0]</text>
+      <text x="50" y="174">w1 = params[1]</text>
+      <text x="50" y="192" fill="#cf222e">… setki TupleGetItem</text>
+      <text x="50" y="210">lv0 = matmul(x, w0)</text>
+      <text x="50" y="228">lv1 = matmul(lv0, w1)</text>
+    </g>
+    <text x="50" y="256" font-size="13" font-weight="600" fill="#1a7f37">po passie</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <text x="50" y="278" fill="#1a7f37">w0 = params[0]</text>
+      <text x="50" y="296">lv0 = matmul(x, w0)</text>
+      <text x="50" y="314" fill="#1a7f37">w1 = params[1]</text>
+      <text x="50" y="332">lv1 = matmul(lv0, w1)</text>
+    </g>
+
+    <rect x="378" y="84" width="550" height="270" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="396" y="110" font-size="15" font-weight="600">Jedno wywołanie funkcji (schematycznie)</text>
+
+    <text x="396" y="134" font-size="13" font-weight="600" fill="#cf222e">przed</text>
+    <text x="396" y="157" font-size="12" fill="#57606a">CPU (VM)</text>
+    <text x="396" y="183" font-size="12" fill="#57606a">GPU</text>
+    <rect x="470" y="143" width="180" height="20" fill="#ffffff" stroke="#cf222e"/>
+    <text x="560" y="157" font-size="12" text-anchor="middle" fill="#cf222e">9 × TupleGetItem</text>
+    <rect x="650" y="143" width="8" height="20" fill="#0969da"/>
+    <rect x="660" y="143" width="8" height="20" fill="#0969da"/>
+    <rect x="670" y="143" width="8" height="20" fill="#0969da"/>
+    <rect x="470" y="169" width="188" height="20" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="3 3"/>
+    <text x="564" y="183" font-size="12" text-anchor="middle" fill="#57606a">GPU czeka</text>
+    <rect x="658" y="169" width="70" height="20" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="693" y="183" font-size="12" text-anchor="middle">k0</text>
+    <rect x="728" y="169" width="70" height="20" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="763" y="183" font-size="12" text-anchor="middle">k1</text>
+    <rect x="798" y="169" width="70" height="20" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="833" y="183" font-size="12" text-anchor="middle">k2</text>
+
+    <text x="396" y="224" font-size="13" font-weight="600" fill="#1a7f37">po</text>
+    <text x="424" y="224" font-size="12" fill="#57606a">(TGI = TupleGetItem)</text>
+    <text x="396" y="247" font-size="12" fill="#57606a">CPU (VM)</text>
+    <text x="396" y="273" font-size="12" fill="#57606a">GPU</text>
+    <rect x="470" y="233" width="60" height="20" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="500" y="247" font-size="12" text-anchor="middle" fill="#1a7f37">3 × TGI</text>
+    <rect x="530" y="233" width="8" height="20" fill="#0969da"/>
+    <rect x="538" y="233" width="60" height="20" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="568" y="247" font-size="12" text-anchor="middle" fill="#1a7f37">3 × TGI</text>
+    <rect x="598" y="233" width="8" height="20" fill="#0969da"/>
+    <rect x="606" y="233" width="60" height="20" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="636" y="247" font-size="12" text-anchor="middle" fill="#1a7f37">3 × TGI</text>
+    <rect x="666" y="233" width="8" height="20" fill="#0969da"/>
+    <rect x="538" y="259" width="70" height="20" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="573" y="273" font-size="12" text-anchor="middle">k0</text>
+    <rect x="608" y="259" width="70" height="20" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="643" y="273" font-size="12" text-anchor="middle">k1</text>
+    <rect x="678" y="259" width="70" height="20" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="713" y="273" font-size="12" text-anchor="middle">k2</text>
+    <line x1="748" y1="292" x2="868" y2="292" stroke="#1a7f37" stroke-width="1.5"/>
+    <line x1="748" y1="286" x2="748" y2="298" stroke="#1a7f37" stroke-width="1.5"/>
+    <line x1="868" y1="286" x2="868" y2="298" stroke="#1a7f37" stroke-width="1.5"/>
+    <text x="808" y="312" font-size="12" text-anchor="middle" fill="#1a7f37">wcześniejszy koniec</text>
+    <text x="396" y="338" font-size="12" fill="#57606a">niebieskie paski na CPU = uruchomienie kernela; praca CPU w obu wariantach równa</text>
+
+    <rect x="32" y="370" width="896" height="68" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="394" font-size="12"><tspan font-weight="600" fill="#1a7f37">Target GPU:</tspan> uruchomienie kernela nie czeka na jego koniec, więc VM interpretuje kolejne wiązania, gdy GPU liczy.</text>
+    <text x="50" y="418" font-size="12"><tspan font-weight="600" fill="#cf222e">Target CPU (llvm):</tspan> kernel liczy się w samym wywołaniu; Interpretacja (notatki): nie ma z czym nakładać pracy VM.</text>
+
+    <rect x="32" y="452" width="896" height="56" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="475" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="495" font-size="12">llama.cpp nie ma Relax VM ani krotki wag; ggml na CPU iPhone'a liczy węzły synchronicznie, jak target CPU w MLC</text>
+  </g>
+</svg>

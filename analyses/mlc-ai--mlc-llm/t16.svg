@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T16. Fuzja dodawania residuala z RMSNorm w jednym kernelu</title>
+  <desc id="desc">U góry porównanie: osobny kernel add zapisuje sumę, którą kernel rms_norm czyta ponownie, wobec jednego kernela FuseAddRMSNorm, który trzyma sumę w rejestrach i zwraca parę (norm · w, suma). U dołu stan w llama.cpp b12110 na CPU: fuzja tylko RMS_NORM + MUL i proponowana łatka z dodawaniem, z miejscami w qwen35 i pomiarem z PR #22423.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Suma residuala i RMSNorm w jednym przejściu: suma zostaje w rejestrach</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">compiler_pass/fuse_add_norm.py; PR #1627, #1735, #3211; na CPU (llvm) pominięte od #3116</text>
+
+    <rect x="32" y="84" width="896" height="180" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="123" font-size="13" font-weight="600" fill="#cf222e">Bez fuzji</text>
+    <rect x="170" y="104" width="110" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="225" y="123" font-size="12" text-anchor="middle">x, residual</text>
+    <rect x="302" y="104" width="100" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="352" y="123" font-size="12" text-anchor="middle">kernel add</text>
+    <rect x="424" y="104" width="130" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="489" y="123" font-size="12" text-anchor="middle" fill="#cf222e">suma w pamięci</text>
+    <rect x="576" y="104" width="200" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="676" y="123" font-size="12" text-anchor="middle">kernel rms_norm: czyta sumę</text>
+    <rect x="798" y="104" width="110" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="853" y="123" font-size="12" text-anchor="middle">norm · w</text>
+    <line x1="280" y1="118" x2="300" y2="118" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="402" y1="118" x2="422" y2="118" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="554" y1="118" x2="574" y2="118" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="776" y1="118" x2="796" y2="118" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="424" y="150" font-size="12" fill="#57606a">suma idzie też do następnego residuala</text>
+
+    <text x="50" y="191" font-size="13" font-weight="600" fill="#1a7f37">Z fuzją</text>
+    <rect x="170" y="172" width="110" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="225" y="191" font-size="12" text-anchor="middle">x, residual</text>
+    <rect x="302" y="172" width="474" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="539" y="191" font-size="12" text-anchor="middle" fill="#1a7f37">FuseAddRMSNorm: suma w rejestrach, zapis sumy, Σx² w fp32, norm · w</text>
+    <rect x="798" y="172" width="120" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="858" y="191" font-size="12" text-anchor="middle">(norm · w, suma)</text>
+    <line x1="280" y1="186" x2="300" y2="186" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="776" y1="186" x2="796" y2="186" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="228" font-size="12" fill="#57606a">jeden blok wątków na wiersz tokenu, hidden/TX sum na wątek w rejestrach, redukcja Σx² w pamięci współdzielonej</text>
+    <text x="50" y="250" font-size="12" fill="#57606a">TX = min(1024, max wątków targetu); warunki: fp16 albo bf16 i hidden % TX == 0, inaczej pass nic nie robi</text>
+
+    <rect x="32" y="280" width="896" height="222" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="304" font-size="13" font-weight="600" fill="#9a6700">unpolar (llama.cpp b12110, CPU): dziś jedyna fuzja to RMS_NORM + MUL</text>
+    <text x="50" y="339" font-size="12" font-weight="600">dziś</text>
+    <rect x="170" y="320" width="80" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="210" y="339" font-size="12" text-anchor="middle">ADD</text>
+    <rect x="272" y="320" width="200" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="372" y="339" font-size="12" text-anchor="middle">RMS_NORM + MUL (#22423)</text>
+    <line x1="250" y1="334" x2="270" y2="334" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="490" y="339" font-size="12" fill="#57606a">ADD zapisuje sumę, norma czyta ją ponownie</text>
+    <text x="50" y="383" font-size="12" font-weight="600" fill="#1a7f37">łatka O12</text>
+    <rect x="170" y="364" width="302" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="321" y="383" font-size="12" text-anchor="middle" fill="#1a7f37">ADD + RMS_NORM + MUL, jedno przejście</text>
+    <text x="490" y="383" font-size="12" fill="#57606a">suma do węzła ADD, norm · w do węzła MUL</text>
+    <text x="50" y="418" font-size="12">qwen35: dwa miejsca na warstwę (attn_residual → attn_post_norm, post_ffn → norma następnej warstwy), 48 na przebieg</text>
+    <text x="50" y="440" font-size="12">#22423 (MacBook Air M2, 1 wątek, test RMS_NORM_MUL_ADD, ne=[1024,512]): 1116.29 → 538.98 us/run</text>
+    <text x="50" y="462" font-size="12" fill="#57606a">Interpretacja: suma ubatcha 64 × 1 024 × 4 B = 0,26 MB mieści się w L2, więc zysk w czasie elementu będzie mały.</text>
+    <text x="50" y="484" font-size="12" fill="#1a7f37">Krok: profil cb_eval na iPhone Air; łatka tylko, gdy ADD, RMS_NORM i MUL przekroczą 2% czasu elementu (próg roboczy).</text>
+  </g>
+</svg>

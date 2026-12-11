@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T67. Narzędzia pomiarowe: benchmarki, EventTraceRecorder, NVTX i dump PrimFunc</title>
+  <desc id="desc">Tabela pięciu narzędzi pomiarowych MLC z numerami PR, tym, co mierzą, i stanem w HEAD: trzy zostały, dwa usunięto. U dołu przykład wyjścia benchmarku z PR #612 i porównanie metody pomiaru MLC z metodą unpolar.</desc>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Pięć narzędzi pomiarowych MLC: trzy w HEAD, dwa usunięte ze starym kodem</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Narzędzia niczego nie przyspieszają; służą do porównywania kerneli i kroków silnika</text>
+
+    <rect x="32" y="84" width="896" height="232" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <g font-size="12" font-weight="600">
+      <text x="50" y="108">narzędzie</text>
+      <text x="250" y="108">PR</text>
+      <text x="450" y="108">co mierzy</text>
+      <text x="740" y="108">w HEAD</text>
+    </g>
+    <line x1="50" y1="118" x2="910" y2="118" stroke="#d0d7de"/>
+    <g font-size="12">
+      <text x="50" y="144">benchmark jednej sekwencji</text>
+      <text x="250" y="144">#612, #697, #1564</text>
+      <text x="450" y="144">prefill i decode w tok/s, prompt z tokenu 2</text>
+      <rect x="740" y="130" width="170" height="20" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="825" y="144" text-anchor="middle" fill="#cf222e">usunięty: #2375, #2440</text>
+
+      <text x="50" y="182">benchmark serwowania</text>
+      <text x="250" y="182">#1084, #1396, #2474, #2702</text>
+      <text x="450" y="182">TTFT, czas między tokenami, datasety</text>
+      <rect x="740" y="168" width="170" height="20" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="825" y="182" text-anchor="middle" fill="#1a7f37">python/mlc_llm/bench</text>
+
+      <text x="50" y="220">EventTraceRecorder</text>
+      <text x="250" y="220">#1399</text>
+      <text x="450" y="220">„start”/„finish” per żądanie → Chrome Trace</text>
+      <rect x="740" y="206" width="170" height="20" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="825" y="220" text-anchor="middle" fill="#1a7f37">jest, enable_tracing</text>
+
+      <text x="50" y="258">NVTX i profiler CUDA</text>
+      <text x="250" y="258">#2043, #2148</text>
+      <text x="450" y="258">zakresy kroków dla Nsight</text>
+      <rect x="740" y="244" width="170" height="20" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="825" y="258" text-anchor="middle" fill="#1a7f37">jest, MLC_NVTX_ENABLED</text>
+
+      <text x="50" y="296">dump PrimFunc</text>
+      <text x="250" y="296">#738</text>
+      <text x="450" y="296">każdy kernel jako TVMScript dla dlight-bench</text>
+      <rect x="740" y="282" width="170" height="20" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="825" y="296" text-anchor="middle" fill="#cf222e">usunięty: #1928</text>
+    </g>
+
+    <rect x="32" y="332" width="440" height="208" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="358" font-size="15" font-weight="600">Przykład wyjścia, PR #612</text>
+    <text x="50" y="378" font-size="12" fill="#57606a">Llama-2-7b-chat-hf-q4f16_1, biblioteka CUDA, GPU niepodane,</text>
+    <text x="50" y="396" font-size="12" fill="#57606a">--eval-prompt-len 1024 --eval-gen-len=256</text>
+    <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="50" y="428">encoding-time=466.727ms</text>
+      <text x="50" y="452">[i: 0] decoding-time=8.62598ms tok/s: 115.929.</text>
+      <text x="50" y="476">[i: 32] decoding-time=8.40086ms tok/s: 119.178</text>
+    </g>
+    <text x="50" y="512" font-size="12" fill="#57606a">Wynik narzędzia, nie optymalizacji; brak punktu odniesienia.</text>
+
+    <rect x="488" y="332" width="440" height="208" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="506" y="358" font-size="15" font-weight="600" fill="#9a6700">unpolar: brak (inna metoda pomiaru)</text>
+    <g font-size="12">
+      <text x="506" y="384" font-weight="600" fill="#cf222e">benchmark jednej sekwencji MLC</text>
+      <text x="506" y="404">rozgrzewka przed pomiarem</text>
+      <text x="506" y="422">sztuczny prompt z tokenu 2, bez stop tokenów</text>
+      <text x="506" y="440">wynik: tokeny na sekundę</text>
+      <text x="506" y="468" font-weight="600" fill="#1a7f37">unpolar (B0, karta O13)</text>
+      <text x="506" y="488">trzy świeże procesy, prawdziwe elementy</text>
+      <text x="506" y="506">ms na element, z pierwszym elementem procesu</text>
+      <text x="506" y="524">pik phys_footprint, odczyty w granicy 0,01</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T8. Statyczny plan pamięci z górnymi granicami wymiarów dynamicznych</title>
+  <desc id="desc">Po lewej górne granice wymiarów dynamicznych, które MLC dopina do funkcji modelu; po prawej plan pamięci liczony na te granice, w którym krótkie wejście używa tylko części zaplanowanych tensorów, a scratch kernela staje się tensorem planu. Na dole odpowiedniki tych granic w llama.cpp b12110 używanym przez unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Górna granica każdego wymiaru wyznacza statyczny plan pamięci</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">compiler_pass/attach_support_info.py, lift_global_buffer_alloc.py; TVM StaticPlanBlockMemory; #184, #1076, #1604</text>
+
+    <!-- panel A: bounds -->
+    <rect x="32" y="84" width="400" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Granice wymiarów (AttachVariableBounds)</text>
+    <g font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <text x="50" y="142">seq_len       ≤ prefill_chunk_size</text>
+      <text x="50" y="168">total_seq_len ≤ context_window_size</text>
+      <text x="50" y="194">batch_size    ≤ max_batch_size</text>
+      <text x="50" y="220">vocab_size    ≥ 0  (#2125)</text>
+    </g>
+    <text x="50" y="252" font-size="12">#1604: wyjścia o dynamicznym kształcie też w planie</text>
+    <text x="50" y="272" font-size="12">#1076: domyślnie max_vocab_size 40000, max_batch_size 80</text>
+    <text x="50" y="298" font-size="12" fill="#57606a">granica wkompilowana; runtime jej nie przekroczy</text>
+    <line x1="432" y1="190" x2="460" y2="190" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- panel B: plan -->
+    <rect x="462" y="84" width="466" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="480" y="110" font-size="15" font-weight="600">Plan na granicę, liczony przy kompilacji</text>
+    <line x1="520" y1="270" x2="900" y2="270" stroke="#57606a"/>
+    <line x1="520" y1="270" x2="520" y2="122" stroke="#57606a"/>
+    <text x="710" y="288" font-size="12" fill="#57606a" text-anchor="middle">kolejne kernele grafu →</text>
+    <text x="500" y="196" font-size="12" fill="#57606a" text-anchor="middle" transform="rotate(-90 500 196)">offset</text>
+    <rect x="522" y="186" width="150" height="82" fill="#ffffff" stroke="#0969da"/>
+    <rect x="522" y="236" width="150" height="32" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="597" y="208" font-size="12" text-anchor="middle">a: seq_len wg granicy</text>
+    <text x="597" y="257" font-size="12" text-anchor="middle">użyte</text>
+    <rect x="676" y="186" width="150" height="82" fill="#ffffff" stroke="#0969da"/>
+    <rect x="676" y="236" width="150" height="32" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="751" y="208" font-size="12" text-anchor="middle">c: miejsce po a</text>
+    <text x="751" y="257" font-size="12" text-anchor="middle">użyte</text>
+    <rect x="600" y="130" width="150" height="52" fill="#ffffff" stroke="#0969da"/>
+    <text x="675" y="152" font-size="12" text-anchor="middle">b: żyje między a i c</text>
+    <rect x="760" y="130" width="140" height="52" fill="#ffffff" stroke="#0969da" stroke-dasharray="4 3"/>
+    <text x="830" y="152" font-size="12" text-anchor="middle">scratch kernela</text>
+    <text x="830" y="170" font-size="12" text-anchor="middle" fill="#57606a">#184; nie na CPU</text>
+    <text x="480" y="306" font-size="12" fill="#57606a">schematycznie; białe: plan na granicę, niebieskie: krótkie wejście</text>
+
+    <!-- bottom: unpolar -->
+    <rect x="32" y="330" width="896" height="194" rx="10" fill="#f6f8fa" stroke="#9a6700"/>
+    <text x="50" y="356" font-size="15" font-weight="600" fill="#9a6700">unpolar (b12110): te same granice pod innymi nazwami</text>
+    <text x="50" y="384" font-size="12" font-weight="600" fill="#57606a">MLC</text>
+    <text x="330" y="384" font-size="12" font-weight="600" fill="#57606a">b12110 i unpolar</text>
+    <text x="620" y="384" font-size="12" font-weight="600" fill="#57606a">co zrobić</text>
+    <line x1="50" y1="392" x2="910" y2="392" stroke="#d0d7de"/>
+    <text x="50" y="414" font-size="13">seq_len ≤ prefill_chunk_size</text>
+    <text x="330" y="414" font-size="13">n_ubatch 64 albo 128</text>
+    <text x="620" y="414" font-size="13">wolny margines na 128 (karta O10)</text>
+    <text x="50" y="444" font-size="13">wiersze logitów: logit_positions</text>
+    <text x="330" y="444" font-size="13" fill="#cf222e">n_outputs_max 0 = cały ubatch</text>
+    <text x="620" y="444" font-size="13" fill="#1a7f37">n_outputs_max = 1</text>
+    <text x="330" y="462" font-size="12" fill="#57606a">40 000 × 64 × 4 B = 10,24 MB</text>
+    <text x="620" y="462" font-size="12" fill="#57606a">interpretacja za analizą ExecuTorch</text>
+    <text x="50" y="492" font-size="13">scratch kernela w planie (#184)</text>
+    <text x="330" y="492" font-size="13">Accelerate scratch 26,9 MB</text>
+    <text x="620" y="492" font-size="13">iloczyny int8 zamiast F32 (O07)</text>
+    <text x="50" y="512" font-size="12" fill="#57606a">pik mierzony jako phys_footprint w trzech świeżych procesach na iPhone Air; odczyty w granicy 0,01</text>
+  </g>
+</svg>

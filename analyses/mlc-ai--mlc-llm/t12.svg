@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T12. Prefix cache na stronicowanym radix tree</title>
+  <desc id="desc">Po lewej radix tree tokenów, w którym nowe żądanie dopasowuje ścieżkę system prompt i pytanie A; po prawej trzy opcje InsertSequence. Na dole powód wyłączenia dla hybryd: KV można uciąć w pozycji dopasowania, a stan rekurencyjny istnieje tylko na końcu sekwencji.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Radix tree znajduje wspólny prefiks; dla modeli hybrydowych MLC go wyłącza</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cpp/serve/radix_tree.cc, prefix_cache.cc; #2183, #2295 (2024), #3579 (2026-11); schematycznie</text>
+
+    <!-- panel A: tree -->
+    <rect x="32" y="84" width="440" height="246" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Drzewo prefiksów na stronach tokenów</text>
+    <rect x="200" y="124" width="70" height="26" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="235" y="142" font-size="12" text-anchor="middle">korzeń</text>
+    <line x1="235" y1="150" x2="235" y2="170" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="160" y="172" width="150" height="30" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="235" y="192" font-size="12" text-anchor="middle">system prompt</text>
+    <line x1="210" y1="202" x2="140" y2="226" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="260" y1="202" x2="330" y2="226" stroke="#57606a" marker-end="url(#arrow)"/>
+    <rect x="60" y="228" width="160" height="44" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="140" y="246" font-size="12" text-anchor="middle">pytanie A</text>
+    <text x="140" y="264" font-size="12" text-anchor="middle" fill="#57606a">seq 1 (recykling)</text>
+    <rect x="250" y="228" width="160" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="330" y="246" font-size="12" text-anchor="middle">pytanie B</text>
+    <text x="330" y="264" font-size="12" text-anchor="middle" fill="#57606a">seq 2 (aktywna)</text>
+    <text x="50" y="298" font-size="12" fill="#1a7f37">nowe żądanie: system prompt + pytanie A + nowe tokeny</text>
+    <text x="50" y="316" font-size="12" fill="#57606a">MatchPrefix na tokens[:-1]; ostatni token liczony zawsze</text>
+
+    <!-- panel B: InsertSequence -->
+    <rect x="488" y="84" width="440" height="246" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600">InsertSequence: pierwsza pasująca opcja</text>
+    <rect x="506" y="122" width="404" height="46" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="518" y="141" font-size="12">(a) sekwencja z recyklingu (LRU): reużyć, ogon zdjąć PopN</text>
+    <text x="518" y="159" font-size="12" fill="#57606a">w HEAD tylko gdy dopasowanie &gt; 0,9 jej długości</text>
+    <rect x="506" y="176" width="404" height="46" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="518" y="195" font-size="12">(b) fork sekwencji z najdłuższym dopasowaniem</text>
+    <text x="518" y="213" font-size="12" fill="#57606a">ForkSequence(..., prefilled_offset), patrz fork sekwencji</text>
+    <rect x="506" y="230" width="404" height="28" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="518" y="249" font-size="12">(c) nowa sekwencja</text>
+    <line x1="708" y1="258" x2="708" y2="276" stroke="#57606a" marker-end="url(#arrow)"/>
+    <text x="708" y="294" font-size="12" text-anchor="middle">prefill tylko niedopasowanych tokenów</text>
+    <text x="708" y="316" font-size="12" text-anchor="middle" fill="#57606a">brak stron: TryFreeMemory usuwa recykling (LRU)</text>
+
+    <!-- bottom: hybrid -->
+    <rect x="32" y="346" width="896" height="158" rx="10" fill="#f6f8fa" stroke="#cf222e"/>
+    <text x="50" y="372" font-size="15" font-weight="600" fill="#cf222e">#3579: wyłączony dla hybryd (Qwen3.5, LFM2), sloty recyklingu = 0</text>
+    <text x="50" y="402" font-size="13">KV (attention)</text>
+    <rect x="180" y="388" width="380" height="22" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="370" y="404" font-size="12" text-anchor="middle">strony do pozycji dopasowania p: do reużycia</text>
+    <rect x="560" y="388" width="160" height="22" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="640" y="404" font-size="12" text-anchor="middle">ogon: PopN</text>
+    <text x="50" y="436" font-size="13">stan GDN</text>
+    <rect x="180" y="422" width="540" height="22" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="370" y="438" font-size="12" text-anchor="middle" fill="#cf222e">w pozycji p brak stanu (max_history 1)</text>
+    <rect x="720" y="422" width="40" height="22" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="770" y="438" font-size="12" fill="#9a6700">stan tylko na końcu</text>
+    <line x1="560" y1="384" x2="560" y2="452" stroke="#cf222e" stroke-dasharray="4 3"/>
+    <text x="566" y="462" font-size="12" fill="#cf222e">p</text>
+    <text x="50" y="472" font-size="12" fill="#57606a">„recurrent state cannot be restored at arbitrary prefix positions” (engine.cc, #3579)</text>
+    <text x="50" y="492" font-size="12" fill="#9a6700">unpolar: jeden element naraz, jedyny wspólny prefiks to stałe 37 tokenów; zakończone sekwencje = zapisany stan (PERF-08 na iOS)</text>
+  </g>
+</svg>

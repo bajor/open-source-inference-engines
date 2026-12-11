@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T48. FP8 z blokowymi skalami 128 × 128 dla DeepSeek-v3, Qwen3 i Ministral 3</title>
+  <desc id="desc">Po lewej schemat skal: macierz wag podzielona na bloki 128 × 128 z jedną skalą f32 na blok i aktywacje ze skalą na token i 128 kanałów. Po prawej wybór kernela: dla jednego wiersza GEMV z TIR z dekwantyzacją fp8, dla większej liczby wierszy Triton albo CUTLASS na sm_90a lub sm_100a, z dopełnieniem tokenów do wielokrotności 4 na sm_100a.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Skala na blok 128 × 128 wag i na 128 kanałów aktywacji, nakładana w GEMM</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">quantization/block_scale_quantization.py; #3192 (DeepSeek-v3), #3219 (Qwen3), #3260 (sm_100a), #3409 (Ministral 3); tylko CUDA</text>
+
+    <rect x="32" y="84" width="440" height="436" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="14" font-weight="600">Wagi W [N, K], e4m3 z checkpointu (schematycznie)</text>
+    <g stroke="#0969da" fill="#ffffff">
+      <rect x="70" y="124" width="60" height="44"/><rect x="130" y="124" width="60" height="44"/><rect x="190" y="124" width="60" height="44"/><rect x="250" y="124" width="60" height="44"/><rect x="310" y="124" width="60" height="44"/>
+      <rect x="70" y="168" width="60" height="44"/><rect x="130" y="168" width="60" height="44"/><rect x="190" y="168" width="60" height="44"/><rect x="250" y="168" width="60" height="44"/><rect x="310" y="168" width="60" height="44"/>
+      <rect x="70" y="212" width="60" height="44"/><rect x="130" y="212" width="60" height="44"/><rect x="190" y="212" width="60" height="44"/><rect x="250" y="212" width="60" height="44"/><rect x="310" y="212" width="60" height="44"/>
+    </g>
+    <g font-size="12" text-anchor="middle" fill="#9a6700">
+      <text x="100" y="150">s</text><text x="160" y="150">s</text><text x="220" y="150">s</text><text x="280" y="150">s</text><text x="340" y="150">s</text>
+      <text x="100" y="194">s</text><text x="160" y="194">s</text><text x="220" y="194">s</text><text x="280" y="194">s</text><text x="340" y="194">s</text>
+      <text x="100" y="238">s</text><text x="160" y="238">s</text><text x="220" y="238">s</text><text x="280" y="238">s</text><text x="340" y="238">s</text>
+    </g>
+    <text x="384" y="150" font-size="12" fill="#57606a">blok</text>
+    <text x="384" y="166" font-size="12" fill="#57606a">128 × 128</text>
+    <text x="50" y="280" font-size="12">s = weight_scale_inv, jedna f32 na 16 384 wagi</text>
+    <text x="50" y="298" font-size="12" fill="#57606a">interpretacja: ok. 8,002 bita na wagę; MLC nie kwantyzuje,</text>
+    <text x="50" y="316" font-size="12" fill="#57606a">tylko wczytuje gotowe wagi FP8 (model w bf16)</text>
+
+    <text x="50" y="352" font-size="14" font-weight="600">Aktywacje X [M, K] (schematycznie)</text>
+    <g stroke="#1a7f37" fill="#ffffff">
+      <rect x="70" y="366" width="75" height="24"/><rect x="145" y="366" width="75" height="24"/><rect x="220" y="366" width="75" height="24"/><rect x="295" y="366" width="75" height="24"/>
+      <rect x="70" y="390" width="75" height="24"/><rect x="145" y="390" width="75" height="24"/><rect x="220" y="390" width="75" height="24"/><rect x="295" y="390" width="75" height="24"/>
+    </g>
+    <g font-size="12" text-anchor="middle" fill="#9a6700">
+      <text x="107" y="383">a</text><text x="182" y="383">a</text><text x="257" y="383">a</text><text x="332" y="383">a</text>
+      <text x="107" y="407">a</text><text x="182" y="407">a</text><text x="257" y="407">a</text><text x="332" y="407">a</text>
+    </g>
+    <text x="384" y="383" font-size="12" fill="#57606a">token 1</text>
+    <text x="384" y="407" font-size="12" fill="#57606a">token 2</text>
+    <text x="50" y="438" font-size="12">#3192: a = max|x|/448 na token i 128 kanałów, liczona</text>
+    <text x="50" y="456" font-size="12">w biegu (rowwise_group_quant_fp8)</text>
+    <text x="50" y="480" font-size="12">#3409: statyczna a na 128 kanałów wejścia, z checkpointu;</text>
+    <text x="50" y="498" font-size="12" fill="#57606a">„Instruct variant (block scale quantization) is buggy…”</text>
+
+    <rect x="488" y="84" width="440" height="310" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="108" font-size="14" font-weight="600">Wybór kernela według liczby wierszy M</text>
+    <rect x="606" y="122" width="200" height="34" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="706" y="144" font-size="12" text-anchor="middle">matmul fp8 z blokowymi skalami</text>
+    <line x1="660" y1="156" x2="590" y2="184" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="752" y1="156" x2="822" y2="184" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="596" y="174" font-size="12" fill="#57606a" text-anchor="end">M = 1</text>
+    <text x="816" y="174" font-size="12" fill="#57606a">M &gt; 1</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="506" y="186" width="190" height="70" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="601" y="206">TIR GEMV (#3260)</text>
+      <text x="601" y="224">fp8 → float w rejestrach</text>
+      <text x="601" y="242">dequantize_float8_…_gemv</text>
+      <rect x="718" y="186" width="192" height="70" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="814" y="206">iloczyny fp8 × fp8</text>
+      <text x="814" y="224">Triton w8a8_block_fp8_matmul</text>
+      <text x="814" y="242">albo CUTLASS (wymiary % 128)</text>
+    </g>
+    <text x="506" y="284" font-size="12">CUTLASS: sm_90a (#3192), sm_100a (#3260); MoE: grouped GEMM</text>
+    <text x="506" y="302" font-size="12">Triton przez pass DispatchTritonKernel: kernele</text>
+    <text x="506" y="320" font-size="12">„adapted from SGLang project”</text>
+    <text x="506" y="344" font-size="12" fill="#cf222e">sm_100a: liczba tokenów dopełniana do wielokrotności 4</text>
+    <text x="506" y="362" font-size="12" fill="#cf222e">(token 0), czyli do 3 zbędnych tokenów na prefill</text>
+    <text x="506" y="384" font-size="12" fill="#57606a">Commity i PR nie podają pomiarów.</text>
+
+    <rect x="488" y="406" width="440" height="114" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="506" y="430" font-size="14" font-weight="600" fill="#cf222e">unpolar: brak</text>
+    <text x="506" y="452" font-size="12">kernele tylko na CUDA (Triton, CUTLASS)</text>
+    <text x="506" y="471" font-size="12">e4m3 z blokami 128 × 128 to nie Q8_0 (MODEL-04)</text>
+    <text x="506" y="490" font-size="12">aktywacje fp8 zamiast F32 przesunęłyby odczyty</text>
+    <text x="506" y="507" font-size="12">wobec stockowego b12110</text>
+  </g>
+</svg>

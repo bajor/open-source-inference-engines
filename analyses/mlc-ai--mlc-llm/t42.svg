@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T42. GEMM FasterTransformer z wagami int4 i int8 oraz fuzją epilogu</title>
+  <desc id="desc">Przepływ danych bez fuzji epilogu (GEMM FT, potem osobne kernele bias, aktywacji i residuala) i z passem FuseFTDequantizeEpilogue (jedno wywołanie gemm_fp16_int_bias_residual). Na dole przygotowanie wag pod architekturę SM, przypadki powrotu do grupy 32 i pomiar z PR #1774.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Kernel FT: dekwantyzacja w GEMM, epilog w tym samym wywołaniu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Tylko CUDA (CUTLASS BYOC, CutlassFpAIntB); #661, #1480, #1544; w HEAD rejestr ma tylko q4f16_ft</text>
+
+    <!-- panel A: before -->
+    <rect x="32" y="84" width="896" height="118" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="14" font-weight="600" fill="#cf222e">Bez fuzji epilogu: cztery kernele</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="124" width="150" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="125" y="142">x f16, wagi int4/int8</text><text x="125" y="159">+ skala f16</text>
+      <rect x="230" y="124" width="150" height="44" rx="6" fill="#ffffff" stroke="#0969da"/>
+      <text x="305" y="142">gemm_fp16_int</text><text x="305" y="159">+ dekwantyzacja</text>
+      <rect x="410" y="124" width="110" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="465" y="150">add(bias)</text>
+      <rect x="550" y="124" width="130" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="615" y="150">silu / gelu / relu</text>
+      <rect x="710" y="124" width="200" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="810" y="150">add / multiply(residual)</text>
+    </g>
+    <line x1="200" y1="146" x2="228" y2="146" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="380" y1="146" x2="408" y2="146" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="520" y1="146" x2="548" y2="146" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="680" y1="146" x2="708" y2="146" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="410" y="190" font-size="12" fill="#cf222e">każdy czerwony kernel czyta i zapisuje całe wyjście GEMM (schematycznie)</text>
+
+    <!-- panel B: after -->
+    <rect x="32" y="218" width="896" height="112" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="242" font-size="14" font-weight="600" fill="#1a7f37">Z FuseFTDequantizeEpilogue (#1544): jedno wywołanie</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="258" width="150" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="125" y="276">x f16, wagi int4/int8</text><text x="125" y="293">+ skala, bias, residual</text>
+      <rect x="230" y="258" width="470" height="44" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="465" y="276">gemm_fp16_int_bias_residual(activation, „plus” | „multiply”)</text>
+      <text x="465" y="293">bias, aktywacja i residual w epilogu tego samego kernela</text>
+      <rect x="730" y="258" width="180" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="820" y="285">wyjście f16</text>
+    </g>
+    <line x1="200" y1="280" x2="228" y2="280" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="700" y1="280" x2="728" y2="280" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="320" font-size="12" fill="#57606a">ograniczenie: bias nie wejdzie po aktywacji; pass stoi w fazie 1 dla każdego targetu, bez wywołań FT nic nie robi</text>
+
+    <!-- panel C: weights and fallback -->
+    <rect x="32" y="346" width="440" height="174" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="50" y="370" font-size="14" font-weight="600">Przygotowanie wag (przy konwersji)</text>
+    <text x="50" y="394" font-size="12">1. skala symetryczna na kanał N albo grupę 64 (#1284)</text>
+    <text x="50" y="414" font-size="12">2. int4 po dwa w int8</text>
+    <text x="50" y="434" font-size="12" fill="#cf222e">3. ft_preprocess_weight(sm): układ pod jedną rodzinę SM</text>
+    <text x="50" y="460" font-size="12" fill="#9a6700">Powrót do GroupQuantizeLinear (grupa 32, TIR):</text>
+    <text x="50" y="480" font-size="12" fill="#57606a">lm_head (#1774), wyjście f32, N % 8 ≠ 0 dla int4,</text>
+    <text x="50" y="498" font-size="12" fill="#57606a">N % 4 ≠ 0 dla int8; embedding zawsze grupa 32</text>
+
+    <rect x="488" y="346" width="440" height="174" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="506" y="370" font-size="14" font-weight="600">PR #1774, RTX 4090: lm_head kwantyzowany</text>
+    <text x="506" y="394" font-size="12">prefill (7 tokenów): 950.792 → 973.859 tok/s</text>
+    <text x="506" y="414" font-size="12">decode (256 tokenów): 214.372 → 223.491 tok/s</text>
+    <text x="506" y="432" font-size="12" fill="#57606a">model nie podany; FT wobec TIR bez pomiaru</text>
+    <text x="506" y="462" font-size="13" font-weight="600" fill="#cf222e">unpolar: brak</text>
+    <text x="506" y="482" font-size="12">tylko CUDA; przestawienie wag to repacking;</text>
+    <text x="506" y="500" font-size="12">int4 poniżej Q8_0, a stare int8 bez bloku 32</text>
+  </g>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T7. Chunked prefill i prefill_chunk_size jako górna granica pamięci aktywacji</title>
+  <desc id="desc">Po lewej prompt liczony w jednym forwardzie i w kawałkach oraz spadek VRAM z około 9 GB do 6 GB z PR #1280. Po prawej historia domyślnego prefill_chunk_size od 2023 do HEAD. U dołu odpowiednik w unpolar: piki pamięci iPhone Air przy n_ubatch 64 i 128 wobec limitu 130 MB.</desc>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">prefill_chunk_size ogranicza tokeny na forward, a więc pamięć aktywacji</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">batch_prefill_base.cc ChunkPrefillInputData, config.cc, AttachVariableBounds; #1280 (2023-11), #2069, #2278, #2917, #3009</text>
+
+    <rect x="32" y="84" width="440" height="262" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Jeden prompt, dwa sposoby (schematycznie)</text>
+    <text x="50" y="136" font-size="12" fill="#cf222e">bez podziału</text>
+    <rect x="140" y="122" width="300" height="22" rx="3" fill="#ffffff" stroke="#cf222e"/>
+    <text x="290" y="138" font-size="12" text-anchor="middle">1 forward na cały prompt</text>
+    <text x="50" y="172" font-size="12" fill="#1a7f37">w chunkach</text>
+    <g fill="#ffffff" stroke="#1a7f37">
+      <rect x="140" y="158" width="34" height="22" rx="3"/><rect x="178" y="158" width="34" height="22" rx="3"/>
+      <rect x="216" y="158" width="34" height="22" rx="3"/><rect x="254" y="158" width="34" height="22" rx="3"/>
+      <rect x="292" y="158" width="34" height="22" rx="3"/><rect x="330" y="158" width="34" height="22" rx="3"/>
+      <rect x="368" y="158" width="34" height="22" rx="3"/><rect x="406" y="158" width="34" height="22" rx="3"/>
+    </g>
+    <text x="50" y="200" font-size="12" fill="#57606a">token losowany dopiero po ostatnim chunku; plan pamięci</text>
+    <text x="50" y="216" font-size="12" fill="#57606a">na seq_len = prefill_chunk_size, nie na długość promptu</text>
+
+    <text x="50" y="246" font-size="13" font-weight="600">VRAM, llama, max_seq_len = 4096 (PR #1280)</text>
+    <text x="50" y="274" font-size="12" fill="#cf222e">bez</text>
+    <rect x="124" y="260" width="270" height="20" fill="#cf222e"/>
+    <text x="400" y="275" font-size="12" font-weight="600">~9 GB</text>
+    <text x="50" y="304" font-size="12" fill="#1a7f37">chunk 128</text>
+    <rect x="124" y="290" width="180" height="20" fill="#1a7f37"/>
+    <text x="310" y="305" font-size="12" font-weight="600">~6 GB</text>
+    <text x="50" y="334" font-size="12" fill="#57606a">„roughly 9GB to 6GB” (chunk_size=128), sprzęt niepodany</text>
+
+    <rect x="488" y="84" width="440" height="262" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600">Domyślny prefill_chunk_size w czasie</text>
+    <line x1="514" y1="128" x2="514" y2="324" stroke="#d0d7de" stroke-width="2"/>
+    <g font-size="12">
+      <circle cx="514" cy="134" r="5" fill="#0969da"/>
+      <text x="528" y="138"><tspan font-weight="600">2023-11 #1280</tspan> chunking dla wszystkich modeli</text>
+      <circle cx="514" cy="166" r="5" fill="#0969da"/>
+      <text x="528" y="170"><tspan font-weight="600">2024-04 #2069</tspan> silnik tnie żądanie zamiast</text>
+      <text x="528" y="186" fill="#57606a">odrzucać wejście ≥ prefill_chunk_size</text>
+      <circle cx="514" cy="214" r="5" fill="#1a7f37"/>
+      <text x="528" y="218"><tspan font-weight="600">2024-05 #2278</tspan> min(kontekst, 2048), 14 modeli</text>
+      <circle cx="514" cy="246" r="5" fill="#cf222e"/>
+      <text x="528" y="250"><tspan font-weight="600">2024-09 #2917</tspan> min(kontekst, 8192), 20 plików</text>
+      <circle cx="514" cy="278" r="5" fill="#cf222e"/>
+      <text x="528" y="282"><tspan font-weight="600">2024-11 #3009</tspan> DeepSeek 2048 → 8192</text>
+      <circle cx="514" cy="310" r="5" fill="#57606a"/>
+      <text x="528" y="314"><tspan font-weight="600">HEAD</tspan> Llama 8192, Qwen3.5 min(kontekst, 2048)</text>
+    </g>
+    <text x="506" y="338" font-size="12" fill="#57606a">zielone: mniejszy plan pamięci, czerwone: większy</text>
+
+    <rect x="32" y="362" width="896" height="222" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="388" font-size="13" font-weight="600" fill="#9a6700">unpolar: częściowa. Ten sam suwak to n_ubatch w llama.cpp; pik na iPhone Air (M27i)</text>
+    <text x="50" y="420" font-size="12">n_ubatch 64</text>
+    <rect x="140" y="406" width="549" height="20" fill="#1a7f37"/>
+    <text x="680" y="421" font-size="12" font-weight="600" fill="#ffffff" text-anchor="end">118,93 MB</text>
+    <text x="752" y="421" font-size="12">margines 11,1 MB</text>
+    <text x="50" y="450" font-size="12">n_ubatch 128</text>
+    <rect x="140" y="436" width="589" height="20" fill="#9a6700"/>
+    <text x="720" y="451" font-size="12" font-weight="600" fill="#ffffff" text-anchor="end">127,68 MB</text>
+    <text x="752" y="451" font-size="12">margines 2,32 MB</text>
+    <line x1="740" y1="400" x2="740" y2="462" stroke="#cf222e" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="746" y="474" font-size="12" fill="#cf222e">limit 130 MB</text>
+    <text x="140" y="474" font-size="12" fill="#57606a">skala paska: 0–130 MB</text>
+    <text x="50" y="500" font-size="12">128 jest szybszy o 13% przy dziesięciu pytaniach i o 5,4% przy jednym (iOS); odczyty 64 i 128 różnią się o 1,781e-03.</text>
+    <text x="50" y="520" font-size="12" fill="#57606a">Interpretacja: na iOS każdy ubatch od 32 tokenów dekwantyzuje wszystkie wagi Q8_0 do F32 (BLAS),</text>
+    <text x="50" y="538" font-size="12" fill="#57606a">więc element ~960 tokenów to 15 takich przebiegów przy 64 i 8 przy 128.</text>
+    <text x="50" y="564" font-size="12" fill="#1a7f37">Krok karty O10: najpierw n_outputs_max = 1, potem n_ubatch 64, 96 i 128 w trzech świeżych procesach.</text>
+  </g>
+</svg>

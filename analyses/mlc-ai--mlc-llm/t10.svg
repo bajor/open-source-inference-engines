@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 510" width="960" height="510" role="img" aria-labelledby="title desc">
+  <title id="title">T10. FlashInfer jako kernele attention i KV cache na CUDA</title>
+  <desc id="desc">U góry decyzja passu tworzącego KV cache w HEAD: FlashInfer tylko dla CUDA z architekturą co najmniej sm80, fp16 lub bf16 i zgodnym trybem RoPE, w każdym innym przypadku kernele TIR. Niżej oś czasu integracji FlashInfer w MLC od #1415 do #2857.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="510" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">FlashInfer tylko na CUDA sm80+, na każdym innym GPU kernele TIR</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">HEAD: interface/compiler_flags.py (update) i compiler_pass/dispatch_kv_cache_creation.py</text>
+
+    <rect x="32" y="84" width="896" height="196" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="48" y="100" width="118" height="62" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="107" y="126" font-size="12" text-anchor="middle">model woła</text>
+    <text x="107" y="144" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">create_generic</text>
+    <rect x="200" y="100" width="186" height="62" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="293" y="126" font-size="12" text-anchor="middle">flashinfer (O2, O3), cuda,</text>
+    <text x="293" y="144" font-size="12" text-anchor="middle">każda arch ≥ 80?</text>
+    <rect x="420" y="100" width="114" height="62" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="477" y="126" font-size="12" text-anchor="middle">dtype float16</text>
+    <text x="477" y="144" font-size="12" text-anchor="middle">albo bfloat16?</text>
+    <rect x="568" y="100" width="204" height="62" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="670" y="126" font-size="12" text-anchor="middle">RoPE zgodny (nie INLINE</text>
+    <text x="670" y="144" font-size="12" text-anchor="middle">z rotary_dim ≠ head_dim)?</text>
+    <rect x="806" y="100" width="108" height="62" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="860" y="122" font-size="12" text-anchor="middle" font-weight="600" fill="#1a7f37">FlashInfer</text>
+    <text x="860" y="138" font-size="12" text-anchor="middle" fill="#1a7f37">PagedKVCache</text>
+    <text x="860" y="154" font-size="12" text-anchor="middle" fill="#1a7f37">(+ TIR)</text>
+    <line x1="166" y1="131" x2="198" y2="131" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="386" y1="131" x2="418" y2="131" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="402" y="123" font-size="12" text-anchor="middle" fill="#1a7f37">tak</text>
+    <line x1="534" y1="131" x2="566" y2="131" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="550" y="123" font-size="12" text-anchor="middle" fill="#1a7f37">tak</text>
+    <line x1="772" y1="131" x2="804" y2="131" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="788" y="123" font-size="12" text-anchor="middle" fill="#1a7f37">tak</text>
+    <line x1="293" y1="162" x2="293" y2="198" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="302" y="184" font-size="12" fill="#cf222e">nie</text>
+    <line x1="477" y1="162" x2="477" y2="198" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="486" y="184" font-size="12" fill="#cf222e">nie</text>
+    <line x1="670" y1="162" x2="670" y2="198" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="679" y="184" font-size="12" fill="#cf222e">nie</text>
+    <rect x="200" y="200" width="572" height="40" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="486" y="225" font-size="12" text-anchor="middle">TIRPagedKVCache: Metal, Vulkan, OpenCL, WebGPU, ROCm, CPU, CUDA &lt; sm80</text>
+    <text x="48" y="266" font-size="12" fill="#57606a">Wyjątek przy budowie FlashInfer też daje TIR. Runtime bierze FlashInfer, jeśli jest skompilowany i model nie ma sliding window; MLA tylko TIR.</text>
+
+    <rect x="32" y="296" width="896" height="128" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="320" font-size="15" font-weight="600">Integracja w czasie</text>
+    <line x1="70" y1="344" x2="890" y2="344" stroke="#d0d7de" stroke-width="2"/>
+    <circle cx="110" cy="344" r="5" fill="#0969da"/>
+    <text x="110" y="368" font-size="12" text-anchor="middle">2023-12 #1415</text>
+    <text x="110" y="386" font-size="12" text-anchor="middle" fill="#57606a">single prefill</text>
+    <text x="110" y="402" font-size="12" text-anchor="middle" fill="#57606a">i decode w Llama</text>
+    <circle cx="255" cy="344" r="5" fill="#0969da"/>
+    <text x="255" y="368" font-size="12" text-anchor="middle">2024-01 #1527</text>
+    <text x="255" y="386" font-size="12" text-anchor="middle" fill="#57606a">O2, scratch 32 MB,</text>
+    <text x="255" y="402" font-size="12" text-anchor="middle" fill="#57606a">grupa GQA 4</text>
+    <circle cx="400" cy="344" r="5" fill="#0969da"/>
+    <text x="400" y="368" font-size="12" text-anchor="middle">2024-01 #1168</text>
+    <text x="400" y="386" font-size="12" text-anchor="middle" fill="#57606a">silnik serwujący,</text>
+    <text x="400" y="402" font-size="12" text-anchor="middle" fill="#57606a">USE_FLASHINFER</text>
+    <circle cx="545" cy="344" r="5" fill="#0969da"/>
+    <text x="545" y="368" font-size="12" text-anchor="middle">2024-03 #1891</text>
+    <text x="545" y="386" font-size="12" text-anchor="middle" fill="#57606a">filtr grup GQA</text>
+    <text x="545" y="402" font-size="12" text-anchor="middle" fill="#57606a">[1, 4, 8]</text>
+    <circle cx="690" cy="344" r="5" fill="#0969da"/>
+    <text x="690" y="368" font-size="12" text-anchor="middle">2024-04 #2124</text>
+    <text x="690" y="386" font-size="12" text-anchor="middle" fill="#57606a">grupa GQA 6</text>
+    <circle cx="835" cy="344" r="5" fill="#0969da"/>
+    <text x="835" y="368" font-size="12" text-anchor="middle">2024-08 #2857</text>
+    <text x="835" y="386" font-size="12" text-anchor="middle" fill="#57606a">klasa cache</text>
+    <text x="835" y="402" font-size="12" text-anchor="middle" fill="#57606a">w TVM</text>
+
+    <rect x="32" y="438" width="896" height="54" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="461" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="481" font-size="12">Brak GPU NVIDIA: iOS liczy na CPU, Mac na GPU Apple przez Metal. Commity i PR nie podają pomiarów.</text>
+  </g>
+</svg>

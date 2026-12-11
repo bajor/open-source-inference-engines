@@ -1019,3 +1019,94 @@ technique = "T47. Bramka sigmoid wyjścia attention w epilogu kernela"
 fit = "partial"
 reason = "qwen35 w b12110 liczy bramkę attention trzema osobnymi opami w 6 warstwach na CPU iPhone'a, ale to praca elementwise o niezmierzonym udziale, a fuzja wymaga patcha llama.cpp."
 commits = ["e80807a20ee09a1e24bb6cdfdd84fc8cc4cf9659", "f9d747746e8a59e95d05b8596f526866f2ce30aa", "29b69adbcb53a52b100d290f9e2cbedf963c24a6"]
+
+[[optimization]]
+engine = "mlc-ai/mlc-llm"
+technique = "T1. Grupowa kwantyzacja q4f16 z dekwantyzacją wtopioną w matmul przez kompilator"
+fit = "partial"
+reason = "Zasada karty O07: wagi rozpakowywane w rejestrach zamiast bufora F32 Accelerate 26,9 MB; MLC liczy jednak w float, ma tylko formaty 4-bit i 3-bit i nie planuje GEMM na CPU, więc przenosi się sam pomysł."
+commits = ["1283cbfedab56ee4dc10eef9f9dc8de461abc500", "3f29772ecdc459bbe1e5da0e364b2aaf74034123", "cf883b01a1cf4cc6b07eb431ff248b87799ee96c", "0a253741dbd647660acbe95b152263fc7025ac28"]
+
+[[optimization]]
+engine = "mlc-ai/mlc-llm"
+technique = "T6. Batchowany prefill ragged z logitami tylko na wskazanych pozycjach"
+fit = "partial"
+reason = "Pakowanie wielu sekwencji jest wykluczone, a b12110 już wycina wiersze wyjściowe; zostaje rezerwacja logitów n_outputs_max = 1 (10,24 MB przy n_ubatch 64), krok znany z analizy ExecuTorch."
+commits = ["cd7166564041e4733a8a904af9fc8698b738ab3c", "7239a91d4319d57307466bfe3ebf159b6eb82d37", "61b5d603126259a0e2e03bc15e907137992be88a"]
+
+[[optimization]]
+engine = "mlc-ai/mlc-llm"
+technique = "T7. Chunked prefill i prefill_chunk_size jako górna granica pamięci aktywacji"
+fit = "partial"
+reason = "Odpowiednikiem jest n_ubatch, który unpolar już ustawia (64: 11,1 MB marginesu, 128: 2,32 MB i szybciej); MLC nie dodaje mechanizmu, otwarty krok to karta O10."
+commits = ["b4ba7ca9a337f64838083fd64fdc7ff52fd0a6de", "b7416c0297dae281a12aa0c94051b53ea2d09404", "23636e5c0f4ede72e143ed1168a22860b814a59b"]
+
+[[optimization]]
+engine = "mlc-ai/mlc-llm"
+technique = "T8. Statyczny plan pamięci z górnymi granicami wymiarów dynamicznych"
+fit = "partial"
+reason = "llama.cpp też rezerwuje bufor obliczeń raz na najgorszy graf; przenosi się dobór granic, a luźna jest granica logitów: n_outputs_max 0 rezerwuje cały ubatch (10,24 MB przy n_ubatch 64)."
+commits = ["4ebfba9394ea3ac9facc1d31477afee3e98cf0c8", "fab448673169f7d9f2b7e9a7eebb5d57fd50059b", "c1092642b418303a53cd89f51f6133938cc29b66"]
+
+[[optimization]]
+engine = "mlc-ai/mlc-llm"
+technique = "T16. Fuzja dodawania residuala z RMSNorm w jednym kernelu"
+fit = "partial"
+reason = "Ggml CPU scala tylko RMS_NORM + MUL; dodanie residuala do tej fuzji to mała łatka w 48 miejscach przebiegu qwen35, ale tensor ubatcha ma 0,26 MB, więc zysk trzeba najpierw wykazać profilem."
+commits = ["b01b06cddbf33824380b9548a67b04182f698eca", "24dc1ef8cebed4639233f47c93c036a70063a6fe"]
+
+[[optimization]]
+engine = "mlc-ai/mlc-llm"
+technique = "T17. Połączone projekcje QKV oraz gate/up w jeden matmul"
+fit = "partial"
+reason = "Mniej mnożeń na warstwę bez repackingu, ale gate i up w qwen35 b12110 ładuje się tylko osobno, a przy BLAS-ie większa scalona macierz powiększa bufor F32 Accelerate; ma sens razem z kartą O07."
+commits = ["69111ef78895f140e9dbd87adeceac703a71c77d", "05f79e11b1c5c54eb93be9dfab5919ff02e336ab"]
+
+[[optimization]]
+engine = "mlc-ai/mlc-llm"
+technique = "T19. Hybrydowy stan Qwen3.5: PagedKVCache dla attention i RNNState dla Gated DeltaNet"
+fit = "partial"
+reason = "Ten sam model qwen35, ale rekurencja GDN w MLC idzie token po tokenie w fp32 jak operator CPU w b12110, więc prefill nic nie zyskuje (O08); zostaje stan conv w F16 (O11, najwyżej 1,33 MB)."
+commits = ["05f79e11b1c5c54eb93be9dfab5919ff02e336ab", "87a90ce0028901e17ab50ff3ee3caea33c204a5f"]
+
+[[optimization]]
+engine = "mlc-ai/mlc-llm"
+technique = "T27. Wątki hosta: pula TVM zamiast OpenMP, limit współbieżności i wątek pętli silnika"
+fit = "partial"
+reason = "Trwała pula to karta O05, a llama.cpp ma ją jako ggml_threadpool; MLC dokłada lekcje: limit z liczby sekwencji dawał 1 wątek przy batchu 1, a pętla silnika na iOS ma QoS userInteractive."
+commits = ["153d97b2c240e394139830906e3a888211125ef0", "9a279bbdd0d552ea283e6be781b5ec624d4347a3", "d840de5a5ff6ea7d0edbee0e5db731c93ca4a73f", "fbb6a48fa606fd5eba9a8a5e085da2692c433273"]
+
+[[optimization]]
+engine = "mlc-ai/mlc-llm"
+technique = "T30. Fork sekwencji: wspólne strony prefiksu, kopia jednej strony i generacja wielu odpowiedzi"
+fit = "partial"
+reason = "unpolar już robi ten fork (llama_memory_seq_cp po prefillu elementu); MLC forkuje tylko przy kilku kontynuacjach, więc przy jednym pytaniu na iOS warto zmierzyć wariant bez kopii z n_seq_max 1."
+commits = ["7806dee5c4554f02876ec03bf4e61ff0aaa49be3", "9ecc00edd3cff739cfbd4ae781409d98060a8ac2", "87a90ce0028901e17ab50ff3ee3caea33c204a5f"]
+
+[[optimization]]
+engine = "mlc-ai/mlc-llm"
+technique = "T41. Formaty 8-bit q8f16_1 i q8f32 z dekwantyzacją w rejestrach, później usunięte"
+fit = "partial"
+reason = "q8f16_1 ma budżet Q8_0 (8,5 bita) i dekwantyzuje wagi w rejestrach matmula bez bufora F32 (26,9 MB scratch na iOS), ale MLC nie miał harmonogramu CPU ani pomiaru, a format usunął w 2024-03."
+commits = ["c219355f2190481924a96abd17951d1a61c329bf", "282f87ba4a04ce442f379b662105c59804204c9c", "20efccb7628562974794a1d9d96763bea2cd2f90"]
+
+[[optimization]]
+engine = "mlc-ai/mlc-llm"
+technique = "T52. Akumulacja w float32 w attention i projekcjach Qwen3.5 zamiast fp16"
+fit = "partial"
+reason = "Na iPhonie ggml liczy już w F32; pożytek tylko dla bramki 0,01 buildu Metal na Macu, gdzie macOS i iOS różnią się już o 9,675e-03; MLC nie podaje pomiarów."
+commits = ["18e11f0b1a99600b38c2fb90f26c209ea4998632", "e8b5b0bd9eff8474beda7d20642594f0d65602aa", "f55364f1985471e7405936ff79e63d10bf278e58"]
+
+[[optimization]]
+engine = "mlc-ai/mlc-llm"
+technique = "T55. OpenCL: kompilacja wszystkich programów kerneli przy ładowaniu"
+fit = "partial"
+reason = "Na iPhonie nie ma czego kompilować; na Macu b12110 tworzy pipeline'y Metal leniwie przy pierwszym użyciu, więc rozgrzewka przy ładowaniu może skrócić pierwszy element (O13), bez pomiaru."
+commits = ["d2cd68edf24abdd6414d87b857dd942a015be8da"]
+
+[[optimization]]
+engine = "mlc-ai/mlc-llm"
+technique = "T60. Prefill system promptu zaraz po załadowaniu modelu"
+fit = "partial"
+reason = "Każdy prompt zaczyna się od tych samych 37 tokenów (ok. 154–161 ms na iPhonie), ale stały stan prefiksu to zapisany stan sekwencji zakazany na iOS (PERF-08); na Macu dozwolone."
+commits = ["46b1be3799127c1e211670a076d3b5dcba5b4f98", "94bda9195d9769fc20c4feb6ca4b95a359f7120e"]

@@ -25,7 +25,7 @@ Pozostałe silniki zostają w swoich kategoriach w dawnej kolejności.
 - [x] [Cactus](cactus-compute--cactus.md) — `cactus-compute/cactus` — 2026-12-10, HEAD `f16bf49`
 - [x] [LiteRT-LM](google-ai-edge--litert-lm.md) — `google-ai-edge/LiteRT-LM` — 2026-12-10, HEAD `30b731c`
 - [x] [uzu](trymirai--uzu.md) — `trymirai/uzu` — 2026-12-11, HEAD `ae8c876`
-- [ ] MLC LLM — `mlc-ai/mlc-llm`
+- [x] [MLC LLM](mlc-ai--mlc-llm.md) — `mlc-ai/mlc-llm` — 2026-12-11, HEAD `ca62748`
 - [ ] PowerServe — `powerserve-project/PowerServe`
 - [ ] InferLLM — `MegEngine/InferLLM`
 - [ ] quant.cpp — `quantumaikr/quant.cpp`

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">T58. Bufory runtime prealokowane w maksymalnym kształcie i używane przez widoki</title>
+  <desc id="desc">Po lewej stan przed #1899 i #1909: w każdym kroku nowe tensory embeddingu na sekwencję, bufor powiększany przez podwajanie i synchronizacja workera. Po prawej HEAD: jeden bufor id tokenów i jeden bufor embeddingu na chunk, alokowane raz, a sekwencje zapisują się pod własnymi offsetami i są czytane przez widoki.</desc>
+  <rect width="960" height="470" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Bufory raz w maksymalnym kształcie, w każdym kroku tylko widok i offset</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cpp/serve/model.cc, function_table.cc, compiler_pass/attach_embedding_allocator.py; #21, #1611, #1899, #1909; schematycznie</text>
+
+    <!-- before -->
+    <rect x="32" y="84" width="440" height="266" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600" fill="#cf222e">Przed #1899 i #1909: alokacja w kroku</text>
+    <text x="50" y="140" font-size="13" font-weight="600">krok 1</text>
+    <rect x="110" y="124" width="70" height="24" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="145" y="141" font-size="12" text-anchor="middle">emb A</text>
+    <rect x="186" y="124" width="70" height="24" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="221" y="141" font-size="12" text-anchor="middle">emb B</text>
+    <rect x="262" y="124" width="70" height="24" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="297" y="141" font-size="12" text-anchor="middle">emb C</text>
+    <text x="340" y="141" font-size="12" fill="#cf222e">nowe tensory</text>
+    <text x="50" y="182" font-size="13" font-weight="600">krok 2</text>
+    <rect x="110" y="166" width="70" height="24" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="145" y="183" font-size="12" text-anchor="middle">emb A</text>
+    <rect x="186" y="166" width="70" height="24" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="221" y="183" font-size="12" text-anchor="middle">emb D</text>
+    <text x="264" y="183" font-size="12" fill="#cf222e">i znowu od nowa</text>
+    <text x="50" y="222" font-size="12">ConcatEmbeddings: wspólny bufor rośnie przez podwajanie</text>
+    <text x="50" y="242" font-size="12">kopia id tokenów do worker 0 wymaga SyncWorker(0) (#1906)</text>
+    <text x="50" y="270" font-size="12" fill="#57606a">#1899: „a large embedding tensor will be created for each</text>
+    <text x="50" y="288" font-size="12" fill="#57606a">sequence in the prefilled batch, thus may take unexpectedly</text>
+    <text x="50" y="306" font-size="12" fill="#57606a">large memory when the batch size is large”</text>
+
+    <!-- after -->
+    <rect x="488" y="84" width="440" height="266" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600" fill="#1a7f37">HEAD: alokacja raz, przy starcie</text>
+    <text x="506" y="136" font-size="12">token_ids_storage_: prefill_chunk_size × int32</text>
+    <rect x="506" y="144" width="404" height="26" fill="#ffffff" stroke="#1a7f37"/>
+    <rect x="506" y="144" width="90" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="551" y="162" font-size="12" text-anchor="middle">A</text>
+    <rect x="596" y="144" width="60" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="626" y="162" font-size="12" text-anchor="middle">B</text>
+    <rect x="656" y="144" width="110" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="711" y="162" font-size="12" text-anchor="middle">C</text>
+    <text x="838" y="162" font-size="12" text-anchor="middle" fill="#57606a">wolne</text>
+    <text x="506" y="194" font-size="12">alloc_embedding_tensor: prefill_chunk_size × hidden</text>
+    <rect x="506" y="202" width="404" height="26" fill="#ffffff" stroke="#1a7f37"/>
+    <rect x="506" y="202" width="90" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="551" y="220" font-size="12" text-anchor="middle">A</text>
+    <rect x="596" y="202" width="60" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="626" y="220" font-size="12" text-anchor="middle">B</text>
+    <rect x="656" y="202" width="110" height="26" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="711" y="220" font-size="12" text-anchor="middle">C</text>
+    <text x="838" y="220" font-size="12" text-anchor="middle" fill="#57606a">wolne</text>
+    <text x="506" y="254" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">CreateView(token_ids_storage_, {n}, offset × 4)</text>
+    <text x="506" y="276" font-size="12">każda sekwencja pod własnym offsetem: żaden adres</text>
+    <text x="506" y="294" font-size="12">nie jest nadpisany przed kopią, więc bez SyncWorker(0)</text>
+    <text x="506" y="318" font-size="12" fill="#57606a">Disco: CopyToWorker0 trzyma bufor w maks. kształcie</text>
+    <text x="506" y="336" font-size="12" fill="#57606a">na każdą nazwę (#1611)</text>
+
+    <!-- unpolar -->
+    <rect x="32" y="366" width="896" height="88" rx="10" fill="#f6f8fa" stroke="#9a6700"/>
+    <text x="50" y="392" font-size="15" font-weight="600" fill="#9a6700">unpolar: lekcja już jest w llama.cpp</text>
+    <text x="50" y="416" font-size="13">b12110 rezerwuje graf i bufor obliczeń raz, dla najgorszego ubatcha; bufory MLC służą kopiom host–GPU i Disco.</text>
+    <text x="50" y="438" font-size="13" fill="#57606a">Skala: #21 kazał aplikacji iOS MLC wymagać ≥ 4000000000 B wolnej pamięci; handler unpolar ma limit 180 MiB.</text>
+  </g>
+</svg>

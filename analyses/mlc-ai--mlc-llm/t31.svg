@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T31. Sliding window: bufor kołowy z attention sinks, okno stronicowane i okno per warstwa</title>
+  <desc id="desc">U góry bufor kołowy Mistrala: cztery stałe sloty sinks i okno nadpisywane w kółko. Niżej okno w PagedKVCache z mapowaniem pozycji oraz okno per warstwa w Gemmie 3, gdzie co szósta warstwa jest globalna. Na dole uwaga, że qwen35 nie ma sliding window.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">KV warstwy z oknem trzyma tylko ostatnie W tokenów (plus kilka sinks)</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Mistral #1087, #1435 (2023), PagedKVCache #1967 (2024-03), Gemma 3 #3248 (2025), #3588 (2026); schematycznie</text>
+
+    <rect x="32" y="84" width="896" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="15" font-weight="600">Bufor kołowy z attention sinks (stary flow, #1087 i #1435; zniknął z #1928)</text>
+    <rect x="50" y="124" width="36" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="86" y="124" width="36" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="122" y="124" width="36" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="158" y="124" width="36" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="122" y="176" font-size="12" text-anchor="middle" fill="#0969da">4 sinks, stałe</text>
+    <rect x="206" y="124" width="72" height="34" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="278" y="124" width="72" height="34" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="350" y="124" width="72" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+    <rect x="422" y="124" width="72" height="34" fill="#ffffff" stroke="#cf222e"/>
+    <rect x="494" y="124" width="72" height="34" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="566" y="124" width="72" height="34" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="386" y="146" font-size="12" text-anchor="middle" fill="#1a7f37">nowy</text>
+    <text x="458" y="146" font-size="12" text-anchor="middle" fill="#cf222e">najstarszy</text>
+    <text x="422" y="176" font-size="12" text-anchor="middle">okno W slotów; następny zapis nadpisuje najstarszy, w kółko</text>
+    <path d="M 602 124 C 602 112, 242 112, 242 122" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="660" y="132" font-size="12">PR #1435: „sliding windows as low</text>
+    <text x="660" y="148" font-size="12">as 1024 … and only 4 sinks”</text>
+    <text x="660" y="164" font-size="12">(jakość, bez liczb o szybkości)</text>
+    <text x="50" y="204" font-size="12" fill="#cf222e">koszt: co krok te_unrotate_concat kopiuje całe okno do kolejności logicznej; tylko jedna sekwencja</text>
+    <text x="50" y="222" font-size="12" fill="#57606a">prompt dzielony na chunki sliding_window_chunk_size (domyślnie W), co ogranicza pik pamięci</text>
+
+    <rect x="32" y="248" width="440" height="190" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="272" font-size="15" font-weight="600">Okno w PagedKVCache (#1967, HEAD)</text>
+    <text x="50" y="296" font-size="12">osobne kernele TIR *_sliding_window;</text>
+    <text x="50" y="314" font-size="12">_get_seq_offset mapuje pozycję:</text>
+    <text x="66" y="334" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">pos &lt; sink_size → pos</text>
+    <text x="66" y="352" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">inaczej pos − sink_size + offset</text>
+    <text x="50" y="378" font-size="12">najwyżej 1 + ceil(W / page_size) stron</text>
+    <text x="50" y="396" font-size="12">na sekwencję; bez FlashInfer</text>
+    <text x="50" y="422" font-size="12" fill="#57606a">„Mistral 7B gets improvement” (#1967, bez liczb)</text>
+
+    <rect x="488" y="248" width="440" height="190" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="272" font-size="15" font-weight="600">Okno per warstwa (#3248, #3588), Gemma 3</text>
+    <rect x="506" y="286" width="30" height="28" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="540" y="286" width="30" height="28" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="574" y="286" width="30" height="28" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="608" y="286" width="30" height="28" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="642" y="286" width="30" height="28" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="676" y="286" width="30" height="28" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="710" y="286" width="30" height="28" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="744" y="286" width="30" height="28" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="778" y="286" width="30" height="28" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="812" y="286" width="30" height="28" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="846" y="286" width="30" height="28" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="880" y="286" width="30" height="28" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="691" y="305" font-size="12" text-anchor="middle" fill="#0969da">G</text>
+    <text x="895" y="305" font-size="12" text-anchor="middle" fill="#0969da">G</text>
+    <text x="506" y="334" font-size="12">białe: mha_sliding, okno 512; G: globalna, (i+1) % 6 == 0</text>
+    <text x="506" y="354" font-size="12">RoPE per warstwa: 10 000 lokalnie, 1 000 000 globalnie</text>
+    <text x="506" y="374" font-size="12">chunk prefillu ≤ okno, bo maska w chunku jest tylko</text>
+    <text x="506" y="392" font-size="12">przyczynowa (#3588)</text>
+    <text x="506" y="414" font-size="12" fill="#9a6700">Interpretacja (notatki): jedna tablica stron, więc okno</text>
+    <text x="506" y="430" font-size="12" fill="#9a6700">oszczędza obliczenia attention, nie pamięć KV</text>
+
+    <rect x="32" y="452" width="896" height="70" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="476" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="498" font-size="12">qwen35 nie ma okna: 6 warstw pełnej attention (KV 12,6 MB przy n_ctx 1 024) i 18 warstw Gated DeltaNet ze stałym stanem.</text>
+    <text x="50" y="514" font-size="12">Narzucone okno zmieniłoby wynik modelu, a prompty do 957 tokenów mieszczą się w n_ctx.</text>
+  </g>
+</svg>

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T19. Hybrydowy stan Qwen3.5: PagedKVCache dla attention i RNNState dla Gated DeltaNet</title>
+  <desc id="desc">Po lewej 24 warstwy Qwen3.5-0.8B: 6 warstw attention zapisuje KV do PagedKVCache, 18 warstw Gated DeltaNet trzyma stały stan w RNNState, a operacje na sekwencji trafiają do obu. Po prawej krok warstwy GDN z rekurencją liczoną szeregowo po tokenach; na dole rozkład 40,4 MB stanu rekurencyjnego unpolar w wymiarach MLC (interpretacja).</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jedna sekwencja, dwa magazyny stanu; rekurencja GDN szeregowo po tokenach</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cpp/serve/model.cc (kHybrid) i model/qwen35/qwen35_model.py; #3449 (2026-03), #3579 (2026-11)</text>
+
+    <!-- panel A: layers and stores -->
+    <rect x="32" y="84" width="440" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Qwen3.5-0.8B: 24 warstwy, wspólne seq_id</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="57.5" y="140">G</text>
+      <rect x="67" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="74.5" y="140">G</text>
+      <rect x="84" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="91.5" y="140">G</text>
+      <rect x="101" y="122" width="15" height="26" fill="#ddf4ff" stroke="#0969da"/><text x="108.5" y="140">A</text>
+      <rect x="118" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="125.5" y="140">G</text>
+      <rect x="135" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="142.5" y="140">G</text>
+      <rect x="152" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="159.5" y="140">G</text>
+      <rect x="169" y="122" width="15" height="26" fill="#ddf4ff" stroke="#0969da"/><text x="176.5" y="140">A</text>
+      <rect x="186" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="193.5" y="140">G</text>
+      <rect x="203" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="210.5" y="140">G</text>
+      <rect x="220" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="227.5" y="140">G</text>
+      <rect x="237" y="122" width="15" height="26" fill="#ddf4ff" stroke="#0969da"/><text x="244.5" y="140">A</text>
+      <rect x="254" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="261.5" y="140">G</text>
+      <rect x="271" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="278.5" y="140">G</text>
+      <rect x="288" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="295.5" y="140">G</text>
+      <rect x="305" y="122" width="15" height="26" fill="#ddf4ff" stroke="#0969da"/><text x="312.5" y="140">A</text>
+      <rect x="322" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="329.5" y="140">G</text>
+      <rect x="339" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="346.5" y="140">G</text>
+      <rect x="356" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="363.5" y="140">G</text>
+      <rect x="373" y="122" width="15" height="26" fill="#ddf4ff" stroke="#0969da"/><text x="380.5" y="140">A</text>
+      <rect x="390" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="397.5" y="140">G</text>
+      <rect x="407" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="414.5" y="140">G</text>
+      <rect x="424" y="122" width="15" height="26" fill="#fff8c5" stroke="#9a6700"/><text x="431.5" y="140">G</text>
+      <rect x="441" y="122" width="15" height="26" fill="#ddf4ff" stroke="#0969da"/><text x="448.5" y="140">A</text>
+    </g>
+    <text x="50" y="168" font-size="12" fill="#0969da">A = attention, gdy (i+1) % 4 == 0 (6)</text>
+    <text x="300" y="168" font-size="12" fill="#9a6700">G = Gated DeltaNet (18)</text>
+
+    <line x1="134" y1="176" x2="134" y2="196" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="342" y1="176" x2="342" y2="196" stroke="#9a6700" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="50" y="198" width="168" height="112" rx="8" fill="#ffffff" stroke="#0969da"/>
+    <text x="62" y="220" font-size="14" font-weight="600" fill="#0969da">PagedKVCache</text>
+    <text x="62" y="242" font-size="12">tylko 6 warstw attention</text>
+    <text x="62" y="260" font-size="12">strony po 16 tokenów</text>
+    <text x="62" y="278" font-size="12">rośnie z kontekstem</text>
+    <text x="62" y="296" font-size="12">stąd pojemność silnika</text>
+
+    <rect x="228" y="198" width="228" height="112" rx="8" fill="#ffffff" stroke="#9a6700"/>
+    <text x="240" y="220" font-size="14" font-weight="600" fill="#9a6700">RNNState</text>
+    <text x="240" y="242" font-size="12">18 warstw, slot na sekwencję</text>
+    <text x="240" y="260" font-size="12">S: 16 × 128 × 128 fp32 = 1 MiB</text>
+    <text x="240" y="278" font-size="12">conv: 3 × 6 144, dtype modelu</text>
+    <text x="240" y="296" font-size="12">stały rozmiar, max_history 1</text>
+
+    <text x="50" y="336" font-size="12">AddNewSequence, ForkSequence, RemoveSequence, PopN, Reset</text>
+    <text x="50" y="354" font-size="12">i begin/end_forward wykonywane na obu obiektach</text>
+    <text x="50" y="372" font-size="12" fill="#57606a">wymiary S i conv: domyślne Qwen35Config (0.8B: 16 głów)</text>
+
+    <!-- panel B: GDN step -->
+    <rect x="488" y="84" width="440" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600">Krok warstwy GDN (prefill i decode)</text>
+    <rect x="506" y="122" width="404" height="26" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="518" y="140" font-size="12">in_proj_qkv, z, a, b: GEMM po wszystkich pozycjach naraz</text>
+    <line x1="708" y1="148" x2="708" y2="157" stroke="#57606a" marker-end="url(#arrow)"/>
+    <rect x="506" y="158" width="404" height="26" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="518" y="176" font-size="12">conv1d (jądro 4) nad [conv_state ‖ qkv], równolegle po t</text>
+    <line x1="708" y1="184" x2="708" y2="193" stroke="#57606a" marker-end="url(#arrow)"/>
+    <rect x="506" y="194" width="404" height="26" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="518" y="212" font-size="12">rnn_state_get: S (fp32) do ciągłego tensora</text>
+    <line x1="708" y1="220" x2="708" y2="229" stroke="#57606a" marker-end="url(#arrow)"/>
+    <rect x="506" y="230" width="404" height="86" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="518" y="248" font-size="12" font-weight="600">gated_delta_net: blok = głowa, wątek = kolumna c (128)</text>
+    <text x="518" y="268" font-size="12" fill="#cf222e">for t in 0 … s−1, szeregowo po tokenach:</text>
+    <text x="530" y="287" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">S[:,c] ·= g_t;   o = Σ S[r,c]·k_t[r]</text>
+    <text x="530" y="306" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">S[r,c] += k_t[r]·β_t·(v_t[c] − o)</text>
+    <line x1="708" y1="316" x2="708" y2="325" stroke="#57606a" marker-end="url(#arrow)"/>
+    <rect x="506" y="326" width="404" height="26" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="518" y="344" font-size="12">wyjście o = Σ S[r,c]·q_t[r] / √K; rnn_state_set: zapis S</text>
+    <text x="506" y="372" font-size="12" fill="#57606a">wszystko w fp32, S w pamięci globalnej, bez tilingu i chunków</text>
+
+    <!-- bottom: unpolar -->
+    <rect x="32" y="400" width="896" height="204" rx="10" fill="#f6f8fa" stroke="#9a6700"/>
+    <text x="50" y="426" font-size="15" font-weight="600" fill="#9a6700">unpolar (b12110, qwen35): ten sam model, ta sama rekurencja token po tokenie</text>
+    <text x="50" y="450" font-size="13">GATED_DELTA_NET na CPU w b12110: token po tokenie w F32, równolegle tylko po 16 głowach.</text>
+    <text x="50" y="470" font-size="13">MLC nie ma formy chunked ani wariantu CPU, więc karta O08 nic stąd nie bierze.</text>
+    <rect x="50" y="486" width="747" height="30" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="423" y="506" font-size="12" text-anchor="middle">S: 2 sekwencje × 18 warstw × 1 048 576 B = 37,75 MB (fp32, tak samo w MLC)</text>
+    <rect x="797" y="486" width="53" height="30" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="823" y="506" font-size="12" text-anchor="middle" fill="#1a7f37">conv</text>
+    <text x="858" y="506" font-size="12" font-weight="600">40,40 MB</text>
+    <text x="50" y="540" font-size="12" fill="#1a7f37">conv: 2 × 18 × 3 × 6 144 × 4 B = 2,65 MB; w dtype modelu (F16), jak w MLC: −1,33 MB (karty O11, O12)</text>
+    <text x="50" y="566" font-size="12" fill="#57606a">Interpretacja: suma to dokładnie pozycja ledgera iOS „recurrent state 40,4 MB”, jeśli b12110 trzyma oba stany</text>
+    <text x="50" y="584" font-size="12" fill="#57606a">w F32 przy n_seq_max 2; do potwierdzenia w logu (krok 1). Szerokości pasków w skali.</text>
+  </g>
+</svg>

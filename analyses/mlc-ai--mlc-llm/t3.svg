@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T3. Paged KV cache w TIR tworzony przez pass kompilatora</title>
+  <desc id="desc">U góry przepływ: model woła ogólne create_paged_kv_cache, pass DispatchKVCacheCreation przy znanym targecie tworzy wersję z kernelami TIR i wersję FlashInfer, a runtime wybiera jedną. Niżej pula stron współdzielona przez dwie sekwencje z własnymi tablicami stron oraz porównanie ze skalą KV w unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Model woła ogólny KV cache; pass dobiera kernele, gdy target jest znany</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">#1762 (2024-02); HEAD: compiler_pass/dispatch_kv_cache_creation.py, cpp/serve/function_table.cc</text>
+
+    <!-- flow -->
+    <rect x="32" y="84" width="896" height="190" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <rect x="46" y="118" width="194" height="74" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="56" y="140" font-size="13" font-weight="600">definicja modelu</text>
+    <text x="56" y="160" font-size="12">create_generic(...): warstwy,</text>
+    <text x="56" y="178" font-size="12">głowy, wymiar, RoPE, dtype</text>
+    <line x1="240" y1="155" x2="258" y2="155" stroke="#57606a" marker-end="url(#arrow)"/>
+    <rect x="260" y="118" width="176" height="74" rx="8" fill="#ffffff" stroke="#0969da"/>
+    <text x="272" y="140" font-size="13" font-weight="600" fill="#0969da">pass przy kompilacji</text>
+    <text x="272" y="160" font-size="12">DispatchKVCacheCreation:</text>
+    <text x="272" y="178" font-size="12">target już znany</text>
+    <line x1="436" y1="140" x2="470" y2="122" stroke="#57606a" marker-end="url(#arrow)"/>
+    <line x1="436" y1="170" x2="470" y2="194" stroke="#57606a" marker-end="url(#arrow)"/>
+    <rect x="472" y="96" width="262" height="62" rx="8" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="484" y="116" font-size="12" font-weight="600">create_tir_paged_kv_cache</text>
+    <text x="484" y="134" font-size="12">TIR dla targetu: prefill, decode, ragged,</text>
+    <text x="484" y="150" font-size="12">scalanie stanów, RoPE, kopia strony</text>
+    <rect x="472" y="172" width="262" height="62" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="484" y="192" font-size="12" font-weight="600">create_flashinfer_paged_kv_cache</text>
+    <text x="484" y="210" font-size="12">tylko CUDA, fp16 lub bf16,</text>
+    <text x="484" y="226" font-size="12">zgodne RoPE</text>
+    <line x1="734" y1="127" x2="766" y2="146" stroke="#57606a" marker-end="url(#arrow)"/>
+    <line x1="734" y1="203" x2="766" y2="176" stroke="#57606a" marker-end="url(#arrow)"/>
+    <rect x="768" y="110" width="150" height="90" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="780" y="132" font-size="13" font-weight="600">runtime</text>
+    <text x="780" y="152" font-size="12">FlashInfer, gdy jest</text>
+    <text x="780" y="170" font-size="12">i bez sliding window;</text>
+    <text x="780" y="188" font-size="12">inaczej TIR</text>
+    <text x="50" y="250" font-size="12" fill="#57606a">„the attention kernels PagedKVCache uses may have target dependent configurations,</text>
+    <text x="50" y="266" font-size="12" fill="#57606a">while the target is not available at model definition” (#1762)</text>
+
+    <!-- page pool -->
+    <rect x="32" y="290" width="896" height="128" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="314" font-size="15" font-weight="600">Pula stron (num_pages, 2, kv_heads, 16, head_dim), schematycznie</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="328" width="70" height="30" fill="#ddf4ff" stroke="#0969da"/><text x="85" y="348">0: seq A</text>
+      <rect x="124" y="328" width="70" height="30" fill="#fff8c5" stroke="#9a6700"/><text x="159" y="348">1: seq B</text>
+      <rect x="198" y="328" width="70" height="30" fill="#ddf4ff" stroke="#0969da"/><text x="233" y="348">2: seq A</text>
+      <rect x="272" y="328" width="70" height="30" fill="#fff8c5" stroke="#9a6700"/><text x="307" y="348">3: seq B</text>
+      <rect x="346" y="328" width="70" height="30" fill="#ffffff" stroke="#d0d7de"/><text x="381" y="348" fill="#57606a">4: wolna</text>
+      <rect x="420" y="328" width="70" height="30" fill="#ddf4ff" stroke="#0969da"/><text x="455" y="348">5: seq A</text>
+      <rect x="494" y="328" width="70" height="30" fill="#ffffff" stroke="#d0d7de"/><text x="529" y="348" fill="#57606a">6: wolna</text>
+    </g>
+    <text x="590" y="340" font-size="12" fill="#0969da">tablica stron A: 0, 2, 5</text>
+    <text x="590" y="358" font-size="12" fill="#9a6700">tablica stron B: 1, 3</text>
+    <text x="50" y="384" font-size="12">jedna tablica stron na sekwencję, wspólna dla wszystkich warstw; strona = 16 tokenów; pula tworzona raz</text>
+    <text x="50" y="404" font-size="12" fill="#57606a">kolory oznaczają sekwencję; podpisy w polach mówią to samo</text>
+
+    <!-- unpolar -->
+    <rect x="32" y="432" width="896" height="74" rx="10" fill="#f6f8fa" stroke="#9a6700"/>
+    <text x="50" y="456" font-size="15" font-weight="600" fill="#9a6700">unpolar: nie ma czego stronicować</text>
+    <text x="50" y="480" font-size="13">jeden element naraz, stałe n_ctx 1 024 (iOS); KV tylko w 6 warstwach attention: 12,6 MB z ledgera iOS,</text>
+    <text x="50" y="498" font-size="13">a 40,4 MB stanu rekurencyjnego strony nie dotyczą</text>
+  </g>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T46. Skwantyzowana wspólna tablica embeddingu jako lm_head i format q4f16_2</title>
+  <desc id="desc">Jedna skwantyzowana tablica GroupQuantizeEmbedding obsługuje embedding (dekwantyzacja tylko wybranych wierszy) i LM head (dekwantyzacja, transpozycja, matmul do float32). Pod spodem różnica między q4f16_1 i q4f16_2, rozmiar tablicy Gemmy w f16 i w 4,5 bita oraz odpowiednik w llama.cpp b12110 używanym przez unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jedna skwantyzowana tablica: wiersze dla embeddingu, całość dla LM head</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">quantization/group_quantization.py: GroupQuantizeEmbedding; #1747 (flagi, q4f16_2), #1807 (Gemma, tied)</text>
+
+    <rect x="32" y="84" width="896" height="178" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="112" width="230" height="64" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="165" y="134" font-weight="600">embedding: forward</text>
+      <text x="165" y="152">dequantize + take</text>
+      <text x="165" y="168">tokeny wejścia</text>
+      <rect x="365" y="104" width="230" height="80" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+      <text x="480" y="128" font-weight="600">tablica [V, D], int4, grupa 32</text>
+      <text x="480" y="148">q_weight [V, D·b/32] uint32</text>
+      <text x="480" y="166">q_scale [V, D/g] f16</text>
+      <rect x="680" y="112" width="230" height="64" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="795" y="134" font-weight="600">LM head: lm_head_forward</text>
+      <text x="795" y="152">dequantize → permute → matmul</text>
+      <text x="795" y="168">out_dtype float32 → logity</text>
+    </g>
+    <line x1="363" y1="144" x2="282" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="597" y1="144" x2="678" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="204" font-size="12" fill="#1a7f37">FuseDequantizeTake: dekodowane tylko wybrane wiersze</text>
+    <text x="680" y="204" font-size="12" fill="#57606a">np. qwen35 przy tied embeddings</text>
+    <text x="50" y="232" font-size="12" fill="#57606a">Osobny lm_head (is_final_fc: head, lm_head, lm_head.linear, embed_out) jest kwantyzowany, chyba że quantize_final_fc=False.</text>
+    <text x="50" y="250" font-size="12" fill="#57606a">Commity i PR nie podają pomiarów.</text>
+
+    <rect x="32" y="278" width="440" height="262" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="50" y="302" font-size="14" font-weight="600">Flagi w GroupQuantize (#1747)</text>
+    <g font-size="12">
+      <text x="50" y="332" font-weight="600" fill="#57606a">format</text>
+      <text x="170" y="332" font-weight="600" fill="#57606a">liniowe</text>
+      <text x="260" y="332" font-weight="600" fill="#57606a">embedding</text>
+      <text x="360" y="332" font-weight="600" fill="#57606a">LM head</text>
+      <line x1="50" y1="340" x2="454" y2="340" stroke="#d0d7de"/>
+      <text x="50" y="362">q4f16_1</text><text x="170" y="362">int4</text><text x="260" y="362">int4</text><text x="360" y="362">int4</text>
+      <text x="50" y="386">q4f16_2</text><text x="170" y="386">int4</text><text x="260" y="386" fill="#9a6700">f16</text><text x="360" y="386" fill="#9a6700">f16</text>
+    </g>
+    <text x="50" y="416" font-size="12" fill="#57606a">q4f16_2: „useful for some models (like RWKV)”;</text>
+    <text x="50" y="434" font-size="12" fill="#57606a">w starym flow od #615 (2023-08-10)</text>
+    <text x="50" y="458" font-size="13" font-weight="600">Gemma, preset z #1807 (interpretacja)</text>
+    <text x="50" y="478" font-size="12">f16</text>
+    <rect x="110" y="466" width="280" height="16" fill="#cf222e"/>
+    <text x="398" y="479" font-size="12">≈ 1,05 GB</text>
+    <text x="50" y="502" font-size="12">4,5 bita</text>
+    <rect x="110" y="490" width="77" height="16" fill="#1a7f37"/>
+    <text x="195" y="503" font-size="12">≈ 0,29 GB</text>
+    <text x="50" y="524" font-size="12" fill="#57606a">256 000 × 2048 wag tablicy; skala pasków wspólna</text>
+
+    <rect x="488" y="278" width="440" height="262" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="506" y="302" font-size="14" font-weight="600">unpolar: llama.cpp b12110 robi to samo w Q8_0</text>
+    <text x="506" y="330" font-size="12">pico-t: tied embeddings, jedna macierz token_embd Q8_0</text>
+    <text x="506" y="350" font-size="12">z mmap: 40 000 × 1 024 × 1,0625 B = 43,52 MB stron pliku</text>
+    <text x="506" y="370" font-size="12" fill="#57606a">(w ledgerze: „mapped weights” 1,0 MB; interpretacja)</text>
+    <text x="506" y="398" font-size="12">get_rows: dekwantyzacja tylko wybranych wierszy</text>
+    <text x="506" y="418" font-size="12">LM head na 1 wierszu: iloczyny Q8_0 × Q8_0</text>
+    <text x="506" y="446" font-size="12" fill="#9a6700">„vocabulary” 14,7 MB = struktury tokenizera llama_vocab,</text>
+    <text x="506" y="464" font-size="12" fill="#9a6700">nie tablica embeddingu (interpretacja, raport MNN T24)</text>
+    <text x="506" y="490" font-size="13" font-weight="600" fill="#cf222e">unpolar: brak</text>
+    <text x="506" y="508" font-size="12">zysk MLC wymaga 4 bitów (poniżej Q8_0); q4f16_2 (f16)</text>
+    <text x="506" y="525" font-size="12">zmieniłby odczyty wobec stockowego b12110</text>
+  </g>
+</svg>

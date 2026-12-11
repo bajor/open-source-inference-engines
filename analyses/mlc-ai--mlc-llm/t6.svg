@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T6. Batchowany prefill ragged z logitami tylko na wskazanych pozycjach</title>
+  <desc id="desc">U góry trzy prompty o długości 5, 3 i 4 tokenów sklejone w jeden wiersz embeddingów; po warstwach i normie op.take zostawia wiersze 4, 7 i 11, więc LM head liczy 3 wiersze. Niżej warunki przyjmowania do batcha i porównanie z llama.cpp b12110, gdzie zostaje rezerwacja logitów na cały ubatch.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Kilka promptów w jednym batch_prefill, logity tylko na końcach sekwencji</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">model.cc BatchPrefill, llama_model.py batch_forward, batch_prefill_base.cc; #1233 (2023-11), #1250, #3436</text>
+
+    <rect x="32" y="84" width="896" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Jedno wywołanie dla trzech żądań (schematycznie: 5, 3 i 4 tokeny)</text>
+    <text x="50" y="134" font-size="12" fill="#57606a">embeddingi (1, total_len = 12, hidden) w jednym buforze, pod przesunięciami</text>
+
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="146" width="28" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="80" y="146" width="28" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="110" y="146" width="28" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="140" y="146" width="28" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="170" y="146" width="28" height="30" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+      <rect x="206" y="146" width="28" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="236" y="146" width="28" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="266" y="146" width="28" height="30" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+      <rect x="302" y="146" width="28" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="332" y="146" width="28" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="362" y="146" width="28" height="30" fill="#ffffff" stroke="#d0d7de"/>
+      <rect x="392" y="146" width="28" height="30" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+      <text x="64" y="166">0</text><text x="94" y="166">1</text><text x="124" y="166">2</text><text x="154" y="166">3</text>
+      <text x="184" y="166" fill="#0969da">4</text>
+      <text x="220" y="166">5</text><text x="250" y="166">6</text>
+      <text x="280" y="166" fill="#0969da">7</text>
+      <text x="316" y="166">8</text><text x="346" y="166">9</text><text x="376" y="166">10</text>
+      <text x="406" y="166" fill="#0969da">11</text>
+      <text x="124" y="196">A (5)</text><text x="250" y="196">B (3)</text><text x="361" y="196">C (4)</text>
+    </g>
+    <text x="50" y="224" font-size="12">logit_pos[i] = skumulowany koniec − 1 = [4, 7, 11]</text>
+    <text x="50" y="244" font-size="12" fill="#57606a">tablica logit_pos_arr_ prealokowana na max_num_sequence</text>
+    <text x="50" y="264" font-size="12" fill="#57606a">Qwen3.5: ta sama ścieżka (_forward)</text>
+
+    <rect x="470" y="140" width="136" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="538" y="163" font-size="12" text-anchor="middle">warstwy + RMSNorm</text>
+    <text x="538" y="182" font-size="12" text-anchor="middle" fill="#cf222e">12 wierszy</text>
+    <rect x="630" y="140" width="136" height="56" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="698" y="163" font-size="12" text-anchor="middle">op.take(logit_pos)</text>
+    <text x="698" y="182" font-size="12" text-anchor="middle" fill="#1a7f37">3 wiersze</text>
+    <rect x="790" y="140" width="120" height="56" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="850" y="163" font-size="12" text-anchor="middle">LM head</text>
+    <text x="850" y="182" font-size="12" text-anchor="middle" fill="#1a7f37">3 × vocab</text>
+    <line x1="424" y1="161" x2="468" y2="166" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="606" y1="168" x2="628" y2="168" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="766" y1="168" x2="788" y2="168" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="470" y="224" font-size="12" fill="#57606a">Wiersze logitów planowane na batch_size = max_batch_size,</text>
+    <text x="470" y="244" font-size="12" fill="#57606a">nie na seq_len = prefill_chunk_size (interpretacja planu).</text>
+    <text x="470" y="264" font-size="12" fill="#57606a">#1233: attention prefill i decode wybierane przy kompilacji.</text>
+
+    <rect x="32" y="300" width="440" height="140" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="326" font-size="15" font-weight="600">Przyjmowanie do batcha (FIFO)</text>
+    <text x="50" y="350" font-size="12">suma tokenów ≤ prefill_chunk_size</text>
+    <text x="50" y="370" font-size="12">(running + prefill) × spec_factor ≤ min(max_num_seq, chunk)</text>
+    <text x="50" y="390" font-size="12">strony KV + batch ≤ wolne strony</text>
+    <text x="50" y="410" font-size="12">total_seq_len + input + 8 × nowe ≤ max_total_seq_len</text>
+    <text x="50" y="430" font-size="12" fill="#9a6700">stop na pierwszym żądaniu, które się nie mieści</text>
+
+    <rect x="488" y="300" width="440" height="140" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="326" font-size="15" font-weight="600">Silnik embeddingów, PR #3436 (2026-03)</text>
+    <text x="506" y="350" font-size="12">Przed poprawką: batch ponad prefill_chunk_size (2048)</text>
+    <text x="506" y="370" font-size="12">liczył wszystkie teksty po kolei:</text>
+    <text x="506" y="392" font-size="13" font-weight="600" fill="#cf222e">„53 → 4 texts/s at batch_size=64”</text>
+    <text x="506" y="414" font-size="12">Po poprawce: sub-batche do sumy prefill_chunk_size;</text>
+    <text x="506" y="432" font-size="12" fill="#57606a">wynik tylko na wykresach (MacBook M1 Pro 16 GB)</text>
+
+    <rect x="32" y="456" width="896" height="108" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="482" font-size="13" font-weight="600" fill="#9a6700">unpolar: częściowa (llama.cpp b12110)</text>
+    <text x="50" y="504" font-size="12">Wiele sekwencji na llama_decode: wykluczone. Wycinanie wierszy: już jest, i to przed końcową normą (qwen35: po attention warstwy 23).</text>
+    <text x="50" y="524" font-size="12">Zostaje rezerwacja: min(n_ubatch, n_outputs_max) wierszy, przy domyślnym 0 cały ubatch,</text>
+    <text x="50" y="544" font-size="12">czyli 40 000 × 64 × 4 B = 10,24 MB przy n_ubatch 64 (analiza ExecuTorch). Krok: n_outputs_max = 1, karta O10.</text>
+  </g>
+</svg>

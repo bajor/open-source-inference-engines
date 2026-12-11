@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 516" width="960" height="516" role="img" aria-labelledby="title desc">
+  <title id="title">T63. Maska tokenów gramatyki liczona z góry dla stanów, później XGrammar</title>
+  <desc id="desc">U góry preprocessing: dla każdej pozycji w regule gramatyki tokeny są z góry dzielone na przyjmowane, odrzucane i niepewne. W środku krok decode, w którym CPU sprawdza tylko niepewne tokeny i wysyła maskę bitową na urządzenie. U dołu pomiary z PR #1801 i #2335 oraz ocena dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="516" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Tokeny podzielone z góry; w kroku decode sprawdzane tylko niepewne</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cpp/grammar (do #3015), dziś 3rdparty/xgrammar; PR #1801, #1867, #1917, #2335, #3015</text>
+
+    <rect x="32" y="84" width="896" height="152" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="15" font-weight="600">Preprocessing: raz na parę gramatyka i tokenizer (cache)</text>
+    <rect x="50" y="124" width="250" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="175" y="146" font-size="12" font-weight="600" text-anchor="middle">gramatyka EBNF</text>
+    <text x="175" y="166" font-size="12" text-anchor="middle">+ tablica tokenów, posortowana</text>
+    <line x1="300" y1="152" x2="328" y2="152" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="330" y="124" width="210" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="435" y="146" font-size="12" font-weight="600" text-anchor="middle">każda pozycja w regule</text>
+    <text x="435" y="166" font-size="12" text-anchor="middle">(RulePosition)</text>
+    <line x1="540" y1="152" x2="578" y2="130" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="540" y1="152" x2="578" y2="152" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="540" y1="152" x2="578" y2="174" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="580" y="118" width="330" height="22" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="745" y="134" font-size="12" text-anchor="middle" fill="#1a7f37">przyjmowane: rozstrzygnięte z góry</text>
+    <rect x="580" y="142" width="330" height="22" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="745" y="158" font-size="12" text-anchor="middle" fill="#cf222e">odrzucane: rozstrzygnięte z góry</text>
+    <rect x="580" y="166" width="330" height="22" rx="4" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="745" y="182" font-size="12" text-anchor="middle" fill="#9a6700">niepewne: zależą od stosu, sprawdzane w kroku</text>
+    <text x="50" y="206" font-size="12" fill="#57606a">przechowanie (#2335): krótsza z list albo bitset przyjmowanych, gdy obie listy przekraczają 200 (USE_BITSET_THRESHOLD)</text>
+    <text x="50" y="224" font-size="12" fill="#57606a">asercje lookahead rozstrzygają więcej tokenów już w preprocessingu; dopasowanie bajt po bajcie (niepełne znaki UTF-8)</text>
+
+    <rect x="32" y="252" width="896" height="112" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="276" font-size="15" font-weight="600">Krok decode: CPU liczy maskę osobno dla każdego żądania</text>
+    <rect x="50" y="292" width="200" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="150" y="314" font-size="12" font-weight="600" text-anchor="middle">stan automatu ze stosem</text>
+    <text x="150" y="334" font-size="12" text-anchor="middle">(NPDA, #1801)</text>
+    <line x1="250" y1="320" x2="278" y2="320" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="280" y="292" width="230" height="56" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="395" y="314" font-size="12" font-weight="600" text-anchor="middle">sprawdź tylko niepewne</text>
+    <text x="395" y="334" font-size="12" text-anchor="middle">„&lt;30 in most cases” (#2335)</text>
+    <line x1="510" y1="320" x2="538" y2="320" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="540" y="292" width="170" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="625" y="314" font-size="12" font-weight="600" text-anchor="middle">maska bitowa</text>
+    <text x="625" y="334" font-size="12" text-anchor="middle">V/32 słów uint32</text>
+    <line x1="710" y1="320" x2="738" y2="320" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="724" y="312" font-size="12" text-anchor="middle" fill="#0969da">H2D</text>
+    <rect x="740" y="292" width="170" height="56" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="825" y="314" font-size="12" font-weight="600" text-anchor="middle">apply_bitmask_inplace</text>
+    <text x="825" y="334" font-size="12" text-anchor="middle">na urządzeniu</text>
+
+    <rect x="32" y="380" width="560" height="116" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="50" y="404" font-size="15" font-weight="600">Pomiary i historia</text>
+    <text x="50" y="426" font-size="12" fill="#1a7f37">#1801 (JSON, tokenizer LLaMA): „&lt;16 us” na tokeny jednego stanu</text>
+    <text x="50" y="444" font-size="12" fill="#1a7f37">#2335 (Ryzen 5900X, 1 wątek, słownik LLaMA-3): maska JSON „&lt;30us”</text>
+    <text x="50" y="462" font-size="12" fill="#cf222e">#1917: przy głębokim zagnieżdżeniu „the performance will significantly decrease”</text>
+    <text x="50" y="482" font-size="12" fill="#57606a">#3015 (2024-11-11): silnik z repozytorium zastąpiony submodułem XGrammar</text>
+
+    <rect x="608" y="380" width="320" height="116" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="626" y="404" font-size="15" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="626" y="426" font-size="12">nie generuje tekstu: odpowiedź to jeden</text>
+    <text x="626" y="444" font-size="12">z kilku kodów opcji znanych przed</text>
+    <text x="626" y="462" font-size="12">prefillem; ich logity czyta wprost</text>
+    <text x="626" y="480" font-size="12">z ostatniej pozycji</text>
+  </g>
+</svg>

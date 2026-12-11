@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T27. Wątki hosta: pula TVM zamiast OpenMP, limit współbieżności i wątek pętli silnika</title>
+  <desc id="desc">Po lewej wątki hosta MLC w HEAD: na iOS pętla silnika z QoS userInteractive i wątek stream-back, a pula TVM dla samplera CPU na ROCm, OpenCL i CPU. Po prawej historia limitu puli TVM od 2024-01 do 2025-02, w tym okres, gdy przy jednej sekwencji limit wynosił 1 wątek. U dołu kroki karty O05 dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jedna pula TVM na proces; limit wątków tylko przy tensor parallelism</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">engine.cc, threaded_engine.cc, support/threading_backend.h, ios/MLCSwift; #1270, #1343, #1714, #2046, #2042, #2606</text>
+
+    <rect x="32" y="84" width="420" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Wątki hosta MLC (HEAD)</text>
+    <rect x="50" y="122" width="384" height="34" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="62" y="144" font-size="12">iOS: MLCEngine (Swift), "mode": "interactive"</text>
+
+    <rect x="80" y="176" width="354" height="48" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+    <text x="92" y="196" font-size="12" font-weight="600" fill="#0969da">wątek 1: runBackgroundLoop, pętla Step</text>
+    <text x="92" y="214" font-size="12">QoS userInteractive, setThreadPriority(1)</text>
+    <rect x="80" y="236" width="354" height="48" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="92" y="256" font-size="12" font-weight="600">wątek 2: runBackgroundStreamBackLoop</text>
+    <text x="92" y="274" font-size="12">callbacki ze sklejonymi wynikami, QoS nieustawiony</text>
+    <rect x="80" y="296" width="354" height="48" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="92" y="316" font-size="12" font-weight="600">pula TVM: sampler CPU (ROCm, OpenCL, CPU)</text>
+    <text x="92" y="334" font-size="12" fill="#57606a">zadanie na sekwencję; na llvm także kernele</text>
+    <line x1="64" y1="156" x2="64" y2="320" stroke="#57606a" stroke-width="1.5"/>
+    <line x1="64" y1="200" x2="78" y2="200" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="64" y1="260" x2="78" y2="260" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="64" y1="320" x2="78" y2="320" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="372" font-size="12" fill="#57606a">na iOS kernele i sampling liczy GPU (Metal), nie pula CPU</text>
+
+    <rect x="468" y="84" width="460" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="486" y="110" font-size="15" font-weight="600">Limit puli TVM w czasie</text>
+    <line x1="494" y1="128" x2="494" y2="366" stroke="#d0d7de" stroke-width="2"/>
+    <g font-size="12">
+      <circle cx="494" cy="134" r="5" fill="#0969da"/>
+      <text x="508" y="138"><tspan font-weight="600">2024-01 #1270</tspan> sampler: OpenMP → pula TVM</text>
+      <text x="508" y="154" fill="#57606a">wcześniej omp_get_max_threads() / 2 wątków</text>
+      <circle cx="494" cy="180" r="5" fill="#cf222e"/>
+      <text x="508" y="184"><tspan font-weight="600">2024-02 #1714</tspan> limit = min(max(rdzenie − host, 1),</text>
+      <text x="508" y="200">max_num_sequence); host = 1 + shardy TP</text>
+      <text x="508" y="218" fill="#cf222e">bez TP, max_num_sequence = 1: 1 wątek</text>
+      <circle cx="494" cy="244" r="5" fill="#57606a"/>
+      <text x="508" y="248"><tspan font-weight="600">2024-04 #2042</tspan> opcjonalne przypinanie Disco</text>
+      <circle cx="494" cy="276" r="5" fill="#1a7f37"/>
+      <text x="508" y="280"><tspan font-weight="600">2024-07 #2606</tspan> limit tylko, gdy host &gt; 1 (TP)</text>
+      <text x="508" y="296" fill="#57606a">w PR o binarce Androida, bez podanego powodu</text>
+      <circle cx="494" cy="322" r="5" fill="#0969da"/>
+      <text x="508" y="326"><tspan font-weight="600">2025-02 #3116</tspan> target CPU (llvm): kernele</text>
+      <text x="508" y="342">na tej samej puli, już bez limitu</text>
+      <text x="508" y="370" fill="#57606a">pętla Step na wątku: #1343; stream-back: #2046</text>
+    </g>
+
+    <rect x="32" y="400" width="896" height="184" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="426" font-size="13" font-weight="600" fill="#9a6700">unpolar: częściowa, karta O05 (llama.cpp ma już ggml_threadpool i llama_attach_threadpool, raport llama.cpp T17)</text>
+    <text x="50" y="450" font-size="12">Lekcja 1: limit liczony z liczby sekwencji po cichu daje 1 wątek przy batchu 1, a unpolar zawsze ma batch 1.</text>
+    <text x="50" y="470" font-size="12">Lekcja 2: MLC ustawia pętli silnika QoS userInteractive; QoS executora unpolar nie jest w znanych faktach.</text>
+    <text x="50" y="498" font-size="12" fill="#1a7f37">1. Zalogować n_threads, n_threads_batch i qos_class_self() executora; w Instruments sprawdzić wątki prefillu.</text>
+    <text x="50" y="518" font-size="12" fill="#1a7f37">2. Porównać QoS userInitiated i userInteractive, potem trwałą ggml_threadpool z 4 wątkami.</text>
+    <text x="50" y="538" font-size="12" fill="#1a7f37">3. iPhone Air, trzy świeże procesy: ms na element, pik phys_footprint, odczyty w granicy 0,01 od b12110.</text>
+    <text x="50" y="566" font-size="12" fill="#57606a">MLC nie ma zoptymalizowanych kerneli CPU do przeniesienia; przenoszą się tylko reguły konfiguracji wątków.</text>
+  </g>
+</svg>

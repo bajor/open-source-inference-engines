@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T38. Sharding wag przy ładowaniu funkcjami shard i wagi podzielone z góry</title>
+  <desc id="desc">Po lewej domyślne ładowanie: worker 0 czyta pełne wagi, dzieli je funkcją shard i rozsyła wycinki do pozostałych GPU. Po prawej wagi podzielone przy konwersji: każdy worker czyta własne pliki wprost na swój GPU. U dołu historia zmian i ocena dla unpolar: brak.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wagi na N GPU: podział przy ładowaniu albo pliki podzielone z góry</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cpp/multi_gpu/multi_gpu_loader.cc; przykład N = 3, schematycznie</text>
+
+    <rect x="32" y="84" width="440" height="310" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">LoadMultiGPU (domyślnie)</text>
+    <rect x="50" y="122" width="404" height="34" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="252" y="144" font-size="12" text-anchor="middle">pliki wag: pełne tensory, jeden zestaw dla każdego N</text>
+    <line x1="252" y1="156" x2="252" y2="176" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="50" y="178" width="404" height="52" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="252" y="198" font-size="12" text-anchor="middle">GPU 0 (worker 0) czyta każdy rekord i uruchamia funkcję shard</text>
+    <text x="252" y="218" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[.., dim·N, ..] → [N, .., dim, ..]</text>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="112" y1="230" x2="112" y2="282" marker-end="url(#arrow)"/>
+      <line x1="252" y1="230" x2="252" y2="282" marker-end="url(#arrow)"/>
+      <line x1="392" y1="230" x2="392" y2="282" marker-end="url(#arrow)"/>
+    </g>
+    <text x="262" y="261" font-size="12" fill="#57606a">ScatterFromWorker0</text>
+    <rect x="50" y="284" width="124" height="34" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="112" y="306" font-size="12" text-anchor="middle">GPU 0: shard 0</text>
+    <rect x="190" y="284" width="124" height="34" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="252" y="306" font-size="12" text-anchor="middle">GPU 1: shard 1</text>
+    <rect x="330" y="284" width="124" height="34" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="392" y="306" font-size="12" text-anchor="middle">GPU 2: shard 2</text>
+    <text x="50" y="342" font-size="12" fill="#57606a">wagi niedzielone: BroadcastFromWorker0</text>
+    <text x="50" y="362" font-size="12" fill="#cf222e">wszystko przechodzi przez GPU 0; #1096 o tym trybie:</text>
+    <text x="50" y="380" font-size="12" fill="#cf222e">„may have slow model start-up time”</text>
+
+    <rect x="488" y="84" width="440" height="310" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600">LoadMultiGPUPresharded</text>
+    <text x="506" y="130" font-size="12" fill="#57606a">gdy ustawione MLC_INTERNAL_PRESHARD_NUM (#1690)</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">
+      <rect x="506" y="148" width="124" height="34" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="568" y="170">w_shard-0</text>
+      <rect x="646" y="148" width="124" height="34" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="708" y="170">w_shard-1</text>
+      <rect x="786" y="148" width="124" height="34" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="848" y="170">w_shard-2</text>
+    </g>
+    <g stroke="#1a7f37" stroke-width="1.5">
+      <line x1="568" y1="182" x2="568" y2="282" marker-end="url(#arrow)"/>
+      <line x1="708" y1="182" x2="708" y2="282" marker-end="url(#arrow)"/>
+      <line x1="848" y1="182" x2="848" y2="282" marker-end="url(#arrow)"/>
+    </g>
+    <rect x="576" y="214" width="264" height="40" rx="6" fill="#f6f8fa"/>
+    <text x="708" y="231" font-size="12" text-anchor="middle" fill="#1a7f37">każdy worker czyta swoje rekordy</text>
+    <text x="708" y="248" font-size="12" text-anchor="middle" fill="#1a7f37">wprost na swój GPU, bez scatter</text>
+    <rect x="506" y="284" width="124" height="34" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="568" y="306" font-size="12" text-anchor="middle">GPU 0</text>
+    <rect x="646" y="284" width="124" height="34" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="708" y="306" font-size="12" text-anchor="middle">GPU 1</text>
+    <rect x="786" y="284" width="124" height="34" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="848" y="306" font-size="12" text-anchor="middle">GPU 2</text>
+    <text x="506" y="342" font-size="12" fill="#57606a">katalog wag związany z jednym N</text>
+    <text x="506" y="362" font-size="12" fill="#1a7f37">#2825 (także dla PP): „can significant reduce</text>
+    <text x="506" y="380" font-size="12" fill="#1a7f37">the runtime weight loading time”</text>
+
+    <rect x="32" y="408" width="896" height="68" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="432" font-size="12"><tspan font-weight="600">#867:</tspan> wiersze q/k/v przestawiane przy konwersji, wagi zależne od N → <tspan font-weight="600">#985:</tspan> funkcje shard w bibliotece modelu,</text>
+    <text x="50" y="452" font-size="12">jedna kwantyzacja dla każdego N → <tspan font-weight="600">#1096, #1690:</tspan> opcjonalnie pliki podzielone z góry</text>
+
+    <rect x="32" y="488" width="896" height="56" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="511" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="531" font-size="12">jeden plik GGUF mapowany przez mmap na jedno urządzenie; przekształcanie wag przy ładowaniu to wykluczony repacking</text>
+  </g>
+</svg>

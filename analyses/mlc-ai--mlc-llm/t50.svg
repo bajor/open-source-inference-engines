@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T50. Bramka MoE: top-k i softmax w jednym kernelu generowanym meta-programowaniem TIR</title>
+  <desc id="desc">U góry przed #1730 dwa kernele (topk i softmax) z tensorem pośrednim w pamięci, po #1730 jeden kernel z wątkiem na token, top-k w rejestrach i softmaxem po k wartościach w f32. Pod spodem łańcuch porównań, który Python rozwija dla danego k, i oś czasu z regresją ścieżki z normalizacją między #3079 a #3218.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wybór k ekspertów i softmax po k w jednym kernelu, wątek na token</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">op/moe_misc.py: gating_softmax_topk; #1730 (k = 2), #3079 (dowolne k), #3218 (poprawka)</text>
+
+    <rect x="32" y="84" width="896" height="182" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="14" font-weight="600" fill="#cf222e">Przed #1730: dwa kernele</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="120" width="150" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="125" y="143">logity bramki [T, E]</text>
+      <rect x="226" y="120" width="130" height="36" rx="6" fill="#ffffff" stroke="#cf222e"/><text x="291" y="143">moe_misc.topk</text>
+      <rect x="382" y="120" width="170" height="36" rx="6" fill="#ffffff" stroke="#cf222e" stroke-dasharray="4 3"/><text x="467" y="143">[T, k] w pamięci</text>
+      <rect x="578" y="120" width="170" height="36" rx="6" fill="#ffffff" stroke="#cf222e"/><text x="663" y="143">op.softmax (f32)</text>
+      <rect x="774" y="120" width="136" height="36" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="842" y="143">wagi i indeksy</text>
+    </g>
+    <line x1="200" y1="138" x2="224" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="356" y1="138" x2="380" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="552" y1="138" x2="576" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="748" y1="138" x2="772" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="50" y="188" font-size="14" font-weight="600" fill="#1a7f37">Od #1730: jeden kernel</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="200" width="150" height="52" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="125" y="230">logity bramki [T, E]</text>
+      <rect x="226" y="200" width="522" height="52" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="487" y="220">wątek na token: jedno przejście po E ekspertach, top-k w rejestrach (local)</text>
+      <text x="487" y="240">potem f32, odjęcie maksimum, softmax po k wartościach</text>
+      <rect x="774" y="200" width="136" height="52" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="842" y="230">wagi i indeksy</text>
+    </g>
+    <line x1="200" y1="226" x2="224" y2="226" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="748" y1="226" x2="772" y2="226" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="32" y="282" width="440" height="238" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="50" y="306" font-size="14" font-weight="600">#3079: łańcuch rozwijany w Pythonie, np. k = 3</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <text x="50" y="334">if x &gt; top[0]:  top[2]=top[1]; top[1]=top[0]; top[0]=x</text>
+      <text x="50" y="354">elif x &gt; top[1]: top[2]=top[1]; top[1]=x</text>
+      <text x="50" y="374">elif x &gt; top[2]: top[2]=x</text>
+    </g>
+    <text x="50" y="402" font-size="12">(indeksy przesuwane razem z wartościami)</text>
+    <text x="50" y="426" font-size="12">ramki T.If / T.Then / T.Else, jedna PrimFunc na k</text>
+    <text x="50" y="446" font-size="12">zastąpiły ręczne kernele dla k = 2 i k = 4</text>
+    <text x="50" y="474" font-size="12" fill="#57606a">TX = 1024 wątki w bloku, na WebGPU 256</text>
+    <text x="50" y="494" font-size="12" fill="#57606a">O(E · k) porównań w jednym wątku</text>
+    <text x="50" y="512" font-size="12" fill="#57606a">Commity i PR nie podają pomiarów.</text>
+
+    <rect x="488" y="282" width="440" height="238" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="506" y="306" font-size="14" font-weight="600">Ścieżka z normalizacją (norm_topk_prob)</text>
+    <line x1="526" y1="358" x2="900" y2="358" stroke="#57606a" stroke-width="1.5"/>
+    <circle cx="546" cy="358" r="5" fill="#1a7f37"/>
+    <circle cx="700" cy="358" r="5" fill="#cf222e"/>
+    <circle cx="866" cy="358" r="5" fill="#1a7f37"/>
+    <g font-size="12" text-anchor="middle">
+      <text x="546" y="334" fill="#57606a">2024-02-09</text><text x="546" y="380">#1730</text>
+      <text x="700" y="334" fill="#57606a">2025-01-03</text><text x="700" y="380">#3079</text>
+      <text x="866" y="334" fill="#57606a">2025-04-30</text><text x="866" y="380">#3218</text>
+    </g>
+    <rect x="700" y="345" width="166" height="6" fill="#cf222e"/>
+    <text x="506" y="410" font-size="12" fill="#1a7f37">#1730: softmax po k w kernelu (k = 2)</text>
+    <text x="506" y="432" font-size="12" fill="#cf222e">#3079: kernel zwraca surowe logity top-k, bez softmaxu</text>
+    <text x="506" y="454" font-size="12" fill="#1a7f37">#3218: „A bug of topk-softmax is fixed”, softmax wraca</text>
+    <text x="506" y="486" font-size="13" font-weight="600" fill="#cf222e">unpolar: brak</text>
+    <text x="506" y="506" font-size="12">qwen35 nie ma warstw MoE, więc nie ma routera</text>
+  </g>
+</svg>

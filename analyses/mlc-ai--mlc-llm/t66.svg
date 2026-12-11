@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T66. Presety optymalizacji O0–O3 włączane zależnie od targetu</title>
+  <desc id="desc">Macierz flag optymalizacji w presetach O0–O3 w HEAD z kolumną, na jakich targetach update() zostawia każdą flagę: prawie wszystko tylko na CUDA. Pod nią historia zmian presetów od #1123 do #3081 i wniosek dla unpolar: na Metalu i CPU presety dają te same kernele.</desc>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Presety O0–O3 to menu flag CUDA; na innych targetach update() je zeruje</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">interface/compiler_flags.py (HEAD); domyślne --opt to O2 w mlc_llm compile i w JIT</text>
+    <rect x="32" y="84" width="896" height="260" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="13" font-weight="600">flaga</text>
+    <text x="270" y="110" font-size="13" font-weight="600" text-anchor="middle">O0</text>
+    <text x="340" y="110" font-size="13" font-weight="600" text-anchor="middle">O1</text>
+    <text x="410" y="110" font-size="13" font-weight="600" text-anchor="middle">O2</text>
+    <text x="480" y="110" font-size="13" font-weight="600" text-anchor="middle">O3</text>
+    <text x="530" y="110" font-size="13" font-weight="600">update(): flaga zostaje tylko na</text>
+    <line x1="50" y1="118" x2="910" y2="118" stroke="#d0d7de"/>
+    <text x="50" y="142" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">flashinfer</text>
+    <rect x="240" y="126" width="60" height="22" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="270" y="142" font-size="12" text-anchor="middle" fill="#57606a">–</text>
+    <rect x="310" y="126" width="60" height="22" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="340" y="142" font-size="12" text-anchor="middle" fill="#57606a">–</text>
+    <rect x="380" y="126" width="60" height="22" rx="3" fill="#1a7f37" stroke="#d0d7de"/>
+    <text x="410" y="142" font-size="12" text-anchor="middle" fill="#ffffff">tak</text>
+    <rect x="450" y="126" width="60" height="22" rx="3" fill="#1a7f37" stroke="#d0d7de"/>
+    <text x="480" y="142" font-size="12" text-anchor="middle" fill="#ffffff">tak</text>
+    <text x="530" y="142" font-size="12">CUDA, każda arch ≥ 80</text>
+    <text x="50" y="174" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cublas_gemm</text>
+    <rect x="240" y="158" width="60" height="22" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="270" y="174" font-size="12" text-anchor="middle" fill="#57606a">–</text>
+    <rect x="310" y="158" width="60" height="22" rx="3" fill="#1a7f37" stroke="#d0d7de"/>
+    <text x="340" y="174" font-size="12" text-anchor="middle" fill="#ffffff">tak</text>
+    <rect x="380" y="158" width="60" height="22" rx="3" fill="#1a7f37" stroke="#d0d7de"/>
+    <text x="410" y="174" font-size="12" text-anchor="middle" fill="#ffffff">tak</text>
+    <rect x="450" y="158" width="60" height="22" rx="3" fill="#1a7f37" stroke="#d0d7de"/>
+    <text x="480" y="174" font-size="12" text-anchor="middle" fill="#ffffff">tak</text>
+    <text x="530" y="174" font-size="12">CUDA i ROCm; q0f16, q0bf16, q0f32, e4m3, e5m2</text>
+    <text x="50" y="206" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">faster_transformer</text>
+    <rect x="240" y="190" width="60" height="22" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="270" y="206" font-size="12" text-anchor="middle" fill="#57606a">–</text>
+    <rect x="310" y="190" width="60" height="22" rx="3" fill="#1a7f37" stroke="#d0d7de"/>
+    <text x="340" y="206" font-size="12" text-anchor="middle" fill="#ffffff">tak</text>
+    <rect x="380" y="190" width="60" height="22" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="410" y="206" font-size="12" text-anchor="middle" fill="#57606a">–</text>
+    <rect x="450" y="190" width="60" height="22" rx="3" fill="#1a7f37" stroke="#d0d7de"/>
+    <text x="480" y="206" font-size="12" text-anchor="middle" fill="#ffffff">tak</text>
+    <text x="530" y="206" font-size="12">CUDA</text>
+    <text x="50" y="238" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cudagraph</text>
+    <rect x="240" y="222" width="60" height="22" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="270" y="238" font-size="12" text-anchor="middle" fill="#57606a">–</text>
+    <rect x="310" y="222" width="60" height="22" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="340" y="238" font-size="12" text-anchor="middle" fill="#57606a">–</text>
+    <rect x="380" y="222" width="60" height="22" rx="3" fill="#1a7f37" stroke="#d0d7de"/>
+    <text x="410" y="238" font-size="12" text-anchor="middle" fill="#ffffff">tak</text>
+    <rect x="450" y="222" width="60" height="22" rx="3" fill="#1a7f37" stroke="#d0d7de"/>
+    <text x="480" y="238" font-size="12" text-anchor="middle" fill="#ffffff">tak</text>
+    <text x="530" y="238" font-size="12">CUDA (sprawdzenie od #2433)</text>
+    <text x="50" y="270" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">cutlass</text>
+    <rect x="240" y="254" width="60" height="22" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="270" y="270" font-size="12" text-anchor="middle" fill="#57606a">–</text>
+    <rect x="310" y="254" width="60" height="22" rx="3" fill="#1a7f37" stroke="#d0d7de"/>
+    <text x="340" y="270" font-size="12" text-anchor="middle" fill="#ffffff">tak</text>
+    <rect x="380" y="254" width="60" height="22" rx="3" fill="#1a7f37" stroke="#d0d7de"/>
+    <text x="410" y="270" font-size="12" text-anchor="middle" fill="#ffffff">tak</text>
+    <rect x="450" y="254" width="60" height="22" rx="3" fill="#1a7f37" stroke="#d0d7de"/>
+    <text x="480" y="270" font-size="12" text-anchor="middle" fill="#ffffff">tak</text>
+    <text x="530" y="270" font-size="12">CUDA</text>
+    <text x="50" y="302" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ipc_allreduce_strategy</text>
+    <rect x="240" y="286" width="60" height="22" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="270" y="302" font-size="12" text-anchor="middle" fill="#57606a">NONE</text>
+    <rect x="310" y="286" width="60" height="22" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="340" y="302" font-size="12" text-anchor="middle" fill="#57606a">NONE</text>
+    <rect x="380" y="286" width="60" height="22" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="410" y="302" font-size="12" text-anchor="middle" fill="#57606a">NONE</text>
+    <rect x="450" y="286" width="60" height="22" rx="3" fill="#1a7f37" stroke="#d0d7de"/>
+    <text x="480" y="302" font-size="12" text-anchor="middle" fill="#ffffff">AUTO</text>
+    <text x="530" y="302" font-size="12">nie resetowana; działa tylko przy tensor parallelism</text>
+    <text x="50" y="330" font-size="12" fill="#57606a">Bez flagi, zawsze: fuzje dekwantyzacji, FuseAddRMSNorm (poza CPU), LowBatchGemvSpecialize, reguły dlight.</text>
+    <rect x="32" y="358" width="896" height="80" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="50" y="380" font-size="13" font-weight="600">Historia presetów</text>
+    <line x1="190" y1="376" x2="910" y2="376" stroke="#d0d7de" stroke-width="2"/>
+    <circle cx="200" cy="376" r="5" fill="#1f2328"/>
+    <text x="192" y="402" font-size="12" fill="#57606a">2023-10, #1123</text>
+    <text x="192" y="420" font-size="12" fill="#1f2328">presety O0–O3</text>
+    <circle cx="324" cy="376" r="5" fill="#1f2328"/>
+    <text x="316" y="402" font-size="12" fill="#57606a">2024-01, #1527</text>
+    <text x="316" y="420" font-size="12" fill="#1f2328">FlashInfer w O2</text>
+    <circle cx="448" cy="376" r="5" fill="#1f2328"/>
+    <text x="440" y="402" font-size="12" fill="#57606a">2024-05, #2467</text>
+    <text x="440" y="420" font-size="12" fill="#1f2328">CUDA graphs w O2</text>
+    <circle cx="572" cy="376" r="5" fill="#1f2328"/>
+    <text x="564" y="402" font-size="12" fill="#57606a">2024-07, #2706</text>
+    <text x="564" y="420" font-size="12" fill="#1f2328">AUTO w O3</text>
+    <circle cx="696" cy="376" r="5" fill="#cf222e"/>
+    <text x="688" y="402" font-size="12" fill="#57606a">2024-12, #3064</text>
+    <text x="688" y="420" font-size="12" fill="#cf222e">AUTO także w O2</text>
+    <circle cx="820" cy="376" r="5" fill="#1a7f37"/>
+    <text x="812" y="402" font-size="12" fill="#57606a">2025-01, #3081</text>
+    <text x="812" y="420" font-size="12" fill="#1a7f37">O2 znów NONE</text>
+    <rect x="32" y="450" width="896" height="60" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="474" font-size="13" font-weight="600" fill="#9a6700">unpolar: na Metalu i CPU O0–O3 kompilują te same kernele (model na jednym urządzeniu)</text>
+    <text x="50" y="496" font-size="12" fill="#57606a">Ustawienia unpolar to flagi CMake llama.cpp i parametry kontekstu w BasalRuntime; tabela ich nie dotyczy.</text>
+  </g>
+</svg>

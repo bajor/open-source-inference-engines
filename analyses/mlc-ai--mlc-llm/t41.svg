@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T41. Formaty 8-bit q8f16_1 i q8f32 z dekwantyzacją w rejestrach, później usunięte</title>
+  <desc id="desc">U góry układ 32 wag w q8f16_1 (kody w słowach uint32, skale w osobnym tensorze) i w Q8_0 (blok 34 B); oba mają 8,5 bita na wagę. W środku porównanie: MLC rozpakowuje wagi w rejestrach kernela matmula, a llama.cpp b12110 na iOS dekwantyzuje całą macierz do bufora F32 przed cblas_sgemm (26,9 MB w ledgerze). Na dole historia formatów od 2023-05 do usunięcia w 2024-03.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">q8f16_1: budżet Q8_0, wagi rozpakowane w rejestrach matmula, bez bufora F32</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Stary flow MLC (mlc_llm/quantization), PR #736; usunięty w #1928. Commity nie podają pomiarów.</text>
+
+    <!-- panel 1: layout -->
+    <rect x="32" y="84" width="896" height="152" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="14" font-weight="600">Układ 32 wag w pamięci</text>
+    <text x="50" y="142" font-size="13" font-weight="600">q8f16_1 (MLC)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="180" y="124" width="52" height="28" fill="#ffffff" stroke="#0969da"/><text x="206" y="142">4 kody</text>
+      <rect x="232" y="124" width="52" height="28" fill="#ffffff" stroke="#0969da"/><text x="258" y="142">4 kody</text>
+      <rect x="284" y="124" width="52" height="28" fill="#ffffff" stroke="#0969da"/><text x="310" y="142">4 kody</text>
+      <rect x="336" y="124" width="52" height="28" fill="#ffffff" stroke="#0969da"/><text x="362" y="142">4 kody</text>
+      <rect x="388" y="124" width="52" height="28" fill="#ffffff" stroke="#0969da"/><text x="414" y="142">4 kody</text>
+      <rect x="440" y="124" width="52" height="28" fill="#ffffff" stroke="#0969da"/><text x="466" y="142">4 kody</text>
+      <rect x="492" y="124" width="52" height="28" fill="#ffffff" stroke="#0969da"/><text x="518" y="142">4 kody</text>
+      <rect x="544" y="124" width="52" height="28" fill="#ffffff" stroke="#0969da"/><text x="570" y="142">4 kody</text>
+      <rect x="616" y="124" width="84" height="28" fill="#ffffff" stroke="#9a6700"/><text x="658" y="142">skala f16</text>
+    </g>
+    <text x="180" y="168" font-size="12" fill="#57606a">8 słów uint32 w q_weight [N, K/4], skala w osobnym q_scale [N, K/32]</text>
+    <text x="50" y="196" font-size="13" font-weight="600">Q8_0 (llama.cpp)</text>
+    <rect x="180" y="178" width="84" height="28" fill="#ffffff" stroke="#9a6700"/>
+    <text x="222" y="196" font-size="12" text-anchor="middle">d: f16</text>
+    <rect x="264" y="178" width="436" height="28" fill="#ffffff" stroke="#0969da"/>
+    <text x="482" y="196" font-size="12" text-anchor="middle">32 kody int8, −127…127</text>
+    <text x="180" y="224" font-size="12" fill="#57606a">jeden blok 34 B w pliku GGUF: skala i kody obok siebie</text>
+    <text x="724" y="134" font-size="13" font-weight="600">32 × 8 bitów + 16 bitów</text>
+    <text x="724" y="154" font-size="13" font-weight="600">= 8,5 bita na wagę</text>
+    <text x="724" y="174" font-size="12" fill="#57606a">w obu formatach; skala</text>
+    <text x="724" y="192" font-size="12" fill="#57606a">max|w|/127 na 32 wagi</text>
+    <text x="724" y="214" font-size="12" fill="#9a6700">interpretacja: ta sama siatka</text>
+
+    <!-- panel 2: data flow -->
+    <rect x="32" y="252" width="440" height="184" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="276" font-size="14" font-weight="600" fill="#1a7f37">MLC q8f16_1: decode wtopiony w matmul</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="292" width="118" height="48" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="109" y="312">słowo uint32</text><text x="109" y="330">4 kody</text>
+      <rect x="190" y="292" width="132" height="48" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="256" y="312">rejestry:</text><text x="256" y="330">(kod − 127) · s</text>
+      <rect x="344" y="292" width="112" height="48" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="400" y="312">FMA f16 × f16</text><text x="400" y="330">suma w float</text>
+    </g>
+    <line x1="168" y1="316" x2="188" y2="316" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="322" y1="316" x2="342" y2="316" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="372" font-size="13" font-weight="600" fill="#1a7f37">bufor na zdekwantyzowaną macierz: brak</text>
+    <text x="50" y="394" font-size="12" fill="#57606a">aktywacje f16, iloczynów int8 brak</text>
+    <text x="50" y="414" font-size="12" fill="#57606a">harmonogram tylko dla GPU; na CPU domyślne obniżenie TVM</text>
+
+    <rect x="488" y="252" width="440" height="184" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="276" font-size="14" font-weight="600" fill="#cf222e">llama.cpp b12110 na iOS, ubatch ≥ 32: ggml-blas</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="506" y="292" width="110" height="48" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="561" y="312">Q8_0 z mmap</text><text x="561" y="330">blok 34 B</text>
+      <rect x="638" y="292" width="140" height="48" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="708" y="312">dekwantyzacja całej</text><text x="708" y="330">macierzy do F32</text>
+      <rect x="800" y="292" width="112" height="48" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="856" y="312">cblas_sgemm</text><text x="856" y="330">F32 × F32</text>
+    </g>
+    <line x1="616" y1="316" x2="636" y2="316" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="778" y1="316" x2="798" y2="316" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="506" y="372" font-size="13" font-weight="600" fill="#cf222e">work_data F32: „Accelerate scratch” 26,9 MB</text>
+    <text x="506" y="394" font-size="12" fill="#57606a">aktywacje F32; ledger iOS unpolar, raport llama.cpp T16</text>
+    <text x="506" y="414" font-size="12" fill="#0969da">krok: kernel NEON z rozpakowaniem w rejestrach (O12) vs O07</text>
+
+    <!-- panel 3: timeline -->
+    <rect x="32" y="452" width="896" height="128" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="50" y="476" font-size="14" font-weight="600">Formaty 8-bit całkowite w MLC: od dodania do usunięcia</text>
+    <line x1="70" y1="522" x2="900" y2="522" stroke="#57606a" stroke-width="1.5"/>
+    <g font-size="12" text-anchor="middle">
+      <circle cx="105" cy="522" r="5" fill="#57606a"/>
+      <text x="105" y="508" fill="#57606a">2023-05-29 #264</text><text x="105" y="544">q8f16_0 (RWKV)</text>
+      <circle cx="250" cy="522" r="5" fill="#1a7f37"/>
+      <text x="250" y="508" fill="#57606a">2023-06-26 #472</text><text x="250" y="544" fill="#1a7f37">+ q8f32_0</text>
+      <circle cx="395" cy="522" r="5" fill="#9a6700"/>
+      <text x="395" y="508" fill="#57606a">2023-06-27 #477</text><text x="395" y="544" fill="#9a6700">poza nowym frameworkiem</text>
+      <circle cx="540" cy="522" r="5" fill="#cf222e"/>
+      <text x="540" y="508" fill="#57606a">2023-08-10 #615</text><text x="540" y="544" fill="#cf222e">− q8f16_0</text>
+      <circle cx="685" cy="522" r="5" fill="#1a7f37"/>
+      <text x="685" y="508" fill="#57606a">2023-08-11 #736</text><text x="685" y="544" fill="#1a7f37">+ q8f16_1</text>
+      <circle cx="830" cy="522" r="5" fill="#cf222e"/>
+      <text x="830" y="508" fill="#57606a">2024-03-11 #1928</text><text x="830" y="544" fill="#cf222e">− stary flow, HEAD bez int8</text>
+    </g>
+    <text x="50" y="568" font-size="12" fill="#57606a">Odstępy na osi schematycznie. „+” dodanie, „−” usunięcie.</text>
+  </g>
+</svg>

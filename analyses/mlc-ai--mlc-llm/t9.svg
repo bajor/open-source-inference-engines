@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T9. Sampler na GPU: CUDA, Vulkan, Metal i WebGPU</title>
+  <desc id="desc">Po lewej sampler CPU, który w każdym kroku kopiuje całe wiersze prawdopodobieństw na hosta; po prawej sampler GPU, z którego na hosta wracają tylko identyfikatory tokenów. U dołu daty, od których kolejne targety mają sampler GPU, i ocena dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Sampler na GPU: na hosta wracają id tokenów zamiast wierszy (n, V)</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cpp/serve/sampler/gpu_sampler.cc, compiler_pass/attach_sampler.py; PR #1934, #2224, #2368, #3349, #3365</text>
+
+    <rect x="32" y="88" width="440" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="114" font-size="15" font-weight="600" fill="#cf222e">Sampler CPU</text>
+    <text x="50" y="134" font-size="12" fill="#57606a">ROCm, OpenCL, llvm; wcześniej także CUDA, Vulkan i Metal</text>
+    <rect x="50" y="146" width="404" height="32" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="252" y="167" font-size="12" text-anchor="middle">GPU: softmax_with_temperature → probs (n, V) f32</text>
+    <line x1="252" y1="178" x2="252" y2="196" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="50" y="198" width="404" height="46" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="252" y="217" font-size="12" text-anchor="middle" fill="#cf222e">kopia D2H całych probs (n, V) float32 w każdym kroku</text>
+    <text x="252" y="235" font-size="12" text-anchor="middle">przy V = 128k: 512 KB na sekwencję</text>
+    <line x1="252" y1="244" x2="252" y2="260" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="50" y="262" width="404" height="46" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="252" y="281" font-size="12" text-anchor="middle">CPU: filtr top-p, sortowanie kandydatów, losowanie</text>
+    <text x="252" y="299" font-size="12" text-anchor="middle" fill="#57606a">równolegle tylko po sekwencjach</text>
+
+    <rect x="488" y="88" width="440" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="114" font-size="15" font-weight="600" fill="#1a7f37">Sampler GPU</text>
+    <text x="506" y="134" font-size="12" fill="#57606a">Sampler::SupportGPUSampler: CUDA, Vulkan, Metal</text>
+    <rect x="506" y="146" width="404" height="32" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="708" y="167" font-size="12" text-anchor="middle">GPU: probs (n, V) f32 zostają na urządzeniu</text>
+    <line x1="708" y1="178" x2="708" y2="196" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="506" y="198" width="404" height="46" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="708" y="217" font-size="12" text-anchor="middle">top-p przez pivot, potem multinomial_from_uniform</text>
+    <text x="708" y="235" font-size="12" text-anchor="middle" fill="#57606a">z CPU tylko liczby losowe i indeksy próbek (H2D)</text>
+    <line x1="708" y1="244" x2="708" y2="260" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="506" y="262" width="404" height="46" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="708" y="281" font-size="12" text-anchor="middle" fill="#1a7f37">D2H: tylko int32 id tokenów</text>
+    <text x="708" y="299" font-size="12" text-anchor="middle" fill="#57606a">argsort i top-5 logprob tylko na żądanie</text>
+
+    <rect x="32" y="334" width="560" height="166" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="360" font-size="15" font-weight="600">Od kiedy target ma sampler GPU (data commita)</text>
+    <line x1="70" y1="432" x2="566" y2="432" stroke="#57606a" stroke-width="1.5"/>
+    <line x1="70" y1="426" x2="70" y2="438" stroke="#57606a" stroke-width="1.5"/>
+    <line x1="315" y1="426" x2="315" y2="438" stroke="#57606a" stroke-width="1.5"/>
+    <text x="315" y="452" font-size="12" fill="#57606a" text-anchor="middle">2025-01</text>
+    <text x="70" y="452" font-size="12" fill="#57606a" text-anchor="middle">2024-03</text>
+    <circle cx="79" cy="432" r="5" fill="#1a7f37"/>
+    <circle cx="116" cy="432" r="5" fill="#0969da"/>
+    <circle cx="136" cy="432" r="5" fill="#1a7f37"/>
+    <circle cx="531" cy="432" r="5" fill="#1a7f37"/>
+    <circle cx="555" cy="432" r="5" fill="#9a6700"/>
+    <line x1="79" y1="426" x2="79" y2="384" stroke="#d0d7de"/>
+    <text x="84" y="384" font-size="12">CUDA 2024-03-12 (#1934)</text>
+    <line x1="116" y1="426" x2="116" y2="402" stroke="#d0d7de"/>
+    <text x="121" y="402" font-size="12" fill="#0969da">FlashInfer, sm80+ (#2224)</text>
+    <line x1="136" y1="426" x2="136" y2="420" stroke="#d0d7de"/>
+    <text x="141" y="420" font-size="12">Vulkan 2024-05-24 (#2368)</text>
+    <line x1="531" y1="426" x2="531" y2="384" stroke="#d0d7de"/>
+    <text x="526" y="384" font-size="12" text-anchor="end">Metal 2025-09-25 (#3349)</text>
+    <line x1="555" y1="426" x2="555" y2="402" stroke="#d0d7de"/>
+    <text x="550" y="402" font-size="12" text-anchor="end" fill="#9a6700">WebGPU 2025-10-24 (#3365)</text>
+    <text x="50" y="476" font-size="12" fill="#57606a">ROCm, OpenCL i CPU (llvm) zostają przy samplerze CPU; WebGPU ma 2 funkcje,</text>
+    <text x="50" y="492" font-size="12" fill="#57606a">dla runtime WebLLM spoza repozytorium (interpretacja)</text>
+
+    <rect x="608" y="334" width="320" height="166" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="626" y="360" font-size="15" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="626" y="384" font-size="12">nic nie jest próbkowane: softmax float32</text>
+    <text x="626" y="401" font-size="12">po kilku logitach kodów opcji</text>
+    <text x="626" y="424" font-size="12">iOS: tylko CPU, GPU zabronione</text>
+    <text x="626" y="447" font-size="12">Mac: llama.cpp na Metal oddaje wiersz logitów;</text>
+    <text x="626" y="464" font-size="12" fill="#57606a">interpretacja: 248 320 × 4 B = 0,99 MB</text>
+    <text x="626" y="481" font-size="12" fill="#57606a">na odczyt, mało wobec prefillu</text>
+  </g>
+</svg>

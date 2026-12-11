@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 590" width="960" height="590" role="img" aria-labelledby="title desc">
+  <title id="title">T36. Własne kernele all-reduce na pamięci IPC: one-shot, two-shot i AUTO</title>
+  <desc id="desc">U góry trzy strategie all-reduce na czterech GPU (NCCL, one-shot, two-shot) i kolejność passów kompilatora w HEAD. U dołu oś czasu domyślnej strategii w presetach O3 i O2: AUTO w O3 od #2706, w O2 tylko przez 18 dni między #3064 a #3081. Dla unpolar brak, bo liczy na jednym urządzeniu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <marker id="arrowb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0969da"/>
+    </marker>
+  </defs>
+  <rect width="960" height="590" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">All-reduce przez pamięć IPC zamiast NCCL, domyślnie tylko w O3</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">IPCAllReduceRewrite i LowerGPUIPCAllocStorage (kod TVM); tylko CUDA, GPU jednego węzła (#1990)</text>
+
+    <rect x="32" y="84" width="560" height="220" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Strategie na 4 GPU (schematycznie)</text>
+
+    <text x="62" y="136" font-size="13" font-weight="600">NONE: NCCL</text>
+    <g stroke="#57606a" stroke-width="1.5">
+      <line x1="109" y1="166" x2="147" y2="166" marker-end="url(#arrow)"/>
+      <line x1="165" y1="182" x2="165" y2="208" marker-end="url(#arrow)"/>
+      <line x1="151" y1="226" x2="113" y2="226" marker-end="url(#arrow)"/>
+      <line x1="95" y1="210" x2="95" y2="184" marker-end="url(#arrow)"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <circle cx="95" cy="166" r="14" fill="#ffffff" stroke="#d0d7de"/><text x="95" y="170">G0</text>
+      <circle cx="165" cy="166" r="14" fill="#ffffff" stroke="#d0d7de"/><text x="165" y="170">G1</text>
+      <circle cx="165" cy="226" r="14" fill="#ffffff" stroke="#d0d7de"/><text x="165" y="230">G2</text>
+      <circle cx="95" cy="226" r="14" fill="#ffffff" stroke="#d0d7de"/><text x="95" y="230">G3</text>
+    </g>
+    <text x="62" y="264" font-size="12" fill="#57606a">w #1990 „ring”, domyślne</text>
+
+    <text x="242" y="136" font-size="13" font-weight="600" fill="#0969da">ONESHOT</text>
+    <g stroke="#0969da" stroke-width="1.5" stroke-dasharray="4 3">
+      <line x1="311" y1="166" x2="275" y2="166" marker-end="url(#arrowb)"/>
+      <line x1="335" y1="214" x2="285" y2="177" marker-end="url(#arrowb)"/>
+      <line x1="275" y1="212" x2="275" y2="182" marker-end="url(#arrowb)"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <circle cx="261" cy="166" r="14" fill="#ddf4ff" stroke="#0969da"/><text x="261" y="170">G0</text>
+      <circle cx="325" cy="166" r="14" fill="#ffffff" stroke="#d0d7de"/><text x="325" y="170">G1</text>
+      <circle cx="345" cy="226" r="14" fill="#ffffff" stroke="#d0d7de"/><text x="345" y="230">G2</text>
+      <circle cx="275" cy="226" r="14" fill="#ffffff" stroke="#d0d7de"/><text x="275" y="230">G3</text>
+    </g>
+    <text x="242" y="264" font-size="12" fill="#57606a">G0 czyta bufory IPC reszty</text>
+    <text x="242" y="280" font-size="12" fill="#57606a">i sumuje; każdy GPU tak samo</text>
+
+    <text x="422" y="136" font-size="13" font-weight="600" fill="#0969da">TWOSHOT</text>
+    <text x="422" y="166" font-size="12">1. reduce-scatter:</text>
+    <text x="422" y="184" font-size="12" fill="#57606a">każdy GPU sumuje 1/4</text>
+    <text x="422" y="212" font-size="12">2. all-gather:</text>
+    <text x="422" y="230" font-size="12" fill="#57606a">każdy składa całość</text>
+    <text x="422" y="264" font-size="12" fill="#57606a">przez pamięć IPC</text>
+    <text x="242" y="298" font-size="12" fill="#9a6700">ONESHOT, TWOSHOT: Interpretacja (notatki)</text>
+
+    <rect x="608" y="84" width="320" height="220" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="626" y="110" font-size="15" font-weight="600">Kolejność passów w HEAD</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <rect x="626" y="120" width="284" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="636" y="135">CallTIRRewrite</text>
+      <rect x="626" y="150" width="284" height="22" rx="4" fill="#ffffff" stroke="#0969da"/>
+      <text x="636" y="165" fill="#0969da">IPCAllReduceRewrite (≠ NONE)</text>
+      <rect x="626" y="180" width="284" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="636" y="195">StaticPlanBlockMemory</text>
+      <rect x="626" y="210" width="284" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="636" y="225">RewriteCUDAGraph</text>
+      <rect x="626" y="240" width="284" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="636" y="255">AttachCUDAGraphAllocInitFunc</text>
+      <rect x="626" y="270" width="284" height="22" rx="4" fill="#ffffff" stroke="#0969da"/>
+      <text x="636" y="285" fill="#0969da">LowerGPUIPCAllocStorage</text>
+    </g>
+    <text x="842" y="285" font-size="12" fill="#57606a">#2038</text>
+
+    <rect x="32" y="320" width="896" height="184" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="346" font-size="15" font-weight="600">Domyślna strategia w presetach (oś czasu w skali)</text>
+    <text x="50" y="378" font-size="13" font-weight="600">O3</text>
+    <text x="50" y="408" font-size="13" font-weight="600">O2</text>
+    <text x="74" y="408" font-size="12" fill="#57606a">(domyślne)</text>
+    <rect x="150" y="364" width="336" height="20" fill="#eaeef2" stroke="#d0d7de"/>
+    <text x="318" y="378" font-size="12" text-anchor="middle" fill="#57606a">NONE (NCCL)</text>
+    <rect x="486" y="364" width="414" height="20" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="693" y="378" font-size="12" text-anchor="middle" fill="#0969da">AUTO od #2706 (2024-07-30), do HEAD</text>
+    <rect x="150" y="394" width="646" height="20" fill="#eaeef2" stroke="#d0d7de"/>
+    <text x="473" y="408" font-size="12" text-anchor="middle" fill="#57606a">NONE (NCCL)</text>
+    <rect x="796" y="394" width="40" height="20" fill="#fff8c5" stroke="#9a6700"/>
+    <rect x="836" y="394" width="64" height="20" fill="#eaeef2" stroke="#d0d7de"/>
+    <text x="868" y="408" font-size="12" text-anchor="middle" fill="#57606a">NONE</text>
+    <text x="816" y="432" font-size="12" text-anchor="middle" fill="#9a6700">AUTO 18 dni</text>
+    <line x1="150" y1="444" x2="900" y2="444" stroke="#57606a"/>
+    <g stroke="#57606a"><line x1="150" y1="440" x2="150" y2="448"/><line x1="422" y1="440" x2="422" y2="448"/><line x1="762" y1="440" x2="762" y2="448"/><line x1="900" y1="440" x2="900" y2="448"/></g>
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="150" y="462">2024-03</text><text x="422" y="462">2024-07</text><text x="762" y="462">2024-12</text><text x="906" y="462" text-anchor="end">2025-02</text>
+    </g>
+    <text x="50" y="484" font-size="12">#1990 (2024-03-21): flaga, domyślnie ring; #2034: RING → NONE, nowe AUTO; #3064 (2024-12-16): O2 = AUTO;</text>
+    <text x="50" y="500" font-size="12">#3081 (2025-01-03): O2 = NONE „for platform compatability”; update() nie zeruje flagi dla innych targetów</text>
+
+    <rect x="32" y="518" width="896" height="56" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="541" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="561" font-size="12">jedno urządzenie, więc w grafie nie ma kolektywów; mechanizm działa tylko na CUDA; commity i PR nie podają pomiarów</text>
+  </g>
+</svg>

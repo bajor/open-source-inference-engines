@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T55. OpenCL: kompilacja wszystkich programów kerneli przy ładowaniu</title>
+  <desc id="desc">Dwa pasy czasu: przed PR #2954 pierwsze żądanie płaci za kompilację programów OpenCL, po nim wszystkie programy są budowane przy ładowaniu, a pierwsze żądanie od razu liczy. U dołu odpowiednik w llama.cpp b12110 na Macu: biblioteka Metal kompilowana przy inicjalizacji, pipeline'y tworzone leniwie przy pierwszym elemencie.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Kompilacja kerneli przeniesiona z pierwszego żądania do ładowania</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">FunctionTable::Init w cpp/serve/function_table.cc (#2954): tylko kDLOpenCL i biblioteka z pliku; schematycznie, bez pomiarów</text>
+
+    <rect x="32" y="84" width="896" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">MLC, OpenCL (Adreno, Mali)</text>
+    <text x="900" y="110" font-size="12" fill="#57606a" text-anchor="end">czas →</text>
+
+    <text x="50" y="146" font-size="13" font-weight="600" fill="#cf222e">Przed #2954</text>
+    <text x="50" y="164" font-size="12" fill="#57606a">(interpretacja)</text>
+    <rect x="200" y="132" width="130" height="30" rx="4" fill="#d0d7de"/>
+    <text x="265" y="152" font-size="12" text-anchor="middle">ładowanie</text>
+    <rect x="345" y="132" width="150" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="420" y="152" font-size="12" text-anchor="middle" fill="#cf222e">build programów</text>
+    <rect x="495" y="132" width="110" height="30" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="550" y="152" font-size="12" text-anchor="middle">obliczenia</text>
+    <rect x="625" y="132" width="110" height="30" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="680" y="152" font-size="12" text-anchor="middle">obliczenia</text>
+    <text x="475" y="180" font-size="12" text-anchor="middle" fill="#57606a">żądanie 1</text>
+    <text x="680" y="180" font-size="12" text-anchor="middle" fill="#57606a">żądanie 2</text>
+
+    <text x="50" y="216" font-size="13" font-weight="600" fill="#1a7f37">Po #2954</text>
+    <text x="50" y="234" font-size="12" fill="#57606a">(HEAD)</text>
+    <rect x="200" y="202" width="130" height="30" rx="4" fill="#d0d7de"/>
+    <text x="265" y="222" font-size="12" text-anchor="middle">ładowanie</text>
+    <rect x="330" y="202" width="200" height="30" rx="4" fill="#ffffff" stroke="#9a6700"/>
+    <text x="430" y="222" font-size="12" text-anchor="middle" fill="#9a6700">build wszystkich programów</text>
+    <rect x="545" y="202" width="110" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="600" y="222" font-size="12" text-anchor="middle">obliczenia</text>
+    <rect x="675" y="202" width="110" height="30" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="730" y="222" font-size="12" text-anchor="middle">obliczenia</text>
+    <text x="600" y="250" font-size="12" text-anchor="middle" fill="#1a7f37">żądanie 1 bez przestoju</text>
+    <text x="730" y="250" font-size="12" text-anchor="middle" fill="#57606a">żądanie 2</text>
+    <text x="430" y="250" font-size="12" text-anchor="middle" fill="#9a6700">start dłuższy</text>
+    <text x="200" y="272" font-size="12" fill="#57606a">Get/SetPreCompiledPrograms tuż po sobie: nic na dysku, każdy proces buduje od nowa</text>
+
+    <rect x="32" y="300" width="896" height="200" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="326" font-size="15" font-weight="600" fill="#9a6700">unpolar na floor Macu: llama.cpp b12110, Metal (częściowa)</text>
+    <rect x="200" y="342" width="200" height="30" rx="4" fill="#d0d7de"/>
+    <text x="300" y="362" font-size="12" text-anchor="middle">init: biblioteka Metal</text>
+    <rect x="415" y="342" width="160" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="495" y="362" font-size="12" text-anchor="middle" fill="#cf222e">tworzenie pipeline'ów</text>
+    <rect x="575" y="342" width="110" height="30" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="630" y="362" font-size="12" text-anchor="middle">obliczenia</text>
+    <rect x="705" y="342" width="110" height="30" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="760" y="362" font-size="12" text-anchor="middle">obliczenia</text>
+    <text x="545" y="390" font-size="12" text-anchor="middle" fill="#57606a">element 1</text>
+    <text x="760" y="390" font-size="12" text-anchor="middle" fill="#57606a">element 2</text>
+    <text x="50" y="362" font-size="12" fill="#57606a">ggml-metal-device.m</text>
+    <g font-size="12">
+      <text x="50" y="418">init: ggml_metal_library_compile_all kompiluje wbudowane źródła MSL (GGML_METAL_EMBED_LIBRARY); default.metallib ładuje bez kompilacji.</text>
+      <text x="50" y="438">element 1: ggml_metal_library_compile_pipeline tworzy MTLComputePipelineState przy pierwszym użyciu kernela i zapamiętuje go.</text>
+      <text x="50" y="462" fill="#1a7f37">Krok (O13): zmierzyć element 1 i 2 w trzech świeżych procesach; potem rozgrzewka przy ładowaniu + llama_memory_clear.</text>
+      <text x="50" y="484" fill="#57606a">iPhone: build tylko CPU, nie ma czego kompilować. Rozgrzewka pomaga tylko, gdy model ładuje się przed pierwszym elementem.</text>
+    </g>
+  </g>
+</svg>

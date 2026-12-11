@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T65. Wyszukiwanie stop stringów algorytmem KMP</title>
+  <desc id="desc">Własny przykład ze stop stringiem END i pięcioma tokenami. Tabela pokazuje dla każdego tokenu długość dopasowania KMP, co silnik oddaje od razu, co wstrzymuje, oraz co oddałby stary frontend, który zawsze trzymał trzy ostatnie znaki. KMP oddaje pierwszy token od razu, stary frontend dopiero po drugim.</desc>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">KMP wstrzymuje tylko tokeny w trakcie częściowego dopasowania</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">StopStrHandler w silniku (#1711) zamiast stałego okna we frontendzie; przykład własny, stop string „END”, ␣ = spacja</text>
+
+    <rect x="32" y="84" width="896" height="272" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <g font-size="12" font-weight="600">
+      <text x="50" y="110">krok</text>
+      <text x="100" y="110">token</text>
+      <text x="200" y="110">dopasowanie KMP</text>
+      <text x="370" y="110" fill="#1a7f37">KMP oddaje od razu</text>
+      <text x="540" y="110" fill="#9a6700">KMP wstrzymuje</text>
+      <text x="690" y="110" fill="#cf222e">stary frontend oddaje</text>
+    </g>
+    <text x="690" y="126" font-size="12" fill="#57606a">(zawsze trzyma 3 ostatnie znaki)</text>
+    <line x1="50" y1="136" x2="910" y2="136" stroke="#d0d7de"/>
+    <g font-size="12">
+      <text x="58" y="162">1</text>
+      <text x="58" y="198">2</text>
+      <text x="58" y="234">3</text>
+      <text x="58" y="270">4</text>
+      <text x="58" y="306">5</text>
+      <text x="200" y="162">0</text>
+      <text x="200" y="198">2 („EN”)</text>
+      <text x="200" y="234">0 (E pasuje, R już nie)</text>
+      <text x="200" y="270">0</text>
+      <text x="200" y="306" fill="#cf222e">3: stop</text>
+      <text x="540" y="162" fill="#57606a">nic</text>
+      <text x="540" y="234" fill="#57606a">nic</text>
+      <text x="540" y="270" fill="#57606a">nic</text><text x="540" y="306" fill="#57606a">END odrzucony</text>
+      <text x="370" y="198" fill="#57606a">nic</text>
+      <text x="370" y="306" fill="#57606a">nic, zatrzymanie</text>
+      <text x="690" y="162" fill="#57606a">nic</text>
+    </g>
+    <g font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <rect x="96" y="146" width="70" height="24" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="104" y="163">Ta</text>
+      <rect x="96" y="182" width="70" height="24" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="104" y="199">␣EN</text>
+      <rect x="96" y="218" width="70" height="24" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="104" y="235">ERGIA</text>
+      <rect x="96" y="254" width="70" height="24" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="104" y="271">␣</text>
+      <rect x="96" y="290" width="70" height="24" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="104" y="307">END</text>
+      <text x="370" y="163" fill="#1a7f37">Ta</text>
+      <text x="540" y="199" fill="#9a6700">␣EN</text>
+      <text x="370" y="235" fill="#1a7f37">␣EN + ERGIA</text>
+      <text x="370" y="271" fill="#1a7f37">␣</text>
+      <text x="690" y="199" fill="#cf222e">Ta</text>
+      <text x="690" y="235" fill="#cf222e">␣ENER</text>
+      <text x="690" y="271" fill="#cf222e">G</text>
+      <text x="690" y="307" fill="#cf222e">IA␣ + stop</text>
+    </g>
+    <text x="50" y="340" font-size="12" fill="#57606a">Wynik końcowy w obu wariantach: „Ta ENERGIA ”. Różnica: KMP oddaje pierwszy token w kroku 1, stary frontend dopiero w kroku 2.</text>
+
+    <rect x="32" y="372" width="440" height="128" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="398" font-size="13" font-weight="600">Tablica częściowych dopasowań dla „END”</text>
+    <text x="50" y="424" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">CreatePartialMatchTable("END") = [-1, 0, 0]</text>
+    <text x="50" y="450" font-size="12">Put(token_id): każdy bajt tokenu przez automat każdego</text>
+    <text x="50" y="468" font-size="12">stop stringu; koszt = bajty × liczba stop stringów.</text>
+    <text x="50" y="486" font-size="12" fill="#57606a">HEAD: cpp/tokenizers/streamer.cc</text>
+
+    <rect x="488" y="372" width="440" height="128" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="506" y="398" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="506" y="424" font-size="12">unpolar nie generuje żadnego tokenu: po prefillu pytania</text>
+    <text x="506" y="442" font-size="12">liczy softmax float32 po logitach kodów opcji</text>
+    <text x="506" y="460" font-size="12">na ostatniej pozycji. Stop stringów nie ma.</text>
+    <text x="506" y="486" font-size="12" fill="#57606a">PR #1711 i #1713 nie podają pomiarów.</text>
+  </g>
+</svg>

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T5. Silnik serwujący z continuous batching i funkcjami modelu dla batcha</title>
+  <desc id="desc">Po lewej kolejność akcji w EngineImpl::Step: NewRequestPrefill, BatchJumpForward, BatchDecode z wywłaszczeniem. Po prawej schematyczna oś kroków, na której żądania A, B i C dołączają do batcha decode i z niego wychodzą; u dołu powód oceny brak dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Step(): najpierw prefill nowych żądań, potem decode wszystkich naraz</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cpp/serve/engine.cc, engine_actions/; #1048 (2023-10), #1520, #1075 (2024-01-12)</text>
+
+    <rect x="32" y="84" width="420" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Jedna iteracja EngineImpl::Step (HEAD)</text>
+
+    <rect x="50" y="124" width="250" height="52" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="62" y="145" font-size="13" font-weight="600" fill="#0969da">1. NewRequestPrefill</text>
+    <text x="62" y="164" font-size="12">żądania z kolejki waiting (FIFO)</text>
+
+    <rect x="50" y="204" width="250" height="52" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="62" y="225" font-size="13" font-weight="600">2. BatchJumpForward</text>
+    <text x="62" y="244" font-size="12">tylko wyjście z gramatyką</text>
+
+    <rect x="50" y="284" width="250" height="52" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="62" y="305" font-size="13" font-weight="600" fill="#1a7f37">3. BatchDecode</text>
+    <text x="62" y="324" font-size="12">1 token dla każdego running</text>
+
+    <line x1="175" y1="176" x2="175" y2="202" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="175" y1="256" x2="175" y2="282" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="184" y="194" font-size="12" fill="#57606a">nic do zrobienia</text>
+    <text x="184" y="274" font-size="12" fill="#57606a">nic do zrobienia</text>
+
+    <rect x="324" y="204" width="112" height="52" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="380" y="226" font-size="12" text-anchor="middle">post-process,</text>
+    <text x="380" y="244" font-size="12" text-anchor="middle">koniec kroku</text>
+    <line x1="300" y1="150" x2="378" y2="202" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="300" y1="230" x2="322" y2="230" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="300" y1="310" x2="378" y2="258" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="50" y="358" font-size="12" fill="#9a6700">Brak stron KV w decode: wywłaszczenie ostatniego running,</text>
+    <text x="50" y="374" font-size="12" fill="#9a6700">które wraca na początek waiting i liczy prefill od nowa</text>
+
+    <rect x="476" y="84" width="452" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="494" y="110" font-size="15" font-weight="600">Kolejne kroki, tryb chunked (schematycznie)</text>
+    <text x="494" y="130" font-size="12" fill="#57606a">żądania dochodzą i odchodzą między krokami silnika</text>
+
+    <g font-size="12" text-anchor="middle" fill="#57606a">
+      <text x="551" y="156">1</text><text x="593" y="156">2</text><text x="635" y="156">3</text>
+      <text x="677" y="156">4</text><text x="719" y="156">5</text><text x="761" y="156">6</text>
+      <text x="803" y="156">7</text><text x="845" y="156">8</text><text x="887" y="156">9</text>
+    </g>
+    <text x="494" y="156" font-size="12" fill="#57606a">krok</text>
+
+    <text x="494" y="188" font-size="13" font-weight="600">A</text>
+    <text x="494" y="230" font-size="13" font-weight="600">B</text>
+    <text x="494" y="272" font-size="13" font-weight="600">C</text>
+
+    <g font-size="12" text-anchor="middle">
+      <rect x="532" y="168" width="38" height="30" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="551" y="188" fill="#0969da">P</text>
+      <rect x="574" y="168" width="38" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="593" y="188" fill="#1a7f37">D</text>
+      <rect x="658" y="168" width="38" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="677" y="188" fill="#1a7f37">D</text>
+      <rect x="700" y="168" width="38" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="719" y="188" fill="#1a7f37">D</text>
+      <text x="635" y="188" fill="#57606a">czeka</text>
+      <text x="768" y="188" fill="#57606a" text-anchor="start">koniec A</text>
+
+      <rect x="616" y="210" width="38" height="30" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="635" y="230" fill="#0969da">P</text>
+      <rect x="658" y="210" width="38" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="677" y="230" fill="#1a7f37">D</text>
+      <rect x="700" y="210" width="38" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="719" y="230" fill="#1a7f37">D</text>
+      <text x="761" y="230" fill="#57606a">czeka</text>
+      <rect x="784" y="210" width="38" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="803" y="230" fill="#1a7f37">D</text>
+      <rect x="826" y="210" width="38" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="845" y="230" fill="#1a7f37">D</text>
+      <text x="870" y="230" fill="#57606a" text-anchor="start">koniec B</text>
+
+      <rect x="742" y="252" width="38" height="30" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="761" y="272" fill="#0969da">P</text>
+      <rect x="784" y="252" width="38" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="803" y="272" fill="#1a7f37">D</text>
+      <rect x="826" y="252" width="38" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="845" y="272" fill="#1a7f37">D</text>
+      <rect x="868" y="252" width="38" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="887" y="272" fill="#1a7f37">D</text>
+    </g>
+
+    <rect x="494" y="302" width="16" height="14" rx="3" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="516" y="314" font-size="12">P = prefill (batch_prefill)</text>
+    <rect x="700" y="302" width="16" height="14" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="722" y="314" font-size="12">D = decode (batch_decode)</text>
+    <text x="494" y="342" font-size="12" fill="#57606a">Krok prefill ma pierwszeństwo, więc w krokach 3 i 6 decode</text>
+    <text x="494" y="360" font-size="12" fill="#57606a">czeka; HEAD domyślnie dokleja go do prefillu (hybrid prefill).</text>
+
+    <rect x="32" y="400" width="896" height="100" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="426" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="448" font-size="12">Jeden element naraz na szeregowym executorze, jedna sekwencja na llama_decode, żadnego decode.</text>
+    <text x="50" y="468" font-size="12">MLC na iOS ładuje model z "mode": "interactive", czyli max_num_sequence = 1: silnik sprowadza się</text>
+    <text x="50" y="488" font-size="12">do prefillu i decode jednej sekwencji, bez batcha do zapełniania.</text>
+  </g>
+</svg>

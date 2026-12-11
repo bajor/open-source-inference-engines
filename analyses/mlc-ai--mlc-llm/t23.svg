@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">T23. Dwuetapowy softmax z temperaturą dla dużych słowników</title>
+  <desc id="desc">U góry zwykły softmax, w którym jeden wiersz logitów zajmuje jeden blok GPU, wobec dwóch etapów MLC: kawałki po 4096 z własnym maksimum i log-sumą, potem złożenie przez log-sum-exp. U dołu unpolar: softmax tylko po kilku logitach kodów opcji w float32 na CPU.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="480" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wiersz słownika w kawałkach po 4096: wiele bloków GPU zamiast jednego</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">compiler_pass/attach_softmax_with_temperature.py; PR #2220, #2269, #2280; wszystko w float32</text>
+
+    <rect x="32" y="84" width="896" height="272" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="14" font-weight="600">MLC: softmax z temperaturą po całym słowniku (GPU)</text>
+    <text x="50" y="143" font-size="13" font-weight="600" fill="#cf222e">zwykły</text>
+    <rect x="170" y="124" width="734" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="537" y="143" font-size="12" text-anchor="middle" fill="#cf222e">logity jednego wiersza (V wartości) → jeden blok GPU; przy małym batchu GPU prawie puste</text>
+
+    <text x="50" y="195" font-size="13" font-weight="600" fill="#1a7f37">dwa etapy</text>
+    <rect x="170" y="176" width="90" height="28" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="215" y="195" font-size="12" text-anchor="middle">4096</text>
+    <rect x="262" y="176" width="90" height="28" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="307" y="195" font-size="12" text-anchor="middle">4096</text>
+    <rect x="354" y="176" width="90" height="28" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="399" y="195" font-size="12" text-anchor="middle">4096</text>
+    <rect x="446" y="176" width="90" height="28" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="491" y="195" font-size="12" text-anchor="middle">4096</text>
+    <rect x="538" y="176" width="90" height="28" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="583" y="195" font-size="12" text-anchor="middle">4096</text>
+    <rect x="630" y="176" width="90" height="28" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="675" y="195" font-size="12" text-anchor="middle">4096</text>
+    <rect x="722" y="176" width="90" height="28" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="767" y="195" font-size="12" text-anchor="middle">4096</text>
+    <rect x="814" y="176" width="90" height="28" fill="#ffffff" stroke="#1a7f37" stroke-dasharray="4 3"/>
+    <text x="859" y="195" font-size="12" text-anchor="middle">reszta + pad</text>
+    <line x1="537" y1="204" x2="537" y2="222" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="170" y="224" width="734" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="537" y="243" font-size="12" text-anchor="middle">chunk_lse: dla każdego kawałka m_c = max x/T oraz s_c = log Σ exp(x/T − m_c)</text>
+    <line x1="537" y1="252" x2="537" y2="270" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="170" y="272" width="734" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="537" y="291" font-size="12" text-anchor="middle">softmax_with_chunked_sum: M = max m_c, S = Σ exp(s_c + m_c − M), p = exp(x/T − (log S + M))</text>
+    <text x="170" y="324" font-size="12" fill="#57606a">blok GPU na parę (wiersz, kawałek); T ≤ 1e-5: argmax z podziałem remisów; liczba kawałków schematycznie</text>
+    <text x="170" y="344" font-size="12" fill="#9a6700">#2269: log2e i exp2 usunięte, bo przy niskiej temperaturze „not numerically stable”</text>
+
+    <rect x="32" y="372" width="896" height="92" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="396" font-size="13" font-weight="600" fill="#9a6700">unpolar: softmax w BasalRuntime tylko po kodach opcji, float32, na CPU</text>
+    <text x="50" y="425" font-size="12">logity (40 000)</text>
+    <rect x="170" y="410" width="600" height="20" fill="#d0d7de"/>
+    <rect x="262" y="406" width="5" height="28" fill="#1a7f37"/>
+    <rect x="418" y="406" width="5" height="28" fill="#1a7f37"/>
+    <rect x="596" y="406" width="5" height="28" fill="#1a7f37"/>
+    <rect x="701" y="406" width="5" height="28" fill="#1a7f37"/>
+    <text x="786" y="425" font-size="12" fill="#1a7f37">kody opcji (kilka)</text>
+    <text x="50" y="452" font-size="12" fill="#57606a">Nie ma długiego wiersza do rozłożenia na bloki; zostaje uwaga numeryczna z #2269 (dzielenie przez T, odjęcie maksimum).</text>
+  </g>
+</svg>

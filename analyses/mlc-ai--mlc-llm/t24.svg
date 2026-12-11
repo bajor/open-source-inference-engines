@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T24. Przetwarzanie logitów na urządzeniu: bias, kary i maska gramatyki</title>
+  <desc id="desc">U góry ścieżka sprzed PR #1828, w której pełne logity wracały na CPU na kary i softmax. W środku ścieżka z HEAD: bias, kary, maska bitowa i softmax liczone w miejscu na urządzeniu, z hostem wysyłającym tylko rzadkie listy. U dołu pomiary i ocena dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Bias, kary i maska zmieniają logity w miejscu na urządzeniu, przed softmaxem</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">cpp/serve/logit_processor.cc, compiler_pass/attach_logit_processor.py; PR #1828, #1955, #2058, #2937, #3116</text>
+
+    <rect x="32" y="84" width="896" height="80" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="15" font-weight="600" fill="#cf222e">Przed #1828</text>
+    <text x="170" y="108" font-size="12" fill="#57606a">batch z repetition penalty albo temperaturą 0 (RequireGPUSoftmax)</text>
+    <rect x="50" y="120" width="250" height="30" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="175" y="140" font-size="12" text-anchor="middle">logity (B, V) na GPU</text>
+    <line x1="300" y1="135" x2="338" y2="135" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="340" y="120" width="280" height="30" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="480" y="140" font-size="12" text-anchor="middle" fill="#cf222e">kopia pełnych logitów na hosta</text>
+    <line x1="620" y1="135" x2="658" y2="135" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="660" y="120" width="250" height="30" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="785" y="140" font-size="12" text-anchor="middle">kary i softmax na CPU</text>
+
+    <rect x="32" y="180" width="896" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="204" font-size="15" font-weight="600" fill="#1a7f37">Od #1828 (HEAD): funkcje TIR w bibliotece modelu, w tej kolejności</text>
+    <text x="50" y="224" font-size="12" fill="#57606a">wejście: logity (B, V) float32 z get_logits, tylko dla pozycji, które są próbkowane</text>
+    <rect x="50" y="236" width="191" height="70" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="145" y="256" font-size="12" font-weight="600" text-anchor="middle">apply_logit_bias_inplace</text>
+    <text x="145" y="274" font-size="12" text-anchor="middle">(wiersz, token, bias)</text>
+    <text x="145" y="292" font-size="12" text-anchor="middle" fill="#57606a">wątek na wpis</text>
+    <line x1="241" y1="271" x2="271" y2="271" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="273" y="236" width="191" height="70" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="368" y="256" font-size="12" font-weight="600" text-anchor="middle">apply_penalty_inplace</text>
+    <text x="368" y="274" font-size="12" text-anchor="middle">− presence − count·frequency</text>
+    <text x="368" y="292" font-size="12" text-anchor="middle" fill="#57606a">potem repetition (#2937)</text>
+    <line x1="464" y1="271" x2="494" y2="271" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="496" y="236" width="191" height="70" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="591" y="256" font-size="12" font-weight="600" text-anchor="middle">apply_bitmask_inplace</text>
+    <text x="591" y="274" font-size="12" text-anchor="middle">1 bit na token gramatyki</text>
+    <text x="591" y="292" font-size="12" text-anchor="middle" fill="#57606a">odrzucone: min float32</text>
+    <line x1="687" y1="271" x2="717" y2="271" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="719" y="236" width="191" height="70" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="814" y="256" font-size="12" font-weight="600" text-anchor="middle">softmax_with_temperature</text>
+    <text x="814" y="274" font-size="12" text-anchor="middle">float32, w kawałkach</text>
+    <text x="814" y="292" font-size="12" text-anchor="middle" fill="#57606a">wynik: probs (B, V)</text>
+    <rect x="50" y="322" width="637" height="46" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="64" y="341" font-size="12">host: rzadkie listy w buforach max_num_token × V; na urządzenie tylko użyty prefiks</text>
+    <text x="64" y="359" font-size="12" fill="#57606a">kernel pominięty, gdy żadne żądanie go nie potrzebuje; maskę gramatyki liczy CPU</text>
+    <line x1="145" y1="322" x2="145" y2="308" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="368" y1="322" x2="368" y2="308" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="591" y1="322" x2="591" y2="308" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="719" y="341" font-size="12" fill="#57606a">llvm (#3116): te same</text>
+    <text x="719" y="359" font-size="12" fill="#57606a">funkcje jako pętle szeregowe</text>
+
+    <rect x="32" y="396" width="560" height="84" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="50" y="420" font-size="15" font-weight="600">Pomiary</text>
+    <text x="50" y="442" font-size="12" fill="#1a7f37">#2288 (stary ChatModule, sprzęt niepodany): decode Qwen 10.8 → 11.8 tok/s</text>
+    <text x="50" y="462" font-size="12" fill="#57606a">#1828: „a bit perf improvement when any processing is needed”, bez liczb</text>
+
+    <rect x="608" y="396" width="320" height="84" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="626" y="420" font-size="15" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="626" y="442" font-size="12">bez biasu, kar i gramatyki; softmax po samych</text>
+    <text x="626" y="460" font-size="12">kodach opcji działa jak ta maska</text>
+  </g>
+</svg>

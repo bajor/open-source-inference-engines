@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 490" width="960" height="490" role="img" aria-labelledby="title desc">
+  <title id="title">T33. EAGLE i Medusa jako drafterzy</title>
+  <desc id="desc">Po lewej drafter EAGLE, który w k krokach składa embedding tokenu z ukrytym stanem modelu docelowego i liczy warstwy dekodera. Po prawej Medusa, której głowy na jednym ukrytym stanie proponują od razu tokeny t+1, t+2 i t+3. U dołu koszty i ocena dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="490" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">EAGLE zgaduje krok po kroku z ukrytego stanu, Medusa wszystkie tokeny naraz</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">model/eagle/eagle_model.py, model/medusa/medusa_model.py; PR #2080, #2256, #2294, #2337</text>
+
+    <rect x="32" y="84" width="440" height="262" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="15" font-weight="600" fill="#0969da">EAGLE (#2080)</text>
+    <rect x="60" y="122" width="330" height="30" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="225" y="142" font-size="12" text-anchor="middle">wejście: ukryty stan h celu + token t</text>
+    <line x1="225" y1="152" x2="225" y2="168" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="60" y="170" width="330" height="30" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="225" y="190" font-size="12" text-anchor="middle">fc(concat(embedding(t), h)): 2·hidden → hidden</text>
+    <line x1="225" y1="200" x2="225" y2="216" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="60" y="218" width="330" height="30" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="225" y="238" font-size="12" text-anchor="middle">warstwy dekodera Llama (1. bez RMSNorm)</text>
+    <line x1="225" y1="248" x2="225" y2="264" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="60" y="266" width="330" height="30" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="225" y="286" font-size="12" text-anchor="middle">LM head celu → token t+1 i nowy h</text>
+    <path d="M390,281 L430,281 L430,137 L392,137" fill="none" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="438" y="214" font-size="13" font-weight="600" fill="#0969da">× k</text>
+    <text x="50" y="320" font-size="12" fill="#57606a">#2256: h zostaje na workerach; #2294: po przyjęciu</text>
+    <text x="50" y="336" font-size="12" fill="#57606a">wszystkich draftów dodatkowy decode draftu</text>
+
+    <rect x="488" y="84" width="440" height="262" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="108" font-size="15" font-weight="600" fill="#1a7f37">Medusa (#2337)</text>
+    <rect x="518" y="122" width="380" height="30" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="708" y="142" font-size="12" text-anchor="middle">ostatni ukryty stan h modelu docelowego</text>
+    <line x1="569" y1="152" x2="569" y2="192" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="708" y1="152" x2="708" y2="192" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="849" y1="152" x2="849" y2="192" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="506" y="194" width="126" height="64" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="569" y="213" font-size="12" font-weight="600" text-anchor="middle">głowa 1</text>
+    <text x="569" y="231" font-size="12" text-anchor="middle">ResBlock × L</text>
+    <text x="569" y="249" font-size="12" text-anchor="middle">Linear → t+1</text>
+    <rect x="645" y="194" width="126" height="64" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="708" y="213" font-size="12" font-weight="600" text-anchor="middle">głowa 2</text>
+    <text x="708" y="231" font-size="12" text-anchor="middle">ResBlock × L</text>
+    <text x="708" y="249" font-size="12" text-anchor="middle">Linear → t+2</text>
+    <rect x="786" y="194" width="126" height="64" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="849" y="213" font-size="12" font-weight="600" text-anchor="middle">głowa 3</text>
+    <text x="849" y="231" font-size="12" text-anchor="middle">ResBlock × L</text>
+    <text x="849" y="249" font-size="12" text-anchor="middle">Linear → t+3</text>
+    <text x="506" y="280" font-size="12">jedno wywołanie GetMultiStepLogits daje cały draft</text>
+    <text x="506" y="300" font-size="12">bez KV cache (KVStateKind::kNone) i bez akcji draftu</text>
+    <text x="506" y="328" font-size="12" fill="#57606a">schematycznie 3 głowy; ich liczba to medusa_num_heads</text>
+
+    <rect x="32" y="362" width="560" height="108" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="50" y="386" font-size="15" font-weight="600" fill="#cf222e">Koszty (pomiarów brak)</text>
+    <text x="50" y="408" font-size="12">wagi drafterów trenowane pod model docelowy (#2080: Eagle-Llama-7b-chat)</text>
+    <text x="50" y="426" font-size="12">EAGLE: ukryty stan na każdy token draftu, pamięć [sloty, hidden]</text>
+    <text x="50" y="444" font-size="12">Medusa: Linear o rozmiarze słownika w każdej głowie</text>
+    <text x="50" y="462" font-size="12" fill="#57606a">oba tryby: stała długość draftu, bez trybu adaptacyjnego</text>
+
+    <rect x="608" y="362" width="320" height="108" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="626" y="386" font-size="15" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="626" y="408" font-size="12">nic nie jest generowane</text>
+    <text x="626" y="426" font-size="12">drafter to nowe wagi obok modelu basal</text>
+    <text x="626" y="444" font-size="12">MLC od #3579 odrzuca speculative</text>
+    <text x="626" y="462" font-size="12">decoding dla hybryd (Qwen3.5)</text>
+  </g>
+</svg>

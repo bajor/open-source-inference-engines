@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T1. Grupowa kwantyzacja q4f16 z dekwantyzacją wtopioną w matmul przez kompilator</title>
+  <desc id="desc">U góry dwa przepływy: osobny kernel dequantize zapisujący pełną macierz f16 i jeden scalony kernel, który rozpakowuje wagi 4-bit w rejestrach. W środku cztery fazy pipeline'u MLC z passami fuzji. U dołu odpowiednik w unpolar: dziś bufor F32 26,9 MB przed cblas_sgemm, ścieżka int8 z karty O07 i wariant z FMA w F32.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wagi 4-bit rozpakowane w rejestrach matmulu, bez macierzy f16 w pamięci</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">compiler_pass/pipeline.py; PR #477, #484, #910, #1150; q4f16_1 = int4, grupa 32, skala f16</text>
+
+    <rect x="32" y="84" width="896" height="166" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="123" font-size="13" font-weight="600" fill="#cf222e">Bez fuzji</text>
+    <rect x="170" y="104" width="160" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="250" y="123" font-size="12" text-anchor="middle">q_weight + q_scale</text>
+    <rect x="352" y="104" width="120" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="412" y="123" font-size="12" text-anchor="middle">kernel dequantize</text>
+    <rect x="494" y="104" width="220" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="604" y="123" font-size="12" text-anchor="middle" fill="#cf222e">W f16 w pamięci: cała macierz</text>
+    <rect x="736" y="104" width="110" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="791" y="123" font-size="12" text-anchor="middle">kernel matmul</text>
+    <rect x="868" y="104" width="44" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="890" y="123" font-size="12" text-anchor="middle">y</text>
+    <line x1="330" y1="118" x2="350" y2="118" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="472" y1="118" x2="492" y2="118" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="714" y1="118" x2="734" y2="118" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="846" y1="118" x2="866" y2="118" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="50" y="173" font-size="13" font-weight="600" fill="#1a7f37">HEAD</text>
+    <rect x="170" y="154" width="160" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="250" y="173" font-size="12" text-anchor="middle">q_weight + q_scale</text>
+    <rect x="352" y="154" width="494" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="599" y="173" font-size="12" text-anchor="middle" fill="#1a7f37">jeden PrimFunc: rozpakowanie w rejestrach, FMA f16/f32, epilog (0–6 wejść)</text>
+    <rect x="868" y="154" width="44" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="890" y="173" font-size="12" text-anchor="middle">y</text>
+    <line x1="330" y1="168" x2="350" y2="168" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="846" y1="168" x2="866" y2="168" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="170" y="210" font-size="12" fill="#57606a">8 kodów int4 w uint32; waga = (kod − 7) · skala; 4 + 16/32 = 4,5 bita na wagę; bez iloczynów int8</text>
+    <text x="170" y="232" font-size="12" fill="#57606a">do #910: poza q4f16_1/q4f16_2 i Androidem fuzja tylko z GEMV (gemv_only); embedding: dequantize wtopione w take</text>
+
+    <rect x="32" y="266" width="896" height="110" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="290" font-size="15" font-weight="600">Gdzie w pipelinie mlc_llm (HEAD)</text>
+    <rect x="50" y="302" width="196" height="58" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="62" y="320" font-size="12" font-weight="600">Faza 1 (graf Relax)</text>
+    <text x="62" y="337" font-size="12">FuseDequantizeTranspose</text>
+    <text x="62" y="352" font-size="12">FuseTransposeMatmul</text>
+    <rect x="270" y="302" width="196" height="58" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="282" y="320" font-size="12" font-weight="600">Faza 2 (obniżenie TVM)</text>
+    <text x="282" y="337" font-size="12">LegalizeOps, FuseOps</text>
+    <text x="282" y="352" font-size="12">FuseTIR</text>
+    <rect x="490" y="302" width="208" height="58" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="502" y="320" font-size="12" font-weight="600" fill="#1a7f37">Faza 3 (TIR)</text>
+    <text x="502" y="337" font-size="12">FuseDequantizeMatmulEwise</text>
+    <text x="502" y="352" font-size="12">FuseDequantizeTake</text>
+    <rect x="722" y="302" width="196" height="58" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="734" y="320" font-size="12" font-weight="600">Faza 4 (harmonogram)</text>
+    <text x="734" y="337" font-size="12">reguły dlight na GPU</text>
+    <text x="734" y="352" font-size="12">na llvm tylko dl.cpu.GEMV</text>
+    <line x1="246" y1="331" x2="268" y2="331" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="466" y1="331" x2="488" y2="331" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="698" y1="331" x2="720" y2="331" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="32" y="392" width="896" height="152" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="416" font-size="13" font-weight="600" fill="#9a6700">unpolar (llama.cpp b12110, iOS, Q8_0): ta sama zasada, inny format i inny kernel</text>
+    <text x="50" y="446" font-size="12">dziś: Q8_0 → F32 work_data → cblas_sgemm (aktywacje F32)</text>
+    <rect x="480" y="433" width="300" height="20" fill="#cf222e"/>
+    <text x="630" y="447" font-size="12" fill="#ffffff" text-anchor="middle">bufor F32: 26,9 MB (ledger iOS)</text>
+    <text x="50" y="478" font-size="12">karta O07: vec_dot / tinyBLAS na int8 (aktywacje → Q8_0)</text>
+    <text x="480" y="478" font-size="12" fill="#1a7f37">bez bufora F32;</text>
+    <text x="584" y="478" font-size="12" fill="#9a6700">dryf odczytów do zmierzenia</text>
+    <text x="50" y="510" font-size="12">pomysł z MLC (karta O12): blok Q8_0 → rejestry NEON → FMA F32</text>
+    <text x="480" y="510" font-size="12" fill="#1a7f37">bez bufora, aktywacje F32;</text>
+    <text x="654" y="510" font-size="12" fill="#9a6700">szybkość wobec Accelerate nieznana</text>
+    <text x="50" y="534" font-size="12" fill="#57606a">MLC nie daje tu kodu: na CPU planuje tylko GEMV, a jego formaty grupowe to 4-bit i 3-bit, poniżej Q8_0.</text>
+  </g>
+</svg>

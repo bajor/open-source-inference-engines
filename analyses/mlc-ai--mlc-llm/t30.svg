@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 530" width="960" height="530" role="img" aria-labelledby="title desc">
+  <title id="title">T30. Fork sekwencji: wspólne strony prefiksu, kopia jednej strony i generacja wielu odpowiedzi</title>
+  <desc id="desc">Po lewej fork w PagedKVCache: dziecko wskazuje te same pełne strony co rodzic, a niepełna strona jest kopiowana kernelem copy_single_page. Po prawej fork hybrydy kopiuje cały slot RNNState. Na dole przebieg unpolar z llama_memory_seq_cp i wariant bez kopii przy jednym pytaniu na iOS.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/>
+    </marker>
+    <marker id="arrowr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#cf222e"/>
+    </marker>
+  </defs>
+  <rect width="960" height="530" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Fork kopiuje tylko niepełną stronę KV; stan rekurencyjny kopiuje w całości</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">#1868 (n &gt; 1), #2060 (copy_single_page), #2067 (fork_pos), #3449 i #3579 (hybrydy); schematycznie</text>
+
+    <!-- panel A: paged KV fork -->
+    <rect x="32" y="84" width="440" height="246" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">PagedKVCache: rodzic ma 37 tokenów</text>
+    <text x="50" y="140" font-size="13" font-weight="600" fill="#0969da">rodzic</text>
+    <text x="50" y="276" font-size="13" font-weight="600" fill="#1a7f37">dziecko</text>
+    <!-- page pool -->
+    <text x="50" y="208" font-size="12" fill="#57606a">pula stron</text>
+    <rect x="120" y="186" width="76" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="158" y="208" font-size="12" text-anchor="middle">p0: 16/16</text>
+    <rect x="204" y="186" width="76" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="242" y="208" font-size="12" text-anchor="middle">p1: 16/16</text>
+    <rect x="288" y="186" width="76" height="34" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="326" y="208" font-size="12" text-anchor="middle">p2: 5/16</text>
+    <rect x="372" y="186" width="76" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="410" y="208" font-size="12" text-anchor="middle">p3: 5/16</text>
+    <!-- parent table arrows -->
+    <line x1="158" y1="148" x2="158" y2="184" stroke="#0969da" marker-end="url(#arrow)"/>
+    <line x1="242" y1="148" x2="242" y2="184" stroke="#0969da" marker-end="url(#arrow)"/>
+    <line x1="314" y1="148" x2="314" y2="184" stroke="#0969da" marker-end="url(#arrow)"/>
+    <text x="120" y="140" font-size="12" fill="#57606a">tablica stron: p0, p1, p2</text>
+    <!-- child table arrows -->
+    <line x1="158" y1="262" x2="158" y2="222" stroke="#1a7f37" stroke-dasharray="4 3" marker-end="url(#arrowg)"/>
+    <line x1="242" y1="262" x2="242" y2="222" stroke="#1a7f37" stroke-dasharray="4 3" marker-end="url(#arrowg)"/>
+    <line x1="410" y1="262" x2="410" y2="222" stroke="#1a7f37" marker-end="url(#arrowg)"/>
+    <text x="120" y="276" font-size="12" fill="#57606a">tablica stron: p0, p1, p3</text>
+    <path d="M 342 186 C 354 164, 396 164, 406 184" fill="none" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrowr)"/>
+    <text x="378" y="160" font-size="12" fill="#cf222e">copy_length 5</text>
+    <text x="50" y="300" font-size="12" fill="#1a7f37">przerywane: pełne strony wspólne, bez kopii (interpretacja)</text>
+    <text x="50" y="318" font-size="12" fill="#cf222e">czerwone: copy_single_page kopiuje 5 pozycji K i V jednej strony</text>
+
+    <!-- panel B: RNNState fork -->
+    <rect x="488" y="84" width="440" height="246" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600">RNNState hybrydy: slot na sekwencję</text>
+    <rect x="506" y="130" width="160" height="96" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="586" y="154" font-size="13" font-weight="600" text-anchor="middle">slot rodzica</text>
+    <text x="586" y="176" font-size="12" text-anchor="middle">18 warstw GDN</text>
+    <text x="586" y="194" font-size="12" text-anchor="middle">S fp32 + conv</text>
+    <text x="586" y="212" font-size="12" text-anchor="middle">stan po 37 tokenach</text>
+    <rect x="750" y="130" width="160" height="96" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="830" y="154" font-size="13" font-weight="600" text-anchor="middle">slot dziecka</text>
+    <text x="830" y="176" font-size="12" text-anchor="middle">pełna kopia</text>
+    <text x="830" y="194" font-size="12" text-anchor="middle">wszystkich 18 warstw</text>
+    <line x1="668" y1="178" x2="748" y2="178" stroke="#cf222e" stroke-width="2" marker-end="url(#arrowr)"/>
+    <text x="708" y="170" font-size="12" text-anchor="middle" fill="#cf222e">fork</text>
+    <text x="506" y="252" font-size="12">brak historii (max_history 1): forkować można tylko</text>
+    <text x="506" y="270" font-size="12">na końcu prefillu, nie w dowolnej pozycji</text>
+    <text x="506" y="294" font-size="12">od #3579 prefix cache wyłączony: fork tylko dla dzieci n &gt; 1</text>
+    <text x="506" y="318" font-size="12" fill="#57606a">interpretacja, wymiary 0.8B: 20,20 MB na slot</text>
+
+    <!-- bottom: unpolar -->
+    <rect x="32" y="346" width="896" height="168" rx="10" fill="#f6f8fa" stroke="#9a6700"/>
+    <text x="50" y="372" font-size="15" font-weight="600" fill="#9a6700">unpolar: ten fork już jest (llama_memory_seq_cp stanu elementu przed pytaniem)</text>
+    <text x="50" y="405" font-size="13" font-weight="600">dziś</text>
+    <rect x="160" y="386" width="160" height="28" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="240" y="405" font-size="12" text-anchor="middle">prefill elementu: seq 0</text>
+    <line x1="320" y1="400" x2="338" y2="400" stroke="#57606a" marker-end="url(#arrow)"/>
+    <rect x="338" y="386" width="196" height="28" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="436" y="405" font-size="12" text-anchor="middle">llama_memory_seq_cp 0 → 1</text>
+    <line x1="534" y1="400" x2="552" y2="400" stroke="#57606a" marker-end="url(#arrow)"/>
+    <rect x="554" y="386" width="160" height="28" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="634" y="405" font-size="12" text-anchor="middle">prefill pytania: seq 1</text>
+    <line x1="714" y1="400" x2="730" y2="400" stroke="#57606a" marker-end="url(#arrow)"/>
+    <rect x="732" y="386" width="178" height="28" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="821" y="405" font-size="12" text-anchor="middle">softmax po kodach opcji</text>
+
+    <text x="50" y="447" font-size="13" font-weight="600" fill="#1a7f37">iOS, 1 pytanie</text>
+    <rect x="160" y="428" width="160" height="28" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="240" y="447" font-size="12" text-anchor="middle">prefill elementu: seq 0</text>
+    <line x1="320" y1="442" x2="552" y2="442" stroke="#1a7f37" marker-end="url(#arrowg)"/>
+    <text x="436" y="436" font-size="12" text-anchor="middle" fill="#1a7f37">bez kopii, n_seq_max 1</text>
+    <rect x="554" y="428" width="160" height="28" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="634" y="447" font-size="12" text-anchor="middle">prefill pytania: seq 0</text>
+    <line x1="714" y1="442" x2="730" y2="442" stroke="#57606a" marker-end="url(#arrow)"/>
+    <rect x="732" y="428" width="178" height="28" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="821" y="447" font-size="12" text-anchor="middle">softmax po kodach opcji</text>
+
+    <text x="50" y="482" font-size="12" fill="#57606a">Interpretacja: jeśli 40,4 MB stanu rekurencyjnego to 2 sloty po 20,20 MB, znika jeden slot; ile naprawdę, rozstrzyga</text>
+    <text x="50" y="500" font-size="12" fill="#57606a">log b12110 przy n_seq_max 1 i 2 (krok 1). Mac (do 3 pytań) zostaje z kopią.</text>
+  </g>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 590" width="960" height="590" role="img" aria-labelledby="title desc">
+  <title id="title">T4. Przenośne kernele paged attention w TIR i ich strojenie pod target</title>
+  <desc id="desc">Po lewej kernel prefill: wiersze kafla to pary token i głowa zapytania jednej grupy GQA, które dzielą jeden kafel K/V w shared memory. Po prawej podział wątków kernela decode, a niżej limity wątków na blok ustawiane ręcznie dla WebGPU, OpenCL na Androidzie, Adreno i iPhone'a.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="590" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jeden kernel TIR na każde GPU, limity wątków i kafli ręcznie per target</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">python/mlc_chat/nn/kv_cache.py (#1570, 2024-01), w TVM od #2857 (2024-08); układ wątków schematycznie</text>
+
+    <rect x="32" y="84" width="440" height="216" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Prefill: jedna grupa GQA na kafel K/V</text>
+    <text x="50" y="132" font-size="12" fill="#57606a">wiersz i kafla = token i // group_size, głowa i % group_size</text>
+    <rect x="50" y="146" width="138" height="24" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="119" y="163" font-size="12" text-anchor="middle">token 0, głowa q0</text>
+    <rect x="50" y="174" width="138" height="24" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="119" y="191" font-size="12" text-anchor="middle">token 0, głowa q1</text>
+    <rect x="50" y="202" width="138" height="24" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="119" y="219" font-size="12" text-anchor="middle">token 1, głowa q0</text>
+    <rect x="50" y="230" width="138" height="24" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="119" y="247" font-size="12" text-anchor="middle">token 1, głowa q1</text>
+    <line x1="190" y1="200" x2="262" y2="200" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="226" y="192" font-size="12" text-anchor="middle" fill="#57606a">Q·Kᵀ, P·V</text>
+    <rect x="264" y="160" width="190" height="80" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="359" y="184" font-size="12" text-anchor="middle" font-weight="600" fill="#1a7f37">kafel K/V głowy h_kv</text>
+    <text x="359" y="204" font-size="12" text-anchor="middle">w shared memory, raz</text>
+    <text x="359" y="224" font-size="12" text-anchor="middle">na całą grupę (16 wierszy KV)</text>
+    <text x="50" y="276" font-size="12" fill="#57606a">16 trwałych CTA × h_kv, 4 warpy po 32 wątki;</text>
+    <text x="50" y="292" font-size="12" fill="#57606a">online softmax z exp2, wynik O w rejestrach float32</text>
+
+    <rect x="488" y="84" width="440" height="216" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600">Decode: wątki bloku = bdx × bdy × bdz</text>
+    <rect x="506" y="126" width="128" height="58" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="570" y="150" font-size="13" text-anchor="middle" font-weight="600">bdx</text>
+    <text x="570" y="170" font-size="12" text-anchor="middle">wymiar głowy</text>
+    <text x="646" y="160" font-size="16" text-anchor="middle" fill="#57606a">×</text>
+    <rect x="658" y="126" width="128" height="58" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="722" y="150" font-size="13" text-anchor="middle" font-weight="600">bdy</text>
+    <text x="722" y="170" font-size="12" text-anchor="middle">głowy grupy GQA</text>
+    <text x="798" y="160" font-size="16" text-anchor="middle" fill="#57606a">×</text>
+    <rect x="810" y="126" width="104" height="58" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="862" y="150" font-size="13" text-anchor="middle" font-weight="600">bdz</text>
+    <text x="862" y="170" font-size="12" text-anchor="middle">części KV</text>
+    <text x="506" y="210" font-size="12">bdy połowione, aż bdx × bdy zmieści się w limicie;</text>
+    <text x="506" y="228" font-size="12">reszta limitu to bdz, czyli split-K po sekwencji KV,</text>
+    <text x="506" y="246" font-size="12">scalany przez shared memory na końcu bloku</text>
+    <text x="506" y="276" font-size="12" fill="#1a7f37">#2289: K i V w jednym ładowaniu (jedna bariera),</text>
+    <text x="506" y="292" font-size="12" fill="#1a7f37">Q·K w float32; „30%” (commit), „40%” (PR) dla decode</text>
+
+    <rect x="32" y="316" width="896" height="180" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="342" font-size="15" font-weight="600">Limit wątków na blok w decode, dobierany ręcznie (pasek: liczba wątków, skala wspólna)</text>
+    <text x="50" y="370" font-size="12">domyślnie (#1698)</text>
+    <rect x="330" y="358" width="320" height="16" fill="#0969da"/>
+    <text x="660" y="371" font-size="12">512</text>
+    <text x="50" y="394" font-size="12">WebGPU (#1817, #1822)</text>
+    <rect x="330" y="382" width="160" height="16" fill="#9a6700"/>
+    <text x="500" y="395" font-size="12">≤ 256 (kontrola przy kompilacji)</text>
+    <text x="50" y="418" font-size="12">OpenCL na Androidzie (#1915)</text>
+    <rect x="330" y="406" width="40" height="16" fill="#cf222e"/>
+    <text x="380" y="419" font-size="12">64, kafel 1</text>
+    <text x="50" y="442" font-size="12">OpenCL Adreno (#2216)</text>
+    <rect x="330" y="430" width="160" height="16" fill="#1a7f37"/>
+    <text x="500" y="443" font-size="12">256: „It improves 2x time … for opencl adreno”</text>
+    <text x="50" y="466" font-size="12">Adreno, H_kv ≥ 8 (#2289)</text>
+    <rect x="330" y="454" width="320" height="16" fill="#1a7f37"/>
+    <text x="660" y="467" font-size="12">512 (przy H_kv &lt; 8: 256)</text>
+    <text x="50" y="487" font-size="12" fill="#57606a">MLC na iOS: preset iphone:generic ma limit targetu 256 wątków (Metal, drogą zakazaną w unpolar)</text>
+
+    <rect x="32" y="508" width="896" height="68" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="532" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="554" font-size="12">To kernele GPU, a iOS liczy na CPU. Na Macu 6 z 24 warstw attention qwen35 liczy FA backendu Metal llama.cpp;</text>
+    <text x="50" y="570" font-size="12">liczby MLC dotyczą decode i Adreno, nie prefillu na GPU Apple.</text>
+  </g>
+</svg>

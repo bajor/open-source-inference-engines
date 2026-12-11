@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T15. Fuzja RoPE: od passu split + rotary do RoPE przy zapisie do KV cache</title>
+  <desc id="desc">U góry trzy etapy w MLC: pass split_rotary, operator llama_rope na scalonym QKV i RoPE w obiekcie KV cache. W środku porównanie trybów NORMAL (K obracane raz przy zapisie) i INLINE (obrót przy każdym odczycie w decode). U dołu graf qwen35 w llama.cpp b12110, który już obraca K przed zapisem do cache.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">RoPE przeniesione z osobnych kerneli do zapisu w KV cache: K obracane raz</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">PR #654 (pass), #1493 (operator), #1650 (RopeMode, HEAD); kernele cache w TVM od #2857</text>
+
+    <rect x="32" y="84" width="288" height="162" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="14" font-weight="600">2023: pass split + rotary</text>
+    <rect x="50" y="122" width="92" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="96" y="141" font-size="12" text-anchor="middle">QKV</text>
+    <rect x="164" y="122" width="138" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="233" y="141" font-size="12" text-anchor="middle">split_rotary</text>
+    <line x1="142" y1="136" x2="162" y2="136" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="174" font-size="12">jeden kernel: Q i K obrócone, V kopia</text>
+    <text x="50" y="194" font-size="12" fill="#57606a">#896: cos i sin liczone w kernelu</text>
+    <text x="50" y="214" font-size="12" fill="#57606a">prefill: #1033, revert #1058, #1125</text>
+    <text x="50" y="234" font-size="12" fill="#1a7f37">#654, RTX 4080, 7B: „2-3 tok / s”</text>
+
+    <rect x="336" y="84" width="288" height="162" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="354" y="108" font-size="14" font-weight="600">2023-12: operator llama_rope</text>
+    <rect x="354" y="122" width="60" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="384" y="141" font-size="12" text-anchor="middle">QKV</text>
+    <rect x="436" y="122" width="170" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="521" y="141" font-size="12" text-anchor="middle">llama_rope(qkv, …)</text>
+    <line x1="414" y1="136" x2="434" y2="136" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="354" y="174" font-size="12">model woła op zamiast passu</text>
+    <text x="354" y="194" font-size="12" fill="#57606a">głowy: h_q → Q, h_kv → K, reszta → V</text>
+    <text x="354" y="214" font-size="12" fill="#57606a">#1518: rotary_dim (częściowa rotacja)</text>
+
+    <rect x="640" y="84" width="288" height="162" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="658" y="108" font-size="14" font-weight="600">HEAD: w obiekcie KV cache</text>
+    <rect x="658" y="122" width="60" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="688" y="141" font-size="12" text-anchor="middle">QKV</text>
+    <rect x="732" y="122" width="186" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="825" y="141" font-size="12" text-anchor="middle">attention_with_fused_qkv</text>
+    <line x1="718" y1="136" x2="730" y2="136" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="658" y="174" font-size="12">split, RoPE, zapis do cache, attention</text>
+    <text x="658" y="194" font-size="12" fill="#57606a">modele: NORMAL albo NONE</text>
+    <text x="658" y="214" font-size="12" fill="#57606a">Qwen3.5: rotary_dim = 256 × 0,25</text>
+    <text x="658" y="234" font-size="12" fill="#57606a">po q_norm, k_norm i concat(q, k, v)</text>
+
+    <rect x="32" y="262" width="896" height="136" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="286" font-size="14" font-weight="600">Gdzie liczyć RoPE (#1650)</text>
+    <text x="50" y="319" font-size="13" font-weight="600" fill="#1a7f37">NORMAL (HEAD)</text>
+    <rect x="190" y="300" width="130" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="255" y="319" font-size="12" text-anchor="middle">K nowego tokenu</text>
+    <rect x="342" y="300" width="90" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="387" y="319" font-size="12" text-anchor="middle" fill="#1a7f37">RoPE raz</text>
+    <rect x="454" y="300" width="150" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="529" y="319" font-size="12" text-anchor="middle">cache: K obrócone</text>
+    <rect x="626" y="300" width="280" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="766" y="319" font-size="12" text-anchor="middle">decode: tylko odczyt i iloczyn</text>
+    <line x1="320" y1="314" x2="340" y2="314" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="432" y1="314" x2="452" y2="314" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="604" y1="314" x2="624" y2="314" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="50" y="363" font-size="13" font-weight="600" fill="#cf222e">INLINE (#1599)</text>
+    <rect x="190" y="344" width="130" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="255" y="363" font-size="12" text-anchor="middle">K nowego tokenu</text>
+    <rect x="454" y="344" width="150" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="529" y="363" font-size="12" text-anchor="middle">cache: K surowe</text>
+    <rect x="626" y="344" width="280" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="766" y="363" font-size="12" text-anchor="middle" fill="#cf222e">decode: RoPE każdego czytanego wiersza K</text>
+    <line x1="320" y1="358" x2="452" y2="358" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="604" y1="358" x2="624" y2="358" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="190" y="390" font-size="12" fill="#57606a">NORMAL: jeden kernel na warstwę przy dopisaniu; INLINE: arytmetyka w pętli decode ograniczonej pasmem</text>
+
+    <rect x="32" y="414" width="896" height="130" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="438" font-size="13" font-weight="600" fill="#9a6700">unpolar (llama.cpp b12110, qwen35): RoPE tylko w 6 z 24 warstw i już jak NORMAL</text>
+    <rect x="50" y="452" width="60" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="80" y="471" font-size="12" text-anchor="middle">QKV</text>
+    <rect x="132" y="452" width="120" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="192" y="471" font-size="12" text-anchor="middle">RMSNorm Q, K</text>
+    <rect x="274" y="452" width="170" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="359" y="471" font-size="12" text-anchor="middle">ggml_rope_multi Q, K</text>
+    <rect x="466" y="452" width="270" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="601" y="471" font-size="12" text-anchor="middle">build_attn: zapis obróconego K do cache</text>
+    <line x1="110" y1="466" x2="130" y2="466" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="252" y1="466" x2="272" y2="466" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="444" y1="466" x2="464" y2="466" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="750" y="471" font-size="12" font-weight="600" fill="#1a7f37">= tryb NORMAL</text>
+    <text x="50" y="504" font-size="12">Do przeniesienia zostaje tylko fuzja normy, RoPE i kopii do cache.</text>
+    <text x="50" y="526" font-size="12" fill="#57606a">Interpretacja: przy 960 tokenach K w F32 to ok. 2 MB na warstwę i ok. 12 MB na element; tego nie widać w czasie elementu.</text>
+  </g>
+</svg>

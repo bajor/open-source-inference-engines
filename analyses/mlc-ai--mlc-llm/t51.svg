@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T51. Backend CPU (llvm): harmonogram tylko dla GEMV, reszta w domyślnym obniżeniu TVM</title>
+  <desc id="desc">Tabela porównuje elementy pipeline'u MLC na targetach GPU i na CPU (llvm): na CPU fuzja add z RMSNorm jest pominięta, harmonogram ma tylko GEMV, GEMM prefillu i normy zostają w domyślnym obniżeniu TVM, a kernel Gated DeltaNet nie ma wariantu CPU. U dołu: czego potrzebowałby prefill unpolar na CPU iPhone'a.</desc>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Na CPU (llvm) harmonogram dostaje tylko GEMV; prefill zostaje bez niego</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">compiler_pass/pipeline.py, gałęzie target.kind.name == "llvm"; PR #2606, #3116, #3140</text>
+
+    <rect x="32" y="84" width="896" height="296" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="13" font-weight="600">Element</text>
+    <text x="310" y="110" font-size="13" font-weight="600">targety GPU (CUDA … WebGPU)</text>
+    <text x="620" y="110" font-size="13" font-weight="600">CPU (llvm)</text>
+    <line x1="50" y1="120" x2="910" y2="120" stroke="#d0d7de"/>
+    <text x="50" y="142" font-size="12">fuzja add + RMSNorm</text>
+    <text x="310" y="142" font-size="12">FuseAddRMSNorm</text>
+    <text x="620" y="142" font-size="12" fill="#cf222e">pominięta</text>
+    <text x="50" y="172" font-size="12">harmonogram matmul (faza 4)</text>
+    <text x="310" y="172" font-size="12">dlight: Matmul, GEMV, Reduction, …</text>
+    <text x="620" y="172" font-size="12" fill="#9a6700">tylko dl.cpu.GEMV (#3140)</text>
+    <text x="50" y="202" font-size="12">GEMM prefillu, normy, softmax, RoPE</text>
+    <text x="310" y="202" font-size="12">reguły dlight</text>
+    <text x="620" y="202" font-size="12" fill="#cf222e">domyślne obniżenie TVM</text>
+    <text x="50" y="232" font-size="12">LiftTIRGlobalBufferAlloc</text>
+    <text x="310" y="232" font-size="12">tak</text>
+    <text x="620" y="232" font-size="12" fill="#57606a">pominięty</text>
+    <text x="50" y="262" font-size="12">logit processor</text>
+    <text x="310" y="262" font-size="12">kernele na 1024 wątkach</text>
+    <text x="620" y="262" font-size="12" fill="#57606a">pętle szeregowe</text>
+    <text x="50" y="292" font-size="12">sampling</text>
+    <text x="310" y="292" font-size="12">sampler GPU (cuda, vulkan, metal, webgpu)</text>
+    <text x="620" y="292" font-size="12" fill="#1a7f37">cpu_sampler.cc, probs bez kopii</text>
+    <text x="50" y="322" font-size="12">Gated DeltaNet (Qwen3.5)</text>
+    <text x="310" y="322" font-size="12">kernel z wątkami GPU</text>
+    <text x="620" y="322" font-size="12" fill="#cf222e">brak wariantu</text>
+    <text x="50" y="352" font-size="12">pula wątków TVM, jeden model</text>
+    <text x="310" y="352" font-size="12" fill="#57606a">–</text>
+    <text x="620" y="352" font-size="12" fill="#1a7f37">od #2606 bez limitu</text>
+    <text x="620" y="368" font-size="12" fill="#57606a">wcześniej 1 wątek przy max_num_sequence 1</text>
+
+    <rect x="32" y="392" width="896" height="112" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="416" font-size="13" font-weight="600" fill="#9a6700">unpolar: prefill batch-1 na CPU iPhone'a potrzebuje właśnie tego, czego tu brak</text>
+    <text x="50" y="440" font-size="12">GEMM prefillu Q8_0 (karta O07), fuzje (O12) i Gated DeltaNet na CPU (O08): MLC nie ma żadnego z nich dla llvm.</text>
+    <text x="50" y="462" font-size="12">Ścieżka iOS w MLC to GPU Metal (preset iphone:generic), którego unpolar na iOS nie używa.</text>
+    <text x="50" y="484" font-size="12" fill="#57606a">BasalRuntime ustawia 4 wątki jawnie, więc pułapka z limitem puli go nie dotyczy.</text>
+  </g>
+</svg>

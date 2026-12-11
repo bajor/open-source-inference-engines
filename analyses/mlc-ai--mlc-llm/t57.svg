@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T57. Mniejsza binarka na Androidzie</title>
+  <desc id="desc">Skład biblioteki JNI aplikacji MLC na Androida przed i po PR #2606: zamiast całego runtime TVM, SentencePiece, kodu multi-GPU i profilera VM tylko wybrane pliki runtime. Niżej los ręcznej listy plików do 2026 roku i ocena dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Do biblioteki JNI tylko to, czego używa telefon z jednym GPU</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">android/mlc4j (#2606, 2024-07-01): skład libtvm4j_runtime_packed.so; schematycznie, PR nie podaje rozmiarów składników</text>
+
+    <rect x="32" y="84" width="440" height="250" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600" fill="#cf222e">Przed #2606</text>
+    <g font-size="12">
+      <rect x="50" y="124" width="404" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="62" y="144">cały tvm_runtime (--whole-archive)</text>
+      <rect x="50" y="160" width="404" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="62" y="180">profiler VM</text>
+      <rect x="50" y="196" width="404" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="62" y="216">sentencepiece-static + tokenizers</text>
+      <rect x="50" y="232" width="404" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="62" y="252">mlc_llm_static z multi_gpu_loader.cc i sesją Disco</text>
+      <rect x="50" y="268" width="404" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="62" y="288">model_android (skompilowany model)</text>
+    </g>
+    <text x="50" y="320" font-size="12" fill="#57606a">czerwona ramka: usunięte albo przycięte w #2606</text>
+
+    <rect x="488" y="84" width="440" height="250" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600" fill="#1a7f37">Po #2606</text>
+    <g font-size="12">
+      <rect x="506" y="124" width="404" height="66" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="518" y="144">wybrane pliki .cc runtime TVM (#include w tvm_runtime.h):</text>
+      <text x="518" y="162" fill="#57606a">m.in. ndarray, OpenCL, module, thread_pool, relax_vm/vm,</text>
+      <text x="518" y="180" fill="#57606a">relax_vm/kv_state, paged_kv_cache, rnn_state</text>
+      <rect x="506" y="196" width="404" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="518" y="216">TVM_RELAX_VM_ENABLE_PROFILER=0</text>
+      <rect x="506" y="232" width="404" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="518" y="252">tokenizers (MLC_ENABLE_SENTENCEPIECE_TOKENIZER OFF)</text>
+      <rect x="506" y="268" width="404" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="518" y="288">mlc_llm_static z MLC_SINGLE_GPU_ONLY + model_android</text>
+    </g>
+    <text x="506" y="320" font-size="12" fill="#1a7f37">„reduced to 108MB when only building with the Phi-3-mini-4k model”</text>
+
+    <rect x="32" y="350" width="896" height="80" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="374" font-size="13" font-weight="600">Ręczna lista plików źródłowych</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="60" y="386" width="230" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="175" y="406">#2606, 2024-07-01: wprowadzona</text>
+      <rect x="340" y="386" width="260" height="30" rx="4" fill="#ffffff" stroke="#9a6700"/>
+      <text x="470" y="406">#3185, 2025-03-20: naprawa builda</text>
+      <rect x="626" y="386" width="284" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="768" y="406">#3583, 2026-10-30: archiwum statyczne</text>
+    </g>
+    <line x1="290" y1="401" x2="338" y2="401" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="600" y1="401" x2="624" y2="401" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="32" y="444" width="896" height="78" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="468" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="490" font-size="12">PR mierzy rozmiar aplikacji, nie pik phys_footprint. Główną lekcję unpolar już stosuje: build iOS ma GGML_METAL=OFF,</text>
+    <text x="50" y="508" font-size="12">bo samo linkowanie Metal kosztowało 74–76 MB nawet bez warstw na GPU.</text>
+  </g>
+</svg>
