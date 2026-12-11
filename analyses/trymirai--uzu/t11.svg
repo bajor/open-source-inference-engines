@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 628" width="960" height="628" role="img" aria-labelledby="title desc">
+  <title id="title">T11. Decode łańcuchowany na GPU: kilka przebiegów w locie i token z samplingu podawany bez CPU</title>
+  <desc id="desc">Trzy osie czasu CPU i GPU. W pętli synchronicznej GPU stoi, gdy CPU czyta token i koduje następny przebieg. W PR #52 CPU wysyła paczkę przebiegów połączonych zdarzeniami MTLEvent, a token przechodzi do następnego przebiegu kernelem kopiującym. W HEAD następny przebieg jest kolejkowany przed odczytem poprzedniego.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="628" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Token zostaje na GPU, a następny przebieg czeka już w kolejce</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">generator/generator.rs (#52, #59), engine/language_model/stream/stream.rs (#1078); osie czasu schematycznie</text>
+
+    <!-- Panel A: synchronous -->
+    <rect x="32" y="82" width="896" height="124" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="104" font-size="14" font-weight="600" fill="#cf222e">Pętla synchroniczna: CPU czyta token, zanim zakoduje następny przebieg</text>
+    <text x="48" y="136" font-size="12" font-weight="600">CPU</text>
+    <text x="48" y="176" font-size="12" font-weight="600">GPU</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="120" y="120" width="60" height="24" rx="3" fill="#ffffff" stroke="#d0d7de"/><text x="150" y="137">koduj N</text>
+      <line x1="180" y1="132" x2="320" y2="132" stroke="#57606a" stroke-dasharray="4 3"/><text x="250" y="128" fill="#57606a">czeka</text>
+      <rect x="320" y="120" width="124" height="24" rx="3" fill="#ffffff" stroke="#cf222e"/><text x="382" y="137">token, EOS, maska</text>
+      <rect x="444" y="120" width="70" height="24" rx="3" fill="#ffffff" stroke="#d0d7de"/><text x="479" y="137">koduj N+1</text>
+      <line x1="514" y1="132" x2="654" y2="132" stroke="#57606a" stroke-dasharray="4 3"/><text x="584" y="128" fill="#57606a">czeka</text>
+      <rect x="654" y="120" width="124" height="24" rx="3" fill="#ffffff" stroke="#cf222e"/><text x="716" y="137">token, EOS, maska</text>
+      <rect x="778" y="120" width="70" height="24" rx="3" fill="#ffffff" stroke="#d0d7de"/><text x="813" y="137">koduj N+2</text>
+      <rect x="180" y="160" width="140" height="24" rx="3" fill="#0969da"/><text x="250" y="177" fill="#ffffff">przebieg N</text>
+      <rect x="320" y="160" width="194" height="24" rx="3" fill="#ffffff" stroke="#cf222e" stroke-dasharray="4 3"/><text x="417" y="177" fill="#cf222e">GPU stoi</text>
+      <rect x="514" y="160" width="140" height="24" rx="3" fill="#0969da"/><text x="584" y="177" fill="#ffffff">przebieg N+1</text>
+      <rect x="654" y="160" width="194" height="24" rx="3" fill="#ffffff" stroke="#cf222e" stroke-dasharray="4 3"/><text x="751" y="177" fill="#cf222e">GPU stoi</text>
+      <rect x="848" y="160" width="68" height="24" rx="3" fill="#0969da"/><text x="882" y="177" fill="#ffffff">N+2</text>
+    </g>
+    <text x="120" y="200" font-size="12" fill="#57606a">przy małym modelu przebieg trwa kilka ms, więc przerwa jest dużą częścią kroku</text>
+
+    <!-- Panel B: #52 batch -->
+    <rect x="32" y="218" width="896" height="168" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="240" font-size="14" font-weight="600" fill="#1a7f37">#52 (2025-11): paczka batch_size przebiegów bez odczytu na CPU</text>
+    <text x="48" y="272" font-size="12" font-weight="600">CPU</text>
+    <text x="48" y="312" font-size="12" font-weight="600">GPU</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="120" y="256" width="120" height="24" rx="3" fill="#ffffff" stroke="#1a7f37"/><text x="180" y="273">koduj N … N+3</text>
+      <line x1="240" y1="268" x2="720" y2="268" stroke="#57606a" stroke-dasharray="4 3"/>
+      <text x="480" y="264" fill="#57606a">zbiera tokeny z callbacków (kanał mpsc), sprawdza EOS i limity</text>
+      <rect x="720" y="256" width="120" height="24" rx="3" fill="#ffffff" stroke="#1a7f37"/><text x="780" y="273">koduj N+4 … N+7</text>
+      <rect x="240" y="296" width="104" height="24" rx="3" fill="#0969da"/><text x="292" y="313" fill="#ffffff">N</text>
+      <rect x="344" y="296" width="14" height="24" fill="#1a7f37"/>
+      <rect x="358" y="296" width="104" height="24" rx="3" fill="#0969da"/><text x="410" y="313" fill="#ffffff">N+1</text>
+      <rect x="462" y="296" width="14" height="24" fill="#1a7f37"/>
+      <rect x="476" y="296" width="104" height="24" rx="3" fill="#0969da"/><text x="528" y="313" fill="#ffffff">N+2</text>
+      <rect x="580" y="296" width="14" height="24" fill="#1a7f37"/>
+      <rect x="594" y="296" width="112" height="24" rx="3" fill="#0969da"/><text x="650" y="313" fill="#ffffff">N+3</text>
+      <rect x="706" y="296" width="14" height="24" fill="#1a7f37"/>
+      <rect x="720" y="296" width="120" height="24" rx="3" fill="#ffffff" stroke="#9a6700" stroke-dasharray="4 3"/><text x="780" y="313" fill="#9a6700">granica paczki</text>
+      <rect x="840" y="296" width="76" height="24" rx="3" fill="#0969da"/><text x="878" y="313" fill="#ffffff">N+4</text>
+    </g>
+    <text x="240" y="340" font-size="12" fill="#1a7f37">zielone: copy_sampled_token (u32 → token_ids następnego przebiegu) i copy_token_to_results</text>
+    <text x="240" y="358" font-size="12" fill="#57606a">przebieg N czeka na MTLEvent = N i sygnalizuje N+1; pozycje i ziarna zapisane raz po prefillu</text>
+    <text x="240" y="376" font-size="12" fill="#9a6700">brązowe: granica paczki; Interpretacja: CPU czekał na całą paczkę, więc GPU opróżniał kolejkę</text>
+
+    <!-- Panel C: HEAD -->
+    <rect x="32" y="398" width="896" height="124" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="420" font-size="14" font-weight="600" fill="#0969da">HEAD (#1078, 2026-11): get_and_queue_pass kolejkuje N+1, zanim rozwiąże N</text>
+    <text x="48" y="452" font-size="12" font-weight="600">CPU</text>
+    <text x="48" y="492" font-size="12" font-weight="600">GPU</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="120" y="436" width="86" height="24" rx="3" fill="#ffffff" stroke="#0969da"/><text x="163" y="453">kolejkuj N+1</text>
+      <rect x="206" y="436" width="96" height="24" rx="3" fill="#ffffff" stroke="#d0d7de"/><text x="254" y="453">rozwiąż N</text>
+      <rect x="302" y="436" width="86" height="24" rx="3" fill="#ffffff" stroke="#0969da"/><text x="345" y="453">kolejkuj N+2</text>
+      <rect x="388" y="436" width="96" height="24" rx="3" fill="#ffffff" stroke="#d0d7de"/><text x="436" y="453">rozwiąż N+1</text>
+      <rect x="484" y="436" width="86" height="24" rx="3" fill="#ffffff" stroke="#0969da"/><text x="527" y="453">kolejkuj N+3</text>
+      <rect x="570" y="436" width="96" height="24" rx="3" fill="#ffffff" stroke="#d0d7de"/><text x="618" y="453">rozwiąż N+2</text>
+      <rect x="120" y="476" width="180" height="24" rx="3" fill="#0969da"/><text x="210" y="493" fill="#ffffff">N</text>
+      <rect x="300" y="476" width="184" height="24" rx="3" fill="#0969da" stroke="#ffffff"/><text x="392" y="493" fill="#ffffff">N+1</text>
+      <rect x="484" y="476" width="184" height="24" rx="3" fill="#0969da" stroke="#ffffff"/><text x="576" y="493" fill="#ffffff">N+2</text>
+      <rect x="668" y="476" width="184" height="24" rx="3" fill="#0969da" stroke="#ffffff"/><text x="760" y="493" fill="#ffffff">N+3</text>
+    </g>
+    <text x="686" y="446" font-size="12">token: encode_copy z</text>
+    <text x="686" y="462" font-size="12">output_tokens_buffer() N</text>
+    <text x="120" y="516" font-size="12" fill="#57606a">„NOTE: not a CPU bubble. The next job has already been scheduled.”; batche spekulacyjne nadal czekają na CPU</text>
+
+    <!-- Panel D -->
+    <rect x="32" y="534" width="896" height="78" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="48" y="556" font-size="12">#52, domyślny batch_size: duży model (safetensors &gt; 4 GiB) 32 Ultra/Max, 4 iPhone, 8 inne; mały model 256, 8, 64</text>
+    <text x="48" y="576" font-size="12" fill="#cf222e">koszt #52: do batch_size − 1 przebiegów po EOS liczonych na darmo; tylko bez speculatora. Commity i PR nie podają pomiarów.</text>
+    <text x="48" y="598" font-size="12" fill="#9a6700">unpolar: brak, niczego nie generuje; na element dwa prefille i jeden odczyt logitów</text>
+  </g>
+</svg>

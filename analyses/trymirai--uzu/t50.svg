@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T50. Radix top-k na GPU dla puli kandydatów i wyboru bloków</title>
+  <desc id="desc">Pięć kroków dokładnego top-k w jednej threadgroup na wiersz: klucz 16-bit z logitu bf16, histogram starszego bajtu, histogram młodszego bajtu w wybranym kubełku, emisja zwycięzców i bitonic sort. Na dole podział wiersza na fragmenty przy małej liczbie wierszy oraz cytowane pomiary.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Dokładny top-k bez sortowania wiersza: dwa histogramy bajtów klucza</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">radix_top_k_small.metal; jedna threadgroup na wiersz od PR #1102; k ≤ 512; histogram schematycznie</text>
+
+    <rect x="32" y="84" width="896" height="222" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="100" width="152" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="126" y="118">klucz 16-bit z bf16</text>
+      <text x="126" y="134" fill="#57606a">zachowuje porządek</text>
+      <rect x="226" y="100" width="152" height="44" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+      <text x="302" y="118">1: starszy bajt</text>
+      <text x="302" y="134" fill="#57606a">histogram, 256 pól</text>
+      <rect x="402" y="100" width="152" height="44" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+      <text x="478" y="118">2: młodszy bajt</text>
+      <text x="478" y="134" fill="#57606a">w kubełku k-tego</text>
+      <rect x="578" y="100" width="152" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="654" y="118">3: emisja zwycięzców</text>
+      <text x="654" y="134" fill="#57606a">remis: niższa kolumna</text>
+      <rect x="754" y="100" width="152" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="830" y="118">bitonic sort k wyników</text>
+      <text x="830" y="134" fill="#57606a">#1416 (wcześniej O(k²))</text>
+    </g>
+    <line x1="202" y1="122" x2="224" y2="122" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="378" y1="122" x2="400" y2="122" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="554" y1="122" x2="576" y2="122" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="730" y1="122" x2="752" y2="122" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- histogram -->
+    <line x1="66" y1="280" x2="436" y2="280" stroke="#57606a"/>
+    <g>
+      <rect x="70" y="274" width="26" height="6" fill="#1a7f37"/>
+      <rect x="100" y="270" width="26" height="10" fill="#1a7f37"/>
+      <rect x="130" y="266" width="26" height="14" fill="#1a7f37"/>
+      <rect x="160" y="260" width="26" height="20" fill="#1a7f37"/>
+      <rect x="190" y="250" width="26" height="30" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+      <rect x="220" y="236" width="26" height="44" fill="#d0d7de"/>
+      <rect x="250" y="224" width="26" height="56" fill="#d0d7de"/>
+      <rect x="280" y="214" width="26" height="66" fill="#d0d7de"/>
+      <rect x="310" y="208" width="26" height="72" fill="#d0d7de"/>
+      <rect x="340" y="204" width="26" height="76" fill="#d0d7de"/>
+      <rect x="370" y="200" width="26" height="80" fill="#d0d7de"/>
+      <rect x="400" y="196" width="26" height="84" fill="#d0d7de"/>
+    </g>
+    <text x="70" y="250" font-size="12" fill="#1a7f37">w top-k</text>
+    <text x="150" y="228" font-size="12" fill="#0969da">tu leży k-ty klucz</text>
+    <text x="300" y="190" font-size="12" fill="#57606a">poza top-k</text>
+    <text x="66" y="298" font-size="12" fill="#57606a">kubełki starszego bajtu, od największego klucza →</text>
+
+    <g font-size="12">
+      <text x="470" y="180">• 512 wątków, 16 wyników na wątek (2 × uint4)</text>
+      <text x="470" y="200">• 8 kopii histogramu na kubełek: mniej rywalizacji atomików</text>
+      <text x="470" y="220">• cały wybór w jednym dispatchu; koniec po znalezieniu k</text>
+      <text x="470" y="240">• sorted = false: kolejność kolumn dla wyboru bloków QSA</text>
+      <text x="470" y="266" fill="#57606a">#617: klucze 64-bit (wynik + indeks), cyfry 10-bit,</text>
+      <text x="470" y="284" fill="#57606a">osobny dispatch na cyfrę, histogramy w atomikach pamięci</text>
+    </g>
+
+    <!-- bottom left: slices -->
+    <rect x="32" y="318" width="440" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="342" font-size="15" font-weight="600">Mało wierszy: fragmenty i scalanie</text>
+    <text x="50" y="362" font-size="12" fill="#57606a">#1359, #1416; schematycznie: 6 fragmentów jednego wiersza</text>
+    <rect x="50" y="372" width="400" height="24" fill="#ffffff" stroke="#57606a"/>
+    <g stroke="#57606a">
+      <line x1="117" y1="372" x2="117" y2="396"/><line x1="183" y1="372" x2="183" y2="396"/><line x1="250" y1="372" x2="250" y2="396"/>
+      <line x1="317" y1="372" x2="317" y2="396"/><line x1="383" y1="372" x2="383" y2="396"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <rect x="57" y="418" width="52" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="83" y="435">top-k</text>
+      <rect x="124" y="418" width="52" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="150" y="435">top-k</text>
+      <rect x="191" y="418" width="52" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="217" y="435">top-k</text>
+      <rect x="257" y="418" width="52" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="283" y="435">top-k</text>
+      <rect x="324" y="418" width="52" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="350" y="435">top-k</text>
+      <rect x="391" y="418" width="52" height="24" rx="4" fill="#ddf4ff" stroke="#0969da"/><text x="417" y="435">top-k</text>
+      <rect x="135" y="466" width="230" height="26" rx="4" fill="#dafbe1" stroke="#1a7f37"/><text x="250" y="484">scalanie zwycięzców fragmentów</text>
+    </g>
+    <g stroke="#57606a" stroke-width="1.2">
+      <line x1="83" y1="396" x2="83" y2="416" marker-end="url(#arrow)"/><line x1="150" y1="396" x2="150" y2="416" marker-end="url(#arrow)"/>
+      <line x1="217" y1="396" x2="217" y2="416" marker-end="url(#arrow)"/><line x1="283" y1="396" x2="283" y2="416" marker-end="url(#arrow)"/>
+      <line x1="350" y1="396" x2="350" y2="416" marker-end="url(#arrow)"/><line x1="417" y1="396" x2="417" y2="416" marker-end="url(#arrow)"/>
+      <line x1="83" y1="442" x2="170" y2="464" marker-end="url(#arrow)"/><line x1="150" y1="442" x2="200" y2="464" marker-end="url(#arrow)"/>
+      <line x1="217" y1="442" x2="235" y2="464" marker-end="url(#arrow)"/><line x1="283" y1="442" x2="265" y2="464" marker-end="url(#arrow)"/>
+      <line x1="350" y1="442" x2="300" y2="464" marker-end="url(#arrow)"/><line x1="417" y1="442" x2="330" y2="464" marker-end="url(#arrow)"/>
+    </g>
+    <text x="50" y="516" font-size="12">fragment ≥ 2k kolumn; liczba fragmentów w kodzie:</text>
+    <text x="50" y="534" font-size="12" fill="#57606a">(2 · rdzenie / wiersze), przycięta do 5..16</text>
+
+    <!-- bottom right: numbers -->
+    <rect x="484" y="318" width="444" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="502" y="342" font-size="15" font-weight="600">Pomiary (cytaty)</text>
+    <g font-size="12">
+      <text x="502" y="370">#1102, M5 Max, k=512: „Weaver 15x248K / 16x16K”</text>
+      <text x="514" y="388" fill="#1a7f37">„1.20x / 1.55x (16x16K unsorted: 4.7x)”</text>
+      <text x="502" y="414">#1416: „Merge 22.2 → 7.5 µs”</text>
+      <text x="502" y="436">#1416: „Slice 31.0 → 23.2 µs (M5 Max, batch 8)”</text>
+      <text x="502" y="458">#1416: „M5 10-core: up to −28 % at batch 16/32”</text>
+      <text x="502" y="480">#632: „18% faster for topk in dflash”</text>
+      <text x="502" y="502">#1106: „20% faster” (bez sprzętu i kształtu)</text>
+      <text x="502" y="524">#1359: podział wierszy −0.08 ms na krok (0.6 %)</text>
+    </g>
+  </g>
+</svg>

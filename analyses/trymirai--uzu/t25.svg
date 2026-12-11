@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T25. Kernel kopiowania zaakceptowanych wierszy KV: wariant tylko dla kluczy i odczyty przed zapisami</title>
+  <desc id="desc">Po akceptacji draftów wiersze z obszaru sufiksu są kopiowane na kolejne pozycje kontekstu, a kopia o źródle równym celowi jest pomijana. Kernel po PR #1196 wykonuje odczyty dwóch kopii przed zapisami; na dole czasy kernela z PR #1196.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Kopie zaakceptowanych wierszy KV: odczyty kafelka przed zapisami</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">uzu HEAD: KVCacheState::accept (state.rs) tworzy listę kopii, kernel KVCacheUpdate (kv_cache_update.metal) je wykonuje</text>
+
+    <!-- left panel: where copies come from -->
+    <rect x="32" y="84" width="440" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Skąd kopie (przykład: zaakceptowane 0, 2, 3)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="56" y="186" width="88" height="34" fill="#eaeef2" stroke="#d0d7de"/>
+      <text x="100" y="207">prefiks</text>
+      <rect x="144" y="186" width="56" height="34" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="172" y="207">p / s0</text>
+      <rect x="200" y="186" width="56" height="34" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="228" y="207">p+1 / s1</text>
+      <rect x="256" y="186" width="56" height="34" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="284" y="207">p+2 / s2</text>
+      <rect x="312" y="186" width="56" height="34" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="340" y="207">s3</text>
+    </g>
+    <path d="M284,186 C284,150 228,150 228,184" fill="none" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path d="M340,186 C340,140 284,140 284,184" fill="none" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="384" y="152" font-size="12" fill="#0969da">s2 → p+1</text>
+    <text x="384" y="168" font-size="12" fill="#0969da">s3 → p+2</text>
+    <text x="50" y="244" font-size="12">s0 już leży na p: źródło = cel, kopii nie ma (zielone).</text>
+    <text x="50" y="262" font-size="12">s1 odrzucony (czerwone), zostanie nadpisany.</text>
+    <text x="50" y="284" font-size="12" fill="#57606a">Prefill i decode bez spekulacji akceptują wszystkie wiersze,</text>
+    <text x="50" y="300" font-size="12" fill="#57606a">więc w warstwie pełnej lista kopii jest pusta.</text>
+
+    <!-- right panel: per-thread order -->
+    <rect x="488" y="84" width="440" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600">Jeden wątek (głowa KV, kanał), schematycznie</text>
+    <text x="506" y="140" font-size="13" fill="#cf222e">przed #1196</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="600" y="126" width="64" height="22" rx="3" fill="#ddf4ff" stroke="#0969da"/><text x="632" y="141">odczyt 1</text>
+      <rect x="664" y="126" width="50" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/><text x="689" y="141">zapis 1</text>
+      <rect x="714" y="126" width="64" height="22" rx="3" fill="#ddf4ff" stroke="#0969da"/><text x="746" y="141">odczyt 2</text>
+      <rect x="778" y="126" width="50" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/><text x="803" y="141">zapis 2</text>
+    </g>
+    <text x="506" y="190" font-size="13" fill="#1a7f37">TILE = 2</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="600" y="166" width="64" height="22" rx="3" fill="#ddf4ff" stroke="#0969da"/><text x="632" y="181">odczyt 1</text>
+      <rect x="612" y="192" width="64" height="22" rx="3" fill="#ddf4ff" stroke="#0969da"/><text x="644" y="207">odczyt 2</text>
+      <rect x="676" y="179" width="50" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/><text x="701" y="194">zapis 1</text>
+      <rect x="726" y="179" width="50" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/><text x="751" y="194">zapis 2</text>
+    </g>
+    <line x1="782" y1="190" x2="826" y2="190" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrowg)"/>
+    <text x="832" y="194" font-size="12" fill="#1a7f37">krócej</text>
+    <text x="506" y="244" font-size="12">Odczyt = kod K, kod V i skale (wątek kanału 0).</text>
+    <text x="506" y="262" font-size="12">Legalne, bo CPU sprawdza przy każdej akceptacji:</text>
+    <text x="506" y="280" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">„copy reads a row an earlier copy wrote”</text>
+    <text x="506" y="300" font-size="12" fill="#57606a">keys_only (#1162): wariant bez V; w HEAD zawsze false.</text>
+
+    <!-- bottom: numbers -->
+    <rect x="32" y="330" width="896" height="154" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="356" font-size="15" font-weight="600">PR #1196: czas kernela wobec main, hd128 / hd256</text>
+    <g font-size="13">
+      <text x="380" y="384" text-anchor="middle" fill="#57606a">1 kopia</text>
+      <text x="560" y="384" text-anchor="middle" fill="#57606a">16 kopii</text>
+      <text x="740" y="384" text-anchor="middle" fill="#57606a">512 kopii</text>
+      <text x="50" y="410">M5 Max (MXU layout)</text>
+      <text x="380" y="410" text-anchor="middle" fill="#1a7f37">-11 / -17 %</text>
+      <text x="560" y="410" text-anchor="middle" fill="#1a7f37">-21 / -24 %</text>
+      <text x="740" y="410" text-anchor="middle" fill="#1a7f37">-30 / -33 %</text>
+      <text x="50" y="436">M4 (RowMajor)</text>
+      <text x="380" y="436" text-anchor="middle" fill="#1a7f37">-15 / -12 %</text>
+      <text x="560" y="436" text-anchor="middle" fill="#1a7f37">-46 / -46 %</text>
+      <text x="740" y="436" text-anchor="middle" fill="#1a7f37">-58 / -58 %</text>
+      <text x="50" y="462">M2 (RowMajor)</text>
+      <text x="380" y="462" text-anchor="middle" fill="#1a7f37">-2 / -3 %</text>
+      <text x="560" y="462" text-anchor="middle" fill="#1a7f37">-11 / -11 %</text>
+      <text x="740" y="462" text-anchor="middle" fill="#1a7f37">-18 / -19 %</text>
+    </g>
+  </g>
+</svg>

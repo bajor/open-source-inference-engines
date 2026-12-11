@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 530" width="960" height="530" role="img" aria-labelledby="title desc">
+  <title id="title">T44. Aktywne odpytywanie zakończenia pracy Metal zamiast blokującego oczekiwania</title>
+  <desc id="desc">Oś czasu jednego command buffera: przed PR #1098 wątek CPU śpi w recv().await i czeka na wybudzenie, po PR #1098 sprawdza kanał co 20 µs przez najwyżej 50 ms. Obok pętla z kodu i pomiary z PR #1098 na M4: krótsze oczekiwanie kosztem większego czasu CPU.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="530" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wątek CPU sam sprawdza zakończenie co 20 µs zamiast czekać na wybudzenie</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">backends/metal/command_buffer.rs, MetalCommandBufferPending::wait_until_completed; PR #975, #1098</text>
+
+    <!-- Panel A: timeline -->
+    <rect x="32" y="82" width="896" height="196" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="104" font-size="14" font-weight="600">Jedno oczekiwanie na command buffer (schematycznie)</text>
+    <text x="48" y="138" font-size="12" font-weight="600">GPU</text>
+    <rect x="200" y="122" width="420" height="24" rx="3" fill="#0969da"/>
+    <text x="410" y="139" font-size="12" fill="#ffffff" text-anchor="middle">przebieg (prefill, decode albo weryfikacja)</text>
+    <line x1="620" y1="116" x2="620" y2="246" stroke="#57606a" stroke-dasharray="3 3"/>
+    <text x="628" y="118" font-size="12" fill="#57606a">handler commit feedback wysyła wiadomość</text>
+
+    <text x="48" y="186" font-size="12" font-weight="600" fill="#cf222e">CPU, przed</text>
+    <line x1="200" y1="182" x2="620" y2="182" stroke="#cf222e" stroke-dasharray="6 4"/>
+    <text x="410" y="176" font-size="12" fill="#cf222e" text-anchor="middle">śpi w recv().await</text>
+    <rect x="620" y="170" width="70" height="24" rx="3" fill="#ffffff" stroke="#cf222e"/>
+    <text x="655" y="187" font-size="12" fill="#cf222e" text-anchor="middle">budzenie</text>
+    <rect x="690" y="170" width="90" height="24" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="735" y="187" font-size="12" text-anchor="middle">dalej</text>
+    <text x="794" y="187" font-size="12" fill="#cf222e">średnio 181 µs</text>
+
+    <text x="48" y="236" font-size="12" font-weight="600" fill="#1a7f37">CPU, od #1098</text>
+    <g stroke="#1a7f37" stroke-width="2">
+      <line x1="200" y1="222" x2="200" y2="242"/><line x1="230" y1="222" x2="230" y2="242"/>
+      <line x1="260" y1="222" x2="260" y2="242"/><line x1="290" y1="222" x2="290" y2="242"/>
+      <line x1="320" y1="222" x2="320" y2="242"/><line x1="350" y1="222" x2="350" y2="242"/>
+      <line x1="380" y1="222" x2="380" y2="242"/><line x1="410" y1="222" x2="410" y2="242"/>
+      <line x1="440" y1="222" x2="440" y2="242"/><line x1="470" y1="222" x2="470" y2="242"/>
+      <line x1="500" y1="222" x2="500" y2="242"/><line x1="530" y1="222" x2="530" y2="242"/>
+      <line x1="560" y1="222" x2="560" y2="242"/><line x1="590" y1="222" x2="590" y2="242"/>
+      <line x1="620" y1="222" x2="620" y2="242"/>
+    </g>
+    <rect x="626" y="220" width="90" height="24" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="671" y="237" font-size="12" text-anchor="middle">dalej</text>
+    <text x="730" y="237" font-size="12" fill="#1a7f37">165 µs</text>
+    <text x="200" y="262" font-size="12" fill="#1a7f37">kreska = try_recv(), między nimi sleep 20 µs; po 50 ms przejście na zwykłe recv().await</text>
+
+    <!-- Panel B: code -->
+    <rect x="32" y="290" width="440" height="166" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="312" font-size="14" font-weight="600">Pętla w HEAD, uproszczona (bez zmian od #1098)</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <text x="48" y="336">loop {</text>
+      <text x="64" y="354">if elapsed ≥ 50 ms { recv().await }</text>
+      <text x="64" y="372">match try_recv() {</text>
+      <text x="80" y="390">Ok(msg) =&gt; break msg,</text>
+      <text x="80" y="408">Empty =&gt; thread::sleep(20 µs),</text>
+      <text x="64" y="426">}</text>
+      <text x="48" y="442">}</text>
+    </g>
+
+    <!-- Panel C: numbers -->
+    <rect x="488" y="290" width="440" height="166" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="504" y="312" font-size="14" font-weight="600">PR #1098: M4, „qwen3.5-9B-M4 specdec”</text>
+    <text x="504" y="340" font-size="12" fill="#1a7f37">„Time per forward: 1.77% lower.”</text>
+    <text x="504" y="362" font-size="12" fill="#1a7f37">„Average completion wait: 181 → 165 µs”</text>
+    <text x="504" y="384" font-size="12" fill="#cf222e">„CPU time per token: ~10% higher”</text>
+    <text x="504" y="412" font-size="12" fill="#57606a">Interpretacja: do 2 500 wybudzeń na jedno</text>
+    <text x="504" y="430" font-size="12" fill="#57606a">oczekiwanie (50 ms / 20 µs)</text>
+
+    <!-- unpolar -->
+    <rect x="32" y="468" width="896" height="48" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="48" y="488" font-size="12" fill="#9a6700">unpolar: brak. iOS liczy tylko na CPU; na Macu kilka oczekiwań na GPU w elemencie trwającym setki ms.</text>
+    <text x="48" y="506" font-size="12" fill="#57606a">Odpowiednik na CPU: odpytywanie i pauza puli wątków ggml (poll 50), karta O05, raport llama.cpp T17.</text>
+  </g>
+</svg>

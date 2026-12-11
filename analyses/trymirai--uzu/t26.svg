@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T26. Polityka split-KV i rozmiaru kafelków attention według zajętości GPU</title>
+  <desc id="desc">Po lewej split-KV: segmenty kluczy liczone przez osobne threadgroupy i łączone kernelem combine. Po prawej reguły z policy.rs dla prefillu, decode na MXU i decode przed M5. U dołu oś długości KV: pomiary uzu od 16k kluczy, a unpolar ma do 1 024 kluczy na iOS i 2 048 na Macu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Podziały KV: pierwiastek albo wypełnienie GPU, prefill dopiero od 16 384 kluczy</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">backends/metal/kernel/attention/policy.rs: splits(); PR #765, #875, #943, #1193, #1248</text>
+
+    <!-- Left: split-KV mechanism -->
+    <rect x="32" y="84" width="400" height="250" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Split-KV (flash-decoding)</text>
+    <text x="50" y="132" font-size="12" fill="#57606a">klucze jednej grupy KV, schematycznie 4 podziały</text>
+    <g font-size="12">
+      <rect x="50" y="144" width="88" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="94" y="162" text-anchor="middle">segment 0</text>
+      <rect x="138" y="144" width="88" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="182" y="162" text-anchor="middle">segment 1</text>
+      <rect x="226" y="144" width="88" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="270" y="162" text-anchor="middle">segment 2</text>
+      <rect x="314" y="144" width="88" height="26" fill="#ddf4ff" stroke="#0969da"/>
+      <text x="358" y="162" text-anchor="middle">segment 3</text>
+      <line x1="94" y1="170" x2="94" y2="194" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="182" y1="170" x2="182" y2="194" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="270" y1="170" x2="270" y2="194" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="358" y1="170" x2="358" y2="194" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="54" y="196" width="80" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="94" y="213" text-anchor="middle">threadgroup</text>
+      <text x="94" y="229" text-anchor="middle" fill="#57606a">max, suma</text>
+      <rect x="142" y="196" width="80" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="182" y="213" text-anchor="middle">threadgroup</text>
+      <text x="182" y="229" text-anchor="middle" fill="#57606a">max, suma</text>
+      <rect x="230" y="196" width="80" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="270" y="213" text-anchor="middle">threadgroup</text>
+      <text x="270" y="229" text-anchor="middle" fill="#57606a">max, suma</text>
+      <rect x="318" y="196" width="80" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="358" y="213" text-anchor="middle">threadgroup</text>
+      <text x="358" y="229" text-anchor="middle" fill="#57606a">max, suma</text>
+      <line x1="94" y1="236" x2="200" y2="262" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="182" y1="236" x2="214" y2="262" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="270" y1="236" x2="238" y2="262" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="358" y1="236" x2="252" y2="262" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="146" y="264" width="160" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="226" y="283" text-anchor="middle">kernel combine</text>
+      <text x="50" y="316" fill="#cf222e">koszt: scratch na wyniki częściowe i praca combine</text>
+    </g>
+
+    <!-- Right: policy -->
+    <rect x="448" y="84" width="480" height="250" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="466" y="110" font-size="15" font-weight="600">Reguły w HEAD</text>
+    <g font-size="12">
+      <rect x="466" y="122" width="444" height="58" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="478" y="141" font-weight="600">prefill (q_len &gt; 64)</text>
+      <text x="478" y="158">k_len &lt; 16 384: bez podziału; wyżej segmenty po ok. 2 048 kluczy,</text>
+      <text x="478" y="173">tylko tyle, ile zmieści 256 MiB wyników częściowych (#875)</text>
+      <rect x="466" y="188" width="444" height="74" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="478" y="207" font-weight="600">decode na MXU (q_len ≤ 64)</text>
+      <text x="478" y="224" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">s = round(sqrt(k_len / max(q_len, 16)))</text>
+      <text x="478" y="240" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">fill = ceil(rdzenie × 4 / threadgroupy)</text>
+      <text x="478" y="256">wybór: fill, jeśli fill ≥ 2 × s; inaczej s (#1248)</text>
+      <rect x="466" y="270" width="444" height="52" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="478" y="289" font-weight="600">decode przed M5 (simdgroup)</text>
+      <text x="478" y="306">wypełnienie GPU; head_dim ≤ 128 także po 150 kluczy na podział</text>
+    </g>
+
+    <!-- Bottom: KV length axis -->
+    <rect x="32" y="350" width="896" height="194" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="50" y="376" font-size="15" font-weight="600">Długość KV (skala logarytmiczna): gdzie uzu mierzy, a gdzie jest unpolar</text>
+    <rect x="80" y="420" width="100" height="16" fill="#fff8c5" stroke="#9a6700"/>
+    <line x1="80" y1="428" x2="900" y2="428" stroke="#57606a" stroke-width="1.5"/>
+    <g font-size="12">
+      <line x1="80" y1="420" x2="80" y2="436" stroke="#9a6700" stroke-width="2"/>
+      <text x="80" y="456" text-anchor="middle" fill="#9a6700">1 024</text>
+      <line x1="180" y1="420" x2="180" y2="436" stroke="#9a6700" stroke-width="2"/>
+      <text x="180" y="456" text-anchor="middle" fill="#9a6700">2 048</text>
+      <text x="130" y="410" text-anchor="middle" fill="#9a6700">unpolar n_ctx</text>
+      <line x1="380" y1="414" x2="380" y2="442" stroke="#0969da" stroke-width="2"/>
+      <text x="380" y="456" text-anchor="middle" fill="#0969da">16 384</text>
+      <text x="380" y="406" text-anchor="middle" fill="#0969da">próg podziału prefillu</text>
+      <text x="900" y="406" text-anchor="end" fill="#1a7f37">punkty: długości KV z pomiarów #875 i #1193</text>
+      <circle cx="380" cy="428" r="5" fill="#1a7f37"/>
+      <circle cx="670" cy="428" r="5" fill="#1a7f37"/>
+      <text x="670" y="456" text-anchor="middle" fill="#1a7f37">61k</text>
+      <circle cx="744" cy="428" r="5" fill="#1a7f37"/>
+      <text x="744" y="456" text-anchor="middle" fill="#1a7f37">102k</text>
+      <circle cx="870" cy="428" r="5" fill="#1a7f37"/>
+      <text x="870" y="456" text-anchor="middle" fill="#1a7f37">244K</text>
+      <text x="50" y="484">#875 (prefill, sprzęt nienazwany): „kernel speedup: 9% @16k, 12.6% @61k, 16.4% @102k”</text>
+      <text x="50" y="504">#1193 (decode, batch 1): hd128 „-36 % (1.6×)” przy 16K, „-68 % (3.1×)” przy 244K; hd256 „-30 % (1.4×)”, „-33 % (1.5×)”</text>
+      <text x="50" y="530" fill="#9a6700">unpolar: tylko prefill, do 1 024 kluczy (iOS) i 2 048 (Mac), FA na 4 wątkach CPU iPhone'a: polityka nie działa</text>
+    </g>
+  </g>
+</svg>

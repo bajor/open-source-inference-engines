@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T2. GEMM na jednostkach macierzowych M5 (MXU) przez Metal Performance Primitives</title>
+  <desc id="desc">U góry droga operandów do matmul2d przed PR #350 (przez pamięć threadgroup) i po nim (prosto do rejestrów). W środku zmiana czasu z PR #350 i reguły kafelków MXU w HEAD. U dołu powód oceny brak dla unpolar: iOS bez Metalu i Mac M4 bez MXU.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">M5 i A19: GEMM na MXU przez matmul2d, fragmenty prosto do rejestrów</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">MXU = jednostki macierzowe GPU M5/A19 (Metal 4, MPP); PR #273, #350, #411, #473, #547</text>
+
+    <!-- row 1 left: #273 -->
+    <rect x="32" y="84" width="440" height="178" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="108" font-size="15" font-weight="600" fill="#cf222e">#273 (2026-04): przez pamięć threadgroup</text>
+    <rect x="48" y="126" width="90" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="93" y="144" font-size="12" text-anchor="middle">pamięć</text>
+    <text x="93" y="160" font-size="12" text-anchor="middle">urządzenia</text>
+    <rect x="160" y="126" width="104" height="44" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="212" y="144" font-size="12" text-anchor="middle">threadgroup</text>
+    <text x="212" y="160" font-size="12" text-anchor="middle">PREFETCH_K 32</text>
+    <rect x="286" y="126" width="72" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="322" y="152" font-size="12" text-anchor="middle">rejestry</text>
+    <rect x="380" y="126" width="80" height="44" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="420" y="144" font-size="12" text-anchor="middle">matmul2d</text>
+    <text x="420" y="160" font-size="12" text-anchor="middle">16×32×16</text>
+    <line x1="138" y1="148" x2="158" y2="148" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="264" y1="148" x2="284" y2="148" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="358" y1="148" x2="378" y2="148" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="48" y="200" font-size="12" fill="#cf222e">kopia operandów do threadgroup i bariera przed MMA</text>
+    <text x="48" y="220" font-size="12" fill="#57606a">kafelki 64×32 (N &lt; 64), 32×64 (M &lt; 64), inaczej 64×64;</text>
+    <text x="48" y="238" font-size="12" fill="#57606a">akumulatory float; porządek Mortona wyłączony</text>
+
+    <!-- row 1 right: #350 -->
+    <rect x="488" y="84" width="440" height="178" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="504" y="108" font-size="15" font-weight="600" fill="#1a7f37">#350 i HEAD: prosto do rejestrów</text>
+    <rect x="504" y="126" width="90" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="549" y="144" font-size="12" text-anchor="middle">pamięć</text>
+    <text x="549" y="160" font-size="12" text-anchor="middle">urządzenia</text>
+    <rect x="624" y="126" width="130" height="44" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="689" y="144" font-size="12" text-anchor="middle">rejestry simdgroup</text>
+    <text x="689" y="160" font-size="12" text-anchor="middle">left_tile.load(...)</text>
+    <rect x="784" y="126" width="128" height="44" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="848" y="144" font-size="12" text-anchor="middle">matmul2d</text>
+    <text x="848" y="160" font-size="12" text-anchor="middle">krok K 256 (#473)</text>
+    <line x1="594" y1="148" x2="622" y2="148" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="754" y1="148" x2="782" y2="148" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="504" y="200" font-size="12" fill="#1a7f37">bez kopii w threadgroup i bez barier (mxu_gemm_loop.h)</text>
+    <text x="504" y="220" font-size="12" fill="#57606a">wagi kwantyzowane (#473): grupa dekwantyzowana do</text>
+    <text x="504" y="238" font-size="12" fill="#57606a">threadgroup, potem MXU mnoży kafelki bf16</text>
+
+    <!-- row 2 left: PR #350 numbers -->
+    <rect x="32" y="278" width="488" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="302" font-size="15" font-weight="600">PR #350: zmiana czasu GEMM_MPP, BF16</text>
+    <text x="48" y="320" font-size="12" fill="#57606a">środkowa wartość z criterion; sprzęt niepodany (MPP tylko na MXU)</text>
+    <text x="48" y="350" font-size="12">M128 K2048 N8192</text>
+    <rect x="196" y="339" width="144" height="14" fill="#1a7f37"/>
+    <text x="348" y="351" font-size="12" fill="#1a7f37">−23.971%</text>
+    <text x="48" y="378" font-size="12">M256 K4096 N4096</text>
+    <rect x="196" y="367" width="193" height="14" fill="#1a7f37"/>
+    <text x="397" y="379" font-size="12" fill="#1a7f37">−32.130%</text>
+    <text x="48" y="406" font-size="12">M512 K8192 N2048</text>
+    <rect x="196" y="395" width="180" height="14" fill="#1a7f37"/>
+    <text x="384" y="407" font-size="12" fill="#1a7f37">−29.932%</text>
+
+    <!-- row 2 right: tile rules -->
+    <rect x="536" y="278" width="392" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="552" y="302" font-size="15" font-weight="600">Kafelki MXU w HEAD (policy.rs)</text>
+    <text x="552" y="326" font-size="12">M ≥ 256 i N ≥ 128</text>
+    <text x="720" y="326" font-size="12" fill="#0969da">128×128 (4×4 simdgroup)</text>
+    <text x="552" y="346" font-size="12">N &lt; 64</text>
+    <text x="720" y="346" font-size="12" fill="#0969da">64×32</text>
+    <text x="552" y="366" font-size="12">M &lt; 64</text>
+    <text x="720" y="366" font-size="12" fill="#0969da">32×64, 16×32, 16×128</text>
+    <text x="552" y="386" font-size="12">pozostałe</text>
+    <text x="720" y="386" font-size="12" fill="#0969da">64×64</text>
+    <text x="552" y="414" font-size="12" fill="#57606a">M ≥ 4: część kształtów do GEMM zamiast GEMV</text>
+
+    <!-- row 3: unpolar -->
+    <rect x="32" y="444" width="896" height="136" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="48" y="470" font-size="15" font-weight="600" fill="#9a6700">unpolar: brak, bo żadne urządzenie z podłogi nie liczy na MXU</text>
+    <rect x="48" y="484" width="20" height="14" fill="#cf222e"/>
+    <text x="78" y="496" font-size="12">iPhone Air (A19 ma MXU): iOS liczy na CPU bez Metalu; samo linkowanie Metalu kosztuje 74–76 MB</text>
+    <rect x="48" y="508" width="20" height="14" fill="#cf222e"/>
+    <text x="78" y="520" font-size="12">MacBook Air M4: GPU sprzed M5, bez MXU; llama.cpp b12110 trzyma tam ścieżkę tensor API wyłączoną</text>
+    <rect x="48" y="532" width="20" height="14" fill="#9a6700"/>
+    <text x="78" y="544" font-size="12">Mac z M5: opcja na przyszłość przez ścieżkę llama.cpp (#27461), nie przez port kerneli uzu</text>
+    <text x="48" y="568" font-size="12" fill="#57606a">Czerwony znacznik: wykluczone dziś; brązowy: możliwe później.</text>
+  </g>
+</svg>

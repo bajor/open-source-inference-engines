@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 616" width="960" height="616" role="img" aria-labelledby="title desc">
+  <title id="title">T58. Backend Vulkan: kernele Slang, planner matmul i cooperative matrix int8 oraz fp16</title>
+  <desc id="desc">Trzy kolumny reguł planera VkMatmulPlan::baseline: dla aktywacji BF16, dla aktywacji int8 (A8) i dla Adreno z rozszerzeniem Qualcomm; reguły są sprawdzane od góry. Na dole wybór kafelka według liczby rdzeni z PR #1337, jedyna liczba z kodu (grupowane MoE na RTX 4090) i ocena dla unpolar: brak.</desc>
+  <rect width="960" height="616" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Planner Vulkan wybiera kernel matmul z kształtu i możliwości GPU</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">VkMatmulPlan::baseline (kernel/matmul/plan.rs, HEAD), reguły sprawdzane od góry; uproszczone</text>
+    <rect x="32" y="86" width="288" height="278" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="110" font-size="15" font-weight="600" fill="#0969da">Aktywacje BF16</text>
+    <rect x="44" y="124" width="264" height="50" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="56" y="143" font-size="12" fill="#57606a">m ≤ 8 i sprzętowy iloczyn int8</text>
+    <text x="56" y="163" font-size="13" font-weight="600">→ GemvInt8 (aktywacje do int8)</text>
+    <rect x="44" y="184" width="264" height="50" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="56" y="203" font-size="12" fill="#57606a">m ≤ 8 albo wiersze zbierane</text>
+    <text x="56" y="223" font-size="13" font-weight="600">→ Gemv (float)</text>
+    <rect x="44" y="244" width="264" height="50" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="56" y="263" font-size="12" fill="#57606a">coopmat bf16 lub fp16, subgroup 32</text>
+    <text x="56" y="283" font-size="13" font-weight="600">→ GemmTensor (CoopMat 16×16)</text>
+    <rect x="44" y="304" width="264" height="50" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="56" y="323" font-size="12" fill="#57606a">pozostałe przypadki</text>
+    <text x="56" y="343" font-size="13" font-weight="600">→ Gemm (skalarny)</text>
+    <rect x="336" y="86" width="288" height="278" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="352" y="110" font-size="15" font-weight="600" fill="#1a7f37">Aktywacje int8 (A8)</text>
+    <rect x="348" y="124" width="264" height="50" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="360" y="143" font-size="12" fill="#57606a">m ≤ 8 (m = 1 przy element_fold)</text>
+    <text x="360" y="163" font-size="13" font-weight="600">→ GemvInt8 (udot_u8x4)</text>
+    <rect x="348" y="184" width="264" height="50" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="360" y="203" font-size="12" fill="#57606a">coopmat int8, subgroup 32</text>
+    <text x="360" y="223" font-size="13" font-weight="600">→ GemmInt8 (opcja element_fold)</text>
+    <rect x="348" y="244" width="264" height="50" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="360" y="263" font-size="12" fill="#57606a">row_block 16–64, stage_depth 64/128</text>
+    <text x="360" y="283" font-size="13" font-weight="600">→ split-K według liczby rdzeni</text>
+    <rect x="348" y="304" width="264" height="50" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="360" y="323" font-size="12" fill="#57606a">tylko iloczyn bez znaku</text>
+    <text x="360" y="343" font-size="13" font-weight="600">→ GemvInt8 dla każdego m</text>
+    <rect x="640" y="86" width="288" height="278" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="656" y="110" font-size="15" font-weight="600" fill="#9a6700">Adreno (VK_QCOM, wave64)</text>
+    <rect x="652" y="124" width="264" height="50" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="664" y="143" font-size="12" fill="#57606a">aktywacje int8, m ≤ 2</text>
+    <text x="664" y="163" font-size="13" font-weight="600">→ GemvInt8Qcom</text>
+    <rect x="652" y="184" width="264" height="50" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="664" y="203" font-size="12" fill="#57606a">aktywacje int8, większe m</text>
+    <text x="664" y="223" font-size="13" font-weight="600">→ GemmInt8Qcom (64×N×32)</text>
+    <rect x="652" y="244" width="264" height="50" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="664" y="263" font-size="12" fill="#57606a">gęste bf16, m ≤ 4</text>
+    <text x="664" y="283" font-size="13" font-weight="600">→ GemvFp16Qcom</text>
+    <rect x="652" y="304" width="264" height="50" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="664" y="323" font-size="12" fill="#57606a">gęste bf16, większe m</text>
+    <text x="664" y="343" font-size="13" font-weight="600">→ GemmFpQcom (fp16)</text>
+
+    <rect x="32" y="378" width="440" height="140" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="404" font-size="15" font-weight="600">Kafelek według zajętości rdzeni (#1337)</text>
+    <text x="50" y="428" font-size="13">tensor_tiling: kandydaci od 128×128 do 16×64; pierwszy,</text>
+    <text x="50" y="446" font-size="13">przy którym liczba kafelków ≥ liczba rdzeni GPU</text>
+    <text x="50" y="472" font-size="12" fill="#57606a">przykład: m = 64, n = 4096, 48 rdzeni: 64×128 daje</text>
+    <text x="50" y="488" font-size="12" fill="#57606a">32 kafelki (za mało), 32×64 daje 128, więc wybór 32×64</text>
+    <text x="50" y="506" font-size="12" fill="#57606a">rdzenie z VK_NV_shader_sm_builtins, AMD lub ARM</text>
+
+    <rect x="488" y="378" width="440" height="140" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="404" font-size="15" font-weight="600">Jedyna liczba: komentarz w kodzie (#1413)</text>
+    <text x="506" y="428" font-size="12">„Grouped work is faster from about a quarter as many</text>
+    <text x="506" y="444" font-size="12">rows as experts (4090, 257 experts with 9 active).”</text>
+    <text x="506" y="468" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">4 * batch_dim * num_active</text>
+    <text x="506" y="484" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">  &gt;= num_shared + num_routed</text>
+    <text x="506" y="506" font-size="12" fill="#57606a">reszta PR Vulkana: puste opisy, brak pomiarów</text>
+
+    <rect x="32" y="532" width="896" height="68" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="558" font-size="14" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="580" font-size="13">unpolar nie używa Vulkana; iloczyny int8 na CPU to już Q8_0 × Q8_0 w llama.cpp (karta O07), bez tych shaderów.</text>
+  </g>
+</svg>

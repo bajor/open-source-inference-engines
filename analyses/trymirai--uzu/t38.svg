@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">T38. Rozgrzewka przy ładowaniu: przebiegi na pusto, preheat kerneli i krótka sesja rozgrzewkowa</title>
+  <desc id="desc">Cztery osie czasu od ładowania modelu do pierwszego zapytania: przebiegi na pusto do marca 2026, preheat wariantów kerneli, krótka sesja rozgrzewkowa z PR #521 i HEAD bez rozgrzewki, gdzie pipeline'y kompilują się przy pierwszym użyciu. Proporcje są schematyczne.</desc>
+  <rect width="960" height="470" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Koszt pierwszego użycia przeniesiony z zapytania na ładowanie</text>
+    <text x="32" y="68" font-size="12" fill="#57606a">Oś czasu od startu ładowania do końca pierwszego zapytania (schematycznie, commity i PR nie podają pomiarów)</text>
+
+    <!-- legend -->
+    <rect x="32" y="84" width="14" height="14" rx="2" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="52" y="96" font-size="12">ładowanie wag</text>
+    <rect x="160" y="84" width="14" height="14" rx="2" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="180" y="96" font-size="12">rozgrzewka</text>
+    <rect x="280" y="84" width="14" height="14" rx="2" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="300" y="96" font-size="12">kompilacja pipeline'ów w pierwszym zapytaniu</text>
+    <rect x="610" y="84" width="14" height="14" rx="2" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="630" y="96" font-size="12">obliczenia pierwszego zapytania</text>
+
+    <!-- lane 1 -->
+    <text x="32" y="134" font-size="13" font-weight="600">do 2026-03</text>
+    <text x="32" y="152" font-size="12" fill="#57606a">PR #252 usuwa</text>
+    <rect x="200" y="124" width="200" height="30" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="300" y="144" font-size="12" text-anchor="middle">ładowanie</text>
+    <rect x="402" y="124" width="230" height="30" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="517" y="144" font-size="12" text-anchor="middle">2 przebiegi na pusto (0 tokenów)</text>
+    <rect x="634" y="124" width="200" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="734" y="144" font-size="12" text-anchor="middle">zapytanie</text>
+
+    <!-- lane 2 -->
+    <text x="32" y="204" font-size="13" font-weight="600">preheat</text>
+    <text x="32" y="222" font-size="12" fill="#57606a">PR #510, 2026-06-06</text>
+    <rect x="200" y="194" width="200" height="30" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="300" y="214" font-size="12" text-anchor="middle">ładowanie</text>
+    <rect x="402" y="194" width="240" height="30" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="522" y="214" font-size="12" text-anchor="middle">kompilacja wariantów GEMM i GEMV</text>
+    <rect x="644" y="194" width="200" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="744" y="214" font-size="12" text-anchor="middle">zapytanie</text>
+    <text x="402" y="242" font-size="12" fill="#57606a">tylko warianty wybierane dla (n, k) warstwy i batchy 4096, 128, 48, 8:</text>
+    <text x="402" y="258" font-size="12" fill="#57606a">najwyżej 16 (bez MXU) i 20 (MXU) dla warstwy 3584 × 1024</text>
+
+    <!-- lane 3 -->
+    <text x="32" y="298" font-size="13" font-weight="600">sesja rozgrzewkowa</text>
+    <text x="32" y="316" font-size="12" fill="#57606a">PR #521, 2026-06-07</text>
+    <rect x="200" y="288" width="200" height="30" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="300" y="308" font-size="12" text-anchor="middle">ładowanie</text>
+    <rect x="402" y="288" width="64" height="30" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="434" y="308" font-size="12" text-anchor="middle">64</text>
+    <rect x="468" y="288" width="34" height="30" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="485" y="308" font-size="12" text-anchor="middle">1</text>
+    <rect x="504" y="288" width="64" height="30" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="536" y="308" font-size="12" text-anchor="middle">65</text>
+    <rect x="570" y="288" width="40" height="30" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="590" y="308" font-size="12" text-anchor="middle">16</text>
+    <rect x="612" y="288" width="44" height="30" rx="4" fill="#f6f8fa" stroke="#0969da"/>
+    <text x="634" y="308" font-size="12" text-anchor="middle">reset</text>
+    <rect x="658" y="288" width="200" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="758" y="308" font-size="12" text-anchor="middle">zapytanie</text>
+    <text x="402" y="336" font-size="12" fill="#57606a">prefill 64 zerowych tokenów, 1 krok generowania, prefille 65 i 16, reset_state()</text>
+
+    <!-- lane 4 -->
+    <text x="32" y="378" font-size="13" font-weight="600">HEAD</text>
+    <text x="32" y="396" font-size="12" fill="#57606a">brak warmup i preheat</text>
+    <rect x="200" y="368" width="200" height="30" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="300" y="388" font-size="12" text-anchor="middle">ładowanie</text>
+    <rect x="402" y="368" width="160" height="30" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="482" y="388" font-size="12" text-anchor="middle">kompilacja przy użyciu</text>
+    <rect x="564" y="368" width="200" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="664" y="388" font-size="12" text-anchor="middle">zapytanie</text>
+    <text x="778" y="388" font-size="12" fill="#57606a">potem z cache</text>
+
+    <rect x="32" y="414" width="896" height="42" rx="6" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="48" y="433" font-size="12">unpolar na iOS (CPU): brak kompilacji shaderów; pierwszy element płaci page faulty wag, alokacje i start wątków.</text>
+    <text x="48" y="449" font-size="12">Ciepły proces jest ok. 14% szybszy niż świeży (M27i); rozgrzewka pomaga tylko, gdy skończy się przed pierwszym elementem.</text>
+  </g>
+</svg>

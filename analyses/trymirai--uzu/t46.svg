@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">T46. KV cache sliding window jako bufor pierścieniowy o rozmiarze okna</title>
+  <desc id="desc">Przykład z oknem 8 tokenów po 13 tokenach kontekstu: bez pierścienia warstwa trzyma i maskuje wiersze całego kontekstu, z pierścieniem trzyma 8 slotów, a pozycja trafia do slotu pozycja modulo 8. Na dole reguła pomijania martwych kopii i brak takich warstw w qwen35.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="440" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Warstwa z oknem trzyma tylko okno, nie cały kontekst</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">uzu: ring_capacity = sliding_window_size slotów + obszar sufiksu (PR #38, #761, HEAD). Schematycznie: okno 8, kontekst 13</text>
+
+    <!-- left: full cache -->
+    <rect x="32" y="84" width="440" height="214" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600" fill="#cf222e">Bez pierścienia: cache na cały kontekst</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="130" width="20" height="30" fill="#eaeef2" stroke="#d0d7de"/>
+      <rect x="70" y="130" width="20" height="30" fill="#eaeef2" stroke="#d0d7de"/>
+      <rect x="90" y="130" width="20" height="30" fill="#eaeef2" stroke="#d0d7de"/>
+      <rect x="110" y="130" width="20" height="30" fill="#eaeef2" stroke="#d0d7de"/>
+      <rect x="130" y="130" width="20" height="30" fill="#eaeef2" stroke="#d0d7de"/>
+      <rect x="150" y="130" width="160" height="30" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="310" y="130" width="140" height="30" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="4 3"/>
+      <text x="90" y="178">0–4</text>
+      <text x="230" y="150">5–12: okno</text>
+      <text x="380" y="150" fill="#57606a">wolne</text>
+    </g>
+    <text x="50" y="206" font-size="13">0–4: trzymane i skanowane, choć maska ich nie pokaże.</text>
+    <text x="50" y="228" font-size="13">Maska [suffix, suffix + max_prefix_length] w każdej</text>
+    <text x="50" y="246" font-size="13">warstwie; pamięć i koszt rosną z kontekstem.</text>
+    <text x="50" y="276" font-size="12" fill="#57606a">DFlash przed #761: warstwy non-causal skanowały cały cache.</text>
+
+    <!-- right: ring -->
+    <rect x="488" y="84" width="440" height="214" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600" fill="#1a7f37">Pierścień: 8 slotów + obszar sufiksu</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="506" y="130" width="36" height="30" fill="#ddf4ff" stroke="#0969da"/><text x="524" y="150">8</text>
+      <rect x="542" y="130" width="36" height="30" fill="#ddf4ff" stroke="#0969da"/><text x="560" y="150">9</text>
+      <rect x="578" y="130" width="36" height="30" fill="#ddf4ff" stroke="#0969da"/><text x="596" y="150">10</text>
+      <rect x="614" y="130" width="36" height="30" fill="#ddf4ff" stroke="#0969da"/><text x="632" y="150">11</text>
+      <rect x="650" y="130" width="36" height="30" fill="#dafbe1" stroke="#1a7f37"/><text x="668" y="150">12</text>
+      <rect x="686" y="130" width="36" height="30" fill="#ffebe9" stroke="#cf222e"/><text x="704" y="150">5</text>
+      <rect x="722" y="130" width="36" height="30" fill="#ddf4ff" stroke="#0969da"/><text x="740" y="150">6</text>
+      <rect x="758" y="130" width="36" height="30" fill="#ddf4ff" stroke="#0969da"/><text x="776" y="150">7</text>
+      <rect x="806" y="130" width="104" height="30" fill="#ffffff" stroke="#57606a" stroke-dasharray="4 3"/><text x="858" y="150">sufiks</text>
+      <text x="524" y="176" fill="#57606a">slot 0</text>
+      <text x="776" y="176" fill="#57606a">slot 7</text>
+      <text x="668" y="176" fill="#1a7f37">najnowszy</text>
+      <text x="704" y="192" fill="#cf222e">następny zapis</text>
+    </g>
+    <path d="M776,130 C776,116 524,116 524,128" fill="none" stroke="#57606a" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+    <text x="506" y="218" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">slot = pozycja % 8</text>
+    <text x="506" y="238" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ring_offset = (13 − 8) % 8 = 5</text>
+    <text x="506" y="262" font-size="13">Maska [suffix, suffix + window_size].</text>
+    <text x="506" y="282" font-size="12" fill="#57606a">Sufiks: ATTENTION_SUFFIX_CAPACITY = 4096 wierszy w HEAD.</text>
+
+    <!-- bottom -->
+    <rect x="32" y="314" width="896" height="110" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="340" font-size="15" font-weight="600">Akceptacja (#775) i unpolar</text>
+    <text x="50" y="366" font-size="13">Kopia, której slot nadpisze późniejsza kopia tej samej akceptacji, jest pomijana: „emitting it would alias in a single kernel dispatch”.</text>
+    <text x="50" y="392" font-size="13" fill="#9a6700">qwen35: żadnych warstw z oknem. 6 warstw attention patrzy na cały kontekst, 18 warstw Gated DeltaNet ma stały stan,</text>
+    <text x="50" y="410" font-size="13" fill="#9a6700">a llama.cpp b12110 tworzy dla niego zwykłe llama_memory_hybrid bez cache SWA.</text>
+  </g>
+</svg>

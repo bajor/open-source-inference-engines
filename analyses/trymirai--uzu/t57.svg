@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T57. Kwantyzowane tablice embeddingów: osobne wejście i wyjście, PLE i kratowy D4S4</title>
+  <desc id="desc">Z lewej dekodowanie jednej wartości z tablicy D4S4: bajt kodu wskazuje punkt kraty D4, 4-bitowy indeks wybiera skalę ladder, do tego skala wiersza. Z prawej rozmiar PLE Gemma-4 E2B przed i po kwantyzacji z PR #693. U dołu kolejne formaty tablic i powód oceny brak dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jeden kernel lookupu dekoduje różne formaty tylko dla wierszy batcha</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">InputEmbeddingLookup (metal/kernel/embedding); PR #70, #693, #862, #876, #1198, #1202, #1311</text>
+
+    <rect x="32" y="84" width="560" height="236" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="15" font-weight="600">D4S4: jedna wartość tablicy (#876)</text>
+    <rect x="50" y="122" width="200" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="150" y="142" font-size="12" text-anchor="middle">bajt kodu na 4 kolumny</text>
+    <rect x="290" y="122" width="200" height="30" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="390" y="142" font-size="12" text-anchor="middle" fill="#0969da">kodebook 256 × char4 (D4)</text>
+    <text x="500" y="142" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">point</text>
+    <rect x="50" y="166" width="200" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="150" y="186" font-size="12" text-anchor="middle">indeks 4-bit na 64 kolumny</text>
+    <rect x="290" y="166" width="200" height="30" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="390" y="186" font-size="12" text-anchor="middle" fill="#0969da">ladder: 16 skal half</text>
+    <text x="500" y="186" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ladder</text>
+    <rect x="50" y="210" width="200" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="150" y="230" font-size="12" text-anchor="middle">skala wiersza tokenu</text>
+    <text x="500" y="230" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">scales</text>
+    <line x1="250" y1="137" x2="288" y2="137" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="250" y1="181" x2="288" y2="181" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="250" y1="225" x2="494" y2="225" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="270" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#1a7f37">scales[token] * ladder[idx] * point[dim % 4] * input_scale</text>
+    <text x="50" y="296" font-size="12" fill="#57606a">Interpretacja: ok. 2 bity na wagę i 1/16 bitu na indeksy ladder</text>
+
+    <rect x="608" y="84" width="320" height="236" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="626" y="108" font-size="15" font-weight="600">Kwantyzowane PLE (#693)</text>
+    <text x="626" y="128" font-size="12" fill="#57606a">„Gemma-4 E2B 4-bit: PLE 4.7→1.3 GB”</text>
+    <text x="626" y="160" font-size="12">przed</text>
+    <rect x="680" y="148" width="230" height="18" fill="#cf222e"/>
+    <text x="900" y="162" font-size="12" text-anchor="end" fill="#ffffff">4.7 GB</text>
+    <text x="626" y="192" font-size="12">po</text>
+    <rect x="680" y="180" width="64" height="18" fill="#1a7f37"/>
+    <text x="752" y="194" font-size="12" fill="#1a7f37">1.3 GB</text>
+    <text x="626" y="228" font-size="12" font-weight="600">EmbeddingTableKind w HEAD:</text>
+    <text x="626" y="248" font-size="12">Dense</text>
+    <text x="626" y="266" font-size="12">Quantized: U2, U4, U8, I8; scale+bias,</text>
+    <text x="626" y="284" font-size="12">zero-point albo symetryczny</text>
+    <text x="626" y="302" font-size="12">D4S4; opcjonalnie obrót Hadamarda</text>
+
+    <rect x="32" y="336" width="560" height="148" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="360" font-size="15" font-weight="600">Kolejne formaty tablic</text>
+    <text x="50" y="386" font-size="12">#70: osobne kwantyzowane tablice wejścia i wyjścia (untied)</text>
+    <text x="50" y="406" font-size="12">#862: untied readout przez LinearMatmul, także A8W8 i A8W4</text>
+    <text x="50" y="426" font-size="12">#1198: lookup 2-bitowy i obrócone tablice; #1202: gather z tablicy Trellis</text>
+    <text x="50" y="446" font-size="12">#1311: kwantyzowana tablica n-gramów czytana z dysku</text>
+    <text x="50" y="470" font-size="12" fill="#57606a">#70, #862, #876, #1198, #1202 i #1311 nie podają pomiarów</text>
+
+    <rect x="608" y="336" width="320" height="148" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="624" y="360" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="624" y="384" font-size="12">pico-t: wiązane embeddingi Q8_0, 40 000</text>
+    <text x="624" y="402" font-size="12">tokenów, tablica w zmapowanym GGUF</text>
+    <text x="624" y="420" font-size="12">ggml_get_rows dekwantyzuje tylko wiersze</text>
+    <text x="624" y="444" font-size="12" fill="#cf222e">D4S4 i 2 bity: poniżej Q8_0 (MODEL-04)</text>
+    <text x="624" y="466" font-size="12" fill="#57606a">qwen35 nie ma PLE ani osobnego wyjścia</text>
+  </g>
+</svg>

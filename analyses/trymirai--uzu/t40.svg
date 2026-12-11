@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T40. Fuzja w RMSNorm: dodanie residuala, kopia shortcut i rotacja Hadamarda</title>
+  <desc id="desc">U góry warstwa przed PR #320 z osobnymi dispatchami TensorAddSwap i w HEAD, gdzie norma dodaje residual, zapisuje sumę do shortcut i opcjonalnie obraca wynik. Niżej przypisanie elementów do wątków w ciele normy przed i po PR #327 i #1166 oraz ten sam fragment grafu qwen35 w llama.cpp b12110 na CPU.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Residual dodawany w normie: dwa dispatche mniej na warstwę</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">normalization.metal: copy_to_shortcut, residual_add, use_hadamard jako function constants; PR #319, #320 (2026-04-06), #327, #1166</text>
+
+    <rect x="32" y="84" width="896" height="168" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="114" font-size="13" font-weight="600" fill="#cf222e">Przed #320</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="150" y="98" width="100" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="200" y="116">attention</text>
+      <rect x="276" y="98" width="120" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="336" y="116">TensorAddSwap</text>
+      <rect x="422" y="98" width="90" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="467" y="116">RMSNorm</text>
+      <rect x="538" y="98" width="80" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="578" y="116">MLP</text>
+      <rect x="644" y="98" width="120" height="26" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="704" y="116">TensorAddSwap</text>
+      <rect x="790" y="98" width="120" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="850" y="116">RMSNorm (l+1)</text>
+    </g>
+    <line x1="250" y1="111" x2="274" y2="111" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="396" y1="111" x2="420" y2="111" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="512" y1="111" x2="536" y2="111" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="618" y1="111" x2="642" y2="111" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="764" y1="111" x2="788" y2="111" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="50" y="168" font-size="13" font-weight="600" fill="#1a7f37">HEAD</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="150" y="150" width="100" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="200" y="168">attention</text>
+      <rect x="276" y="150" width="236" height="26" rx="4" fill="#ffffff" stroke="#1a7f37"/><text x="394" y="168">add + RMSNorm (+ D·H)</text>
+      <rect x="538" y="150" width="80" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="578" y="168">MLP</text>
+      <rect x="644" y="150" width="266" height="26" rx="4" fill="#ffffff" stroke="#1a7f37"/><text x="777" y="168">add + RMSNorm (+ D·H), warstwa l+1</text>
+    </g>
+    <line x1="250" y1="163" x2="274" y2="163" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="512" y1="163" x2="536" y2="163" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="618" y1="163" x2="642" y2="163" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="150" y="200" font-size="12">jeden kernel Normalization: czyta input + shortcut, zapisuje sumę do shortcut, normalizuje; −2 dispatche na warstwę</text>
+    <text x="150" y="220" font-size="12" fill="#57606a">#319: kopię wejścia do shortcut robi norma warstwy 0 (bez TensorCopy); #277: wariant z rotacją wejścia następnej warstwy</text>
+    <text x="150" y="240" font-size="12" fill="#57606a">#319: „different codegen seems to cause 2 BF16 ULPs of difference in the final result”</text>
+
+    <rect x="32" y="264" width="440" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="290" font-size="15" font-weight="600">Ciało normy: które elementy czyta wątek</text>
+    <text x="50" y="316" font-size="12" fill="#cf222e">przed #327: GRAIN_SIZE = 4 kolejne</text>
+    <g font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <rect x="290" y="302" width="22" height="20" fill="#0969da" opacity="0.85"/><rect x="312" y="302" width="22" height="20" fill="#0969da" opacity="0.85"/><rect x="334" y="302" width="22" height="20" fill="#0969da" opacity="0.85"/><rect x="356" y="302" width="22" height="20" fill="#0969da" opacity="0.85"/>
+      <rect x="378" y="302" width="22" height="20" fill="#9a6700" opacity="0.85"/><rect x="400" y="302" width="22" height="20" fill="#9a6700" opacity="0.85"/><rect x="422" y="302" width="22" height="20" fill="#9a6700" opacity="0.85"/><rect x="444" y="302" width="22" height="20" fill="#9a6700" opacity="0.85"/>
+      <text x="334" y="316" fill="#ffffff">t0</text><text x="422" y="316" fill="#ffffff">t1</text>
+    </g>
+    <text x="50" y="352" font-size="12" fill="#1a7f37">#327: krok BLOCK_SIZE</text>
+    <g font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+      <rect x="290" y="338" width="22" height="20" fill="#0969da" opacity="0.85"/><rect x="312" y="338" width="22" height="20" fill="#9a6700" opacity="0.85"/><rect x="334" y="338" width="22" height="20" fill="#1a7f37" opacity="0.85"/><rect x="356" y="338" width="22" height="20" fill="#57606a" opacity="0.85"/>
+      <rect x="378" y="338" width="22" height="20" fill="#0969da" opacity="0.85"/><rect x="400" y="338" width="22" height="20" fill="#9a6700" opacity="0.85"/><rect x="422" y="338" width="22" height="20" fill="#1a7f37" opacity="0.85"/><rect x="444" y="338" width="22" height="20" fill="#57606a" opacity="0.85"/>
+      <text x="301" y="352" fill="#ffffff">t0</text><text x="323" y="352" fill="#ffffff">t1</text><text x="345" y="352" fill="#ffffff">t2</text><text x="367" y="352" fill="#ffffff">t3</text>
+    </g>
+    <text x="50" y="376" font-size="12" fill="#57606a">schematycznie: 2 i 4 wątki zamiast 1024, kolor = wątek</text>
+    <text x="50" y="398" font-size="12">#327: „7–65% faster across all configs, scaling with batch×dim”;</text>
+    <text x="50" y="416" font-size="12">Batch[1]Dim[1024]: 4.1064 µs, −8.0437% (chip niepodany)</text>
+    <text x="50" y="440" font-size="12">#1166: 4 wartości na wątek, load_vec4; „1.2–1.9× at small batches”</text>
+
+    <rect x="488" y="264" width="440" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="290" font-size="15" font-weight="600">qwen35 w llama.cpp b12110 (CPU)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="506" y="306" width="70" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="541" y="325">ADD</text>
+      <rect x="616" y="306" width="180" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/><text x="706" y="325">RMS_NORM + MUL (fuzja)</text>
+      <rect x="616" y="356" width="180" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="706" y="375">następne ADD (residual)</text>
+    </g>
+    <line x1="576" y1="320" x2="614" y2="320" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path d="M541,334 L541,370 L614,370" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="506" y="408" font-size="12">ADD ma dwóch konsumentów, więc ggml_can_fuse go odrzuca</text>
+    <text x="506" y="428" font-size="12" fill="#57606a">Interpretacja: 64 × 1 024 × 4 B = 0,26 MB na ADD</text>
+    <text x="506" y="446" font-size="12" fill="#57606a">przy n_ubatch 64; 48 takich ADD na ubatch (2 na warstwę)</text>
+
+    <rect x="32" y="478" width="896" height="44" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="505" font-size="13" fill="#9a6700" font-weight="600">unpolar: brak</text>
+    <text x="160" y="505" font-size="12">fuzja normy z wagą już jest, kopii residuala nie ma, rotacji unpolar nie używa; zostaje jedno małe ADD na normę</text>
+  </g>
+</svg>

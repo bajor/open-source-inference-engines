@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T36. Specjalizacja kerneli przez function constants w DSL kerneli</title>
+  <desc id="desc">Uproszczona sygnatura kernela GatedActMul z adnotacjami DSL i trzy mechanizmy specjalizacji: VARIANTS przy budowaniu, OPTIONAL dla buforów i SPECIALIZE jako function constants w czasie działania. Na dole liczba instrukcji z PR #1359 i pułapka naprawiona w PR #255; ocena dla unpolar: brak.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jedno źródło kernela, trzy sposoby specjalizacji</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">DSL z backends/metal/kernel/common/dsl.h; build parsuje AST clanga i generuje bindingi Rust z kluczem cache pipeline'u</text>
+
+    <!-- source -->
+    <rect x="32" y="84" width="360" height="204" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <text x="46" y="118" fill="#0969da">VARIANTS(T, float, bfloat)</text>
+      <text x="46" y="140">KERNEL(GatedActMul)(</text>
+      <text x="62" y="158">...</text>
+      <text x="62" y="180">device int8_t* q_out</text>
+      <text x="90" y="196" fill="#0969da">OPTIONAL(QUANTIZED),</text>
+      <text x="62" y="218">const bool use_hadamard <tspan fill="#0969da">SPECIALIZE</tspan>,</text>
+      <text x="62" y="236">const ActivationType act_type</text>
+      <text x="90" y="252" fill="#0969da">SPECIALIZE, ...)</text>
+    </g>
+    <text x="46" y="276" font-size="12" fill="#57606a">uproszczone; w HEAD 12 × SPECIALIZE, 12 × OPTIONAL</text>
+
+    <line x1="392" y1="114" x2="430" y2="114" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="392" y1="192" x2="430" y2="182" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="392" y1="236" x2="430" y2="252" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="432" y="84" width="496" height="60" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="448" y="106" font-size="14" font-weight="600">VARIANTS: przy budowaniu</text>
+    <text x="448" y="128" font-size="13">osobna funkcja w metallib na każdą kombinację wariantów</text>
+    <rect x="432" y="152" width="496" height="60" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="448" y="174" font-size="14" font-weight="600">OPTIONAL: bufor tylko gdy warunek jest prawdziwy</text>
+    <text x="448" y="196" font-size="13">przy QUANTIZED = false bufor q_out nie jest przypinany</text>
+    <rect x="432" y="220" width="496" height="68" rx="8" fill="#ffffff" stroke="#0969da"/>
+    <text x="448" y="242" font-size="14" font-weight="600" fill="#0969da">SPECIALIZE: function constants w czasie działania</text>
+    <text x="448" y="262" font-size="13">pipeline na każdą wartość przy pierwszym użyciu, w cache;</text>
+    <text x="448" y="280" font-size="13">kompilator Metal usuwa martwe gałęzie (np. switch aktywacji)</text>
+
+    <!-- 1359 numbers -->
+    <rect x="32" y="304" width="440" height="160" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="330" font-size="15" font-weight="600">GatedActMul, commit 112c12356a82 (#1359)</text>
+    <text x="50" y="348" font-size="12" fill="#57606a">instrukcje w pipeline; sprzęt niepodany</text>
+    <text x="50" y="378" font-size="12">typ aktywacji w runtime</text>
+    <rect x="200" y="366" width="250" height="16" rx="3" fill="#cf222e"/>
+    <text x="444" y="378" font-size="12" fill="#ffffff" text-anchor="end">ok. 760, w tym 114 sterujących</text>
+    <text x="50" y="408" font-size="12">kernel tego kształtu</text>
+    <rect x="200" y="396" width="26" height="16" rx="3" fill="#1a7f37"/>
+    <text x="234" y="408" font-size="12" fill="#1a7f37">ok. 80 (ActivationTransform)</text>
+    <text x="50" y="436" font-size="12">PR #1359: „−0.05 | 0.4 %” ms na krok decode</text>
+    <text x="50" y="454" font-size="12" fill="#57606a">przy kroku „14.04 ms” przed całym PR</text>
+
+    <!-- 255 pitfall -->
+    <rect x="488" y="304" width="440" height="160" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="330" font-size="15" font-weight="600">Pułapka naprawiona w #255 („fix matmul perf”)</text>
+    <text x="506" y="356" font-size="13" fill="#cf222e">#213: rozmiary kafelka jako wartości w runtime,</text>
+    <text x="506" y="374" font-size="13" fill="#cf222e">loadery bez szablonu (BlockLoader&lt;T&gt;(..., BM, BK))</text>
+    <text x="506" y="402" font-size="13" fill="#1a7f37">#255: function constant wybiera gałąź szablonu</text>
+    <text x="506" y="420" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">gemm_dispatch&lt;T, 64, 64, 16, 2, 2, ...&gt;</text>
+    <text x="506" y="446" font-size="12" fill="#57606a">makro GEMM_DISPATCH dla 7 kształtów; brak liczb w PR</text>
+
+    <!-- unpolar -->
+    <rect x="32" y="478" width="896" height="66" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="504" font-size="14" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="526" font-size="13">iOS liczy na CPU; backend Metal llama.cpp już tworzy pipeline na każdą specjalizację przy pierwszym użyciu (raport llama.cpp, T56).</text>
+  </g>
+</svg>

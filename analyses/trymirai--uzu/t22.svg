@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T22. Norm-gate Gated DeltaNet w prefillu: jedna simdgroup na głowę</title>
+  <desc id="desc">U góry geometria wątków kernela DeltaNetNormGate przed PR #1316 (threadgroup 128 wątków na token i głowę z redukcją przez pamięć threadgroup) i po nim (jedna simdgroup na głowę, 4 głowy na threadgroup, simd_sum bez barier). U dołu liczby z PR #1316 oraz porównanie z trzema przejściami gated RMSNorm na CPU w llama.cpp b12110.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Norma, waga i bramka w jednym przejściu; #1316 zmienia tylko wątki</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">gdn/norm_gate.metal; fuzja od PR #299, simdgroup na głowę od PR #1316; Dv = 128; out = x · inv_rms · w · act(z)</text>
+
+    <rect x="32" y="84" width="436" height="196" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="14" font-weight="600" fill="#cf222e">Przed #1316: threadgroup na (token, głowa)</text>
+    <rect x="50" y="122" width="400" height="34" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="250" y="144" font-size="12" text-anchor="middle">128 wątków, 1 kanał na wątek (4 simdgroup)</text>
+    <rect x="50" y="170" width="400" height="34" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="250" y="192" font-size="12" text-anchor="middle">suma kwadratów: redukcja przez pamięć threadgroup + bariera</text>
+    <rect x="50" y="218" width="400" height="34" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="250" y="240" font-size="12" text-anchor="middle">x · inv_rms · w · act(z), zapis w miejscu</text>
+    <line x1="250" y1="156" x2="250" y2="168" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="250" y1="204" x2="250" y2="216" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="272" font-size="12" fill="#57606a">wariant f32 i bf16</text>
+
+    <rect x="492" y="84" width="436" height="196" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="510" y="108" font-size="14" font-weight="600" fill="#1a7f37">Po #1316: simdgroup na (token, głowa)</text>
+    <rect x="510" y="122" width="400" height="96" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <rect x="520" y="130" width="380" height="18" fill="#f6f8fa" stroke="#1a7f37"/>
+    <text x="710" y="144" font-size="12" text-anchor="middle">głowa h: 32 lanes × float4, simd_sum</text>
+    <rect x="520" y="151" width="380" height="18" fill="#f6f8fa" stroke="#1a7f37"/>
+    <text x="710" y="165" font-size="12" text-anchor="middle">głowa h + 1</text>
+    <rect x="520" y="172" width="380" height="18" fill="#f6f8fa" stroke="#1a7f37"/>
+    <text x="710" y="186" font-size="12" text-anchor="middle">głowa h + 2</text>
+    <rect x="520" y="193" width="380" height="18" fill="#f6f8fa" stroke="#1a7f37"/>
+    <text x="710" y="207" font-size="12" text-anchor="middle">głowa h + 3</text>
+    <text x="510" y="240" font-size="12" fill="#1a7f37">4 głowy na threadgroup, bez barier i pamięci threadgroup</text>
+    <text x="510" y="258" font-size="12" fill="#9a6700">tylko bf16; HEAD_V_DIM musi wynosić 128 (static_assert)</text>
+
+    <rect x="32" y="296" width="436" height="184" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="320" font-size="14" font-weight="600">PR #1316 (sprzęt i model niepodane)</text>
+    <text x="50" y="348" font-size="12">„Kernel: −30 to −41 % (8–16 tokens)”</text>
+    <text x="50" y="372" font-size="12">„Kernel: −35 % at 512/1,024 tokens”</text>
+    <text x="50" y="396" font-size="12">„Prefill: ~−0.8 ms per 1k chunk”</text>
+    <text x="50" y="428" font-size="12" fill="#57606a">decode liczy tę samą normę i bramkę</text>
+    <text x="50" y="446" font-size="12" fill="#57606a">wewnątrz kernela DeltaNetUpdate</text>
+
+    <rect x="492" y="296" width="436" height="184" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="510" y="320" font-size="14" font-weight="600" fill="#9a6700">unpolar: llama.cpp b12110 na CPU</text>
+    <rect x="510" y="334" width="120" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="570" y="354" font-size="12" text-anchor="middle">RMS_NORM+MUL</text>
+    <rect x="660" y="334" width="90" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="705" y="354" font-size="12" text-anchor="middle">SILU(z)</text>
+    <rect x="780" y="334" width="90" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="825" y="354" font-size="12" text-anchor="middle">MUL</text>
+    <line x1="630" y1="349" x2="658" y2="349" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="750" y1="349" x2="778" y2="349" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="510" y="386" font-size="12" fill="#cf222e">3 przejścia i 2 tensory pośrednie w każdej z 18 warstw GDN</text>
+    <text x="510" y="410" font-size="12" fill="#1a7f37">Przenośne: sama fuzja, jedno przejście na wiersz głowy</text>
+    <text x="510" y="428" font-size="12" fill="#9a6700">Tylko Metal: simd_sum zamiast redukcji w threadgroup</text>
+    <text x="510" y="452" font-size="12">Interpretacja: 64 × 16 × 128 = 131 072 elementy</text>
+    <text x="510" y="470" font-size="12">na warstwę przy 64 tokenach; zysk mały</text>
+  </g>
+</svg>

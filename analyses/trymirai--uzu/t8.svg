@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T8. DFlash: blokowy drafter i obcięcie jego prefillu oraz readoutu</title>
+  <desc id="desc">U góry przepływ jednego draftu DFlash: cechy modelu docelowego trafiają do KV draftu, blok z tokenem bonusowym i maskami liczy się jednym przebiegiem, a readout przez LM head i radix top-k daje pule kandydatów dla łańcucha albo Weavera. U dołu koszt prefillu draftu przed i po PR #1313.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">DFlash: cały blok lookahead w jednym przebiegu małego draftu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">encodable_block/dflash.rs, speculators/dflash_tfm.rs; PR #621, #625, #696, #859, #1008, #1313</text>
+
+    <rect x="32" y="84" width="896" height="264" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="15" font-weight="600">Przepływ jednego draftu (HEAD)</text>
+
+    <!-- target side -->
+    <rect x="50" y="124" width="200" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="150" y="142" font-size="12" text-anchor="middle">model docelowy</text>
+    <text x="150" y="158" font-size="12" text-anchor="middle" fill="#57606a">zaakceptowane wiersze</text>
+    <rect x="50" y="188" width="200" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="150" y="206" font-size="12" text-anchor="middle">cechy z target_layer_ids</text>
+    <text x="150" y="222" font-size="12" text-anchor="middle" fill="#1a7f37">jeden gather (#1313)</text>
+    <rect x="50" y="252" width="200" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="150" y="270" font-size="12" text-anchor="middle">context_projection</text>
+    <text x="150" y="286" font-size="12" text-anchor="middle" fill="#57606a">+ context_norm</text>
+    <line x1="150" y1="168" x2="150" y2="186" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="150" y1="232" x2="150" y2="250" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="250" y1="274" x2="288" y2="274" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- draft side -->
+    <rect x="290" y="124" width="62" height="28" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="321" y="143" font-size="12" text-anchor="middle">bonus</text>
+    <rect x="356" y="124" width="54" height="28" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="383" y="143" font-size="12" text-anchor="middle">MASK</text>
+    <rect x="414" y="124" width="54" height="28" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="441" y="143" font-size="12" text-anchor="middle">MASK</text>
+    <rect x="472" y="124" width="54" height="28" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="499" y="143" font-size="12" text-anchor="middle">MASK</text>
+    <text x="534" y="143" font-size="12" fill="#57606a">…</text>
+    <rect x="548" y="124" width="42" height="28" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="569" y="143" font-size="12" text-anchor="middle">MASK</text>
+    <text x="290" y="168" font-size="12" fill="#57606a">wejście: blok block_size pozycji</text>
+    <line x1="440" y1="172" x2="440" y2="186" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="290" y="188" width="300" height="44" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+    <text x="440" y="206" font-size="12" text-anchor="middle">warstwy draftu: jeden przebieg na cały blok</text>
+    <text x="440" y="222" font-size="12" text-anchor="middle" fill="#57606a">„DFlash attention must be non-causal” (#621)</text>
+    <rect x="290" y="252" width="300" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="440" y="270" font-size="12" text-anchor="middle">KV cache każdej warstwy draftu</text>
+    <text x="440" y="286" font-size="12" text-anchor="middle" fill="#57606a">append_state / encode_accept</text>
+    <line x1="440" y1="252" x2="440" y2="234" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="290" y="318" font-size="12" fill="#1a7f37">#1313: pomija wiersze poza oknem draftu</text>
+    <text x="290" y="336" font-size="12" fill="#57606a">(2048 tokenów; sliding window od #709)</text>
+
+    <!-- readout side -->
+    <path d="M590,210 L610,210 L610,146 L628,146" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="630" y="124" width="280" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="770" y="142" font-size="12" text-anchor="middle">readout: LM head modelu docelowego</text>
+    <text x="770" y="158" font-size="12" text-anchor="middle" fill="#1a7f37">BF16 (#859), prefiks słownika (#1008)</text>
+    <rect x="630" y="188" width="280" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="770" y="206" font-size="12" text-anchor="middle">radix_top_k_small</text>
+    <text x="770" y="222" font-size="12" text-anchor="middle" fill="#57606a">pule kandydatów na głębokość, k ≤ 512</text>
+    <line x1="770" y1="168" x2="770" y2="186" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="630" y="252" width="134" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="697" y="270" font-size="12" text-anchor="middle">Argmax (#696)</text>
+    <text x="697" y="286" font-size="12" text-anchor="middle" fill="#57606a">łańcuch top-1</text>
+    <rect x="776" y="252" width="134" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="843" y="270" font-size="12" text-anchor="middle">Weaver</text>
+    <text x="843" y="286" font-size="12" text-anchor="middle" fill="#57606a">drzewo kandydatów</text>
+    <line x1="697" y1="232" x2="697" y2="250" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="843" y1="232" x2="843" y2="250" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="630" y="318" font-size="12" fill="#57606a">Interpretacja: pozycje bloku nie widzą tokenów</text>
+    <text x="630" y="336" font-size="12" fill="#57606a">zgadniętych wcześniej; to poprawia Weaver</text>
+
+    <!-- bottom: prefill cost -->
+    <rect x="32" y="362" width="896" height="222" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="386" font-size="15" font-weight="600">Koszt prefillu draftu, PR #1313 (sprzęt i model nie podane)</text>
+    <rect x="620" y="374" width="12" height="12" fill="#cf222e"/>
+    <text x="638" y="385" font-size="12">przed</text>
+    <rect x="690" y="374" width="12" height="12" fill="#1a7f37"/>
+    <text x="708" y="385" font-size="12">po; skala wspólna</text>
+
+    <text x="50" y="420" font-size="13">narzut prefillu, prompt 4k</text>
+    <rect x="290" y="402" width="560" height="14" fill="#cf222e"/>
+    <text x="858" y="414" font-size="12" fill="#cf222e">28 ms</text>
+    <rect x="290" y="420" width="240" height="14" fill="#1a7f37"/>
+    <text x="538" y="432" font-size="12" fill="#1a7f37">12 ms</text>
+
+    <text x="50" y="466" font-size="13">prefill spekulatora, prompt 4k</text>
+    <rect x="290" y="448" width="150" height="14" fill="#cf222e"/>
+    <text x="448" y="460" font-size="12" fill="#cf222e">7.5 ms</text>
+    <rect x="290" y="466" width="72" height="14" fill="#1a7f37"/>
+    <text x="370" y="478" font-size="12" fill="#1a7f37">3.6 ms</text>
+
+    <text x="50" y="512" font-size="13">prefill spekulatora, prompt 8k</text>
+    <rect x="290" y="494" width="410" height="14" fill="#cf222e"/>
+    <text x="708" y="506" font-size="12" fill="#cf222e">20.5 ms</text>
+    <rect x="290" y="512" width="120" height="14" fill="#1a7f37"/>
+    <text x="418" y="524" font-size="12" fill="#1a7f37">6.0 ms</text>
+
+    <text x="50" y="552" font-size="12">„Draft prefill skips chunks older than its 2048-token window. In-window K/V stays bit-identical.”</text>
+    <text x="50" y="572" font-size="12" fill="#57606a">End-to-end prefill: 4k −3.9 ms (−0.6 %), 8k −14.5 ms (−1.2 %), 1k bez zmian. Bez załadowanego spekulatora prompt nie płaci nic.</text>
+  </g>
+</svg>

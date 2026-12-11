@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T27. Wagi kodowane kratowo (trellis, QTIP) z transformacją Kroneckera aktywacji</title>
+  <desc id="desc">U góry dekodowanie wiersza wag: 16-bitowy stan przesuwa się po taśmie bitów, hasz stanu daje poziomy wag bez tablicy kodowej. Niżej transformacja aktywacji (znaki, mieszanie Kroneckera z Hadamardem, int8 ze skalą na wiersz), iloczyn int8 na MXU i pomiary z PR #1004 na M5 Max.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wiersz wag to taśma bitów: stan, hasz, poziom wagi, bez tablicy kodowej</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">QtipGaussianSpec { vector_width, transition_bits, restart_columns, codebook, tape: 2 }; PR #884 (2026-10) do #1355 (2026-12)</text>
+
+    <rect x="32" y="84" width="896" height="160" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="15" font-weight="600">Wagi: dekodowanie w kernelu</text>
+    <text x="910" y="108" font-size="12" fill="#57606a" text-anchor="end">schematycznie, format V4/T8</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">
+      <rect x="50" y="122" width="40" height="24" fill="#ffffff" stroke="#d0d7de"/><text x="70" y="139">0110</text>
+      <rect x="90" y="122" width="40" height="24" fill="#ffffff" stroke="#d0d7de"/><text x="110" y="139">1001</text>
+      <rect x="130" y="122" width="40" height="24" fill="#ffffff" stroke="#d0d7de"/><text x="150" y="139">1110</text>
+      <rect x="170" y="122" width="40" height="24" fill="#ffffff" stroke="#d0d7de"/><text x="190" y="139">0011</text>
+      <rect x="210" y="122" width="40" height="24" fill="#ffffff" stroke="#d0d7de"/><text x="230" y="139">0101</text>
+      <rect x="250" y="122" width="40" height="24" fill="#ffffff" stroke="#d0d7de"/><text x="270" y="139">1100</text>
+      <rect x="290" y="122" width="40" height="24" fill="#ffffff" stroke="#d0d7de"/><text x="310" y="139">…</text>
+    </g>
+    <rect x="50" y="118" width="160" height="32" fill="none" stroke="#0969da" stroke-width="2"/>
+    <rect x="130" y="152" width="160" height="6" fill="#0969da" opacity="0.35"/>
+    <text x="50" y="176" font-size="12" fill="#0969da">stan i: 16 bitów taśmy</text>
+    <text x="50" y="194" font-size="12" fill="#0969da">stan i+1: przesunięty o T = 8 bitów</text>
+    <text x="50" y="212" font-size="12" fill="#57606a">na każde V = 4 wagi; restart co R kolumn</text>
+    <text x="50" y="230" font-size="12" fill="#57606a">Interpretacja: T/V = 2 bity na wagę</text>
+
+    <rect x="356" y="122" width="214" height="64" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="463" y="142" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">hash_without_final_fold</text>
+    <text x="463" y="160" font-size="12" text-anchor="middle" fill="#57606a">mnożenia i XOR na uint32</text>
+    <text x="463" y="177" font-size="12" text-anchor="middle" fill="#57606a">0xCFCCB83F, 0x584B4AA3, …</text>
+    <rect x="600" y="122" width="150" height="64" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="675" y="142" font-size="12" text-anchor="middle">bajty hasza</text>
+    <text x="675" y="160" font-size="12" text-anchor="middle">→ 4 poziomy wag</text>
+    <text x="675" y="177" font-size="12" text-anchor="middle" fill="#57606a">+ WEIGHT_BIAS 54</text>
+    <rect x="792" y="122" width="118" height="64" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="851" y="142" font-size="12" text-anchor="middle" fill="#1a7f37">bez tablicy</text>
+    <text x="851" y="160" font-size="12" text-anchor="middle" fill="#1a7f37">kodowej:</text>
+    <text x="851" y="177" font-size="12" text-anchor="middle" fill="#1a7f37">tylko ALU</text>
+    <line x1="334" y1="134" x2="354" y2="152" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="570" y1="154" x2="598" y2="154" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="750" y1="154" x2="790" y2="154" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="372" y="214" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">W = row_scale * (codebook.scale * level + offsets[k % 4])</text>
+    <text x="372" y="232" font-size="12" fill="#57606a">moe_trellis.h; jedna taśma i jeden dekoder dla V2/V4, T4–T8, R0–R128 (#1004)</text>
+
+    <rect x="32" y="256" width="520" height="136" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="280" font-size="15" font-weight="600">Aktywacje: TrellisTransform</text>
+    <rect x="50" y="294" width="92" height="46" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="96" y="314" font-size="12" text-anchor="middle">x (5120)</text>
+    <text x="96" y="331" font-size="12" text-anchor="middle" fill="#57606a">× znaki ±1</text>
+    <rect x="170" y="294" width="176" height="46" rx="6" fill="#ffffff" stroke="#0969da"/>
+    <text x="258" y="314" font-size="12" text-anchor="middle">mixing 5×5 ⊗ Hadamard</text>
+    <text x="258" y="331" font-size="12" text-anchor="middle" fill="#57606a">5120 = 5 × 1024</text>
+    <rect x="374" y="294" width="160" height="46" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="454" y="314" font-size="12" text-anchor="middle">int8, 1 skala na token</text>
+    <text x="454" y="331" font-size="12" text-anchor="middle" fill="#57606a">+ 4 sumy grup kolumn</text>
+    <line x1="142" y1="317" x2="168" y2="317" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="346" y1="317" x2="372" y2="317" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="364" font-size="12" fill="#9a6700">cały wiersz w jednej threadgroup: MAX_DIMENSION = 20480,</text>
+    <text x="50" y="382" font-size="12" fill="#9a6700">Hadamard 512–4096</text>
+
+    <rect x="564" y="256" width="364" height="136" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="582" y="280" font-size="15" font-weight="600">Mnożenie</text>
+    <text x="582" y="304" font-size="12"><tspan font-weight="600">M5 (MXU):</tspan> int8 aktywacji × int8 poziomów,</text>
+    <text x="582" y="322" font-size="12">potem skala, offsety przez sumy grup, row_scale</text>
+    <text x="582" y="346" font-size="12"><tspan font-weight="600">przed M5:</tspan> poziomy jako half w threadgroup,</text>
+    <text x="582" y="364" font-size="12">simdgroup MMA (#900); decode 1–8 wierszy (#1071)</text>
+    <text x="582" y="382" font-size="12" fill="#57606a">też Vulkan (#1294) i referencja CPU (#1292)</text>
+
+    <rect x="32" y="404" width="896" height="108" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="428" font-size="15" font-weight="600">PR #1004: jedna taśma i dekoder (M5 Max, wynik bitowo identyczny, wobec c07)</text>
+    <text x="50" y="454" font-size="13">Qwen3.8-27B-XS decode</text><text x="290" y="454" font-size="13" font-weight="600" fill="#1a7f37">1.114×</text>
+    <text x="50" y="476" font-size="13">Qwen3.5-2B-S decode</text><text x="290" y="476" font-size="13" font-weight="600" fill="#1a7f37">1.117×</text>
+    <text x="50" y="498" font-size="13">XS prefill, 4096 tokens</text><text x="290" y="498" font-size="13" font-weight="600" fill="#1a7f37">0.805× time</text>
+    <text x="480" y="454" font-size="13">GEMM, 17 formats × M=1/16/32/1024</text><text x="780" y="454" font-size="13" font-weight="600" fill="#1a7f37">0.53–1.00× time</text>
+    <text x="480" y="476" font-size="13">#998 (GEMM)</text><text x="780" y="476" font-size="13" font-weight="600" fill="#1a7f37">~5% faster</text>
+    <text x="480" y="498" font-size="13">#1076 (bez dopełnienia ogona)</text><text x="780" y="498" font-size="13" font-weight="600" fill="#1a7f37">~3-8% faster</text>
+
+    <rect x="32" y="524" width="896" height="44" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="551" font-size="13" fill="#9a6700" font-weight="600">unpolar: brak</text>
+    <text x="160" y="551" font-size="12">ok. 2–3 bity na wagę, poniżej dozwolonego Q8_0; zmapowane wagi to tylko 1,0 MB piku na iOS</text>
+  </g>
+</svg>

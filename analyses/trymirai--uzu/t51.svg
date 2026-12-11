@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T51. Drafting sprzężony z samplingiem przez wspólny szum Gumbela</title>
+  <desc id="desc">Wspólny szum Gumbela, wyprowadzony z seeda zależnego od pozycji, trafia do samplera modelu docelowego i do wyboru dzieci w drafterze. Na schematycznym przykładzie oba wybierają token B, choć token A ma największy logit, więc draft zostaje zaakceptowany.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Drafter używa tego samego szumu Gumbela co sampler modelu docelowego</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">weaver_selection.metal, rng.h, linearize_tree.metal; PR #50, #640, #1042, #1080. Liczby w tabelach schematycznie, T = 1</text>
+
+    <!-- shared noise -->
+    <rect x="230" y="84" width="500" height="66" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+    <text x="480" y="106" font-size="13" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G = −log(−log(u)), u = Philox(seed, revidx(token))</text>
+    <text x="480" y="126" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">seed = prng_derive(prng_seed, root_position + depth)</text>
+    <text x="480" y="143" font-size="12" text-anchor="middle" fill="#0969da">szum zależy tylko od pozycji bezwzględnej, nie od gałęzi drzewa</text>
+    <line x1="330" y1="150" x2="250" y2="174" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="630" y1="150" x2="710" y2="174" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- left: target sampler -->
+    <rect x="32" y="176" width="440" height="236" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="200" font-size="15" font-weight="600">Sampler modelu docelowego</text>
+    <text x="50" y="220" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">argmax(l / T + G) = argmax(l + T·G)</text>
+    <rect x="50" y="276" width="404" height="26" fill="#dafbe1"/>
+    <g font-size="13">
+      <text x="70" y="244" font-weight="600">token</text><text x="170" y="244" font-weight="600">logit l</text><text x="270" y="244" font-weight="600">szum G</text><text x="370" y="244" font-weight="600">l + G</text>
+      <text x="70" y="268">A</text><text x="170" y="268">2,0</text><text x="270" y="268">−0,3</text><text x="370" y="268">1,7</text>
+      <text x="70" y="294" font-weight="600">B</text><text x="170" y="294">1,6</text><text x="270" y="294">+0,9</text><text x="370" y="294" font-weight="600" fill="#1a7f37">2,5 max</text>
+      <text x="70" y="320">C</text><text x="170" y="320">1,0</text><text x="270" y="320">+0,2</text><text x="370" y="320">1,2</text>
+      <text x="70" y="346">D</text><text x="170" y="346">0,4</text><text x="270" y="346">−0,5</text><text x="370" y="346">−0,1</text>
+    </g>
+    <text x="50" y="376" font-size="12">próbka: B, choć A ma największy logit</text>
+    <text x="50" y="396" font-size="12" fill="#57606a">unified sampling; seed węzła z linearize_tree.metal</text>
+
+    <!-- right: drafter -->
+    <rect x="488" y="176" width="440" height="236" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="200" font-size="15" font-weight="600">Drafter: wybór dzieci (WeaverSelect)</text>
+    <text x="506" y="220" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">logit + noise_scale · gumbel_noise(seed, token)</text>
+    <rect x="506" y="276" width="404" height="26" fill="#dafbe1"/>
+    <g font-size="13">
+      <text x="526" y="244" font-weight="600">token</text><text x="626" y="244" font-weight="600">logit draftu</text><text x="726" y="244" font-weight="600">szum G</text><text x="826" y="244" font-weight="600">suma</text>
+      <text x="526" y="268">A</text><text x="626" y="268">1,8</text><text x="726" y="268">−0,3</text><text x="826" y="268">1,5</text>
+      <text x="526" y="294" font-weight="600">B</text><text x="626" y="294">1,5</text><text x="726" y="294">+0,9</text><text x="826" y="294" font-weight="600" fill="#1a7f37">2,4 max</text>
+      <text x="526" y="320">C</text><text x="626" y="320">1,2</text><text x="726" y="320">+0,2</text><text x="826" y="320">1,4</text>
+      <text x="526" y="346">D</text><text x="626" y="346">0,2</text><text x="726" y="346">−0,5</text><text x="826" y="346">−0,3</text>
+    </g>
+    <text x="506" y="376" font-size="12" fill="#1a7f37">pierwsze dziecko: B, ten sam token co próbka</text>
+    <text x="506" y="396" font-size="12" fill="#57606a">noise_scale = temperatura T</text>
+
+    <!-- bottom -->
+    <rect x="32" y="428" width="896" height="116" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="50" y="452" font-size="13" font-weight="600">Akceptacja to porównanie tokenów (trie::accept), bez rejection sampling z ilorazem p/q</text>
+    <text x="50" y="474" font-size="12">Model docelowy zawsze bierze własną próbkę Gumbel-max; drafter tylko ją zgaduje.</text>
+    <text x="50" y="494" font-size="12">Interpretacja: w HEAD strumień wyjścia nie zależy od tego, czy spekulacja jest włączona.</text>
+    <text x="50" y="514" font-size="12">#1042: przycinanie drzewa używa target_gumbel_noise (24-bitowe u, jak sampler); ranking dzieci używa gumbel_noise (32-bitowe u).</text>
+    <text x="50" y="534" font-size="12" fill="#9a6700">Przy samplingu Greedy szumu nie ma i technika nic nie zmienia.</text>
+  </g>
+</svg>

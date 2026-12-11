@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T5. Chunked prefill Gated DeltaNet w postaci WY/UT na jednostkach macierzowych</title>
+  <desc id="desc">U góry szeregowy prefill: 64 kolejne kroki macierz-wektor na stanie 128 × 128. Pod nim forma chunked uzu w trzech dispatchach: prep, precompute wszystkich chunków równolegle (Gramy i T = (I + A)⁻¹) oraz skan chunków z mnożeniami macierzy. U dołu czasy z PR #1402 na M5 i podział na część przenośną na CPU oraz część tylko dla Metalu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Chunk 64 tokenów jako mnożenia macierzy zamiast 64 kroków macierz-wektor</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">backends/metal/kernel/gdn/chunked; PR #589, #978, #1402; na Metalu tylko M5 (MXU) i sufiksy od 96 tokenów</text>
+
+    <rect x="32" y="84" width="896" height="118" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="14" font-weight="600" fill="#cf222e">Szeregowo: kernel uzu sprzed M5 i op CPU GATED_DELTA_NET w llama.cpp b12110</text>
+    <rect x="50" y="122" width="70" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="85" y="142" font-size="12" text-anchor="middle">token 1</text>
+    <rect x="150" y="122" width="70" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="185" y="142" font-size="12" text-anchor="middle">token 2</text>
+    <rect x="250" y="122" width="70" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="285" y="142" font-size="12" text-anchor="middle">token 3</text>
+    <text x="368" y="142" font-size="14" text-anchor="middle" fill="#57606a">…</text>
+    <rect x="410" y="122" width="76" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="448" y="142" font-size="12" text-anchor="middle">token 64</text>
+    <line x1="120" y1="137" x2="148" y2="137" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="220" y1="137" x2="248" y2="137" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="320" y1="137" x2="348" y2="137" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="384" y1="137" x2="408" y2="137" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="510" y="134" font-size="12">każdy token: zanik, S·k, aktualizacja rzędu 1, S·q</text>
+    <text x="510" y="152" font-size="12">na stanie 128 × 128 każdej głowy, czas liniowy w T</text>
+    <text x="50" y="184" font-size="12" fill="#57606a">llama.cpp CPU: 4 przejścia po 64 KiB stanu na token i głowę, 16 głów na 4 wątki, bez GEMM i BLAS</text>
+
+    <rect x="32" y="216" width="896" height="204" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="240" font-size="14" font-weight="600" fill="#1a7f37">Chunked WY/UT w uzu (HEAD): 3 dispatche, chunk 64, blok trójkątny 16</text>
+    <rect x="50" y="254" width="200" height="150" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="62" y="276" font-size="13" font-weight="600">1. PrefillPrep</text>
+    <text x="62" y="298" font-size="12">normy L2 q i k</text>
+    <text x="62" y="316" font-size="12">β = sigmoid</text>
+    <text x="62" y="334" font-size="12">log-zanik zamiast zaniku</text>
+    <text x="62" y="352" font-size="12" fill="#57606a">wszystkie tokeny naraz</text>
+
+    <rect x="280" y="254" width="270" height="150" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="292" y="276" font-size="13" font-weight="600">2. ChunkedPrecompute</text>
+    <text x="292" y="298" font-size="12" fill="#1a7f37">wszystkie chunki równolegle</text>
+    <text x="292" y="316" font-size="12">g = suma prefiksowa log-zaniku</text>
+    <text x="292" y="334" font-size="12">Gramy Q·Kᵀ i K·Kᵀ z maską zaniku</text>
+    <text x="292" y="352" font-size="12">T = (I + A)⁻¹: podstawianie w przód</text>
+    <text x="292" y="370" font-size="12">na blokach 16 × 16</text>
+    <text x="292" y="390" font-size="12" fill="#9a6700">scratch: qk f32 i T bf16 na chunk</text>
+
+    <rect x="580" y="254" width="330" height="150" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="592" y="276" font-size="13" font-weight="600">3. ChunkedOutputAndState</text>
+    <text x="592" y="298" font-size="12" fill="#57606a">chunki po kolei, Sᵀ (16 KiB) w threadgroup</text>
+    <text x="592" y="316" font-size="12">R = β ⊙ (V − exp(g) ⊙ K·Sᵀ)</text>
+    <text x="592" y="334" font-size="12">Vnew = T·R</text>
+    <text x="592" y="352" font-size="12">out = exp(g) ⊙ Q·Sᵀ + qk·Vnew</text>
+    <text x="592" y="370" font-size="12">Sᵀ ← exp(g_last)·Sᵀ + (… ⊙ K)ᵀ·Vnew</text>
+    <text x="592" y="390" font-size="12" fill="#1a7f37">mnożenia macierzy na MXU</text>
+    <line x1="250" y1="329" x2="278" y2="329" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="550" y1="329" x2="578" y2="329" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="32" y="434" width="420" height="168" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="458" font-size="14" font-weight="600">PR #1402, „mxu devices” (M5), czas kernela</text>
+    <text x="50" y="486" font-size="12">96 tok.</text>
+    <rect x="110" y="474" width="132" height="12" fill="#cf222e"/>
+    <text x="248" y="485" font-size="12" fill="#cf222e">349 µs szeregowo</text>
+    <rect x="110" y="488" width="98" height="12" fill="#1a7f37"/>
+    <text x="214" y="499" font-size="12" fill="#1a7f37">260 µs chunked</text>
+    <text x="50" y="524" font-size="12">128 tok.</text>
+    <rect x="110" y="512" width="175" height="12" fill="#cf222e"/>
+    <text x="291" y="523" font-size="12" fill="#cf222e">464 µs</text>
+    <rect x="110" y="526" width="99" height="12" fill="#1a7f37"/>
+    <text x="215" y="537" font-size="12" fill="#1a7f37">261 µs</text>
+    <text x="50" y="562" font-size="12">191 tok.</text>
+    <rect x="110" y="550" width="260" height="12" fill="#cf222e"/>
+    <text x="376" y="561" font-size="12" fill="#cf222e">689 µs</text>
+    <rect x="110" y="564" width="134" height="12" fill="#1a7f37"/>
+    <text x="250" y="575" font-size="12" fill="#1a7f37">355 µs</text>
+    <text x="50" y="594" font-size="12" fill="#57606a">czerwone: szeregowo, zielone: chunked; model niepodany</text>
+
+    <rect x="468" y="434" width="460" height="168" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="486" y="458" font-size="14" font-weight="600" fill="#9a6700">unpolar: CPU iPhone’a nie ma MXU</text>
+    <text x="486" y="482" font-size="12" fill="#1a7f37">Przenośne: kroki 1–3 jako pętla po blokach 64 tokenów</text>
+    <text x="486" y="500" font-size="12" fill="#1a7f37">w opie GATED_DELTA_NET (NEON albo cblas_sgemm), T w F32</text>
+    <text x="486" y="524" font-size="12" fill="#9a6700">Tylko Metal: fragmenty MXU, kafel Sᵀ w threadgroup,</text>
+    <text x="486" y="542" font-size="12" fill="#9a6700">T w bf16, 3 dispatche, próg 96 tokenów</text>
+    <text x="486" y="566" font-size="12">Interpretacja: ok. 4,2 mln (szeregowo) i 4,5 mln (chunked)</text>
+    <text x="486" y="584" font-size="12">operacji na chunk i głowę: zysk z kształtu, nie z liczby</text>
+  </g>
+</svg>

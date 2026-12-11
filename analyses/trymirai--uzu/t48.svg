@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">T48. Współdzielony KV cache między warstwami i sama projekcja Q w warstwach, które go czytają</title>
+  <desc id="desc">Po lewej każda warstwa attention liczy Q, K i V i ma własny KV cache. Po prawej warstwa z kv_source_layer_index liczy tylko Q, nie ma własnego cache i czyta K/V warstwy źródłowej. U dołu cytaty z PR #428 i #482 oraz fakt, że qwen35 nie dzieli KV.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <marker id="arrowB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0969da"/>
+    </marker>
+  </defs>
+  <rect width="960" height="470" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Warstwa czytająca cudzy KV: bez własnego cache i bez projekcji K/V</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">kv_source_layer_index w konfiguracji warstwy; PR #428 (cache), #482 (sama projekcja Q); schematycznie dwie warstwy</text>
+
+    <!-- Left -->
+    <rect x="32" y="84" width="440" height="220" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600" fill="#cf222e">Bez współdzielenia</text>
+    <g font-size="12">
+      <text x="50" y="158" font-weight="600">warstwa A</text>
+      <rect x="126" y="136" width="150" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="201" y="160" text-anchor="middle">projekcja Q, K, V</text>
+      <rect x="304" y="136" width="150" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="379" y="160" text-anchor="middle">KV cache A</text>
+      <line x1="276" y1="156" x2="302" y2="156" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <text x="50" y="238" font-weight="600">warstwa B</text>
+      <rect x="126" y="216" width="150" height="40" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="201" y="240" text-anchor="middle">projekcja Q, K, V</text>
+      <rect x="304" y="216" width="150" height="40" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="379" y="240" text-anchor="middle">KV cache B</text>
+      <line x1="276" y1="236" x2="302" y2="236" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <text x="50" y="290" fill="#cf222e">model trenowany ze współdzieleniem: K/V warstwy B zbędne</text>
+    </g>
+
+    <!-- Right -->
+    <rect x="488" y="84" width="440" height="220" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600" fill="#1a7f37">Ze współdzieleniem (#428, #482)</text>
+    <g font-size="12">
+      <text x="502" y="158" font-weight="600">warstwa A</text>
+      <rect x="578" y="136" width="166" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="661" y="160" text-anchor="middle">projekcja Q, K, V</text>
+      <rect x="760" y="136" width="150" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="835" y="154" text-anchor="middle">KV cache A</text>
+      <text x="835" y="169" text-anchor="middle" fill="#57606a">StepState::Owned</text>
+      <line x1="744" y1="156" x2="758" y2="156" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <text x="502" y="238" font-weight="600">warstwa B</text>
+      <rect x="578" y="216" width="166" height="40" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="661" y="233" text-anchor="middle" fill="#1a7f37">tylko projekcja Q</text>
+      <text x="661" y="248" text-anchor="middle" fill="#57606a">qkv_output_dim = q_dim</text>
+      <rect x="760" y="216" width="150" height="40" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="835" y="233" text-anchor="middle">attention B</text>
+      <text x="835" y="248" text-anchor="middle" fill="#57606a">StepState::Shared</text>
+      <line x1="744" y1="236" x2="758" y2="236" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="835" y1="176" x2="835" y2="214" stroke="#0969da" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrowB)"/>
+      <text x="845" y="200" fill="#0969da">odczyt K/V A</text>
+      <text x="506" y="290" fill="#1a7f37">B liczy tylko Q; K/V, RoPE kluczy, normy K/V i zapis KV pominięte</text>
+    </g>
+
+    <!-- Bottom -->
+    <rect x="32" y="320" width="896" height="134" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <g font-size="12">
+      <text x="50" y="344">#428: „Allocates KV cache only for source/owner layers; shared layers reuse the source layer’s keys and values.”</text>
+      <text x="50" y="364">#482: „KV-sharing layers now project queries only, skipping the K/V projection, key RoPE, and K/V norm</text>
+      <text x="50" y="380">they previously computed and discarded”. Commity i PR nie podają pomiarów.</text>
+      <text x="50" y="404" fill="#57606a">Linia przerywana: odczyt K/V innej warstwy, bez kopii.</text>
+      <text x="50" y="436" fill="#9a6700">unpolar: qwen35 nie dzieli KV; każda z 6 warstw attention ma własne K i V (12,6 MB KV cache w ledgerze iOS)</text>
+    </g>
+  </g>
+</svg>

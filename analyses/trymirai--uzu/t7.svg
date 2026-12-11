@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T7. Weryfikacja drzewa draftów w jednym przebiegu modelu docelowego</title>
+  <desc id="desc">Przykładowe drzewo siedmiu draftów w kolejności DFS z przedziałami poddrzew, maska attention wyliczona z tych przedziałów i przejście akceptacji od korzenia, które zatwierdza dwa drafty i token bonusowy. Na dole kolejne etapy jednego kroku spekulacji w HEAD.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Całe drzewo draftów sprawdzone jednym przebiegiem modelu docelowego</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">trie.rs, gpu_types/trie.rs, maska Trie w kernelach attention; PR #50, #640, #908, #1080. Schematycznie: tokeny przykładowe</text>
+
+    <!-- Panel A: tree -->
+    <rect x="32" y="84" width="300" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="15" font-weight="600">1. Drzewo w kolejności DFS</text>
+    <text x="50" y="126" font-size="12" fill="#57606a">węzeł: indeks, token, [trie_start, trie_end]</text>
+    <text x="50" y="164" font-size="12" fill="#57606a">g 0</text>
+    <text x="50" y="234" font-size="12" fill="#57606a">g 1</text>
+    <text x="50" y="304" font-size="12" fill="#57606a">g 2</text>
+
+    <line x1="215" y1="180" x2="130" y2="210" stroke="#1a7f37" stroke-width="2"/>
+    <line x1="215" y1="180" x2="225" y2="210" stroke="#57606a" stroke-width="1.2"/>
+    <line x1="215" y1="180" x2="300" y2="210" stroke="#57606a" stroke-width="1.2"/>
+    <line x1="130" y1="250" x2="100" y2="280" stroke="#57606a" stroke-width="1.2"/>
+    <line x1="130" y1="250" x2="160" y2="280" stroke="#1a7f37" stroke-width="2"/>
+    <line x1="225" y1="250" x2="225" y2="280" stroke="#57606a" stroke-width="1.2"/>
+
+    <rect x="189" y="140" width="52" height="40" rx="5" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+    <text x="215" y="157" font-size="12" text-anchor="middle">0 Ala</text>
+    <text x="215" y="173" font-size="12" text-anchor="middle" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[0,6]</text>
+
+    <rect x="104" y="210" width="52" height="40" rx="5" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+    <text x="130" y="227" font-size="12" text-anchor="middle">1 ma</text>
+    <text x="130" y="243" font-size="12" text-anchor="middle" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[1,3]</text>
+    <rect x="199" y="210" width="52" height="40" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="225" y="227" font-size="12" text-anchor="middle">4 nie</text>
+    <text x="225" y="243" font-size="12" text-anchor="middle" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[4,5]</text>
+    <rect x="274" y="210" width="52" height="40" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="300" y="227" font-size="12" text-anchor="middle">6 i</text>
+    <text x="300" y="243" font-size="12" text-anchor="middle" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[6,6]</text>
+
+    <rect x="74" y="280" width="52" height="40" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="100" y="297" font-size="12" text-anchor="middle">2 kota</text>
+    <text x="100" y="313" font-size="12" text-anchor="middle" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[2,2]</text>
+    <rect x="134" y="280" width="52" height="40" rx="5" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+    <text x="160" y="297" font-size="12" text-anchor="middle">3 psa</text>
+    <text x="160" y="313" font-size="12" text-anchor="middle" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[3,3]</text>
+    <rect x="199" y="280" width="52" height="40" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="225" y="297" font-size="12" text-anchor="middle">5 ma</text>
+    <text x="225" y="313" font-size="12" text-anchor="middle" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">[5,5]</text>
+
+    <text x="50" y="348" font-size="12">korzeń = ostatni zatwierdzony token</text>
+    <text x="50" y="366" font-size="12">pozycja RoPE = prefiks + głębokość (g)</text>
+
+    <!-- Panel B: mask -->
+    <rect x="344" y="84" width="300" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="362" y="108" font-size="15" font-weight="600">2. Maska Trie w kernelu</text>
+    <text x="362" y="126" font-size="12" fill="#57606a">klucz j widoczny dla zapytania i, gdy</text>
+    <text x="362" y="142" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">trie_start[j] &lt;= i &lt;= trie_end[j]</text>
+
+    <g font-size="12" fill="#57606a" text-anchor="middle">
+      <text x="422" y="162">KV</text>
+      <text x="458" y="162">0</text><text x="482" y="162">1</text><text x="506" y="162">2</text><text x="530" y="162">3</text><text x="554" y="162">4</text><text x="578" y="162">5</text><text x="602" y="162">6</text>
+    </g>
+    <g font-size="12" fill="#57606a" text-anchor="end">
+      <text x="402" y="184">0</text><text x="402" y="208">1</text><text x="402" y="232">2</text><text x="402" y="256">3</text><text x="402" y="280">4</text><text x="402" y="304">5</text><text x="402" y="328">6</text>
+    </g>
+    <g stroke="#d0d7de" fill="#ffffff">
+      <rect x="470" y="168" width="24" height="24"/><rect x="494" y="168" width="24" height="24"/><rect x="518" y="168" width="24" height="24"/><rect x="542" y="168" width="24" height="24"/><rect x="566" y="168" width="24" height="24"/><rect x="590" y="168" width="24" height="24"/>
+      <rect x="494" y="192" width="24" height="24"/><rect x="518" y="192" width="24" height="24"/><rect x="542" y="192" width="24" height="24"/><rect x="566" y="192" width="24" height="24"/><rect x="590" y="192" width="24" height="24"/>
+      <rect x="518" y="216" width="24" height="24"/><rect x="542" y="216" width="24" height="24"/><rect x="566" y="216" width="24" height="24"/><rect x="590" y="216" width="24" height="24"/>
+      <rect x="494" y="240" width="24" height="24"/><rect x="542" y="240" width="24" height="24"/><rect x="566" y="240" width="24" height="24"/><rect x="590" y="240" width="24" height="24"/>
+      <rect x="470" y="264" width="24" height="24"/><rect x="494" y="264" width="24" height="24"/><rect x="518" y="264" width="24" height="24"/><rect x="566" y="264" width="24" height="24"/><rect x="590" y="264" width="24" height="24"/>
+      <rect x="470" y="288" width="24" height="24"/><rect x="494" y="288" width="24" height="24"/><rect x="518" y="288" width="24" height="24"/><rect x="590" y="288" width="24" height="24"/>
+      <rect x="470" y="312" width="24" height="24"/><rect x="494" y="312" width="24" height="24"/><rect x="518" y="312" width="24" height="24"/><rect x="542" y="312" width="24" height="24"/><rect x="566" y="312" width="24" height="24"/>
+    </g>
+    <g stroke="#0969da" fill="#ddf4ff">
+      <rect x="410" y="168" width="24" height="168"/>
+      <rect x="446" y="168" width="24" height="24"/>
+      <rect x="446" y="192" width="24" height="24"/><rect x="470" y="192" width="24" height="24"/>
+      <rect x="446" y="216" width="24" height="24"/><rect x="470" y="216" width="24" height="24"/><rect x="494" y="216" width="24" height="24"/>
+      <rect x="446" y="240" width="24" height="24"/><rect x="470" y="240" width="24" height="24"/><rect x="518" y="240" width="24" height="24"/>
+      <rect x="446" y="264" width="24" height="24"/><rect x="542" y="264" width="24" height="24"/>
+      <rect x="446" y="288" width="24" height="24"/><rect x="542" y="288" width="24" height="24"/><rect x="566" y="288" width="24" height="24"/>
+      <rect x="446" y="312" width="24" height="24"/><rect x="590" y="312" width="24" height="24"/>
+    </g>
+    <text x="372" y="256" font-size="12" fill="#57606a" font-style="italic">i</text>
+    <text x="622" y="162" font-size="12" fill="#57606a" font-style="italic">j</text>
+    <text x="362" y="356" font-size="12" fill="#57606a">niebieskie: klucz widoczny dla wiersza</text>
+    <text x="362" y="374" font-size="12">KV: prefiks; bez bufora maski T × T</text>
+
+    <!-- Panel C: acceptance -->
+    <rect x="656" y="84" width="272" height="300" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="674" y="108" font-size="15" font-weight="600">3. Akceptacja na CPU</text>
+    <text x="674" y="126" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">trie::accept</text>
+    <text x="674" y="156" font-size="13">węzeł 0: model losuje „ma”</text>
+    <text x="686" y="174" font-size="12" fill="#1a7f37">dziecko 1 to „ma”: w dół</text>
+    <text x="674" y="202" font-size="13">węzeł 1: losuje „psa”</text>
+    <text x="686" y="220" font-size="12" fill="#1a7f37">dziecko 3 to „psa”: w dół</text>
+    <text x="674" y="248" font-size="13">węzeł 3: losuje „.”</text>
+    <text x="686" y="266" font-size="12" fill="#cf222e">brak takiego dziecka: stop</text>
+    <text x="674" y="300" font-size="13" font-weight="600">Wynik: „ma psa .”</text>
+    <text x="674" y="318" font-size="12" fill="#1a7f37">2 drafty + 1 token bonusowy</text>
+    <text x="674" y="348" font-size="12">KV wierszy 0, 1, 3 na ciągłe</text>
+    <text x="674" y="366" font-size="12">pozycje cache (KVCacheUpdate)</text>
+
+    <!-- Bottom: step pipeline -->
+    <rect x="32" y="400" width="896" height="140" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="424" font-size="15" font-weight="600">Jeden krok spekulacji w HEAD</text>
+    <rect x="50" y="438" width="146" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="123" y="456" font-size="12" text-anchor="middle">drafter</text>
+    <text x="123" y="472" font-size="12" text-anchor="middle" fill="#57606a">DFlash + Weaver</text>
+    <rect x="228" y="438" width="146" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="301" y="456" font-size="12" text-anchor="middle">LinearizeTree</text>
+    <text x="301" y="472" font-size="12" text-anchor="middle" fill="#57606a">na GPU (#1080)</text>
+    <rect x="406" y="438" width="146" height="44" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+    <text x="479" y="456" font-size="12" text-anchor="middle">model docelowy</text>
+    <text x="479" y="472" font-size="12" text-anchor="middle" fill="#0969da">tree_size wierszy</text>
+    <rect x="584" y="438" width="146" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="657" y="456" font-size="12" text-anchor="middle">trie::accept</text>
+    <text x="657" y="472" font-size="12" text-anchor="middle" fill="#57606a">CPU, readback</text>
+    <rect x="762" y="438" width="146" height="44" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="835" y="456" font-size="12" text-anchor="middle">KVCacheUpdate</text>
+    <text x="835" y="472" font-size="12" text-anchor="middle" fill="#57606a">KV ścieżki</text>
+    <line x1="196" y1="460" x2="226" y2="460" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="374" y1="460" x2="404" y2="460" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="552" y1="460" x2="582" y2="460" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="730" y1="460" x2="760" y2="460" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="506" font-size="12">tree_size: 32 w #640, 16 domyślnie w HEAD. #908: maska Trie zawsze na grouped kernelu: „2.5x kernel wise”, „~1% e2e” (sprzęt nie podany)</text>
+    <text x="50" y="526" font-size="12" fill="#57606a">Zielone: zaakceptowana ścieżka. Prompt bez spekulacji idzie przez BatchKind::Flat i maskę causal, bez zmian.</text>
+  </g>
+</svg>

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T29. Konwersja int na float przez mantysę (magic number) w iloczynach kwantyzowanych</title>
+  <desc id="desc">Układ bitów float32 0x4B000000 OR n, który daje 2^23 + n, ścieżka jednego kodu przed i po PR #330 (OR i odejmowanie zamiast air.convert w SFU), przyspieszenia z PR #330 dla M od 1 do 4 oraz ocena dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Kod wpisany w mantysę: OR i odejmowanie zamiast konwersji int→float w SFU</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">PR #330 (4 bity), #347 (8 bitów), #741 (origin), #1023, #1071; GEMV i małe batche na GPU Apple</text>
+
+    <rect x="32" y="84" width="896" height="156" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="13" font-weight="600">float32: 0x4B000000 | n = 2^23 + n dokładnie (0 ≤ n &lt; 2^23)</text>
+    <rect x="50" y="120" width="30" height="32" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="65" y="141" font-size="12" text-anchor="middle">0</text>
+    <rect x="80" y="120" width="190" height="32" fill="#ffffff" stroke="#0969da"/>
+    <text x="175" y="141" font-size="12" text-anchor="middle" fill="#0969da" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">10010110 → 2^23</text>
+    <rect x="270" y="120" width="500" height="32" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="440" y="141" font-size="12" text-anchor="middle" fill="#57606a">mantysa 23 bity: zera</text>
+    <rect x="650" y="120" width="120" height="32" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="710" y="141" font-size="12" text-anchor="middle" fill="#1a7f37">kod n</text>
+    <text x="65" y="168" font-size="12" text-anchor="middle" fill="#57606a">znak</text>
+    <text x="175" y="168" font-size="12" text-anchor="middle" fill="#57606a">wykładnik</text>
+    <text x="790" y="141" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">− 8388608.0f = n</text>
+    <text x="50" y="196" font-size="12">bf16: 0x4300 = 128, mieści kod 4-bitowy</text>
+    <text x="330" y="196" font-size="12">half: 0x6400 = 1024, mieści bajt (#1071)</text>
+    <text x="620" y="196" font-size="12">f32: 0x4B400000 = 1,5·2^23 (#1023)</text>
+    <text x="50" y="222" font-size="12" fill="#57606a">GEMV w HEAD: float_with_offset(code) − origin, gdzie origin = 2^23 + zero-point albo punkt środkowy: jedno odejmowanie (#741)</text>
+
+    <rect x="32" y="256" width="896" height="112" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="290" font-size="13" font-weight="600" fill="#cf222e">przed #330</text>
+    <rect x="150" y="272" width="80" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="190" y="291" font-size="12" text-anchor="middle">load i16</text>
+    <rect x="250" y="272" width="80" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="290" y="291" font-size="12" text-anchor="middle">and mask</text>
+    <rect x="350" y="272" width="350" height="28" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="525" y="291" font-size="12" text-anchor="middle" fill="#cf222e">air.convert i32→f32 (SFU, ~4c)</text>
+    <rect x="720" y="272" width="60" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="750" y="291" font-size="12" text-anchor="middle">fmul</text>
+    <rect x="800" y="272" width="60" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="830" y="291" font-size="12" text-anchor="middle">fadd</text>
+    <line x1="230" y1="286" x2="248" y2="286" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="330" y1="286" x2="348" y2="286" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="700" y1="286" x2="718" y2="286" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="780" y1="286" x2="798" y2="286" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="50" y="340" font-size="13" font-weight="600" fill="#1a7f37">po #330</text>
+    <rect x="150" y="322" width="80" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="190" y="341" font-size="12" text-anchor="middle">load i16</text>
+    <rect x="250" y="322" width="80" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="290" y="341" font-size="12" text-anchor="middle">and mask</text>
+    <rect x="350" y="322" width="150" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="425" y="341" font-size="12" text-anchor="middle" fill="#1a7f37">or 0x4B000000 (~1c)</text>
+    <rect x="520" y="322" width="70" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="555" y="341" font-size="12" text-anchor="middle" fill="#1a7f37">bitcast</text>
+    <rect x="610" y="322" width="90" height="28" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="655" y="341" font-size="12" text-anchor="middle" fill="#1a7f37">fsub (~1c)</text>
+    <rect x="720" y="322" width="60" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="750" y="341" font-size="12" text-anchor="middle">fmul</text>
+    <rect x="800" y="322" width="60" height="28" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="830" y="341" font-size="12" text-anchor="middle">fadd</text>
+    <line x1="230" y1="336" x2="248" y2="336" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="330" y1="336" x2="348" y2="336" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="500" y1="336" x2="518" y2="336" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="590" y1="336" x2="608" y2="336" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="700" y1="336" x2="718" y2="336" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="780" y1="336" x2="798" y2="336" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="32" y="384" width="560" height="160" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="408" font-size="13" font-weight="600">PR #330: przyspieszenie qmv, „Llama-3-8B shapes”, sprzęt niepodany</text>
+    <text x="50" y="436" font-size="12" font-weight="600">konfiguracja</text>
+    <text x="250" y="436" font-size="12" font-weight="600" text-anchor="middle">M=1</text>
+    <text x="340" y="436" font-size="12" font-weight="600" text-anchor="middle">M=2</text>
+    <text x="430" y="436" font-size="12" font-weight="600" text-anchor="middle">M=3</text>
+    <text x="520" y="436" font-size="12" font-weight="600" text-anchor="middle">M=4</text>
+    <line x1="50" y1="444" x2="574" y2="444" stroke="#d0d7de"/>
+    <text x="50" y="464" font-size="12">MLX BF16 gs128</text>
+    <text x="250" y="464" font-size="12" text-anchor="middle" fill="#57606a">bez zmian</text>
+    <text x="340" y="464" font-size="12" text-anchor="middle">~noise</text>
+    <text x="430" y="464" font-size="12" text-anchor="middle" fill="#1a7f37">5–12%</text>
+    <text x="520" y="464" font-size="12" text-anchor="middle" fill="#1a7f37">4–9%</text>
+    <text x="50" y="488" font-size="12">ZP F16 gs64</text>
+    <text x="250" y="488" font-size="12" text-anchor="middle" fill="#57606a">bez zmian</text>
+    <text x="340" y="488" font-size="12" text-anchor="middle" fill="#1a7f37">1–12%</text>
+    <text x="430" y="488" font-size="12" text-anchor="middle" fill="#1a7f37">12–14%</text>
+    <text x="520" y="488" font-size="12" text-anchor="middle" fill="#1a7f37">12–15%</text>
+    <text x="50" y="514" font-size="12" fill="#57606a">„M=1 unchanged (bandwidth-bound)”</text>
+    <text x="50" y="532" font-size="12" fill="#57606a">„80% fewer air.convert ops in AIR”</text>
+
+    <rect x="608" y="384" width="320" height="160" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="624" y="408" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="624" y="432" font-size="12">iPhone: CPU ggml, iloczyny Q8_0 na int8,</text>
+    <text x="624" y="450" font-size="12">bez konwersji wag do float</text>
+    <text x="624" y="472" font-size="12">Interpretacja: NEON konwertuje wektorowo</text>
+    <text x="624" y="490" font-size="12">(scvtf), bez wąskiego gardła SFU</text>
+    <text x="624" y="512" font-size="12">Mac: zysk uzu tylko w GEMV dla M = 2–4;</text>
+    <text x="624" y="530" font-size="12">loader prefillu uzu konwertuje zwykle</text>
+  </g>
+</svg>

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T34. Przepakowanie układu wag przy ładowaniu: kafelki MXU i przeplecione wiersze</title>
+  <desc id="desc">Z lewej układ przeplecionych wierszy W4: słowo j czterech wierszy jednego lane’a trafia obok siebie i daje jeden odczyt uint4. Z prawej kroki układu MXU-tiled. U dołu reguła wyboru układu przy ładowaniu, pomiar z PR #1100 i powód oceny brak dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Układ wag zmieniany raz przy ładowaniu, by lane czytał jeden wektor</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">layout::prepare (metal/kernel/matmul/layout), „Relays the weights in place”; PR #649, #951, #1027, #1100, #1219</text>
+
+    <rect x="32" y="84" width="460" height="262" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="15" font-weight="600">Przeplecione wiersze W4 (#1100)</text>
+    <text x="50" y="128" font-size="12" fill="#57606a">pasek 32 wierszy; lane potrzebuje słowa j z 4 wierszy (schematycznie)</text>
+
+    <text x="50" y="156" font-size="13" font-weight="600" fill="#cf222e">RowMajor: 4 odczyty</text>
+    <rect x="50" y="166" width="84" height="26" rx="3" fill="#ffffff" stroke="#cf222e"/>
+    <text x="92" y="184" font-size="12" text-anchor="middle">w0, słowo j</text>
+    <rect x="152" y="166" width="84" height="26" rx="3" fill="#ffffff" stroke="#cf222e"/>
+    <text x="194" y="184" font-size="12" text-anchor="middle">w8, słowo j</text>
+    <rect x="254" y="166" width="84" height="26" rx="3" fill="#ffffff" stroke="#cf222e"/>
+    <text x="296" y="184" font-size="12" text-anchor="middle">w16, słowo j</text>
+    <rect x="356" y="166" width="84" height="26" rx="3" fill="#ffffff" stroke="#cf222e"/>
+    <text x="398" y="184" font-size="12" text-anchor="middle">w24, słowo j</text>
+    <text x="50" y="210" font-size="12" fill="#57606a">każde w innym wierszu macierzy [N, K], 8 wierszy odstępu</text>
+
+    <text x="50" y="244" font-size="13" font-weight="600" fill="#1a7f37">InterleavedRows: 1 odczyt uint4</text>
+    <rect x="50" y="254" width="136" height="28" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="118" y="273" font-size="12" text-anchor="middle">0, 8, 16, 24</text>
+    <rect x="190" y="254" width="136" height="28" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="258" y="273" font-size="12" text-anchor="middle">1, 9, 17, 25</text>
+    <rect x="330" y="254" width="70" height="28" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="365" y="273" font-size="12" text-anchor="middle">…</text>
+    <rect x="404" y="254" width="70" height="28" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="439" y="273" font-size="12" text-anchor="middle">7, …, 31</text>
+    <text x="50" y="304" font-size="12">słowo j wierszy paska leży obok siebie: lane 0 bierze pierwszy uint4</text>
+    <text x="50" y="324" font-size="12" fill="#57606a">tylko bez MXU, W4, mały batch; czyta go GEMM small-batch</text>
+
+    <rect x="508" y="84" width="420" height="262" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="526" y="108" font-size="15" font-weight="600">MXU-tiled (#951), tylko M5 i A19</text>
+    <rect x="526" y="122" width="384" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="540" y="140" font-size="12">1. CPU: XOR 0x80 na każdym bajcie wag 8-bitowych</text>
+    <text x="540" y="156" font-size="12" fill="#57606a">(słowa u64), kody bez znaku → int8 ze znakiem (#649)</text>
+    <rect x="526" y="176" width="384" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="540" y="194" font-size="12">2. GPU: gemm_prepare_b_layout permutuje bloki</text>
+    <text x="540" y="210" font-size="12" fill="#57606a">32 wierszy (16 dla 2 bitów), w tym samym buforze</text>
+    <rect x="526" y="230" width="384" height="40" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="540" y="248" font-size="12" fill="#1a7f37">3. fragment lane’a to ciągłe bajty</text>
+    <text x="540" y="264" font-size="12" fill="#57606a">w #951: 32 B = dwa odczyty uint4</text>
+    <rect x="526" y="284" width="384" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="540" y="302" font-size="12">4. czytają: GEMM int8, GEMV gemv_mxu_tiled,</text>
+    <text x="540" y="318" font-size="12" fill="#57606a">od #1027 także untied readout (LM head)</text>
+    <line x1="718" y1="162" x2="718" y2="174" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="718" y1="216" x2="718" y2="228" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="718" y1="270" x2="718" y2="282" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="32" y="362" width="540" height="162" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="386" font-size="15" font-weight="600">Wybór układu dla każdej macierzy przy ładowaniu</text>
+    <text x="50" y="414" font-size="12">1. kształt dostaje aktywacje int8 (wymaga MXU)</text>
+    <text x="400" y="414" font-size="12" font-weight="600" fill="#0969da">→ MxuTiled</text>
+    <text x="50" y="438" font-size="12">2. bez MXU, wagi W4, format małego batcha</text>
+    <text x="400" y="438" font-size="12" font-weight="600" fill="#0969da">→ InterleavedRows</text>
+    <text x="50" y="462" font-size="12">3. pozostałe</text>
+    <text x="400" y="462" font-size="12" font-weight="600" fill="#57606a">→ RowMajor</text>
+    <text x="50" y="490" font-size="12" fill="#1a7f37">PR #1100: „on M4 decode TPS +11%, on M1 decode TPS +~25%”</text>
+    <text x="50" y="510" font-size="12" fill="#57606a">skale bez zmian; CPU czyta wiersze; #1164 naprawił błędny routing</text>
+
+    <rect x="588" y="362" width="340" height="162" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="604" y="386" font-size="13" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="604" y="410" font-size="12">PERF-08 wyklucza repacking wag,</text>
+    <text x="604" y="428" font-size="12">BasalRuntime: use_extra_bufts = false</text>
+    <text x="604" y="452" font-size="12">Interpretacja: przestawienie wag z mmap</text>
+    <text x="604" y="470" font-size="12">brudzi strony pliku → phys_footprint</text>
+    <text x="604" y="494" font-size="12" fill="#57606a">oba układy służą ścieżkom spoza unpolar:</text>
+    <text x="604" y="512" font-size="12" fill="#57606a">int8 na MXU i decode W4 przed M5</text>
+  </g>
+</svg>

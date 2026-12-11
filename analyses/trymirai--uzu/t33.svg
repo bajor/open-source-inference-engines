@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T33. Split-K GEMM z osobnym kernelem redukcji i podziałem K w threadgroup</title>
+  <desc id="desc">U góry GEMM z czterema kafelkami wyjścia bez podziału K, z bezczynnymi rdzeniami GPU, i ten sam GEMM ze split-K równym 4: szesnaście threadgroup, bufor sum częściowych i kernel redukcji. W środku podział K między cztery simdgroup jednej threadgroup i reguły wyboru z HEAD. U dołu ocena częściowa dla Maca unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Split-K: przy małej liczbie kafelków K dzielone między threadgroup</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">gemm.metal (oś z = część K) i gemm_split_k_reduce.metal; PR #481, #893, #1314, #1359</text>
+
+    <!-- row 1 left: without split-K -->
+    <rect x="32" y="84" width="368" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="108" font-size="15" font-weight="600" fill="#cf222e">Bez split-K: 4 kafelki</text>
+    <text x="48" y="126" font-size="12" fill="#57606a">każda threadgroup przechodzi całe K (schematycznie)</text>
+    <rect x="48" y="136" width="240" height="14" fill="#cf222e"/>
+    <rect x="48" y="154" width="240" height="14" fill="#cf222e"/>
+    <rect x="48" y="172" width="240" height="14" fill="#cf222e"/>
+    <rect x="48" y="190" width="240" height="14" fill="#cf222e"/>
+    <text x="298" y="175" font-size="12">całe K</text>
+    <text x="48" y="230" font-size="12">rdzenie GPU:</text>
+    <rect x="130" y="218" width="18" height="18" fill="#cf222e"/>
+    <rect x="152" y="218" width="18" height="18" fill="#cf222e"/>
+    <rect x="174" y="218" width="18" height="18" fill="#cf222e"/>
+    <rect x="196" y="218" width="18" height="18" fill="#cf222e"/>
+    <rect x="218" y="218" width="18" height="18" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="240" y="218" width="18" height="18" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="262" y="218" width="18" height="18" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="284" y="218" width="18" height="18" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="48" y="264" font-size="12" fill="#57606a">wypełnione: pracują, puste: bezczynne</text>
+
+    <!-- row 1 right: split-K = 4 -->
+    <rect x="416" y="84" width="512" height="200" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="432" y="108" font-size="15" font-weight="600" fill="#1a7f37">Split-K = 4 (#481): 16 threadgroup</text>
+    <text x="432" y="126" font-size="12" fill="#57606a">każda liczy jedną czwartą K dla swojego kafelka</text>
+    <g fill="#1a7f37">
+      <rect x="432" y="136" width="56" height="14"/><rect x="492" y="136" width="56" height="14"/><rect x="552" y="136" width="56" height="14"/><rect x="612" y="136" width="56" height="14"/>
+      <rect x="432" y="154" width="56" height="14"/><rect x="492" y="154" width="56" height="14"/><rect x="552" y="154" width="56" height="14"/><rect x="612" y="154" width="56" height="14"/>
+      <rect x="432" y="172" width="56" height="14"/><rect x="492" y="172" width="56" height="14"/><rect x="552" y="172" width="56" height="14"/><rect x="612" y="172" width="56" height="14"/>
+      <rect x="432" y="190" width="56" height="14"/><rect x="492" y="190" width="56" height="14"/><rect x="552" y="190" width="56" height="14"/><rect x="612" y="190" width="56" height="14"/>
+    </g>
+    <rect x="700" y="136" width="212" height="30" rx="4" fill="#ffffff" stroke="#9a6700"/>
+    <text x="806" y="156" font-size="12" text-anchor="middle">bufor: split_k · M · N sum</text>
+    <rect x="700" y="182" width="212" height="44" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="806" y="200" font-size="12" text-anchor="middle">gemm_split_k_reduce.metal</text>
+    <text x="806" y="217" font-size="12" text-anchor="middle">256 wątków, float4; epilog</text>
+    <line x1="670" y1="161" x2="698" y2="153" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="806" y1="166" x2="806" y2="180" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="432" y="246" font-size="12" fill="#cf222e">koszt: bufor scratch i drugi dispatch</text>
+    <text x="432" y="266" font-size="12" fill="#57606a">#481: „fixes gpu underutilization on small matrices”</text>
+
+    <!-- row 2 left: intra-threadgroup K split -->
+    <rect x="32" y="300" width="408" height="152" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="324" font-size="15" font-weight="600">Podział K w jednej threadgroup (#893)</text>
+    <text x="48" y="342" font-size="12" fill="#57606a">Tile16x32x256_Simdgroups1x1x4, GEMM int8 na MXU</text>
+    <rect x="48" y="354" width="70" height="22" rx="3" fill="#ffffff" stroke="#0969da"/>
+    <text x="83" y="370" font-size="12" text-anchor="middle">sg 0: K/4</text>
+    <rect x="124" y="354" width="70" height="22" rx="3" fill="#ffffff" stroke="#0969da"/>
+    <text x="159" y="370" font-size="12" text-anchor="middle">sg 1: K/4</text>
+    <rect x="200" y="354" width="70" height="22" rx="3" fill="#ffffff" stroke="#0969da"/>
+    <text x="235" y="370" font-size="12" text-anchor="middle">sg 2: K/4</text>
+    <rect x="276" y="354" width="70" height="22" rx="3" fill="#ffffff" stroke="#0969da"/>
+    <text x="311" y="370" font-size="12" text-anchor="middle">sg 3: K/4</text>
+    <rect x="124" y="398" width="146" height="24" rx="3" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="197" y="415" font-size="12" text-anchor="middle">suma w threadgroup</text>
+    <line x1="197" y1="376" x2="197" y2="396" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="48" y="442" font-size="12" fill="#1a7f37">bez drugiego dispatchu; #1036 wektoryzuje redukcję</text>
+
+    <!-- row 2 right: HEAD rules -->
+    <rect x="456" y="300" width="472" height="152" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="472" y="324" font-size="15" font-weight="600">Reguła w HEAD (select_split_k)</text>
+    <text x="472" y="346" font-size="12">split_k = cel / liczba kafelków, nie więcej niż K / align (align ≥ 128)</text>
+    <text x="472" y="364" font-size="12">cel: 512 kafelków (bf16), 256 (int8), 512 albo 1024 (int8 32×64)</text>
+    <text x="472" y="386" font-size="12" fill="#cf222e">bez podziału: kafelek 1×1×4, gdy kafelków ≥ gpu_core_count (#1314);</text>
+    <text x="472" y="404" font-size="12" fill="#cf222e">W8 32×64 z jednym blokiem wierszy; W2 (#1359: reduce droższy)</text>
+    <text x="472" y="430" font-size="12" fill="#57606a">#1314: „Batch-2 g64: 1.03–1.12× → 0.88–1.00×”, „Batch 1 unchanged”</text>
+
+    <!-- row 3: unpolar -->
+    <rect x="32" y="468" width="896" height="114" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="48" y="492" font-size="15" font-weight="600" fill="#9a6700">unpolar: częściowa, tylko Mac; niedociążenia GPU M4 nikt nie zmierzył</text>
+    <text x="48" y="514" font-size="12">llama.cpp b12110: kernel_mul_mm, siatka (tokeny / 32) × (wiersze wag / 64), bez podziału K. Interpretacja: pytanie 38–80 tokenów</text>
+    <text x="48" y="532" font-size="12">i 1 024 wiersze wyjścia dają 32–48 threadgroup; reguła uzu podzieliłaby K = 1 024 nawet na 8 części (bufor 2,62 MB).</text>
+    <text x="48" y="554" font-size="12">Kroki: ślad GPU pytania i elementu na M4; jeśli pytanie wyraźnie wolniejsze na token, split-K w kopii b12110 (O12);</text>
+    <text x="48" y="572" font-size="12">pomiar: trzy świeże procesy, p95 ms na element, pik phys_footprint (limit 730 MB), odczyty w granicy 0,01.</text>
+  </g>
+</svg>

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T37. Rozmiar metallib i czas budowania: przycinanie wariantów, kompresja i sharding</title>
+  <desc id="desc">Górny tor pokazuje budowanie bibliotek Metal w uzu: warianty z ograniczeniami, przeszukiwanie z nawrotami, shardy, kompresja LZFSE i osadzenie w binarce; środkowy tor ładowanie biblioteki przy pierwszym kernelu. Na dole czas i pamięć budowania z PR #790, rozmiar binarki z PR #662, zmiany wycofane oraz ocena dla unpolar: brak.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Mniej wariantów, shardy i kompresja: krótszy build i mniejsza binarka</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Build Metal w uzu (PR #462–#1029); żaden commit nie mierzy czasu ładowania bibliotek</text>
+
+    <!-- build lane -->
+    <text x="32" y="98" font-size="14" font-weight="600">Budowanie</text>
+    <rect x="32" y="108" width="164" height="84" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="114" y="132" font-size="13" font-weight="600" text-anchor="middle">źródło .metal</text>
+    <text x="114" y="152" font-size="12" text-anchor="middle">VARIANTS + CONSTRAINT</text>
+    <text x="114" y="172" font-size="12" text-anchor="middle" fill="#57606a">przycinanie #462, #905</text>
+    <rect x="215" y="108" width="164" height="84" rx="8" fill="#f6f8fa" stroke="#0969da"/>
+    <text x="297" y="132" font-size="13" font-weight="600" text-anchor="middle">nawroty, odcinanie</text>
+    <text x="297" y="152" font-size="12" text-anchor="middle">GEMV: 9,676,800 → 462</text>
+    <text x="297" y="172" font-size="12" text-anchor="middle" fill="#57606a">#790, zamiast Rhai</text>
+    <rect x="398" y="108" width="164" height="84" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="480" y="132" font-size="13" font-weight="600" text-anchor="middle">shardy po 8–64</text>
+    <text x="480" y="152" font-size="12" text-anchor="middle">kompilowane równolegle</text>
+    <text x="480" y="172" font-size="12" text-anchor="middle" fill="#57606a">#758, Rayon #867</text>
+    <rect x="581" y="108" width="164" height="84" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="663" y="132" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">*.shard{i}.metallib</text>
+    <text x="663" y="152" font-size="12" text-anchor="middle">release: LZFSE</text>
+    <text x="663" y="172" font-size="12" text-anchor="middle" fill="#57606a">zstd #662 → LZFSE #843</text>
+    <rect x="764" y="108" width="164" height="84" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="846" y="132" font-size="13" font-weight="600" text-anchor="middle">binarka</text>
+    <text x="846" y="152" font-size="12" text-anchor="middle">include_bytes! per plik</text>
+    <text x="846" y="172" font-size="12" text-anchor="middle" fill="#57606a">#660</text>
+    <line x1="196" y1="150" x2="213" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="379" y1="150" x2="396" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="562" y1="150" x2="579" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="745" y1="150" x2="762" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- runtime lane -->
+    <text x="32" y="222" font-size="14" font-weight="600">W czasie działania (HEAD, MetalContext::library)</text>
+    <rect x="32" y="232" width="209" height="58" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="136" y="256" font-size="13" text-anchor="middle">pierwszy kernel z pliku</text>
+    <text x="136" y="276" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">xxh3_64(name) % shards</text>
+    <rect x="261" y="232" width="209" height="58" rx="8" fill="#ffffff" stroke="#cf222e"/>
+    <text x="365" y="256" font-size="13" text-anchor="middle">rozpakowanie LZFSE</text>
+    <text x="365" y="276" font-size="12" text-anchor="middle" fill="#cf222e">koszt przy pierwszym użyciu</text>
+    <rect x="490" y="232" width="209" height="58" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="594" y="256" font-size="13" text-anchor="middle">newLibraryWithData</text>
+    <text x="594" y="276" font-size="12" text-anchor="middle" fill="#57606a">cache po adresie danych</text>
+    <rect x="719" y="232" width="209" height="58" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="823" y="256" font-size="13" text-anchor="middle">pipeline</text>
+    <text x="823" y="276" font-size="12" text-anchor="middle" fill="#57606a">function constants, cache</text>
+    <line x1="241" y1="261" x2="259" y2="261" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="470" y1="261" x2="488" y2="261" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="699" y1="261" x2="717" y2="261" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- numbers -->
+    <rect x="32" y="308" width="440" height="160" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="332" font-size="15" font-weight="600">Pomiary (sprzęt niepodany)</text>
+    <text x="50" y="350" font-size="12" fill="#57606a"><tspan fill="#cf222e">czerwony: przed</tspan>, <tspan fill="#1a7f37">zielony: po</tspan>; wspólna skala w każdym wierszu</text>
+    <text x="50" y="376" font-size="12">#790: czas builda</text>
+    <rect x="200" y="364" width="200" height="10" rx="2" fill="#cf222e"/>
+    <text x="406" y="374" font-size="12" fill="#cf222e">277.36 s</text>
+    <rect x="200" y="377" width="105" height="10" rx="2" fill="#1a7f37"/>
+    <text x="311" y="387" font-size="12" fill="#1a7f37">145.38 s</text>
+    <text x="50" y="414" font-size="12">#790: max RSS</text>
+    <rect x="200" y="402" width="200" height="10" rx="2" fill="#cf222e"/>
+    <text x="406" y="412" font-size="12" fill="#cf222e">13,9 GB</text>
+    <rect x="200" y="415" width="65" height="10" rx="2" fill="#1a7f37"/>
+    <text x="271" y="425" font-size="12" fill="#1a7f37">4,5 GB</text>
+    <text x="50" y="452" font-size="12">#662: binarka cli</text>
+    <rect x="200" y="440" width="200" height="10" rx="2" fill="#cf222e"/>
+    <text x="406" y="450" font-size="12" fill="#cf222e">95MB</text>
+    <rect x="200" y="453" width="93" height="10" rx="2" fill="#1a7f37"/>
+    <text x="299" y="463" font-size="12" fill="#1a7f37">44MB</text>
+
+    <!-- reverts -->
+    <rect x="488" y="308" width="440" height="160" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="332" font-size="15" font-weight="600">Wycofane i przycięte</text>
+    <text x="506" y="358" font-size="13">#896 MTL4Compiler, revert #931 po 6 dniach:</text>
+    <text x="506" y="376" font-size="12" fill="#57606a">„It appears to break apple's broken profiling</text>
+    <text x="506" y="392" font-size="12" fill="#57606a">even more than it already is”</text>
+    <text x="506" y="418" font-size="13">#462 bez f16, #1026 bez matmul f32;</text>
+    <text x="506" y="436" font-size="13">#1029 przywraca wyjście f32 i GEMV f32</text>
+    <text x="506" y="458" font-size="12" fill="#57606a">#905: 181 linii dodanych, 629 usuniętych</text>
+
+    <!-- unpolar -->
+    <rect x="32" y="482" width="896" height="82" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="508" font-size="14" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="530" font-size="13">Zyski to czas budowania i rozmiar binarki; build iOS nie linkuje Metalu. Prekompilowany metallib</text>
+    <text x="50" y="550" font-size="13">to już opcja buildu llama.cpp (GGML_METAL_EMBED_LIBRARY=OFF, raport llama.cpp, T56).</text>
+  </g>
+</svg>

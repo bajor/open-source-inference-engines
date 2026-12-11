@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T49. QSA: rzadka attention blokowa z indekserem i top-k bloków</title>
+  <desc id="desc">U góry przepływ QSA w uzu: klucze uśredniane w bloki przez AttentionPrepare, ocena bloków przez AttentionBlockScore, wybór RadixTopKSmall i rzadka AttentionMatrix. W środku schematyczny KV cache: attention czyta tylko wybrane bloki i bieżący niepełny blok. U dołu ograniczenia, pomiary i ocena dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Indekser wybiera bloki kluczy, attention czyta tylko je i blok bieżący</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">block_score.metal, matrix.metal (IS_SPARSE), mask.h (SparseKeys); PR #1163, #1203, #1204, #1210, #1212, #1241</text>
+
+    <rect x="32" y="84" width="896" height="190" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="15" font-weight="600">Przepływ na każdy krok (Metal; od #1365 także Vulkan)</text>
+    <g font-size="12">
+      <rect x="50" y="122" width="210" height="44" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="155" y="140" text-anchor="middle">klucze warstwy</text>
+      <text x="155" y="156" text-anchor="middle" fill="#57606a">pełne bloki po compression_ratio</text>
+      <rect x="288" y="122" width="262" height="44" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="419" y="140" text-anchor="middle">AttentionPrepare, block_mean (#1163)</text>
+      <text x="419" y="156" text-anchor="middle" fill="#57606a">średnia bloku, norma, RoPE, INT8</text>
+      <line x1="260" y1="144" x2="286" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <text x="570" y="140" fill="#57606a">zapis do cache indeksera</text>
+      <text x="570" y="156" fill="#57606a">(IndexerCacheUpdate, #1241)</text>
+      <rect x="50" y="200" width="210" height="56" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="155" y="222" text-anchor="middle">zapytanie indeksera</text>
+      <text x="155" y="238" text-anchor="middle" fill="#57606a">4 głowy × 128, INT8</text>
+      <rect x="288" y="200" width="262" height="56" rx="4" fill="#ffffff" stroke="#0969da"/>
+      <text x="419" y="218" text-anchor="middle">AttentionBlockScore (#1212)</text>
+      <text x="419" y="234" text-anchor="middle" fill="#57606a">suma po głowach q_scale · relu(q·k)</text>
+      <text x="419" y="249" text-anchor="middle" fill="#57606a">M5: MMA int8 na MXU; przed M5: half</text>
+      <rect x="576" y="200" width="168" height="56" rx="4" fill="#ffffff" stroke="#0969da"/>
+      <text x="660" y="218" text-anchor="middle">RadixTopKSmall</text>
+      <text x="660" y="234" text-anchor="middle" fill="#57606a">token_budget /</text>
+      <text x="660" y="249" text-anchor="middle" fill="#57606a">compression_ratio bloków</text>
+      <rect x="768" y="200" width="142" height="56" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="839" y="218" text-anchor="middle">AttentionMatrix</text>
+      <text x="839" y="234" text-anchor="middle" fill="#57606a">IS_SPARSE = true</text>
+      <text x="839" y="249" text-anchor="middle" fill="#57606a">ID bloków (#1210)</text>
+      <line x1="419" y1="166" x2="419" y2="198" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="260" y1="228" x2="286" y2="228" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="550" y1="228" x2="574" y2="228" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="744" y1="228" x2="766" y2="228" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    </g>
+
+    <rect x="32" y="290" width="896" height="124" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="50" y="310" font-size="12" fill="#57606a">KV cache jednej pozycji zapytania, schematycznie 14 bloków i budżet 4 bloków</text>
+    <g>
+      <rect x="50" y="318" width="56" height="34" rx="3" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="78" y="339" font-size="12" text-anchor="middle" fill="#8c959f">blok 0</text>
+      <rect x="111" y="318" width="56" height="34" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="139" y="339" font-size="12" text-anchor="middle" fill="#1a7f37">blok 1</text>
+      <rect x="172" y="318" width="56" height="34" rx="3" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="200" y="339" font-size="12" text-anchor="middle" fill="#8c959f">blok 2</text>
+      <rect x="233" y="318" width="56" height="34" rx="3" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="261" y="339" font-size="12" text-anchor="middle" fill="#8c959f">blok 3</text>
+      <rect x="294" y="318" width="56" height="34" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="322" y="339" font-size="12" text-anchor="middle" fill="#1a7f37">blok 4</text>
+      <rect x="355" y="318" width="56" height="34" rx="3" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="383" y="339" font-size="12" text-anchor="middle" fill="#8c959f">blok 5</text>
+      <rect x="416" y="318" width="56" height="34" rx="3" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="444" y="339" font-size="12" text-anchor="middle" fill="#8c959f">blok 6</text>
+      <rect x="477" y="318" width="56" height="34" rx="3" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="505" y="339" font-size="12" text-anchor="middle" fill="#8c959f">blok 7</text>
+      <rect x="538" y="318" width="56" height="34" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="566" y="339" font-size="12" text-anchor="middle" fill="#1a7f37">blok 8</text>
+      <rect x="599" y="318" width="56" height="34" rx="3" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="627" y="339" font-size="12" text-anchor="middle" fill="#8c959f">blok 9</text>
+      <rect x="660" y="318" width="56" height="34" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="688" y="339" font-size="12" text-anchor="middle" fill="#1a7f37">blok 10</text>
+      <rect x="721" y="318" width="56" height="34" rx="3" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="749" y="339" font-size="12" text-anchor="middle" fill="#8c959f">blok 11</text>
+      <rect x="782" y="318" width="56" height="34" rx="3" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="810" y="339" font-size="12" text-anchor="middle" fill="#8c959f">blok 12</text>
+      <rect x="843" y="318" width="56" height="34" rx="3" fill="#ddf4ff" stroke="#0969da" stroke-dasharray="4 3"/>
+      <text x="871" y="339" font-size="12" text-anchor="middle" fill="#0969da">bieżący</text>
+    </g>
+    <g font-size="12">
+      <rect x="50" y="368" width="16" height="16" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="74" y="381">wybrane przez top-k</text>
+      <rect x="210" y="368" width="16" height="16" fill="#ddf4ff" stroke="#0969da" stroke-dasharray="4 3"/>
+      <text x="234" y="381">niepełny blok bieżący, zawsze czytany</text>
+      <rect x="490" y="368" width="16" height="16" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="514" y="381">pominięte</text>
+      <text x="50" y="404" fill="#57606a">#1210: „One block has 4 slots. With this change, there is no need for a block to slots kernel after top-k”; jeden odczyt uint4 na wątek</text>
+    </g>
+
+    <rect x="32" y="430" width="896" height="134" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <g font-size="12">
+      <text x="50" y="454">Ograniczenia: HEAD_DIM 256, BF16, causal; bez okna, ring buffera, dzielonego KV, sinks i biasów; indekser na CPU i WebGPU: Unsupported</text>
+      <text x="50" y="476">Pomiary: #1163 „contiguous lane + unroll, 15% faster” (kernel prepare); #1387 „Query scratch before indexer: verify −96 µs at 4k.”;</text>
+      <text x="50" y="494">#1390 „Registers 126 → 110, spill (16B) removed”; brak pomiaru całej QSA wobec gęstej attention</text>
+      <text x="50" y="524" fill="#9a6700">unpolar: qwen35 ma gęstą attention bez wag indeksera; QSA wymaga modelu trenowanego z indekserem</text>
+      <text x="50" y="544" fill="#9a6700">i działa tylko na Metalu i Vulkanie</text>
+    </g>
+  </g>
+</svg>

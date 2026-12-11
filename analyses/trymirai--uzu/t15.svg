@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 610" width="960" height="610" role="img" aria-labelledby="title desc">
+  <title id="title">T15. Własne bindingi Metal i model poleceń Metal 4: command buffers, argument tables i residency sets</title>
+  <desc id="desc">Porównanie kodowania pracy GPU w uzu przed i po przejściu na Metal 4 w PR #796, przykład reguły barier na zakresach adresów oraz wyniki t/s z PR #796 dla trzech modeli 27–30B. Na dole ocena dla unpolar: brak, bo llama.cpp ma już bariery zakresowe i residency sets.</desc>
+  <rect width="960" height="610" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Metal 4 w uzu: mniej pracy CPU na dispatch i bariera tylko przy konflikcie</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">backends/metal/command_buffer.rs i context.rs (PR #796, HEAD); własne bindingi mtl-rs od PR #97</text>
+
+    <!-- left panel: before -->
+    <rect x="32" y="84" width="440" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600" fill="#cf222e">Przed #796 (Metal 3)</text>
+    <rect x="50" y="122" width="404" height="30" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="62" y="142" font-size="13">nowe obiekty przy każdym command bufferze</text>
+    <rect x="50" y="158" width="404" height="30" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="62" y="178" font-size="13">przełączanie enkoderów compute ↔ blit przy kopiach</text>
+    <rect x="50" y="194" width="404" height="30" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="62" y="214" font-size="13">stałe kerneli kopiowane przez setBytes</text>
+    <rect x="50" y="230" width="404" height="30" rx="5" fill="#ffffff" stroke="#cf222e"/>
+    <text x="62" y="250" font-size="13">rezydencja buforów ustalana per enkoder</text>
+    <text x="50" y="290" font-size="12" fill="#57606a">bindingi: crate metal 0.32 (gfx-rs) do PR #97</text>
+
+    <!-- right panel: after -->
+    <rect x="488" y="84" width="440" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600" fill="#1a7f37">PR #796 i HEAD (Metal 4)</text>
+    <rect x="506" y="122" width="404" height="30" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="518" y="142" font-size="13">MTL4CommandAllocator z cache (32 sztuki), reset()</text>
+    <rect x="506" y="158" width="404" height="30" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="518" y="178" font-size="13">jeden MTL4ComputeCommandEncoder: dispatche i kopie</text>
+    <rect x="506" y="194" width="404" height="30" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="518" y="214" font-size="13">stałe w buforze bump 256 KiB, wiązane adresem</text>
+    <rect x="506" y="230" width="404" height="30" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="518" y="250" font-size="13">MTLResidencySet (1024) dołączony raz do kolejki</text>
+    <rect x="506" y="266" width="404" height="30" rx="5" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="518" y="286" font-size="13">MTL4ArgumentTable: najwyżej 31 buforów na kernel</text>
+
+    <!-- barrier rule -->
+    <rect x="32" y="328" width="440" height="170" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="354" font-size="15" font-weight="600">Reguła barier na zakresach adresów (Access)</text>
+    <text x="50" y="372" font-size="12" fill="#57606a">schematycznie: A, B, C to zakresy adresów GPU</text>
+    <rect x="50" y="382" width="92" height="54" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="96" y="400" font-size="13" font-weight="600" text-anchor="middle">D1</text>
+    <text x="96" y="418" font-size="12" text-anchor="middle">pisze A</text>
+    <rect x="152" y="382" width="92" height="54" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="198" y="400" font-size="13" font-weight="600" text-anchor="middle">D2</text>
+    <text x="198" y="416" font-size="12" text-anchor="middle">czyta B</text>
+    <text x="198" y="431" font-size="12" text-anchor="middle">pisze C</text>
+    <line x1="253" y1="380" x2="253" y2="438" stroke="#cf222e" stroke-width="4"/>
+    <rect x="262" y="382" width="92" height="54" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="308" y="400" font-size="13" font-weight="600" text-anchor="middle">D3</text>
+    <text x="308" y="418" font-size="12" text-anchor="middle">czyta A</text>
+    <rect x="364" y="382" width="92" height="54" rx="5" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="410" y="400" font-size="13" font-weight="600" text-anchor="middle">D4</text>
+    <text x="410" y="418" font-size="12" text-anchor="middle">pisze B</text>
+    <text x="50" y="454" font-size="12" fill="#1a7f37">D1 → D2: zakresy się nie nakładają, bariery nie ma</text>
+    <text x="50" y="470" font-size="12" fill="#cf222e">D3 czyta A, które pisał D1: bariera (czerwona kreska)</text>
+    <text x="50" y="486" font-size="12" fill="#57606a">po barierze zbiory są czyszczone, więc D4 idzie bez bariery</text>
+
+    <!-- numbers -->
+    <rect x="488" y="328" width="440" height="170" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="354" font-size="15" font-weight="600">PR #796: t/s, sprzęt niepodany</text>
+    <text x="506" y="372" font-size="12" fill="#57606a"><tspan fill="#cf222e">czerwony: main</tspan>, <tspan fill="#1a7f37">zielony: metal4</tspan>; najpewniej generowanie</text>
+    <text x="506" y="397" font-size="12">Qwen3.6-27B-M</text>
+    <rect x="652" y="384" width="120" height="11" rx="2" fill="#cf222e"/>
+    <text x="778" y="394" font-size="12" fill="#cf222e">67.41</text>
+    <rect x="652" y="398" width="140" height="11" rx="2" fill="#1a7f37"/>
+    <text x="798" y="408" font-size="12" fill="#1a7f37">78.36 (+16.2%)</text>
+    <text x="506" y="437" font-size="12">Qwen3.8-27B-M</text>
+    <rect x="652" y="424" width="106" height="11" rx="2" fill="#cf222e"/>
+    <text x="764" y="434" font-size="12" fill="#cf222e">59.49</text>
+    <rect x="652" y="438" width="126" height="11" rx="2" fill="#1a7f37"/>
+    <text x="784" y="448" font-size="12" fill="#1a7f37">70.39 (+18.3%)</text>
+    <text x="506" y="477" font-size="12">Muse-Glimmer-30B-M</text>
+    <rect x="652" y="464" width="82" height="11" rx="2" fill="#cf222e"/>
+    <text x="740" y="474" font-size="12" fill="#cf222e">45.78</text>
+    <rect x="652" y="478" width="92" height="11" rx="2" fill="#1a7f37"/>
+    <text x="750" y="488" font-size="12" fill="#1a7f37">51.47 (+12.4%)</text>
+
+    <!-- unpolar -->
+    <rect x="32" y="512" width="896" height="82" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="538" font-size="14" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="560" font-size="13">llama.cpp b12110 ma już na Metalu bariery tylko przy konflikcie zakresów (ggml_mem_ranges) i residency sets.</text>
+    <text x="50" y="580" font-size="13">Reszta to przepisanie ggml-metal na API Metal 4; pomiar #796 dotyczy decode 27–30B, a iOS liczy bez GPU.</text>
+  </g>
+</svg>

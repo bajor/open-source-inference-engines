@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T31. GEMM prefillu przed M5: dekwantyzacja w f32 lub half, większy kafelek i wyrównana kopia A</title>
+  <desc id="desc">U góry dekwantyzacja wag w GEMM na M1–M4 przed i po PR #1061 i #1068: zamiast emulowanego bf16 obliczenie w float i jeden zapis jako half. W środku reguła wyboru kafelka według M i porównanie kafelka uzu 64 tokeny × 64 wyjścia z kafelkiem llama.cpp 32 tokeny × 64 wiersze wag. U dołu ocena częściowa i kroki dla Maca.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Przed M5: wagi jako half, kafelek 64×64 dla prawie całego prefillu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">rdzeń simdgroup 8×8 na M1–M4; PR #1061 (2026-11-03) i #1068 (2026-11-04)</text>
+
+    <!-- row 1 left: before -->
+    <rect x="32" y="84" width="408" height="170" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="108" font-size="15" font-weight="600" fill="#cf222e">Przed #1061</text>
+    <rect x="48" y="122" width="110" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="103" y="138" font-size="12" text-anchor="middle">kody wag</text>
+    <text x="103" y="154" font-size="12" text-anchor="middle">4- albo 8-bit</text>
+    <rect x="174" y="122" width="136" height="40" rx="6" fill="#ffffff" stroke="#cf222e"/>
+    <text x="242" y="138" font-size="12" text-anchor="middle">scale · q + bias</text>
+    <text x="242" y="154" font-size="12" text-anchor="middle">w bf16 (emulowane)</text>
+    <rect x="328" y="122" width="96" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="376" y="138" font-size="12" text-anchor="middle">threadgroup</text>
+    <text x="376" y="154" font-size="12" text-anchor="middle">bf16</text>
+    <line x1="158" y1="142" x2="172" y2="142" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="310" y1="142" x2="326" y2="142" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="48" y="190" font-size="12" fill="#57606a">kafelek zależny od szerokości macierzy i rodziny GPU,</text>
+    <text x="48" y="208" font-size="12" fill="#57606a">więc prefill często dostawał mniejszy kafelek</text>
+    <text x="48" y="236" font-size="12" fill="#cf222e">„slow emulated bf16 math” (opis #1061)</text>
+
+    <!-- row 1 right: after -->
+    <rect x="456" y="84" width="472" height="170" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="472" y="108" font-size="15" font-weight="600" fill="#1a7f37">#1061 i #1068 (HEAD)</text>
+    <rect x="472" y="122" width="96" height="40" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="520" y="138" font-size="12" text-anchor="middle">kody wag</text>
+    <text x="520" y="154" font-size="12" text-anchor="middle">4- albo 8-bit</text>
+    <rect x="588" y="122" width="168" height="40" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="672" y="138" font-size="12" text-anchor="middle">fma(code, scale, bias)</text>
+    <text x="672" y="154" font-size="12" text-anchor="middle">f32 (#1061), half (#1068)</text>
+    <rect x="776" y="122" width="136" height="40" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="844" y="138" font-size="12" text-anchor="middle">jedno zaokrąglenie</text>
+    <text x="844" y="154" font-size="12" text-anchor="middle">threadgroup: half</text>
+    <line x1="568" y1="142" x2="586" y2="142" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="756" y1="142" x2="774" y2="142" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="472" y="190" font-size="12" fill="#57606a">potem simdgroup 8×8 z akumulatorami float; kopia A wektorami,</text>
+    <text x="472" y="208" font-size="12" fill="#57606a">gdy adres wyrównany; kody 4-bit słowami 32-bit przy N % 8 == 0</text>
+    <text x="472" y="236" font-size="12" fill="#1a7f37">#1068: „Batch-1024 GEMM: M3/M4 -2 to -3 %, M1/M2 ~0.”</text>
+
+    <!-- row 2 left: tile rule -->
+    <rect x="32" y="270" width="448" height="184" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="294" font-size="15" font-weight="600">Kafelek tylko według M (simdgroup_quant_tile)</text>
+    <rect x="48" y="308" width="136" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="116" y="325" font-size="12" text-anchor="middle">M ≤ 16</text>
+    <text x="196" y="325" font-size="12">8×32×32 (małe M)</text>
+    <rect x="48" y="340" width="136" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="116" y="357" font-size="12" text-anchor="middle">M mod 64 w 1..32</text>
+    <text x="196" y="357" font-size="12">32×32×32: ostatni blok najwyżej w połowie</text>
+    <rect x="48" y="372" width="136" height="26" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="116" y="389" font-size="12" text-anchor="middle">pozostałe</text>
+    <text x="196" y="389" font-size="12" fill="#1a7f37">64×64×32: prawie cały prefill</text>
+    <text x="48" y="422" font-size="12" fill="#57606a">przykłady z reguły: M = 40 → 64×64, M = 70 → 32×32,</text>
+    <text x="48" y="440" font-size="12" fill="#57606a">M = 960 → 64×64 (kafelek: M × N × krok K)</text>
+
+    <!-- row 2 right: tile comparison -->
+    <rect x="496" y="270" width="432" height="184" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="512" y="294" font-size="15" font-weight="600">Ile tokenów używa jednej wagi</text>
+    <text x="512" y="312" font-size="12" fill="#57606a">wysokość = tokeny, szerokość = 64 wyjścia; schematycznie</text>
+    <rect x="512" y="328" width="64" height="32" fill="#ffffff" stroke="#9a6700"/>
+    <text x="544" y="349" font-size="12" text-anchor="middle">32</text>
+    <text x="588" y="340" font-size="12">llama.cpp b12110, kernel_mul_mm_q8_0_f32:</text>
+    <text x="588" y="356" font-size="12">64 wiersze wag × 32 tokeny</text>
+    <rect x="512" y="376" width="64" height="64" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="544" y="413" font-size="12" text-anchor="middle">64</text>
+    <text x="588" y="400" font-size="12">uzu HEAD, Tile64x64x32:</text>
+    <text x="588" y="416" font-size="12">64 tokeny × 64 wyjścia, waga używana</text>
+    <text x="588" y="432" font-size="12">przez 2× więcej tokenów („twice as many”)</text>
+
+    <!-- row 3: unpolar -->
+    <rect x="32" y="470" width="896" height="112" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="48" y="494" font-size="15" font-weight="600" fill="#9a6700">unpolar: częściowa, tylko Mac M4 (iPhone liczy na CPU)</text>
+    <text x="48" y="516" font-size="12">Zapis wag jako half już jest w kernel_mul_mm_q8_0_f32; do sprawdzenia zostaje kafelek 64 tokenów. Zysk dla Q8_0 niezmierzony.</text>
+    <text x="48" y="538" font-size="12">Kroki: 1) ślad GPU elementu i pytania na M4, udział mul_mm; 2) wariant mul_mm z 64 tokenami w kopii b12110 (O12);</text>
+    <text x="48" y="556" font-size="12">3) trzy świeże procesy na Macu: p95 ms na element, pik phys_footprint (limit 730 MB), odczyty w granicy 0,01.</text>
+    <text x="48" y="574" font-size="12" fill="#57606a">Interpretacja: kolejność sumowania po K się nie zmienia, więc odczyty powinny zostać identyczne.</text>
+  </g>
+</svg>

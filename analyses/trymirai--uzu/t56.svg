@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T56. Jeden załadowany model dla wielu sesji czatu</title>
+  <desc id="desc">Po lewej trzy sesje czatu, z których każda ładuje własną kopię wag, tokenizera i konfiguracji. Po prawej jedna ChatInstance współdzielona przez trzy sesje, z których każda ma tylko własny stan. U dołu odpowiednik w llama.cpp: llama_model i llama_context.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wagi ładowane raz, każda sesja trzyma tylko własny stan</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">crates/nagare/src/chat/chat_instance.rs, crates/uzu/src/engine/mod.rs; PR #733; rozmiary schematycznie</text>
+
+    <!-- Panel A -->
+    <rect x="32" y="82" width="440" height="270" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="106" font-size="14" font-weight="600" fill="#cf222e">Przed #733: ChatSession::new ładuje model</text>
+    <g font-size="12">
+      <text x="48" y="140">sesja 1</text>
+      <rect x="110" y="124" width="230" height="26" fill="#cf222e"/><text x="120" y="141" fill="#ffffff">wagi, tokenizer, konfiguracja</text>
+      <rect x="340" y="124" width="60" height="26" fill="#0969da"/><text x="370" y="141" fill="#ffffff" text-anchor="middle">stan</text>
+      <text x="48" y="182">sesja 2</text>
+      <rect x="110" y="166" width="230" height="26" fill="#cf222e"/><text x="120" y="183" fill="#ffffff">wagi, tokenizer, konfiguracja</text>
+      <rect x="340" y="166" width="60" height="26" fill="#0969da"/><text x="370" y="183" fill="#ffffff" text-anchor="middle">stan</text>
+      <text x="48" y="224">sesja 3</text>
+      <rect x="110" y="208" width="230" height="26" fill="#cf222e"/><text x="120" y="225" fill="#ffffff">wagi, tokenizer, konfiguracja</text>
+      <rect x="340" y="208" width="60" height="26" fill="#0969da"/><text x="370" y="225" fill="#ffffff" text-anchor="middle">stan</text>
+    </g>
+    <text x="48" y="270" font-size="12" fill="#cf222e">czerwone: ładowanie i pamięć wag płacone przy każdej sesji</text>
+    <text x="48" y="292" font-size="12" fill="#57606a">engine.chat(model, config) → ChatSession::new(backend, config,</text>
+    <text x="48" y="310" font-size="12" fill="#57606a">model, path, …)</text>
+
+    <!-- Panel B -->
+    <rect x="488" y="82" width="440" height="270" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="504" y="106" font-size="14" font-weight="600" fill="#1a7f37">Od #733: jedna ChatInstance, wiele sesji</text>
+    <rect x="504" y="166" width="190" height="68" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="514" y="186" font-size="13" font-weight="600" fill="#1a7f37">ChatInstance (Arc)</text>
+    <text x="514" y="204" font-size="12">wagi, tokenizer,</text>
+    <text x="514" y="222" font-size="12">konfiguracja: raz</text>
+    <g font-size="12">
+      <rect x="740" y="124" width="170" height="26" rx="3" fill="#ffffff" stroke="#d0d7de"/><text x="750" y="141">sesja 1</text>
+      <rect x="850" y="124" width="60" height="26" fill="#0969da"/><text x="880" y="141" fill="#ffffff" text-anchor="middle">stan</text>
+      <rect x="740" y="166" width="170" height="26" rx="3" fill="#ffffff" stroke="#d0d7de"/><text x="750" y="183">sesja 2</text>
+      <rect x="850" y="166" width="60" height="26" fill="#0969da"/><text x="880" y="183" fill="#ffffff" text-anchor="middle">stan</text>
+      <rect x="740" y="208" width="170" height="26" rx="3" fill="#ffffff" stroke="#d0d7de"/><text x="750" y="225">sesja 3</text>
+      <rect x="850" y="208" width="60" height="26" fill="#0969da"/><text x="880" y="225" fill="#ffffff" text-anchor="middle">stan</text>
+    </g>
+    <line x1="738" y1="137" x2="696" y2="184" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="738" y1="179" x2="696" y2="200" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="738" y1="221" x2="696" y2="216" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="504" y="270" font-size="12" fill="#1a7f37">„Cloning is cheap and shares the underlying instance”</text>
+    <text x="504" y="292" font-size="12" fill="#57606a">engine.chat_instance(model, config), potem</text>
+    <text x="504" y="310" font-size="12" fill="#57606a">engine.chat_with_instance(&amp;instance) dla każdej sesji</text>
+    <text x="504" y="332" font-size="12" fill="#57606a">Commity i PR nie podają pomiarów.</text>
+
+    <!-- Panel C -->
+    <rect x="32" y="364" width="896" height="120" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="48" y="388" font-size="14" font-weight="600" fill="#9a6700">unpolar: brak, llama.cpp ma już ten podział</text>
+    <g font-size="12">
+      <rect x="48" y="402" width="250" height="26" rx="3" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="58" y="419">llama_model: wagi (mmap), raz</text>
+      <rect x="330" y="402" width="300" height="26" rx="3" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="340" y="419">llama_context: KV cache, stan rekurencyjny</text>
+      <rect x="662" y="402" width="250" height="26" rx="3" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="672" y="419">seq 0: stan elementu, seq 1: pytanie</text>
+    </g>
+    <line x1="298" y1="415" x2="328" y2="415" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="630" y1="415" x2="660" y2="415" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="48" y="452" font-size="12">Handler rozszerzenia ma jeden model i jeden kontekst z n_seq_max 2; liczy jeden element naraz.</text>
+    <text x="48" y="472" font-size="12" fill="#57606a">Aplikacja zawierająca rozszerzenie nie liczy inferencji, więc nie ma drugiej sesji, która ładowałaby ten sam model.</text>
+  </g>
+</svg>

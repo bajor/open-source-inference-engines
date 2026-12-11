@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T30. Mnożenie dla małego M: kafelek BM=8, batched GEMV i rdzeń small-batch przed M5</title>
+  <desc id="desc">Po lewej u góry schemat: GEMV czyta te same wagi raz na każdy wiersz, kafelek BM=8 czyta kafelek wag raz dla 8 wierszy. Po prawej wybór kernela według M w HEAD na układach sprzed M5. U dołu przyspieszenia z PR #340 na M4 Pro i powód oceny brak dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Małe M: jeden odczyt wag na kilka wierszy, kernel według M</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">weryfikacja speculative decoding (M 2–48); PR #160, #340, #742, #1023; stan HEAD dla wag bf16</text>
+
+    <!-- row 1 left: schematic -->
+    <rect x="32" y="84" width="408" height="222" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="108" font-size="15" font-weight="600">Ruch wag (schematycznie)</text>
+    <text x="48" y="130" font-size="12" font-weight="600" fill="#cf222e">GEMV, M = 4</text>
+    <rect x="48" y="142" width="44" height="104" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="70" y="198" font-size="13" font-weight="600" text-anchor="middle">W</text>
+    <rect x="148" y="142" width="64" height="20" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="180" y="156" font-size="12" text-anchor="middle">wiersz 1</text>
+    <rect x="148" y="170" width="64" height="20" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="180" y="184" font-size="12" text-anchor="middle">wiersz 2</text>
+    <rect x="148" y="198" width="64" height="20" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="180" y="212" font-size="12" text-anchor="middle">wiersz 3</text>
+    <rect x="148" y="226" width="64" height="20" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="180" y="240" font-size="12" text-anchor="middle">wiersz 4</text>
+    <line x1="92" y1="152" x2="146" y2="152" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="92" y1="180" x2="146" y2="180" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="92" y1="208" x2="146" y2="208" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="92" y1="236" x2="146" y2="236" stroke="#cf222e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="48" y="270" font-size="12" fill="#cf222e">M odczytów tych</text>
+    <text x="48" y="286" font-size="12" fill="#cf222e">samych wag</text>
+
+    <text x="238" y="130" font-size="12" font-weight="600" fill="#1a7f37">kafelek BM=8 (#340)</text>
+    <rect x="238" y="142" width="44" height="104" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="260" y="198" font-size="13" font-weight="600" text-anchor="middle">W</text>
+    <rect x="318" y="142" width="104" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="370" y="158" font-size="12" text-anchor="middle">kafelek wag</text>
+    <text x="370" y="174" font-size="12" text-anchor="middle">w threadgroup</text>
+    <rect x="318" y="206" width="104" height="40" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="370" y="222" font-size="12" text-anchor="middle">MMA 8×8</text>
+    <text x="370" y="238" font-size="12" text-anchor="middle">dla 8 wierszy</text>
+    <line x1="282" y1="162" x2="316" y2="162" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="370" y1="182" x2="370" y2="204" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="238" y="270" font-size="12" fill="#1a7f37">jeden odczyt kafelka</text>
+    <text x="238" y="286" font-size="12" fill="#1a7f37">wag na 8 wierszy</text>
+
+    <!-- row 1 right: HEAD routing pre-M5 -->
+    <rect x="456" y="84" width="472" height="222" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="472" y="108" font-size="15" font-weight="600">HEAD, GPU sprzed M5: kernel według M</text>
+    <text x="472" y="126" font-size="12" fill="#57606a">wagi W4 g32/64, W8 sym. g32/64, W2 g128; wejście i wyjście bf16</text>
+    <rect x="472" y="138" width="64" height="24" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="504" y="155" font-size="12" text-anchor="middle">M = 1</text>
+    <text x="548" y="155" font-size="12">GEMV (wagi zamieniane na float)</text>
+    <rect x="472" y="168" width="64" height="24" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="504" y="185" font-size="12" text-anchor="middle">2–3</text>
+    <text x="548" y="185" font-size="12">batched GEMV: wiersze dzielą odczyt wag</text>
+    <rect x="472" y="198" width="64" height="24" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="504" y="215" font-size="12" text-anchor="middle">4–8</text>
+    <text x="548" y="215" font-size="12">rdzeń register-MMA, aktywacje PackedHalf (#1023)</text>
+    <rect x="472" y="228" width="64" height="24" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="504" y="245" font-size="12" text-anchor="middle">9–16</text>
+    <text x="548" y="245" font-size="12">kafelek 8×32×32 (simdgroup_quant_tile)</text>
+    <rect x="472" y="258" width="64" height="24" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="504" y="275" font-size="12" text-anchor="middle">&gt; 16</text>
+    <text x="548" y="275" font-size="12">32×32 albo 64×64 (prefill przed M5)</text>
+    <text x="472" y="298" font-size="12" fill="#57606a">Z MXU: batched GEMV dla M 2–4, powyżej GEMM.</text>
+
+    <!-- row 2 left: PR #340 bars -->
+    <rect x="32" y="322" width="528" height="238" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="346" font-size="15" font-weight="600">PR #340: przyspieszenie wobec poprzedniego dispatchu</text>
+    <text x="48" y="364" font-size="12" fill="#57606a">Apple M4 Pro, BF16, 4-bit MLX, gs=128; średnia po N i K</text>
+    <line x1="80" y1="520" x2="540" y2="520" stroke="#57606a" stroke-width="1"/>
+    <line x1="80" y1="472" x2="540" y2="472" stroke="#57606a" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="74" y="476" font-size="12" fill="#57606a" text-anchor="end">1×</text>
+    <text x="74" y="428" font-size="12" fill="#57606a" text-anchor="end">2×</text>
+    <line x1="80" y1="424" x2="540" y2="424" stroke="#d0d7de" stroke-width="1" stroke-dasharray="2 3"/>
+    <!-- scale: 48 px per 1x from y=520 -->
+    <rect x="100" y="472" width="44" height="48" fill="#d0d7de"/>
+    <text x="122" y="466" font-size="12" text-anchor="middle">1.01×</text>
+    <text x="122" y="538" font-size="12" text-anchor="middle">M=6</text>
+    <rect x="174" y="440" width="44" height="80" fill="#1a7f37"/>
+    <text x="196" y="434" font-size="12" text-anchor="middle">1.67×</text>
+    <text x="196" y="538" font-size="12" text-anchor="middle">8</text>
+    <rect x="248" y="423" width="44" height="97" fill="#1a7f37"/>
+    <text x="270" y="417" font-size="12" text-anchor="middle">2.02×</text>
+    <text x="270" y="538" font-size="12" text-anchor="middle">16</text>
+    <rect x="322" y="419" width="44" height="101" fill="#1a7f37"/>
+    <text x="344" y="413" font-size="12" text-anchor="middle">2.11×</text>
+    <text x="344" y="538" font-size="12" text-anchor="middle">24</text>
+    <rect x="396" y="466" width="44" height="54" fill="#1a7f37"/>
+    <text x="418" y="460" font-size="12" text-anchor="middle">1.13×</text>
+    <text x="418" y="538" font-size="12" text-anchor="middle">40</text>
+    <rect x="470" y="472" width="44" height="48" fill="#d0d7de"/>
+    <text x="492" y="466" font-size="12" text-anchor="middle">1.00×</text>
+    <text x="492" y="538" font-size="12" text-anchor="middle">≥ 48</text>
+    <text x="48" y="554" font-size="12" fill="#57606a">zielone: BM=8 zamiast QmvFast albo dużego kafelka; szare: bez zmiany routingu</text>
+
+    <!-- row 2 right: unpolar -->
+    <rect x="576" y="322" width="352" height="238" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="592" y="346" font-size="15" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="592" y="372" font-size="12">Pytanie ma 38–80 tokenów, element</text>
+    <text x="592" y="390" font-size="12">do ~960: 2–16 wierszy zdarza się tylko</text>
+    <text x="592" y="408" font-size="12">w ogonie po podziale na ubatche.</text>
+    <text x="592" y="436" font-size="12">Mac (n_ubatch 512): llama.cpp b12110 ma</text>
+    <text x="592" y="454" font-size="12">już few-row MMA dla 2–16 wierszy Q8_0,</text>
+    <text x="592" y="472" font-size="12">każda waga dekwantyzowana raz.</text>
+    <text x="592" y="500" font-size="12">iPhone (n_ubatch 64): ogony liczy CPU,</text>
+    <text x="592" y="518" font-size="12">kernele GPU uzu nie mają zastosowania.</text>
+  </g>
+</svg>

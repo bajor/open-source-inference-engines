@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 610" width="960" height="610" role="img" aria-labelledby="title desc">
+  <title id="title">T41. Projekcje scalone w jeden GEMM i wycofanie fused MLP</title>
+  <desc id="desc">Warstwa GDN qwen35: llama.cpp b12110 liczy cztery projekcje wejścia mixera i dwie FFN osobno, uzu po jednym szerokim GEMM; attention w uzu liczy Q, K, V i bramkę jednym GEMM. Niżej usunięty fused MLP z epilogiem aktywacji oraz koszt dla unpolar: większy bufor F32 backendu BLAS na iOS.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="610" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Projekcje jednego wejścia w jednym GEMM; fused MLP z epilogiem usunięty</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">delta_net.rs (in_projection), mlp/dense.rs (up = 2 × hidden); #856 QKVG, #665 DFlash; #192 usuwa mlp_fused</text>
+
+    <rect x="32" y="84" width="440" height="240" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Warstwa GDN: mnożenia tego samego wejścia</text>
+    <text x="50" y="136" font-size="13" font-weight="600" fill="#cf222e">llama.cpp b12110: 4 + 2 MUL_MAT</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="146" width="224" height="24" rx="3" fill="#ffffff" stroke="#cf222e"/><text x="162" y="163">wqkv 6144</text>
+      <rect x="280" y="146" width="75" height="24" rx="3" fill="#ffffff" stroke="#cf222e"/><text x="317" y="163">Z 2048</text>
+      <rect x="361" y="146" width="10" height="24" rx="2" fill="#ffffff" stroke="#cf222e"/>
+      <rect x="377" y="146" width="10" height="24" rx="2" fill="#ffffff" stroke="#cf222e"/>
+      <text x="420" y="163">β, α 16</text>
+      <rect x="50" y="178" width="120" height="24" rx="3" fill="#ffffff" stroke="#cf222e"/><text x="110" y="195">ffn_up</text>
+      <rect x="176" y="178" width="120" height="24" rx="3" fill="#ffffff" stroke="#cf222e"/><text x="236" y="195">ffn_gate</text>
+    </g>
+    <text x="50" y="232" font-size="13" font-weight="600" fill="#1a7f37">uzu HEAD: 1 + 1 GEMM</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="242" width="337" height="24" rx="3" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+      <line x1="274" y1="242" x2="274" y2="266" stroke="#d0d7de"/><line x1="361" y1="242" x2="361" y2="266" stroke="#d0d7de"/><line x1="374" y1="242" x2="374" y2="266" stroke="#d0d7de"/>
+      <text x="162" y="259">in_projection: QKV</text><text x="317" y="259">Z</text>
+      <text x="420" y="259">β | α</text>
+      <rect x="50" y="274" width="246" height="24" rx="3" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+      <line x1="173" y1="274" x2="173" y2="298" stroke="#d0d7de"/>
+      <text x="111" y="291">up</text><text x="234" y="291">gate</text>
+    </g>
+    <text x="50" y="316" font-size="12" fill="#57606a">proporcje 6144 : 2048 : 16 : 16 (β, α powiększone); FFN schemat.</text>
+
+    <rect x="488" y="84" width="440" height="240" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600">Attention i drafter</text>
+    <text x="506" y="136" font-size="13" font-weight="600" fill="#1a7f37">#856 (format 0.16.1): QKVG</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="506" y="146" width="300" height="24" rx="3" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+      <line x1="611" y1="146" x2="611" y2="170" stroke="#d0d7de"/><line x1="656" y1="146" x2="656" y2="170" stroke="#d0d7de"/><line x1="701" y1="146" x2="701" y2="170" stroke="#d0d7de"/>
+      <text x="558" y="163">Q</text><text x="633" y="163">K</text><text x="678" y="163">V</text><text x="753" y="163">gate</text>
+    </g>
+    <text x="820" y="163" font-size="12" fill="#57606a">schemat.</text>
+    <text x="506" y="192" font-size="12">attention_prepare, qkv_norm, sigmoid_gate czytają wiersze</text>
+    <text x="506" y="210" font-size="12">przez input_row_stride i gate_row_stride, bez kopii</text>
+    <text x="506" y="232" font-size="12" fill="#cf222e">llama.cpp b12110: Q z bramką, K i V osobno</text>
+    <text x="506" y="250" font-size="12" fill="#57606a">(jedno attn_qkv tylko, gdy GGUF je zawiera)</text>
+    <text x="506" y="278" font-size="12">#665 DFlash: state_kv_projection = K/V wszystkich warstw</text>
+    <text x="506" y="296" font-size="12">draftera, „Fuse many small GEMMs into one bigger GEMM”;</text>
+    <text x="506" y="314" font-size="12" fill="#57606a">wynik dzielony kopiami na token</text>
+
+    <rect x="32" y="336" width="896" height="104" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="362" font-size="15" font-weight="600">Wycofane: fused MLP z aktywacją w epilogu</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="376" width="270" height="48" rx="6" fill="#ffffff" stroke="#cf222e"/>
+      <text x="185" y="396">560b31dc „wip”: up + epilog bramki</text>
+      <text x="185" y="414" fill="#57606a">GEMM, GEMV, split-K, Qmv/Qmm</text>
+      <rect x="360" y="376" width="230" height="48" rx="6" fill="#ffffff" stroke="#cf222e" stroke-dasharray="5 4"/>
+      <text x="475" y="396" fill="#cf222e">#192: usunięte bez powodu</text>
+      <text x="475" y="414" fill="#57606a">mlp_fused_block() bez wywołań</text>
+      <rect x="630" y="376" width="280" height="48" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="770" y="396">HEAD: GEMM up, potem GatedActMul</text>
+      <text x="770" y="414" fill="#57606a">ten fuzuje D·H i int8 wejścia down</text>
+    </g>
+    <line x1="320" y1="400" x2="358" y2="400" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="590" y1="400" x2="628" y2="400" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="32" y="452" width="896" height="146" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="478" font-size="13" font-weight="600" fill="#9a6700">unpolar: częściowa. Bufor F32 backendu BLAS na iOS rośnie do największej macierzy (Interpretacja)</text>
+    <text x="50" y="508" font-size="12">wqkv dziś</text>
+    <rect x="200" y="494" width="252" height="20" fill="#57606a"/>
+    <text x="460" y="508" font-size="12">6 144 × 1 024 × 4 B = 25,2 MB</text>
+    <text x="50" y="536" font-size="12">in_proj w stylu uzu</text>
+    <rect x="200" y="522" width="252" height="20" fill="#57606a"/>
+    <rect x="452" y="522" width="85" height="20" fill="#cf222e"/>
+    <text x="545" y="536" font-size="12">8 224 × 1 024 × 4 B = 33,7 MB</text>
+    <text x="760" y="536" font-size="12" fill="#cf222e">+8,5 MB</text>
+    <text x="50" y="564" font-size="12">margines iPhone'a 11,1 MB; liczba operacji ta sama, zysk to mniej węzłów i jedna konwersja aktywacji do Q8_0 (O07)</text>
+    <text x="50" y="586" font-size="12" fill="#1a7f37">Kroki: najpierw Mac M4 (kopia b12110, karta O12, tensory z PR #32102), iPhone dopiero z kartą O07</text>
+  </g>
+</svg>

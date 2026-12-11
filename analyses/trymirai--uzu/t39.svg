@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">T39. Strojenie per urządzenie: od DeviceTier i DeviceProfile do reguł z liczby rdzeni i flagi MXU</title>
+  <desc id="desc">Po lewej oś czasu od marca do grudnia 2026: wprowadzenie tierów, profili i tablic per nazwa układu, poprawka dla iPhone'ów, potem usunięcie tablic. Po prawej stan HEAD: tylko liczba rdzeni GPU i flaga MXU, oraz pomiary z PR #529 i #742. U dołu ocena brak dla unpolar i zasada dla karty O06.</desc>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Od tablic per układ do dwóch liczb: rdzenie GPU i flaga MXU</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Metal GEMV/QMV i GEMM małego M; PR #253 – #1314 (2026-03 – 2026-12)</text>
+
+    <!-- left: timeline -->
+    <rect x="32" y="84" width="488" height="262" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="108" font-size="15" font-weight="600">Historia</text>
+    <line x1="140" y1="120" x2="140" y2="334" stroke="#d0d7de" stroke-width="2"/>
+    <text x="48" y="134" font-size="12" fill="#57606a">2026-03-13</text>
+    <circle cx="140" cy="130" r="5" fill="#57606a"/>
+    <text x="154" y="134" font-size="12">#253: kafelek według DeviceType (Phone, Desktop)</text>
+    <text x="48" y="158" font-size="12" fill="#57606a">2026-06-15</text>
+    <rect x="135" y="149" width="10" height="10" fill="#cf222e"/>
+    <text x="154" y="158" font-size="12">#529: DeviceTier, 4 tiery, tablice GEMV/QMV</text>
+    <text x="48" y="182" font-size="12" fill="#57606a">2026-08-18</text>
+    <rect x="135" y="173" width="10" height="10" fill="#cf222e"/>
+    <text x="154" y="182" font-size="12">#731: DeviceProfile, generacja × rozmiar</text>
+    <text x="48" y="206" font-size="12" fill="#57606a">2026-08-26</text>
+    <rect x="135" y="197" width="10" height="10" fill="#cf222e"/>
+    <text x="154" y="206" font-size="12">#741: trasy QMV według nazwy układu</text>
+    <text x="48" y="230" font-size="12" fill="#57606a">2026-08-29</text>
+    <rect x="135" y="221" width="10" height="10" fill="#9a6700"/>
+    <text x="154" y="230" font-size="12">#780: „Fotfix for running on iPhones”</text>
+    <text x="48" y="254" font-size="12" fill="#57606a">2026-09-01</text>
+    <circle cx="140" cy="250" r="5" fill="#1a7f37"/>
+    <text x="154" y="254" font-size="12">#779: DeviceProfile usunięty</text>
+    <text x="48" y="278" font-size="12" fill="#57606a">2026-10-29</text>
+    <circle cx="140" cy="274" r="5" fill="#1a7f37"/>
+    <text x="154" y="278" font-size="12">#1023: tablice QMV zastąpione regułą</text>
+    <text x="48" y="302" font-size="12" fill="#57606a">2026-11-03</text>
+    <circle cx="140" cy="298" r="5" fill="#1a7f37"/>
+    <text x="154" y="302" font-size="12">#1061: bez kontroli rodziny GPU w GEMM</text>
+    <text x="48" y="326" font-size="12" fill="#57606a">2026-12-04</text>
+    <circle cx="140" cy="322" r="5" fill="#1a7f37"/>
+    <text x="154" y="326" font-size="12">#1314: gpu_core_count w regule split-K</text>
+
+    <!-- right top: HEAD -->
+    <rect x="536" y="84" width="392" height="166" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="552" y="108" font-size="15" font-weight="600" fill="#1a7f37">HEAD: MetalContext</text>
+    <text x="552" y="130" font-size="13" font-weight="600">gpu_core_count</text>
+    <text x="552" y="148" font-size="12" fill="#57606a">prywatny selektor gpuCoreCount, domyślnie 8</text>
+    <text x="568" y="166" font-size="12">split-K: bez podziału, gdy kafelki zapełniają rdzenie;</text>
+    <text x="568" y="184" font-size="12">GEMV W8 i GEMM int8 przy N ≥ 32 · rdzenie</text>
+    <text x="552" y="208" font-size="13" font-weight="600">supports_mxu</text>
+    <text x="552" y="226" font-size="12" fill="#57606a">prywatny selektor supportsMXU, domyślnie false</text>
+    <text x="568" y="242" font-size="12">wybór rdzenia GEMM: MXU albo simdgroup</text>
+
+    <!-- right bottom: numbers -->
+    <rect x="536" y="258" width="392" height="88" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="552" y="280" font-size="15" font-weight="600">Pomiary z PR</text>
+    <text x="552" y="300" font-size="12">#529: „Llama-3.2-1B bf16 +22.9% (M5 Max)”, +3.69MB</text>
+    <text x="552" y="318" font-size="12">#742, M=9: m1 K4096 N4096 5.16 → 2.22 ms,</text>
+    <text x="552" y="336" font-size="12">ale m2 K4096 N2048 1.56 → 1.80 ms</text>
+
+    <!-- legend + unpolar -->
+    <rect x="32" y="362" width="896" height="140" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="48" y="386" font-size="15" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="48" y="410" font-size="12">Tablice stroiły kernele GPU dla decode i małego M; iOS liczy na CPU, a na Macu kernele wybiera backend Metal llama.cpp.</text>
+    <text x="48" y="430" font-size="12">Zasada dla karty O06: ścieżkę CPU wybierać według cech procesora odczytanych w czasie działania (np. i8mm, którego</text>
+    <text x="48" y="448" font-size="12">według założenia O06 brakuje iPadom z M1), a nie według nazwy urządzenia.</text>
+    <rect x="48" y="472" width="10" height="10" fill="#cf222e"/>
+    <text x="64" y="482" font-size="12" fill="#57606a">kwadrat: tablice per tier lub nazwa</text>
+    <rect x="300" y="472" width="10" height="10" fill="#9a6700"/>
+    <text x="316" y="482" font-size="12" fill="#57606a">kwadrat brązowy: poprawka</text>
+    <circle cx="510" cy="477" r="5" fill="#1a7f37"/>
+    <text x="522" y="482" font-size="12" fill="#57606a">koło zielone: usuwanie tablic i reguły z cech sprzętu</text>
+  </g>
+</svg>

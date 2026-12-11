@@ -900,3 +900,122 @@ technique = "T31. Decision engine: odpowiedzi z prawdopodobieństw etykiet opcji
 fit = "partial"
 reason = "Ten sam workload co unpolar (logity etykiet opcji bez generowania), ale BasalRuntime robi go szybciej; przenoszą się kalibracja temperatury przez NLL, zmierzona linia przeciw prompt injection (33 i 27 procent błędnych D) i zbędność softmaxu po słowniku."
 commits = ["f979a9cafc2f22a9f9ec7a7efbb92c1669015c04", "67f4a8a2866ee7e938754551c1903e2daeffd8b2"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T5. Chunked prefill Gated DeltaNet w postaci WY/UT na jednostkach macierzowych"
+fit = "high"
+reason = "Algorytm WY/UT nie zależy od Metalu i może zastąpić szeregową pętlę po tokenach w opie CPU GATED_DELTA_NET llama.cpp (18 z 24 warstw qwen35); uzu mierzy zysk tylko na MXU M5, na CPU A19 trzeba go zmierzyć."
+commits = ["6597e3beb7f71c1010410bd85121b60c759516aa", "ce6298cb7be85667add47eb9dd198473f4528b91", "e744e7cf4dc52e14f127d201aa04d24efb07a0c7", "65cd1cdcf2dec7d517ac60e6aa8ff688d063567d"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T6. Grupowany kernel attention z fuzją GQA dla krótkich sufiksów"
+fit = "partial"
+reason = "W b12110 FA czyta K/V osobno dla każdej głowy Q na Metalu i w ścieżce CPU dla pytań poniżej 64 tokenów, ale uzu mierzy zyski grupowania tylko przy decode, weryfikacji i KV od 16k."
+commits = ["6a537c5ad2c27151bf66200dcb38e75f290cb01a", "8af3f886d60e874f72f4d76627e4dfcb4e632047", "74f5d52a0a510a47e798037e9e2437c322aaec9c", "fba8c21aa2321ffd83a0b1004421cdddcdf71808"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T13. KV cache w INT8: wiersze obrócone Hadamardem, skale bf16 na wiersz i kafelki pod MMA"
+fit = "partial"
+reason = "KV ma tylko 6 warstw attention (12,6 MB w F16); format uzu dałby ok. 6,3 MB, tylko 0,34 MB mniej niż Q8_0 z b12110, który na CPU traci kafelkowy FA; do sprawdzenia zostają znaki ±1 przed rotacją."
+commits = ["09ef61fd8505723817095a844ec02a40043e28e2", "72286062d7356a69e14d9513f44d38c38bb160f6", "597e5e5013cbd05cd4a676e6533587ced96e3901", "0b2a3663367002625a488c0f7dba3529d51c18ee"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T14. Kwantyzacja aktywacji do int8 (A8W8, A8W4) i iloczyny int8 na MXU"
+fit = "partial"
+reason = "kernele i pomiary (1.40x do 2.11x na A19) wymagają MXU GPU M5/A19; przenosi się algorytm karty O07, który ggml-cpu ma już jako Q8_0 x Q8_0, ale na iOS te mnożenia przejmuje BLAS z dekwantyzacją do F32."
+commits = ["be76599ed8c21b05046ae2083bad74b67a7d8f88", "6ad005d6c8683346a195899b4b7ee2cff7d91143", "4978ea27a1f0f366043ba6dcd07eb6c349d97632", "1d426509dcfcaf2b611a19af723932ce8629f850"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T17. Rzadkie bufory KV cache: rezerwacja całego kontekstu i mapowanie stron 256 KiB na żądanie"
+fit = "partial"
+reason = "Na CPU iOS strony i tak powstają przy pierwszym zapisie, ale b12110 zeruje bufor KV 12,6 MB; bez zerowania zyskają krótkie elementy, a najdłuższy (957 tokenów) zapełnia prawie cały cache."
+commits = ["bf69b7bba81e6002221bf171a4d013297a4f4b1c", "e32d68a07d1b0527b85a60ee5db6b555672a7fcd", "28fed454ee07312050dd0ad2892297640ebfd96f", "571d76717c969e8399201b1703c7365499ea4465"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T18. Decision models: klasyfikacja w jednym przebiegu z readoutem tylko dla kodów odpowiedzi"
+fit = "partial"
+reason = "To dokładnie obciążenie unpolar, ale llama.cpp już liczy LM head tylko dla ostatniej pozycji i kopiuje stan elementu; readout ograniczony do kodów oszczędza tylko odczyt 43,52 MB wag Q8_0 na pytanie."
+commits = ["c0c6a085864807722e45f0d55c0576b98407a717", "d1b9064622677650253fb26c8300cd7fba38e026", "e4f5aa5432df4490a94aaeac5922eaf58b6de17e", "a1713f31ebf84432db69358867f71646aa79f5e5"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T20. Rekurencja Gated DeltaNet ze stanem w rejestrach: prefill token po tokenie i fused krok decode"
+fit = "high"
+reason = "Op CPU GATED_DELTA_NET w b12110 przechodzi stan głowy (64 KiB) cztery razy na token; przeprowadzenie wiersza przez wszystkie kroki naraz, jak w uzu, daje bit w bit ten sam wynik bez nowych buforów."
+commits = ["98304ccf0a10d5f2c9eb75352e57ede14bbe76bf", "85f64ef1433463d3650c8682d9ea4e0136eddbf5", "3e194a193efff6ef35406f5bef62f10632418818", "65cd1cdcf2dec7d517ac60e6aa8ff688d063567d"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T21. Causal conv1d w prefillu Gated DeltaNet: pakowanie brzegów i równoległy skan kafelków"
+fit = "partial"
+reason = "Ten sam algorytm usunąłby w 18 warstwach GDN transponowany concat, skalarny SSM_CONV i osobne SILU, ale konwolucja to mała część pracy warstwy, a jej udziału w czasie elementu nikt nie zmierzył."
+commits = ["98304ccf0a10d5f2c9eb75352e57ede14bbe76bf", "85f64ef1433463d3650c8682d9ea4e0136eddbf5", "e744e7cf4dc52e14f127d201aa04d24efb07a0c7"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T22. Norm-gate Gated DeltaNet w prefillu: jedna simdgroup na głowę"
+fit = "partial"
+reason = "Zmiana z #1316 to geometria wątków Metalu; na CPU przenosi się tylko fuzja RMSNorm, wagi i SiLU(z), która łączy trzy małe przejścia na warstwę GDN, więc zysk będzie mały."
+commits = ["98304ccf0a10d5f2c9eb75352e57ede14bbe76bf", "0b8068ae20ead69495b5f5739c0d52c651072bcc"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T24. Reużycie KV między zapytaniami: snapshot stałego prefiksu, kolejne tury i prefiks tekstu"
+fit = "partial"
+reason = "37 tokenów szablonu i systemu jest wspólnych dla elementów, ok. 155 do 161 ms na element, ale snapshot w modelu hybrydowym to trzecia sekwencja z ok. 20 MB stanu, więcej niż 11,1 MB marginesu iPhone'a."
+commits = ["1315ad8df5549145eb0f5b523216c03607c0b374", "c3d14d1f9905e41002883cddc76793f8b3d9004b"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T31. GEMM prefillu przed M5: dekwantyzacja w f32 lub half, większy kafelek i wyrównana kopia A"
+fit = "partial"
+reason = "tylko Mac M4: kernel_mul_mm_q8_0_f32 już trzyma wagi jako half, do sprawdzenia zostaje kafelek 64 tokenów zamiast 32 z regułą dla niepełnego bloku, bez pomiaru dla Q8_0."
+commits = ["41b2e5434eb207ad848f0ad48a109d523fcf271d", "5e16f90303519c22c5ffa8354860aee92d3f2693", "968a25e245ee05ad9fe769c1342f28e4c004cd87", "ea52b58792fe406ddf5af7f93ab64a98f42b88be"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T32. Rozmiar kroku prefillu i domyślna długość kontekstu"
+fit = "partial"
+reason = "To odpowiednik n_ubatch i n_ctx, które unpolar już mierzy (n_ubatch 128 to 8,75 MB piku więcej), a uzu nie podaje pomiarów, więc nie dokłada danych."
+commits = ["43fb2e91a2c72794fc9d1b91ca921824435c1035", "1ffb17e9f9bc18e3fd652ee4b81a649a510a7f99"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T33. Split-K GEMM z osobnym kernelem redukcji i podziałem K w threadgroup"
+fit = "partial"
+reason = "tylko Mac: kernel_mul_mm w llama.cpp nie dzieli K, a pytanie 38–80 tokenów daje 32–48 threadgroup na macierz 1 024 wierszy; niedociążenia GPU M4 nikt nie zmierzył."
+commits = ["9e6fe067b2dd34a50141260dbe5cc3109235ce91", "77cec2664b2a884a670d87a2bd5251e66761523d", "41b2e5434eb207ad848f0ad48a109d523fcf271d", "040adf2fa9eda4194e5ed0a0cb591b58479b8c23"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T38. Rozgrzewka przy ładowaniu: przebiegi na pusto, preheat kerneli i krótka sesja rozgrzewkowa"
+fit = "partial"
+reason = "Świeży proces jest o ok. 14% wolniejszy niż ciepły (karta O13), ale na iOS nie ma kompilacji shaderów, a rozgrzewka pomaga tylko, gdy zdąży przed pierwszym elementem."
+commits = ["4dfd4df11c7ebf9b22eabea50c37384d1055f9f9", "2a8ef0255e7d4a0f6ba6147e902fa5300d31e797", "f0c3f4d45fcda4419ad6c5fbcda2896d88bcc902"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T41. Projekcje scalone w jeden GEMM i wycofanie fused MLP"
+fit = "partial"
+reason = "qwen35 w b12110 mnoży to samo wejście 6 razy w warstwie GDN, uzu 2 razy; na iOS scalona macierz powiększa bufor F32 BLAS-u o ok. 8,5 MB, więc najpierw Mac i karta O07."
+commits = ["cc8f1240f438fd0e48a06d86ac22e6bbcd1195dc", "daaa4852e4cfa024c685742b9ef196b40b8368fc", "702c172ec56a60b584fd8c471fdce86483c02131", "5c7d7219a23b0ca8d7898ed64bb8990f2d8e6f02"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T42. Bufory scratch i tablice wag bez zerowania"
+fit = "partial"
+reason = "W b12110 wagi (mmap) i bufor obliczeń nie są zerowane, a stan rekurencyjny i tak jest cały zapisywany; zostają KV 12,6 MB (zysk dla krótkich elementów) i metadane grafu poprawione po b12110."
+commits = ["46f237a9340c6bd22b7d250a48186a8fffbf6b6b", "f4a9f85c28c0f46e9fcbf5625ed19d7f68096cae"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T47. Bramka sigmoid wyjścia attention w epilogu kernela"
+fit = "partial"
+reason = "qwen35 w b12110 liczy bramkę attention trzema osobnymi opami w 6 warstwach na CPU iPhone'a, ale to praca elementwise o niezmierzonym udziale, a fuzja wymaga patcha llama.cpp."
+commits = ["e80807a20ee09a1e24bb6cdfdd84fc8cc4cf9659", "f9d747746e8a59e95d05b8596f526866f2ce30aa", "29b69adbcb53a52b100d290f9e2cbedf963c24a6"]

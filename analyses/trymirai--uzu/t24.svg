@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">T24. Reużycie KV między zapytaniami: snapshot stałego prefiksu, kolejne tury i prefiks tekstu</title>
+  <desc id="desc">Bez reużycia każde zapytanie liczy prefill prefiksu od nowa; w trybie Static uzu liczy prefiks raz, zapisuje kopię KV i przed każdym zapytaniem kopiuje jej wiersze. Dolny panel pokazuje, co to znaczy dla unpolar: 37 wspólnych tokenów i koszt trzeciej sekwencji w modelu hybrydowym.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Stały prefiks liczony raz, potem kopiowany przed każdym zapytaniem</text>
+
+    <!-- Panel A -->
+    <text x="32" y="84" font-size="14" font-weight="600" fill="#cf222e">ContextMode::None: prefiks liczony w każdym zapytaniu</text>
+    <text x="32" y="114" font-size="12" fill="#57606a">zapytanie 1</text>
+    <rect x="120" y="98" width="260" height="26" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="250" y="116" font-size="12" text-anchor="middle">prefill prefiksu (system prompt)</text>
+    <rect x="382" y="98" width="150" height="26" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="457" y="116" font-size="12" text-anchor="middle">prefill sufiksu</text>
+    <text x="32" y="146" font-size="12" fill="#57606a">zapytanie 2</text>
+    <rect x="120" y="130" width="260" height="26" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="250" y="148" font-size="12" text-anchor="middle">prefill prefiksu od nowa</text>
+    <rect x="382" y="130" width="150" height="26" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="457" y="148" font-size="12" text-anchor="middle">prefill sufiksu</text>
+    <text x="560" y="116" font-size="12" fill="#57606a">ContextMode::Dynamic: brak resetu,</text>
+    <text x="560" y="134" font-size="12" fill="#57606a">kolejna tura kontynuuje ten sam KV cache</text>
+    <text x="560" y="152" font-size="12" fill="#57606a">(PR #778: reużycie, gdy nowy tekst zaczyna się od starego)</text>
+
+    <!-- Panel B -->
+    <text x="32" y="196" font-size="14" font-weight="600" fill="#1a7f37">ContextMode::Static (PR #40): prefiks raz, potem kopia wierszy</text>
+    <text x="32" y="226" font-size="12" fill="#57606a">ładowanie</text>
+    <rect x="120" y="210" width="260" height="26" rx="4" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="250" y="228" font-size="12" text-anchor="middle">prefill prefiksu, tokens_limit = 0</text>
+    <line x1="380" y1="223" x2="420" y2="223" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="422" y="210" width="230" height="26" rx="4" fill="#f6f8fa" stroke="#0969da"/>
+    <text x="537" y="228" font-size="12" text-anchor="middle">snapshot: kopia KV cache (Context)</text>
+    <text x="32" y="258" font-size="12" fill="#57606a">zapytanie 1</text>
+    <rect x="120" y="242" width="110" height="26" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="175" y="260" font-size="12" text-anchor="middle">copy_slice</text>
+    <rect x="232" y="242" width="150" height="26" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="307" y="260" font-size="12" text-anchor="middle">prefill sufiksu</text>
+    <text x="32" y="290" font-size="12" fill="#57606a">zapytanie 2</text>
+    <rect x="120" y="274" width="110" height="26" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="175" y="292" font-size="12" text-anchor="middle">copy_slice</text>
+    <rect x="232" y="274" width="150" height="26" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="307" y="292" font-size="12" text-anchor="middle">prefill sufiksu</text>
+    <text x="420" y="264" font-size="12" fill="#57606a">reconfigure_generator: reset i kopia</text>
+    <text x="420" y="282" font-size="12" fill="#57606a">prefix_segment_length() wierszy każdej warstwy</text>
+    <text x="420" y="300" font-size="12" fill="#57606a">koszt: druga kopia KV prefiksu w pamięci</text>
+
+    <!-- Panel C -->
+    <rect x="32" y="322" width="896" height="200" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="348" font-size="14" font-weight="600">unpolar (llama.cpp b12110, qwen35): co jest wspólne</text>
+    <text x="48" y="378" font-size="12" fill="#57606a">dziś</text>
+    <rect x="150" y="362" width="250" height="26" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="275" y="380" font-size="12" text-anchor="middle">37 tokenów: szablon, system, State:</text>
+    <rect x="402" y="362" width="230" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="517" y="380" font-size="12" text-anchor="middle">tekst elementu (do ok. 960 tokenów)</text>
+    <line x1="632" y1="375" x2="668" y2="375" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="650" y="356" font-size="12" text-anchor="middle" fill="#1a7f37">seq_cp</text>
+    <rect x="670" y="362" width="100" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="720" y="380" font-size="12" text-anchor="middle">pytanie</text>
+    <text x="782" y="380" font-size="12" fill="#1a7f37">już reużywane</text>
+    <text x="48" y="418" font-size="12" fill="#57606a">ze snapshotem</text>
+    <rect x="150" y="402" width="250" height="26" rx="4" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="275" y="420" font-size="12" text-anchor="middle">kopia sekwencji prefiksu</text>
+    <rect x="402" y="402" width="230" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="517" y="420" font-size="12" text-anchor="middle">tekst elementu</text>
+    <text x="48" y="456" font-size="12">Interpretacja: przy liniowym koszcie prefillu ok. 155 do 161 ms mniej na element (ok. 12% z 1 339 ms na iPhone Air).</text>
+    <text x="48" y="478" font-size="12" fill="#9a6700">Koszt: trzecia sekwencja (n_seq_max 3) to własna komórka stanu rekurencyjnego, ok. 20 MB,</text>
+    <text x="48" y="498" font-size="12" fill="#9a6700">a margines iPhone'a to 11,1 MB; na Macu (330,6 MB wobec 730 MB) pamięć nie przeszkadza.</text>
+  </g>
+</svg>

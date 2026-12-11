@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T12. Randomized Hadamard Transform: incoherence processing z fuzją w normie, embeddingu i epilogu GEMM</title>
+  <desc id="desc">U góry przepływ w warstwie: wagi obrócone offline przez konwerter, a rotację aktywacji liczy kernel, który je produkuje (norma, GatedActMul, embedding, gated residual) albo epilog GEMM. U dołu motylek dla bloku 32 przed i po PR #910 oraz schematyczny efekt rotacji na grupę z jedną dużą wartością.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wagi obrócone offline, aktywacje obracane w kernelu, który i tak je zapisuje</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">HybridSpec + HadamardSpec { block_size 32 | 128, Input | Output | InputOutput }; PR #277 (2026-04) do #1425 (2026-12), Metal</text>
+
+    <rect x="32" y="84" width="896" height="222" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Jedna warstwa liniowa w HEAD</text>
+    <text x="910" y="110" font-size="12" fill="#57606a" text-anchor="end">(W·Rᵀ)·(R·x) = W·x, R = H·D, D = znaki ±1</text>
+
+    <rect x="50" y="126" width="210" height="58" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="155" y="149" font-size="13" text-anchor="middle" font-weight="600">RMSNorm + D·H</text>
+    <text x="155" y="170" font-size="12" text-anchor="middle" fill="#0969da">fuzja: use_hadamard</text>
+
+    <rect x="306" y="126" width="270" height="58" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="441" y="149" font-size="13" text-anchor="middle" font-weight="600">GEMM / GEMV na W' = W·(H·D)ᵀ</text>
+    <text x="441" y="170" font-size="12" text-anchor="middle" fill="#57606a">W' obrócone i skwantyzowane offline</text>
+
+    <rect x="622" y="126" width="288" height="58" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="766" y="149" font-size="13" text-anchor="middle" font-weight="600">epilog: H, D_out, potem bias</text>
+    <text x="766" y="170" font-size="12" text-anchor="middle" fill="#0969da">gemm_rht.h, FP32 od #1425</text>
+
+    <line x1="260" y1="155" x2="304" y2="155" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="282" y="146" font-size="12" text-anchor="middle" fill="#57606a">x'</text>
+    <line x1="576" y1="155" x2="620" y2="155" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="598" y="146" font-size="12" text-anchor="middle" fill="#57606a">y'</text>
+
+    <text x="50" y="210" font-size="13" font-weight="600">Inne kernele, które obracają wejście następnej warstwy:</text>
+    <rect x="50" y="222" width="268" height="30" rx="5" fill="#ffffff" stroke="#0969da"/>
+    <text x="184" y="242" font-size="12" text-anchor="middle">GatedActMul + D·H + int8 (#704)</text>
+    <rect x="330" y="222" width="190" height="30" rx="5" fill="#ffffff" stroke="#0969da"/>
+    <text x="425" y="242" font-size="12" text-anchor="middle">lookup embeddingu + H</text>
+    <rect x="532" y="222" width="190" height="30" rx="5" fill="#ffffff" stroke="#0969da"/>
+    <text x="627" y="242" font-size="12" text-anchor="middle">gated residual (#1315)</text>
+    <rect x="734" y="222" width="176" height="30" rx="5" fill="#ffffff" stroke="#0969da"/>
+    <text x="822" y="242" font-size="12" text-anchor="middle">readout: własny RHT</text>
+    <rect x="50" y="262" width="860" height="30" rx="5" fill="#ffffff" stroke="#9a6700" stroke-dasharray="5 4"/>
+    <text x="64" y="282" font-size="12" fill="#9a6700">bez fuzji: osobny dispatch ActivationTransform, np. gdy wybrany kafelek jest mniejszy niż blok 32 (#874)</text>
+
+    <rect x="32" y="322" width="440" height="190" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="348" font-size="15" font-weight="600">Motylek dla bloku 32 (log2 32 = 5 etapów)</text>
+    <text x="50" y="376" font-size="12" fill="#cf222e">#277: 1 wartość na lane</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="228" y="362" width="44" height="22" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="250" y="377">shfl</text>
+      <rect x="276" y="362" width="44" height="22" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="298" y="377">shfl</text>
+      <rect x="324" y="362" width="44" height="22" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="346" y="377">shfl</text>
+      <rect x="372" y="362" width="44" height="22" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="394" y="377">shfl</text>
+      <rect x="420" y="362" width="44" height="22" rx="4" fill="#ffffff" stroke="#cf222e"/><text x="442" y="377">shfl</text>
+    </g>
+    <text x="50" y="414" font-size="12" fill="#1a7f37">#910: 4 wartości na lane</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="228" y="400" width="44" height="22" rx="4" fill="#ffffff" stroke="#1a7f37"/><text x="250" y="415">rej.</text>
+      <rect x="276" y="400" width="44" height="22" rx="4" fill="#ffffff" stroke="#1a7f37"/><text x="298" y="415">rej.</text>
+      <rect x="324" y="400" width="44" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="346" y="415">shfl</text>
+      <rect x="372" y="400" width="44" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="394" y="415">shfl</text>
+      <rect x="420" y="400" width="44" height="22" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="442" y="415">shfl</text>
+    </g>
+    <text x="50" y="448" font-size="12">„5 simdgroup_shuffle -&gt; 2 thread shuffle + 3 simdgroup_shuffle”</text>
+    <text x="50" y="468" font-size="12" fill="#1a7f37">„20~30% faster kernel-wise” (#910)</text>
+    <text x="50" y="490" font-size="12" fill="#57606a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">fma(chunk, ±1, partner)</text>
+    <text x="246" y="490" font-size="12" fill="#57606a">#1165: „3% faster m4, 10% faster m2”</text>
+
+    <rect x="488" y="322" width="440" height="190" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="348" font-size="15" font-weight="600">Po co: jedna skala na grupę (schematycznie)</text>
+    <line x1="510" y1="470" x2="690" y2="470" stroke="#d0d7de"/>
+    <rect x="516" y="452" width="14" height="18" fill="#57606a"/>
+    <rect x="536" y="458" width="14" height="12" fill="#57606a"/>
+    <rect x="556" y="380" width="14" height="90" fill="#cf222e"/>
+    <rect x="576" y="455" width="14" height="15" fill="#57606a"/>
+    <rect x="596" y="460" width="14" height="10" fill="#57606a"/>
+    <rect x="616" y="450" width="14" height="20" fill="#57606a"/>
+    <rect x="636" y="456" width="14" height="14" fill="#57606a"/>
+    <rect x="656" y="459" width="14" height="11" fill="#57606a"/>
+    <text x="600" y="490" font-size="12" text-anchor="middle" fill="#cf222e">bez rotacji: skalę</text>
+    <text x="600" y="504" font-size="12" text-anchor="middle" fill="#cf222e">wyznacza jedna wartość</text>
+    <line x1="700" y1="425" x2="738" y2="425" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="719" y="414" font-size="12" text-anchor="middle" fill="#57606a">H·D</text>
+    <line x1="746" y1="470" x2="916" y2="470" stroke="#d0d7de"/>
+    <rect x="752" y="430" width="14" height="40" fill="#1a7f37"/>
+    <rect x="772" y="436" width="14" height="34" fill="#1a7f37"/>
+    <rect x="792" y="428" width="14" height="42" fill="#1a7f37"/>
+    <rect x="812" y="438" width="14" height="32" fill="#1a7f37"/>
+    <rect x="832" y="432" width="14" height="38" fill="#1a7f37"/>
+    <rect x="852" y="435" width="14" height="35" fill="#1a7f37"/>
+    <rect x="872" y="429" width="14" height="41" fill="#1a7f37"/>
+    <rect x="892" y="437" width="14" height="33" fill="#1a7f37"/>
+    <text x="830" y="490" font-size="12" text-anchor="middle" fill="#1a7f37">po rotacji: wartości</text>
+    <text x="830" y="504" font-size="12" text-anchor="middle" fill="#1a7f37">rozłożone na blok</text>
+    <text x="506" y="372" font-size="12" fill="#57606a">wagi 2–8 bitów, aktywacje int8 ze skalą na 128</text>
+
+    <rect x="32" y="524" width="896" height="44" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="551" font-size="13" fill="#9a6700" font-weight="600">unpolar: brak</text>
+    <text x="160" y="551" font-size="12">Q8_0 ze skalą na 32 wagi i aktywacje F32 w BLAS-ie; obrócone wagi to pochodna modelu spoza MODEL-04</text>
+  </g>
+</svg>

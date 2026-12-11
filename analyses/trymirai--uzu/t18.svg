@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T18. Decision models: klasyfikacja w jednym przebiegu z readoutem tylko dla kodów odpowiedzi</title>
+  <desc id="desc">Górny tor pokazuje klasyfikację przez generowanie: prefill, readout na cały słownik, sampling i decode. Dolny tor pokazuje decision model uzu: jeden prefill, norma i readout tylko dla ostatniego wiersza i tylko dla kodów odpowiedzi, softmax z temperaturą na CPU; panel na dole porównuje wiele pytań w uzu i w unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Odpowiedź bez generowania: jeden prefill i logity tylko kodów</text>
+
+    <!-- Lane 1: generation -->
+    <text x="32" y="88" font-size="14" font-weight="600" fill="#cf222e">Klasyfikacja przez generowanie (czat)</text>
+    <rect x="32" y="100" width="120" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="92" y="126" font-size="13" text-anchor="middle">prompt</text>
+    <text x="92" y="144" font-size="12" text-anchor="middle" fill="#57606a">tekst + pytanie</text>
+    <rect x="182" y="100" width="160" height="58" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="262" y="126" font-size="13" text-anchor="middle">prefill</text>
+    <text x="262" y="144" font-size="12" text-anchor="middle" fill="#57606a">wszystkie warstwy</text>
+    <rect x="372" y="100" width="190" height="58" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="467" y="126" font-size="13" text-anchor="middle">readout na cały słownik</text>
+    <text x="467" y="144" font-size="12" text-anchor="middle" fill="#57606a">np. 248 320 wierszy</text>
+    <rect x="592" y="100" width="122" height="58" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="653" y="126" font-size="13" text-anchor="middle">sampling</text>
+    <text x="653" y="144" font-size="12" text-anchor="middle" fill="#57606a">token odpowiedzi</text>
+    <rect x="742" y="100" width="186" height="58" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="835" y="126" font-size="13" text-anchor="middle">decode kolejnych tokenów</text>
+    <text x="835" y="144" font-size="12" text-anchor="middle" fill="#57606a">parsowanie tekstu odpowiedzi</text>
+    <line x1="152" y1="129" x2="180" y2="129" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="342" y1="129" x2="370" y2="129" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="562" y1="129" x2="590" y2="129" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="714" y1="129" x2="740" y2="129" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- Lane 2: decision model -->
+    <text x="32" y="200" font-size="14" font-weight="600" fill="#1a7f37">Decision model w uzu (PR #1031)</text>
+    <rect x="32" y="212" width="120" height="70" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="92" y="240" font-size="13" text-anchor="middle">state</text>
+    <text x="92" y="258" font-size="13" text-anchor="middle">+ question</text>
+    <rect x="182" y="212" width="160" height="70" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="262" y="238" font-size="13" text-anchor="middle">prefill (BF16)</text>
+    <text x="262" y="256" font-size="12" text-anchor="middle" fill="#57606a">wszystkie tokeny,</text>
+    <text x="262" y="272" font-size="12" text-anchor="middle" fill="#57606a">wszystkie warstwy</text>
+    <rect x="372" y="212" width="120" height="70" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="432" y="238" font-size="13" text-anchor="middle">norma</text>
+    <text x="432" y="256" font-size="12" text-anchor="middle" fill="#57606a">tylko ostatni</text>
+    <text x="432" y="272" font-size="12" text-anchor="middle" fill="#57606a">wiersz</text>
+    <rect x="522" y="212" width="160" height="70" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="602" y="238" font-size="13" text-anchor="middle">readout (F32)</text>
+    <text x="602" y="256" font-size="12" text-anchor="middle" fill="#57606a">[1 × dim] ×</text>
+    <text x="602" y="272" font-size="12" text-anchor="middle" fill="#57606a">[dim × liczba kodów]</text>
+    <rect x="712" y="212" width="132" height="70" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="778" y="238" font-size="13" text-anchor="middle">softmax (CPU)</text>
+    <text x="778" y="256" font-size="12" text-anchor="middle" fill="#57606a">logity / temperature</text>
+    <text x="778" y="272" font-size="12" text-anchor="middle" fill="#57606a">option_count</text>
+    <rect x="870" y="212" width="58" height="70" rx="6" fill="#f6f8fa" stroke="#0969da"/>
+    <text x="899" y="243" font-size="13" text-anchor="middle" fill="#0969da">p(kod)</text>
+    <text x="899" y="262" font-size="12" text-anchor="middle" fill="#57606a">wynik</text>
+    <line x1="152" y1="247" x2="180" y2="247" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="342" y1="247" x2="370" y2="247" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="492" y1="247" x2="520" y2="247" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="682" y1="247" x2="710" y2="247" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="844" y1="247" x2="868" y2="247" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="372" y="304" font-size="12" fill="#57606a">Wiersze readoutu = kody odpowiedzi zapisane w checkpoincie (embedding/output_embedding)</text>
+
+    <!-- Panel: several questions -->
+    <text x="32" y="346" font-size="14" font-weight="600">Kilka pytań do jednego tekstu</text>
+    <rect x="32" y="358" width="436" height="112" rx="8" fill="#fff8c5" stroke="#9a6700"/>
+    <text x="48" y="382" font-size="13" font-weight="600" fill="#9a6700">uzu: każde pytanie to osobny przebieg</text>
+    <rect x="48" y="394" width="150" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="123" y="410" font-size="12" text-anchor="middle">state</text>
+    <rect x="200" y="394" width="70" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="235" y="410" font-size="12" text-anchor="middle">pytanie 1</text>
+    <rect x="48" y="422" width="150" height="22" rx="4" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="123" y="438" font-size="12" text-anchor="middle">state liczony znowu</text>
+    <rect x="200" y="422" width="70" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="235" y="438" font-size="12" text-anchor="middle">pytanie 2</text>
+    <text x="284" y="416" font-size="12" fill="#57606a">bezstanowo, state = None,</text>
+    <text x="284" y="434" font-size="12" fill="#57606a">brak reużycia prefiksu</text>
+    <text x="48" y="461" font-size="12" fill="#57606a">nagare/src/decision/session.rs</text>
+
+    <rect x="492" y="358" width="436" height="112" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="508" y="382" font-size="13" font-weight="600" fill="#1a7f37">unpolar (llama.cpp b12110): stan raz, potem kopia</text>
+    <rect x="508" y="394" width="150" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="583" y="410" font-size="12" text-anchor="middle">stan elementu</text>
+    <rect x="660" y="394" width="70" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="695" y="410" font-size="12" text-anchor="middle">pytanie 1</text>
+    <rect x="660" y="422" width="70" height="22" rx="4" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="695" y="438" font-size="12" text-anchor="middle">pytanie 2</text>
+    <line x1="640" y1="416" x2="658" y2="432" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="744" y="416" font-size="12" fill="#57606a">llama_memory_seq_cp;</text>
+    <text x="744" y="434" font-size="12" fill="#57606a">brakuje tylko readoutu</text>
+    <text x="744" y="452" font-size="12" fill="#57606a">ograniczonego do kodów</text>
+  </g>
+</svg>

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T52. Tańsze pomiary w ścieżce zapytania: subskrypcje IOReport wielokrotnego użytku i statystyki bez kopii na token</title>
+  <desc id="desc">U góry pomiar energii jednego zapytania: przed zmianami każdy podział tworzył nowy uchwyt IOReport, a przygotowanie wchodziło do czasu prefillu; po PR #1308 subskrypcja powstaje raz w wątku próbkującym, a interwał to różnica snapshotów. U dołu statystyki sesji: przed PR #543 każdy token kopiował całą dotychczasową historię, po nim koszt na token jest stały.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Liczniki energii tworzone raz, statystyki bez kopii historii przy każdym tokenie</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">crates/legacy/keisoku (power_meter.rs, interval_handle.rs), nagare/src/chat/token.rs, chat_session.rs; PR #543, #798, #1308</text>
+
+    <!-- Panel A: IOReport -->
+    <rect x="32" y="82" width="896" height="224" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="104" font-size="14" font-weight="600">Pomiar energii jednego zapytania (schematycznie)</text>
+
+    <text x="48" y="141" font-size="12" font-weight="600" fill="#cf222e">przed #798</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="168" y="124" width="150" height="26" rx="3" fill="#ffffff" stroke="#cf222e"/><text x="243" y="141" fill="#cf222e">nowy uchwyt IOReport</text>
+      <rect x="318" y="124" width="180" height="26" rx="3" fill="#0969da"/><text x="408" y="141" fill="#ffffff">prefill</text>
+      <rect x="498" y="124" width="140" height="26" rx="3" fill="#ffffff" stroke="#cf222e"/><text x="568" y="141" fill="#cf222e">split: stop + start</text>
+      <rect x="638" y="124" width="272" height="26" rx="3" fill="#0969da"/><text x="774" y="141" fill="#ffffff">decode</text>
+    </g>
+    <path d="M168,156 L168,162 L498,162 L498,156" fill="none" stroke="#cf222e" stroke-width="1.5"/>
+    <text x="168" y="178" font-size="12" fill="#cf222e">time_prefill_start przed energy_recorder.begin(): przygotowanie liczone jako prefill</text>
+
+    <text x="48" y="219" font-size="12" font-weight="600" fill="#1a7f37">od #1308</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="168" y="202" width="40" height="26" rx="3" fill="#ffffff" stroke="#1a7f37"/><text x="188" y="219" fill="#1a7f37">snap</text>
+      <rect x="208" y="202" width="180" height="26" rx="3" fill="#0969da"/><text x="298" y="219" fill="#ffffff">prefill</text>
+      <rect x="388" y="202" width="40" height="26" rx="3" fill="#ffffff" stroke="#1a7f37"/><text x="408" y="219" fill="#1a7f37">snap</text>
+      <rect x="428" y="202" width="272" height="26" rx="3" fill="#0969da"/><text x="564" y="219" fill="#ffffff">decode</text>
+      <rect x="700" y="202" width="40" height="26" rx="3" fill="#ffffff" stroke="#1a7f37"/><text x="720" y="219" fill="#1a7f37">snap</text>
+    </g>
+    <text x="754" y="219" font-size="12" fill="#1a7f37">„saving 33–44 ms”</text>
+    <rect x="168" y="242" width="572" height="24" rx="3" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="5 3"/>
+    <text x="178" y="259" font-size="12">wątek próbkujący: jedna subskrypcja IOReport; komendy Start, Split, Stop, Cancel</text>
+    <text x="168" y="292" font-size="12" fill="#57606a">interwał = różnica dwóch snapshotów (sample_delta); energia tylko z --measure-energy; PR #1308: M5 Pro</text>
+
+    <!-- Panel B: stats before -->
+    <rect x="32" y="318" width="440" height="176" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="340" font-size="14" font-weight="600" fill="#cf222e">Statystyki przed #543</text>
+    <text x="48" y="358" font-size="12" fill="#57606a">build_output co token: generate_results.to_vec()</text>
+    <g fill="#cf222e">
+      <rect x="64" y="462" width="22" height="8"/>
+      <rect x="92" y="454" width="22" height="16"/>
+      <rect x="120" y="446" width="22" height="24"/>
+      <rect x="148" y="438" width="22" height="32"/>
+      <rect x="176" y="430" width="22" height="40"/>
+      <rect x="204" y="422" width="22" height="48"/>
+      <rect x="232" y="414" width="22" height="56"/>
+      <rect x="260" y="406" width="22" height="64"/>
+      <rect x="288" y="398" width="22" height="72"/>
+      <rect x="316" y="390" width="22" height="80"/>
+    </g>
+    <line x1="56" y1="470" x2="350" y2="470" stroke="#57606a"/>
+    <text x="56" y="486" font-size="12" fill="#57606a">token 1 … n; wysokość = kopiowane wyniki (schematycznie)</text>
+    <text x="352" y="396" font-size="12" fill="#cf222e">Interpretacja:</text>
+    <text x="352" y="412" font-size="12" fill="#cf222e">razem ~n²/2</text>
+
+    <!-- Panel C: stats after -->
+    <rect x="488" y="318" width="440" height="176" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="504" y="340" font-size="14" font-weight="600" fill="#1a7f37">Statystyki od #543</text>
+    <text x="504" y="358" font-size="12" fill="#57606a">wektory alokowane z góry; build_stats na wycinkach</text>
+    <g fill="#1a7f37">
+      <rect x="520" y="462" width="22" height="8"/>
+      <rect x="548" y="462" width="22" height="8"/>
+      <rect x="576" y="462" width="22" height="8"/>
+      <rect x="604" y="462" width="22" height="8"/>
+      <rect x="632" y="462" width="22" height="8"/>
+      <rect x="660" y="462" width="22" height="8"/>
+      <rect x="688" y="462" width="22" height="8"/>
+      <rect x="716" y="462" width="22" height="8"/>
+      <rect x="744" y="462" width="22" height="8"/>
+      <rect x="772" y="462" width="22" height="8"/>
+    </g>
+    <line x1="512" y1="470" x2="806" y2="470" stroke="#57606a"/>
+    <text x="512" y="486" font-size="12" fill="#57606a">token 1 … n; bez kopii historii</text>
+    <text x="512" y="404" font-size="12" fill="#1a7f37">PR #543: „~7% faster in the relevant</text>
+    <text x="512" y="420" font-size="12" fill="#1a7f37">structured output scenarios”</text>
+
+    <!-- unpolar -->
+    <rect x="32" y="506" width="896" height="40" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="48" y="531" font-size="12" fill="#9a6700">unpolar: brak (nic nie generuje); reguła dla pomiarów kart O: przygotowanie instrumentacji poza mierzonym odcinkiem i takie samo w B0</text>
+  </g>
+</svg>

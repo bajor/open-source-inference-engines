@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">T21. Causal conv1d w prefillu Gated DeltaNet: pakowanie brzegów i równoległy skan kafelków</title>
+  <desc id="desc">U góry pierwsza wersja uzu i graf llama.cpp b12110: stan konwolucji i całe wejście kopiowane do bufora 3 + T wierszy, potem konwolucja i osobne SiLU. Pod spodem wersja z PR #978: tokeny podzielone na 16 kafelków, pakowane są tylko 3 wiersze przed każdym kafelkiem, a skan liczy konwolucję z SiLU w miejscu. U dołu wynik 460 → 47 µs i część przenośna na CPU.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Konwolucja w miejscu: zamiast kopii całego wejścia 3 wiersze na kafelek</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">gdn/conv_pack.metal, gdn/conv_scan.metal; przed: PR #299, po: PR #978; jądro 4 i SiLU na kanałach q, k, v</text>
+
+    <rect x="32" y="84" width="896" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="14" font-weight="600" fill="#cf222e">Przed #978 (tak samo graf qwen35 w llama.cpp b12110)</text>
+    <rect x="50" y="122" width="120" height="44" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="110" y="140" font-size="12" text-anchor="middle">stan: 3 wiersze</text>
+    <text x="110" y="158" font-size="12" text-anchor="middle">in_proj: T wierszy</text>
+    <rect x="200" y="122" width="130" height="44" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="265" y="140" font-size="12" text-anchor="middle">Conv1dPack:</text>
+    <text x="265" y="158" font-size="12" text-anchor="middle">kopia wszystkiego</text>
+    <rect x="360" y="122" width="170" height="44" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="445" y="140" font-size="12" text-anchor="middle">bufor 3 + T wierszy</text>
+    <text x="445" y="158" font-size="12" text-anchor="middle">f32, pełna kopia</text>
+    <rect x="560" y="122" width="190" height="44" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="655" y="140" font-size="12" text-anchor="middle">ConvScan: wątek na</text>
+    <text x="655" y="158" font-size="12" text-anchor="middle">(token, kanał), 4 odczyty</text>
+    <rect x="780" y="122" width="130" height="44" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="845" y="140" font-size="12" text-anchor="middle">wynik + SiLU,</text>
+    <text x="845" y="158" font-size="12" text-anchor="middle">nowy stan</text>
+    <line x1="170" y1="144" x2="198" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="330" y1="144" x2="358" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="530" y1="144" x2="558" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="750" y1="144" x2="778" y2="144" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="192" font-size="12">llama.cpp b12110: ggml_concat(conv_states, ggml_transpose(qkv_mixed)) [3+T, 6144] F32 → SSM_CONV (skalarnie)</text>
+    <text x="50" y="212" font-size="12">→ osobne SILU → kopia ostatnich 3 kolumn do cache</text>
+
+    <rect x="32" y="248" width="896" height="190" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="272" font-size="14" font-weight="600" fill="#1a7f37">Po #978 (HEAD): 16 kafelków tokenów liczonych niezależnie, w miejscu</text>
+    <text x="910" y="272" font-size="12" text-anchor="end" fill="#57606a">schematycznie</text>
+    <text x="50" y="304" font-size="12">packed</text>
+    <rect x="110" y="290" width="40" height="22" rx="3" fill="#ffffff" stroke="#0969da"/>
+    <text x="130" y="305" font-size="12" text-anchor="middle">stan</text>
+    <rect x="290" y="290" width="40" height="22" rx="3" fill="#ffffff" stroke="#0969da"/>
+    <text x="310" y="305" font-size="12" text-anchor="middle">3 w.</text>
+    <rect x="470" y="290" width="40" height="22" rx="3" fill="#ffffff" stroke="#0969da"/>
+    <text x="490" y="305" font-size="12" text-anchor="middle">3 w.</text>
+    <rect x="650" y="290" width="40" height="22" rx="3" fill="#ffffff" stroke="#0969da"/>
+    <text x="670" y="305" font-size="12" text-anchor="middle">3 w.</text>
+    <text x="50" y="346" font-size="12">in_proj</text>
+    <rect x="150" y="330" width="180" height="26" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="240" y="348" font-size="12" text-anchor="middle">kafelek 0</text>
+    <rect x="330" y="330" width="180" height="26" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="420" y="348" font-size="12" text-anchor="middle">kafelek 1</text>
+    <rect x="510" y="330" width="180" height="26" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="600" y="348" font-size="12" text-anchor="middle">…</text>
+    <rect x="690" y="330" width="180" height="26" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="780" y="348" font-size="12" text-anchor="middle">kafelek 15</text>
+    <line x1="150" y1="312" x2="156" y2="328" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="330" y1="312" x2="336" y2="328" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="510" y1="312" x2="516" y2="328" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="690" y1="312" x2="696" y2="328" stroke="#0969da" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="880" y="348" font-size="12" fill="#57606a">T</text>
+    <text x="50" y="382" font-size="12">ConvPack: tylko 3 wiersze przed każdym kafelkiem (kafelek 0: stan konwolucji) do packed [16, 3, conv_dim]</text>
+    <text x="50" y="402" font-size="12">ConvScan: wątek = 8 kanałów × 1 kafelek, wagi i okno [4][8] w rejestrach, 4 wiersze naraz, wynik z SiLU w miejscu</text>
+    <text x="50" y="422" font-size="12">ostatni kafelek zapisuje nowy stan: 3 ostatnie wejścia; kafelek ma co najmniej 16 tokenów (warunek: co najmniej 3)</text>
+
+    <rect x="32" y="452" width="380" height="130" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="476" font-size="14" font-weight="600">PR #978, T = 1024, sprzęt niepodany</text>
+    <text x="50" y="508" font-size="12">przed</text>
+    <rect x="96" y="496" width="230" height="16" fill="#cf222e"/>
+    <text x="332" y="509" font-size="12" fill="#cf222e">460 µs</text>
+    <text x="50" y="536" font-size="12">po</text>
+    <rect x="96" y="524" width="24" height="16" fill="#1a7f37"/>
+    <text x="126" y="537" font-size="12" fill="#1a7f37">47 µs</text>
+    <text x="50" y="566" font-size="12" fill="#57606a">linia „Conv:” w opisie PR (wspólna skala pasków)</text>
+
+    <rect x="428" y="452" width="500" height="130" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="446" y="476" font-size="14" font-weight="600" fill="#9a6700">unpolar: co przenosi się na CPU</text>
+    <text x="446" y="500" font-size="12" fill="#1a7f37">Algorytm: okno z qkv_mixed wprost (kanały ciągłe, NEON), pierwsze 3 wiersze</text>
+    <text x="446" y="518" font-size="12" fill="#1a7f37">ze stanu, SiLU od razu: zastępuje CONCAT, SSM_CONV, SILU i CPY</text>
+    <text x="446" y="542" font-size="12" fill="#9a6700">Tylko Metal: praca w miejscu i pakowanie, 16 kafelków, 8 kanałów na wątek</text>
+    <text x="446" y="566" font-size="12">Interpretacja: ok. 1,6 mln mnożeń na warstwę przy 64 tokenach; zysk mały</text>
+  </g>
+</svg>

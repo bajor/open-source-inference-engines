@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">T35. Format modelu 0.17.0: parametry kwantyzacji zapisane w układzie natywnym dla kerneli</title>
+  <desc id="desc">Przed formatem 0.17.0 ładowanie transponowało parametry kwantyzacji, a kernel trzymał cache skal; od 0.17.0 układ parametrów wynika z orientacji wag i ładowanie jest samym odczytem. Na dole liczba z PR o rozmiarze metallib i porównanie z blokiem Q8_0 w GGUF.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="470" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Konwerter zapisuje parametry kwantyzacji tak, jak czyta je kernel</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">uzu, format modelu 0.17.0 (PR #863, squash #827); dotyczy kwantyzowanych macierzy na Metal</text>
+
+    <rect x="32" y="84" width="896" height="220" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600" fill="#cf222e">Przed 0.17.0 (rodzic commita)</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="122" width="190" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="145" y="145">plik: kody + skale</text>
+      <text x="145" y="163">[wiersze, grupy]</text>
+      <rect x="276" y="122" width="190" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="371" y="154">ładowanie</text>
+      <rect x="502" y="122" width="190" height="56" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="597" y="154">bufor wag na GPU</text>
+      <rect x="728" y="122" width="182" height="56" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+      <text x="819" y="145">kernel z cache skal</text>
+      <text x="819" y="163">(quantized/cache.h)</text>
+    </g>
+    <line x1="240" y1="150" x2="274" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="466" y1="150" x2="500" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="692" y1="150" x2="726" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="50" y="208" font-size="15" font-weight="600" fill="#1a7f37">0.17.0 i HEAD</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="50" y="220" width="190" height="70" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="145" y="240">układ z orientacji wag:</text>
+      <text x="145" y="258">OutputInput → GroupOutput</text>
+      <text x="145" y="276">InputOutput → OutputGroup</text>
+      <rect x="276" y="220" width="190" height="70" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="371" y="243">ładowanie bez</text>
+      <text x="371" y="261">transpozycji parametrów</text>
+      <text x="371" y="279">i przeplotu W4</text>
+      <rect x="502" y="220" width="190" height="70" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="597" y="259">bufor wag na GPU</text>
+      <rect x="728" y="220" width="182" height="70" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+      <text x="819" y="243">kernel czyta układ</text>
+      <text x="819" y="261">natywnie, bez cache</text>
+      <text x="819" y="279">skal</text>
+    </g>
+    <line x1="240" y1="255" x2="274" y2="255" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="466" y1="255" x2="500" y2="255" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="692" y1="255" x2="726" y2="255" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- bottom left: metallib -->
+    <rect x="32" y="320" width="440" height="134" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="346" font-size="15" font-weight="600">Rozmiar metallib (squash #827)</text>
+    <text x="50" y="378" font-size="13">przed</text>
+    <rect x="110" y="365" width="300" height="18" rx="3" fill="#cf222e"/>
+    <text x="402" y="379" font-size="12" fill="#ffffff" text-anchor="end">119.9 MB</text>
+    <text x="50" y="408" font-size="13">po</text>
+    <rect x="110" y="395" width="124" height="18" rx="3" fill="#1a7f37"/>
+    <text x="242" y="409" font-size="12" fill="#1a7f37">49.6 MB, „remove 96 entry points”</text>
+    <text x="50" y="430" font-size="12" fill="#57606a">Czasu ładowania ani szybkości commity i PR nie podają.</text>
+    <text x="50" y="446" font-size="12" fill="#57606a">Transpozycję i przeplot dodały też wcześniejsze punkty squasha.</text>
+
+    <!-- bottom right: unpolar -->
+    <rect x="488" y="320" width="440" height="134" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="346" font-size="15" font-weight="600">unpolar: GGUF Q8_0 już jest natywny</text>
+    <rect x="506" y="362" width="44" height="26" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="528" y="380" font-size="12" text-anchor="middle">fp16</text>
+    <rect x="550" y="362" width="300" height="26" fill="#eaeef2" stroke="#d0d7de"/>
+    <text x="700" y="380" font-size="12" text-anchor="middle">32 kody int8</text>
+    <text x="858" y="380" font-size="12" fill="#57606a">= 34 B</text>
+    <text x="506" y="414" font-size="13">mmap, kernele CPU czytają bloki wprost;</text>
+    <text x="506" y="434" font-size="13">bez transpozycji i repackingu: nic do usunięcia</text>
+  </g>
+</svg>

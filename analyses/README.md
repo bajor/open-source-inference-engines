@@ -24,7 +24,7 @@ Pozostałe silniki zostają w swoich kategoriach w dawnej kolejności.
 - [x] [ExecuTorch](pytorch--executorch.md) — `pytorch/executorch` — 2026-12-10, HEAD `8710ed3`
 - [x] [Cactus](cactus-compute--cactus.md) — `cactus-compute/cactus` — 2026-12-10, HEAD `f16bf49`
 - [x] [LiteRT-LM](google-ai-edge--litert-lm.md) — `google-ai-edge/LiteRT-LM` — 2026-12-10, HEAD `30b731c`
-- [ ] uzu — `trymirai/uzu`
+- [x] [uzu](trymirai--uzu.md) — `trymirai/uzu` — 2026-12-11, HEAD `ae8c876`
 - [ ] MLC LLM — `mlc-ai/mlc-llm`
 - [ ] PowerServe — `powerserve-project/PowerServe`
 - [ ] InferLLM — `MegEngine/InferLLM`

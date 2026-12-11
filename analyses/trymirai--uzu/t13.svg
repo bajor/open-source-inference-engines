@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T13. KV cache w INT8: wiersze obrócone Hadamardem, skale bf16 na wiersz i kafelki pod MMA</title>
+  <desc id="desc">Kernel prepare mnoży wiersz K lub V przez znaki ±1, liczy transformatę Hadamarda, wyznacza jedną skalę bf16 na wiersz i zapisuje kody int8 w kafelkach 32 klucze na 16 kanałów. Na dole bajty na token i głowę oraz liczony rozmiar KV qwen35 przy n_ctx 1 024: F16, Q8_0 i format uzu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Znaki ±1 i Hadamard, potem jedna skala bf16 na wiersz: KV o połowę mniejszy</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">uzu HEAD, kernel AttentionPrepare (prepare.metal); wprowadzone w PR #933 i #943. Wiersz = (token, głowa KV), D = 256 kanałów</text>
+
+    <!-- panel A: data flow -->
+    <rect x="32" y="84" width="896" height="168" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Zapis wiersza K lub V do cache</text>
+
+    <rect x="48" y="128" width="152" height="70" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="124" y="152" font-size="13" text-anchor="middle" font-weight="600">wiersz po RoPE</text>
+    <text x="124" y="170" font-size="12" text-anchor="middle">256 wartości</text>
+    <text x="124" y="186" font-size="12" text-anchor="middle" fill="#57606a">(token, głowa KV)</text>
+
+    <rect x="228" y="128" width="152" height="70" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="304" y="152" font-size="13" text-anchor="middle" font-weight="600">× znaki ±1</text>
+    <text x="304" y="172" font-size="12" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">ROTATION_SIGN_BITS</text>
+
+    <rect x="408" y="128" width="152" height="70" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <text x="484" y="152" font-size="13" text-anchor="middle" font-weight="600">Hadamard</text>
+    <text x="484" y="170" font-size="12" text-anchor="middle">w simdgroup,</text>
+    <text x="484" y="186" font-size="12" text-anchor="middle">po całej głowie</text>
+
+    <rect x="588" y="128" width="152" height="70" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="664" y="152" font-size="12" text-anchor="middle" font-weight="600">skala = absmax / 127</text>
+    <text x="664" y="172" font-size="12" text-anchor="middle">bf16, jedna</text>
+    <text x="664" y="188" font-size="12" text-anchor="middle">na wiersz</text>
+
+    <rect x="768" y="128" width="148" height="70" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="842" y="152" font-size="12" text-anchor="middle" font-weight="600">kody rint(x / skala)</text>
+    <text x="842" y="170" font-size="12" text-anchor="middle">K: int8 (±127)</text>
+    <text x="842" y="186" font-size="12" text-anchor="middle">V: uchar + 128</text>
+
+    <line x1="200" y1="163" x2="226" y2="163" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="380" y1="163" x2="406" y2="163" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="560" y1="163" x2="586" y2="163" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="740" y1="163" x2="766" y2="163" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <text x="50" y="228" font-size="13">Q obracane i kwantyzowane tak samo; epilog attention odwraca rotację wyniku („inverse Hadamard + sign”).</text>
+    <text x="50" y="244" font-size="12" fill="#57606a">Rotacja jest ortonormalna, więc iloczyny Q·K i suma ważona V się nie zmieniają; rozkłada outliery na wszystkie kanały.</text>
+
+    <!-- panel B: layout -->
+    <rect x="32" y="268" width="440" height="198" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="294" font-size="15" font-weight="600">Układ kodów (schematycznie)</text>
+    <text x="50" y="312" font-size="12" fill="#57606a">MxuTiled (M5): blok 32 klucze × 16 kanałów = 512 B,</text>
+    <text x="50" y="327" font-size="12" fill="#57606a">linie ułożone tak, by simdgroup ładował fragment MMA wprost</text>
+    <g stroke="#0969da" fill="#ddf4ff">
+      <rect x="60" y="340" width="44" height="64"/>
+      <rect x="108" y="340" width="44" height="64"/>
+      <rect x="156" y="340" width="44" height="64"/>
+      <rect x="204" y="340" width="44" height="64"/>
+    </g>
+    <g stroke="#0969da" stroke-width="0.6">
+      <line x1="60" y1="356" x2="104" y2="356"/><line x1="60" y1="372" x2="104" y2="372"/><line x1="60" y1="388" x2="104" y2="388"/>
+      <line x1="82" y1="340" x2="82" y2="404"/>
+    </g>
+    <text x="264" y="377" font-size="13" fill="#57606a">… 16 bloków na D = 256</text>
+    <text x="82" y="420" font-size="12" text-anchor="middle">512 B</text>
+    <text x="50" y="438" font-size="12">RowMajor (M1–M4): kody wiersz za wierszem; skale zawsze</text>
+    <text x="50" y="454" font-size="12">w kolejności [blok kluczy][głowa][klucz], stronicowane z kodami</text>
+
+    <!-- panel C: bytes per token -->
+    <rect x="488" y="268" width="440" height="198" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="294" font-size="15" font-weight="600">Bajty na token i głowę KV (K + V), D = 256</text>
+    <text x="506" y="312" font-size="12" fill="#57606a">Interpretacja: liczone z układu, nie zmierzone</text>
+    <text x="506" y="346" font-size="13">bf16: 4 × D</text>
+    <rect x="650" y="333" width="260" height="20" rx="3" fill="#cf222e"/>
+    <text x="902" y="348" font-size="12" fill="#ffffff" text-anchor="end">1 024 B</text>
+    <text x="506" y="386" font-size="13">INT8: 2 × (D + 2)</text>
+    <rect x="650" y="373" width="131" height="20" rx="3" fill="#1a7f37"/>
+    <text x="789" y="388" font-size="12" fill="#1a7f37">516 B</text>
+    <text x="650" y="410" font-size="12" fill="#57606a">kody int8 K i V plus 2 skale bf16</text>
+    <text x="506" y="438" font-size="12" fill="#57606a">Pomiarów pamięci, czasu i jakości INT8 wobec bf16</text>
+    <text x="506" y="454" font-size="12" fill="#57606a">commity i PR nie podają.</text>
+
+    <!-- panel D: unpolar -->
+    <rect x="32" y="482" width="896" height="120" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="508" font-size="15" font-weight="600">qwen35 w unpolar, n_ctx 1 024: 6 warstw attention × 2 głowy KV × 256 (Interpretacja: liczone)</text>
+    <text x="50" y="538" font-size="13">F16 (b12110 dziś)</text>
+    <rect x="330" y="525" width="500" height="18" rx="3" fill="#cf222e"/>
+    <text x="838" y="539" font-size="12">12,6 MB</text>
+    <text x="50" y="564" font-size="13">Q8_0 + rotacja (b12110, karta O11)</text>
+    <rect x="330" y="551" width="266" height="18" rx="3" fill="#9a6700"/>
+    <text x="604" y="565" font-size="12">ok. 6,7 MB; na CPU bez kafelkowego FA</text>
+    <text x="50" y="590" font-size="13">format uzu (skala na 256 wartości)</text>
+    <rect x="330" y="577" width="251" height="18" rx="3" fill="#1a7f37"/>
+    <text x="589" y="591" font-size="12">ok. 6,3 MB: tylko ok. 0,34 MB mniej niż Q8_0</text>
+  </g>
+</svg>

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 576" width="960" height="576" role="img" aria-labelledby="title desc">
+  <title id="title">T14. Kwantyzacja aktywacji do int8 (A8W8, A8W4) i iloczyny int8 na MXU</title>
+  <desc id="desc">U góry dwie drogi mnożenia wag 8-bitowych w uzu: bf16 z dekwantyzacją kafla wag oraz A8W8, gdzie aktywacje po RHT są kwantyzowane do int8 i MXU mnoży int8 × int8. U dołu czasy kerneli z PR #614 na A19 i odpowiednik dla unpolar w ścieżce CPU llama.cpp (karta O07).</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="576" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Aktywacje int8 po RHT: MXU mnoży int8 × int8 bez dekwantyzacji kafla wag</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">PR #614 (A19), #647, #649, #687, #704, #1312; działa tylko na MXU (GPU M5 i A19)</text>
+
+    <rect x="32" y="84" width="896" height="118" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="13" font-weight="600" fill="#cf222e">BF16 × W8 (przed #614; dziś M = 1 i GPU przed M5)</text>
+    <rect x="50" y="120" width="190" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="145" y="140" font-size="12" text-anchor="middle">aktywacje bf16</text>
+    <rect x="50" y="160" width="190" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="145" y="180" font-size="12" text-anchor="middle">wagi int8 + skala grupy</text>
+    <rect x="280" y="160" width="270" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="415" y="180" font-size="12" text-anchor="middle" fill="#cf222e">dekwantyzacja kafla do bf16 (threadgroup)</text>
+    <rect x="600" y="132" width="150" height="46" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="675" y="160" font-size="12" text-anchor="middle">MMA bf16</text>
+    <rect x="790" y="140" width="120" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="850" y="160" font-size="12" text-anchor="middle">wyjście bf16</text>
+    <line x1="240" y1="135" x2="598" y2="145" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="240" y1="175" x2="278" y2="175" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="550" y1="175" x2="598" y2="166" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="750" y1="155" x2="788" y2="155" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="32" y="214" width="896" height="160" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="238" font-size="13" font-weight="600" fill="#1a7f37">A8W8 i A8W4 na MXU (HEAD)</text>
+    <rect x="50" y="250" width="170" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="135" y="270" font-size="12" text-anchor="middle">aktywacje bf16</text>
+    <rect x="250" y="250" width="270" height="30" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="385" y="270" font-size="12" text-anchor="middle" fill="#1a7f37">RHT, int8 na grupę 128, skala amax/127</text>
+    <rect x="50" y="300" width="470" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="285" y="320" font-size="12" text-anchor="middle">wagi int8 albo int4 ze znakiem (XOR 0x80 / 0x88 przy ładowaniu, #649)</text>
+    <rect x="560" y="268" width="150" height="46" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="635" y="288" font-size="12" text-anchor="middle">MXU</text>
+    <text x="635" y="304" font-size="12" text-anchor="middle">int8 × int8 → int32</text>
+    <rect x="740" y="268" width="170" height="46" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="825" y="288" font-size="12" text-anchor="middle">× a_scale · w_scale</text>
+    <text x="825" y="304" font-size="12" text-anchor="middle">raz na grupę (#687)</text>
+    <line x1="220" y1="265" x2="248" y2="265" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="520" y1="265" x2="558" y2="282" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="520" y1="315" x2="558" y2="300" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="710" y1="291" x2="738" y2="291" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="50" y="356" font-size="12" fill="#57606a">Wagi z biasem lub zero-pointem: + Σ kodów grupy aktywacji z kernela kwantyzacji (rank-1, #647); kwantyzacja wcielona w GatedActMul (#704)</text>
+
+    <rect x="32" y="388" width="536" height="172" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="412" font-size="13" font-weight="600">PR #614, A19: czas kernela RHT linear, m×k×n</text>
+    <text x="50" y="438" font-size="12">8×2048×2048</text>
+    <rect x="170" y="427" width="240" height="11" fill="#d0d7de"/>
+    <text x="416" y="437" font-size="12">90.254 µs</text>
+    <rect x="170" y="441" width="114" height="11" fill="#1a7f37"/>
+    <text x="290" y="451" font-size="12" fill="#1a7f37">42.720 µs, 2.11×</text>
+    <text x="50" y="474" font-size="12">128×2048×2048</text>
+    <rect x="170" y="463" width="240" height="11" fill="#d0d7de"/>
+    <text x="416" y="473" font-size="12">252.57 µs</text>
+    <rect x="170" y="477" width="159" height="11" fill="#1a7f37"/>
+    <text x="335" y="487" font-size="12" fill="#1a7f37">167.11 µs, 1.51×</text>
+    <text x="50" y="512" font-size="12">256×4096×2048</text>
+    <rect x="170" y="501" width="240" height="11" fill="#d0d7de"/>
+    <text x="416" y="511" font-size="12">1.0152 ms</text>
+    <rect x="170" y="515" width="172" height="11" fill="#1a7f37"/>
+    <text x="348" y="525" font-size="12" fill="#1a7f37">726.78 µs, 1.40×</text>
+    <text x="50" y="548" font-size="12" fill="#57606a">szare: BF16 × W8, zielone: A8W8; każdy kształt we własnej skali</text>
+
+    <rect x="584" y="388" width="344" height="172" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="600" y="412" font-size="13" font-weight="600" fill="#9a6700">unpolar (llama.cpp b12110)</text>
+    <text x="600" y="434" font-size="12">kod się nie przenosi: iOS bez Metalu, M4 bez MXU</text>
+    <text x="600" y="454" font-size="12">ten sam algorytm ma ggml-cpu: Q8_0 × Q8_0,</text>
+    <text x="600" y="472" font-size="12">aktywacje w blokach 32, int8 × int8 → int32</text>
+    <text x="600" y="492" font-size="12" fill="#cf222e">dziś iOS: BLAS dekwantyzuje Q8_0 do F32, 26,9 MB</text>
+    <text x="600" y="518" font-size="12" fill="#1a7f37">karta O07: BLAS off, dotprod; pomiar ms, piku</text>
+    <text x="600" y="536" font-size="12" fill="#1a7f37">phys_footprint i odczytów w granicy 0,01</text>
+  </g>
+</svg>

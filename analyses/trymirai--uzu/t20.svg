@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T20. Rekurencja Gated DeltaNet ze stanem w rejestrach: prefill token po tokenie i fused krok decode</title>
+  <desc id="desc">Po lewej op CPU llama.cpp b12110, który na każdy token robi cztery przejścia po stanie 128 × 128 głowy; po prawej kernel uzu, w którym simdgroup trzyma 4 wiersze stanu w rejestrach przez całą sekwencję i liczy wszystkie kroki na wierszu naraz. U dołu tożsamość z kernela decode (jedno czytanie i jeden zapis wiersza) oraz liczby z PR #489.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Wiersz stanu przechodzi przez wszystkie kroki tokenu naraz</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">uzu: gdn/prefill.metal, gdn/update.metal (PR #299, #474, #489); llama.cpp b12110: ggml-cpu/ops.cpp</text>
+
+    <rect x="32" y="84" width="436" height="216" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="14" font-weight="600" fill="#cf222e">llama.cpp b12110, CPU: 4 przejścia po stanie</text>
+    <rect x="50" y="124" width="110" height="110" fill="#ffffff" stroke="#cf222e"/>
+    <g stroke="#d0d7de" stroke-width="1">
+      <line x1="50" y1="138" x2="160" y2="138"/><line x1="50" y1="152" x2="160" y2="152"/>
+      <line x1="50" y1="166" x2="160" y2="166"/><line x1="50" y1="180" x2="160" y2="180"/>
+      <line x1="50" y1="194" x2="160" y2="194"/><line x1="50" y1="208" x2="160" y2="208"/>
+      <line x1="50" y1="222" x2="160" y2="222"/>
+    </g>
+    <text x="105" y="252" font-size="12" text-anchor="middle">S: 128 × 128</text>
+    <text x="105" y="270" font-size="12" text-anchor="middle">F32, 64 KiB</text>
+    <text x="176" y="140" font-size="12">1. vec_scale: cały stan × exp(g)</text>
+    <text x="176" y="164" font-size="12">2. 128 × vec_dot: S·k, potem delta</text>
+    <text x="176" y="188" font-size="12">3. 128 × vec_mad: S += k·delta</text>
+    <text x="176" y="212" font-size="12">4. 128 × vec_dot: S·q, wyjście</text>
+    <text x="176" y="240" font-size="12" fill="#cf222e">na token i głowę: 4 odczyty i 2 zapisy</text>
+    <text x="176" y="258" font-size="12" fill="#cf222e">każdego elementu stanu</text>
+    <text x="176" y="286" font-size="12" fill="#57606a">krok dla wiersza j używa tylko wiersza j</text>
+
+    <rect x="492" y="84" width="436" height="216" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="510" y="108" font-size="14" font-weight="600" fill="#1a7f37">uzu prefill: 4 wiersze stanu w rejestrach simdgroup</text>
+    <rect x="510" y="122" width="240" height="64" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+    <g stroke="#d0d7de" stroke-width="1">
+      <line x1="510" y1="138" x2="750" y2="138"/><line x1="510" y1="154" x2="750" y2="154"/>
+      <line x1="510" y1="170" x2="750" y2="170"/>
+    </g>
+    <text x="520" y="134" font-size="12">s[0]</text>
+    <text x="520" y="150" font-size="12">s[1]</text>
+    <text x="520" y="166" font-size="12">s[2]</text>
+    <text x="520" y="182" font-size="12">s[3]</text>
+    <text x="630" y="150" font-size="12" text-anchor="middle" fill="#57606a">32 lanes × float4</text>
+    <text x="630" y="166" font-size="12" text-anchor="middle" fill="#57606a">po Dk = 128</text>
+    <text x="764" y="150" font-size="12">wiersze dv</text>
+    <text x="764" y="166" font-size="12">jednej głowy</text>
+    <text x="510" y="208" font-size="12">token t: s *= decay; kv = simd_sum(s·k)</text>
+    <text x="510" y="226" font-size="12">delta = β(v − kv); s += k·delta; o = simd_sum(s·q)</text>
+    <text x="510" y="252" font-size="12" fill="#1a7f37">k i q wczytane raz na 4 wiersze (#474)</text>
+    <text x="510" y="270" font-size="12" fill="#1a7f37">stan czytany raz przed pętlą tokenów i zapisany raz po niej</text>
+    <text x="510" y="288" font-size="12" fill="#57606a">tokeny nadal szeregowo; równolegle głowy × grupy wierszy</text>
+
+    <rect x="32" y="316" width="436" height="244" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="340" font-size="14" font-weight="600">Decode (DeltaNetUpdate): jedno czytanie wiersza</text>
+    <text x="50" y="366" font-size="12">jedno przejście po wierszu daje oba iloczyny: sq = S·q, sk = S·k</text>
+    <text x="50" y="388" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">delta = β·(v − decay·sk)</text>
+    <text x="50" y="408" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">o     = decay·sq + delta·(k·q)</text>
+    <text x="50" y="428" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">s_new = decay·s + k·delta</text>
+    <text x="50" y="452" font-size="12" fill="#57606a">w tym samym kernelu także RMSNorm i bramka</text>
+    <rect x="50" y="468" width="400" height="76" rx="6" fill="#ffffff" stroke="#9a6700"/>
+    <text x="62" y="490" font-size="12" fill="#1a7f37">Na CPU ta tożsamość daje 2 odczyty i 1 zapis na element</text>
+    <text x="62" y="508" font-size="12" fill="#1a7f37">zamiast 4 odczytów i 2 zapisów (punkt c w tekście)</text>
+    <text x="62" y="530" font-size="12" fill="#9a6700">inne zaokrąglenia: odczyty sprawdzić w granicy 0,01</text>
+
+    <rect x="492" y="316" width="436" height="244" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="510" y="340" font-size="14" font-weight="600">PR #489: Metal IR (bez czasu i sprzętu)</text>
+    <text x="510" y="368" font-size="12">alloca (stan w pamięci)</text>
+    <text x="800" y="368" font-size="12">1 → 0</text>
+    <text x="510" y="390" font-size="12">load &lt;4 x float&gt; na token</text>
+    <text x="800" y="390" font-size="12">10 → 6</text>
+    <text x="510" y="412" font-size="12">gałęzie (br)</text>
+    <text x="800" y="412" font-size="12">14 → 5</text>
+    <text x="510" y="434" font-size="12">simd_sum na token</text>
+    <text x="800" y="434" font-size="12">2 → 2</text>
+    <rect x="510" y="458" width="400" height="86" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="522" y="480" font-size="12" fill="#1a7f37">unpolar, punkt (a): w ops.cpp pętla po wierszach,</text>
+    <text x="522" y="498" font-size="12" fill="#1a7f37">wiersz j przez kroki 1–4 przed wierszem j+1</text>
+    <text x="522" y="516" font-size="12">te same wywołania i kolejność: wynik bit w bit</text>
+    <text x="522" y="534" font-size="12">bez nowych buforów; zysk czasu niezmierzony</text>
+  </g>
+</svg>

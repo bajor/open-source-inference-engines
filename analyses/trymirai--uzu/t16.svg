@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T16. Alokator pamięci GPU: pule per command buffer, aliasowanie po czasie życia i śledzenie zależności zakresów</title>
+  <desc id="desc">Trzy pośrednie tensory w czterech dispatchach: ze stałym buforem na tensor zajmują trzy zakresy, w puli dwa, bo C dostaje zakres zwolnionego A, a tracker zakresów stawia wtedy barierę. Na dole kolejne wersje alokatora uzu i odpowiedniki w llama.cpp.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Pula scratch: zakres wraca po ostatnim użyciu, bariera tylko przy konflikcie</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">uzu: AllocationPool i HazardTracker (PR #269, #349), w HEAD PoolAllocator i śledzenie zakresów w enkoderze (#796). Schematycznie</text>
+
+    <!-- left: before -->
+    <rect x="32" y="84" width="440" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600" fill="#cf222e">Przed #349: bufor na każdy tensor</text>
+    <g font-size="12" text-anchor="middle" fill="#57606a">
+      <text x="160" y="132">d1</text><text x="240" y="132">d2</text><text x="320" y="132">d3</text><text x="400" y="132">d4</text>
+    </g>
+    <text x="50" y="158" font-size="12" fill="#57606a">bufor A</text>
+    <text x="50" y="194" font-size="12" fill="#57606a">bufor B</text>
+    <text x="50" y="230" font-size="12" fill="#57606a">bufor C</text>
+    <rect x="120" y="142" width="320" height="26" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="120" y="178" width="320" height="26" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="120" y="214" width="320" height="26" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="122" y="144" width="156" height="22" fill="#ddf4ff" stroke="#0969da"/><text x="200" y="159" font-size="12" text-anchor="middle">A żyje d1–d2</text>
+    <rect x="202" y="180" width="156" height="22" fill="#ddf4ff" stroke="#0969da"/><text x="280" y="195" font-size="12" text-anchor="middle">B żyje d2–d3</text>
+    <rect x="282" y="216" width="156" height="22" fill="#ddf4ff" stroke="#0969da"/><text x="360" y="231" font-size="12" text-anchor="middle">C żyje d3–d4</text>
+    <text x="50" y="270" font-size="13" font-weight="600" fill="#cf222e">pamięć: 3 zakresy (suma wszystkich)</text>
+    <text x="50" y="292" font-size="12" fill="#57606a">scratch_buffers.rs: kształt maksymalny, cały czas modelu</text>
+
+    <!-- right: pool -->
+    <rect x="488" y="84" width="440" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600" fill="#1a7f37">Pula (#269, #349): C dostaje zakres A</text>
+    <g font-size="12" text-anchor="middle" fill="#57606a">
+      <text x="616" y="132">d1</text><text x="696" y="132">d2</text><text x="776" y="132">d3</text><text x="856" y="132">d4</text>
+    </g>
+    <text x="506" y="158" font-size="12" fill="#57606a">zakres 1</text>
+    <text x="506" y="194" font-size="12" fill="#57606a">zakres 2</text>
+    <rect x="576" y="142" width="320" height="26" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="576" y="178" width="320" height="26" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="578" y="144" width="156" height="22" fill="#ddf4ff" stroke="#0969da"/><text x="656" y="159" font-size="12" text-anchor="middle">A d1–d2</text>
+    <rect x="738" y="144" width="156" height="22" fill="#dafbe1" stroke="#1a7f37"/><text x="816" y="159" font-size="12" text-anchor="middle">C d3–d4</text>
+    <rect x="658" y="180" width="156" height="22" fill="#ddf4ff" stroke="#0969da"/><text x="698" y="195" font-size="12" text-anchor="middle">B d2–d3</text>
+    <line x1="736" y1="136" x2="736" y2="212" stroke="#9a6700" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="742" y="226" font-size="12" fill="#9a6700">bariera: zapis C po odczycie A</text>
+    <text x="506" y="270" font-size="13" font-weight="600" fill="#1a7f37">pamięć: 2 zakresy</text>
+    <text x="506" y="292" font-size="12" fill="#57606a">Bariera tylko przy nakładaniu się zakresów; wtedy globalna.</text>
+
+    <!-- bottom: history -->
+    <rect x="32" y="330" width="896" height="234" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="356" font-size="15" font-weight="600">Wersje alokatora uzu</text>
+    <line x1="70" y1="384" x2="900" y2="384" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <g font-size="12">
+      <circle cx="90" cy="384" r="5" fill="#0969da"/>
+      <text x="90" y="404" text-anchor="middle" font-weight="600">2026-03 #269</text>
+      <text x="90" y="420" text-anchor="middle">best fit, bufory</text>
+      <text x="90" y="436" text-anchor="middle">≥ 256 MiB</text>
+      <circle cx="260" cy="384" r="5" fill="#0969da"/>
+      <text x="260" y="404" text-anchor="middle" font-weight="600">2026-05 #349, #417</text>
+      <text x="260" y="420" text-anchor="middle">pośrednie jako scratch,</text>
+      <text x="260" y="436" text-anchor="middle">best fit na BTreeSet</text>
+      <circle cx="440" cy="384" r="5" fill="#0969da"/>
+      <text x="440" y="404" text-anchor="middle" font-weight="600">2026-06 #488</text>
+      <text x="440" y="420" text-anchor="middle">ziarno 8 MiB,</text>
+      <text x="440" y="436" text-anchor="middle">wyrównanie do 64 B</text>
+      <circle cx="610" cy="384" r="5" fill="#cf222e"/>
+      <text x="610" y="404" text-anchor="middle" font-weight="600">2026-09 #794</text>
+      <text x="610" y="420" text-anchor="middle">nowa pula w każdym</text>
+      <text x="610" y="436" text-anchor="middle">kroku decode</text>
+      <circle cx="790" cy="384" r="5" fill="#1a7f37"/>
+      <text x="790" y="404" text-anchor="middle" font-weight="600">2026-10 #796 (HEAD)</text>
+      <text x="790" y="420" text-anchor="middle">PoolAllocator: klasy 2^k,</text>
+      <text x="790" y="436" text-anchor="middle">stałe w bump 256 KiB</text>
+    </g>
+    <text x="50" y="472" font-size="13">PR #1387: scratch zapytań QSA przed indekserem, bez fałszywej bariery: „verify -96 us at 4k”.</text>
+    <text x="50" y="500" font-size="13" fill="#9a6700">unpolar: llama.cpp ma już oba mechanizmy. ggml-alloc planuje bufor obliczeń (9,9 MB w ledgerze iOS)</text>
+    <text x="50" y="518" font-size="13" fill="#9a6700">statycznie według ostatniego użycia tensorów, a backend Metal stawia barierę tylko przy konflikcie</text>
+    <text x="50" y="536" font-size="13" fill="#9a6700">zakresów (ggml_mem_ranges). Na iOS unpolar nie używa GPU.</text>
+  </g>
+</svg>

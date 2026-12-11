@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">T4. Zunifikowany GEMV dla decode: jedno źródło dla wag pełnej precyzji i kwantyzowanych oraz tablice strojenia</title>
+  <desc id="desc">Po lewej przepływ w gemv.metal: źródło wag, FMA na kilku wierszach wejścia, redukcja z podziałem K i epilog. Po prawej oś czasu strojenia od ręcznego rozwinięcia pętli przez tablice per układ do reguły kształtu. U dołu pomiary z PR i powód oceny brak dla unpolar.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Jeden GEMV dla wag fp i kwantyzowanych, strojony regułą kształtu</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">matmul/gemv/gemv.metal od PR #446 (2026-06-03); decode M = 1, batched do M = 8</text>
+
+    <!-- left: data flow -->
+    <rect x="32" y="84" width="560" height="222" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="108" font-size="15" font-weight="600">Przepływ w jednym kernelu</text>
+    <rect x="48" y="120" width="528" height="32" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="60" y="141" font-size="13" font-weight="600">źródło wag</text>
+    <text x="170" y="141" font-size="12">pełna precyzja albo kody → float w rejestrach (bez int8)</text>
+    <rect x="48" y="166" width="528" height="32" rx="6" fill="#ffffff" stroke="#1a7f37"/>
+    <text x="60" y="187" font-size="13" font-weight="600">FMA w FP32</text>
+    <text x="170" y="187" font-size="12">każdy odczyt wag razy INPUT_ROWS wierszy wejścia (#1344)</text>
+    <rect x="48" y="212" width="528" height="32" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="60" y="233" font-size="13" font-weight="600">redukcja</text>
+    <text x="170" y="233" font-size="12">podział K w threadgroup: 1, 2, 4 albo 8; 8 simdgroup</text>
+    <rect x="48" y="258" width="528" height="32" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="60" y="279" font-size="13" font-weight="600">epilog</text>
+    <text x="170" y="279" font-size="12">bias, RHT → wynik bf16 albo f32</text>
+    <line x1="312" y1="152" x2="312" y2="164" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="312" y1="198" x2="312" y2="210" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="312" y1="244" x2="312" y2="256" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- right: timeline -->
+    <rect x="608" y="84" width="320" height="222" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="624" y="108" font-size="15" font-weight="600">Strojenie w czasie</text>
+    <line x1="636" y1="122" x2="636" y2="292" stroke="#d0d7de" stroke-width="2"/>
+    <circle cx="636" cy="128" r="4" fill="#57606a"/>
+    <text x="648" y="132" font-size="12">2026-03 #280: QmvFast 2 → 8 simdgroup</text>
+    <circle cx="636" cy="152" r="4" fill="#57606a"/>
+    <text x="648" y="156" font-size="12">2026-06 #446: jeden gemv.metal</text>
+    <circle cx="636" cy="176" r="4" fill="#57606a"/>
+    <text x="648" y="180" font-size="12">2026-06 #529: tablice per tier</text>
+    <circle cx="636" cy="200" r="4" fill="#57606a"/>
+    <text x="648" y="204" font-size="12">2026-08 #741: trasy per układ</text>
+    <text x="648" y="220" font-size="12" fill="#57606a">i dokładne (N, K) Qwen3.6-27B</text>
+    <circle cx="636" cy="244" r="4" fill="#57606a"/>
+    <text x="648" y="248" font-size="12">2026-10 #1023: reguła kształtu,</text>
+    <text x="648" y="264" font-size="12" fill="#57606a">tablice usunięte</text>
+    <circle cx="636" cy="284" r="4" fill="#57606a"/>
+    <text x="648" y="288" font-size="12">2026-12 #1344: INPUT_ROWS</text>
+
+    <!-- row 2: numbers -->
+    <rect x="32" y="322" width="896" height="98" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="48" y="346" font-size="15" font-weight="600">Pomiary z PR (sprzęt niepodany, o ile nie zaznaczono)</text>
+    <text x="48" y="370" font-size="12">#1344, passes/s, tok/s:</text>
+    <text x="208" y="370" font-size="12" fill="#cf222e">„main | 63.8 | 222.2”</text>
+    <text x="370" y="370" font-size="12" fill="#57606a">→</text>
+    <text x="392" y="370" font-size="12" fill="#1a7f37">„this PR | 67.8 (+6.3%) | 237.4 (+6.8%)”</text>
+    <text x="48" y="394" font-size="12">#741, metallib GEMV:</text>
+    <text x="208" y="394" font-size="12">„22.76 MB → 14.68 MB”, „Functions: 1,559 → 422”, „No perf difference on M5 and M1”</text>
+    <text x="48" y="412" font-size="12">#529 (tiery), e2e:</text>
+    <text x="208" y="412" font-size="12">„Llama-3.2-1B bf16 +22.9% (M5 Max)”, „qwen3.5-4B +6.2%”; „Added 3.69MB from this branch”</text>
+
+    <!-- row 3: unpolar -->
+    <rect x="32" y="436" width="896" height="104" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="48" y="462" font-size="15" font-weight="600" fill="#9a6700">unpolar: brak, bo nic nie jest generowane</text>
+    <text x="48" y="486" font-size="12">W prefillu mat-vec liczy tylko LM head na ostatniej pozycji (i ogony po jednym tokenie).</text>
+    <text x="48" y="506" font-size="12">iPhone: ten wiersz liczy CPU llama.cpp iloczynami int8 Q8_0 × Q8_0; GEMV uzu to kernel Metal, który zamienia kody na float.</text>
+    <text x="48" y="526" font-size="12" fill="#57606a">Mac: jeden mat-vec Metal llama.cpp na pytanie.</text>
+  </g>
+</svg>

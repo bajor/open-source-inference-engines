@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 570" width="960" height="570" role="img" aria-labelledby="title desc">
+  <title id="title">T47. Bramka sigmoid wyjścia attention w epilogu kernela</title>
+  <desc id="desc">U góry uzu przed PR #930: osobny kernel SigmoidGate czyta wyjście attention z pamięci. W środku HEAD: bramka czytana z wiersza projekcji i nakładana w epilogu kernela attention. U dołu graf qwen35 w llama.cpp b12110 z trzema osobnymi opami bramki w każdej z 6 warstw attention.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="570" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Bramka sigmoid w zapisie wyjścia attention zamiast osobnego kernela</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">attention_gate.h, rotated_output.h (store_output_row); PR #278, #930, #1249</text>
+
+    <!-- Panel A -->
+    <rect x="32" y="84" width="896" height="122" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="108" font-size="15" font-weight="600" fill="#cf222e">uzu przed #930 (#278): osobny kernel SigmoidGate</text>
+    <g font-size="12">
+      <rect x="50" y="122" width="150" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="125" y="146" text-anchor="middle">projekcja Q, K, V, g</text>
+      <rect x="228" y="122" width="150" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="303" y="146" text-anchor="middle">kernel attention</text>
+      <rect x="406" y="122" width="150" height="40" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="481" y="139" text-anchor="middle" fill="#cf222e">wyjście w pamięci</text>
+      <text x="481" y="154" text-anchor="middle" fill="#57606a">zapis, potem odczyt</text>
+      <rect x="584" y="122" width="170" height="40" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="669" y="139" text-anchor="middle" fill="#cf222e">kernel SigmoidGate</text>
+      <text x="669" y="154" text-anchor="middle" fill="#57606a">out × sigmoid(g)</text>
+      <rect x="782" y="122" width="128" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="846" y="146" text-anchor="middle">out_projection</text>
+      <line x1="200" y1="142" x2="226" y2="142" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="378" y1="142" x2="404" y2="142" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="556" y1="142" x2="582" y2="142" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="754" y1="142" x2="780" y2="142" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <polyline points="125,162 125,188 669,188 669,164" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <text x="400" y="200" text-anchor="middle" fill="#57606a">bramka g</text>
+    </g>
+
+    <!-- Panel B -->
+    <rect x="32" y="218" width="896" height="122" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="242" font-size="15" font-weight="600" fill="#1a7f37">uzu HEAD (#930, #1249): bramka w epilogu kernela</text>
+    <g font-size="12">
+      <rect x="50" y="256" width="150" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="125" y="280" text-anchor="middle">projekcja Q, K, V, g</text>
+      <rect x="228" y="256" width="526" height="40" rx="4" fill="#ffffff" stroke="#1a7f37"/>
+      <text x="491" y="273" text-anchor="middle">AttentionMatrix / AttentionMatrixCombine / AttentionVector</text>
+      <text x="491" y="288" text-anchor="middle" fill="#1a7f37">epilog: sink, jedno dzielenie, inverse Hadamard, × sigmoid(g), zapis</text>
+      <rect x="782" y="256" width="128" height="40" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="846" y="280" text-anchor="middle">out_projection</text>
+      <line x1="200" y1="276" x2="226" y2="276" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="754" y1="276" x2="780" y2="276" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <polyline points="125,296 125,322 640,322 640,298" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <text x="400" y="334" text-anchor="middle" fill="#57606a">g czytane z wiersza projekcji z krokiem gate_row_stride</text>
+    </g>
+
+    <!-- Panel C: llama.cpp -->
+    <rect x="32" y="352" width="896" height="202" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="376" font-size="15" font-weight="600" fill="#9a6700">llama.cpp b12110, qwen35.cpp: bramka to trzy osobne opy w każdej z 6 warstw attention</text>
+    <g font-size="12">
+      <rect x="50" y="390" width="160" height="34" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="130" y="411" text-anchor="middle">build_attn (FA)</text>
+      <rect x="660" y="390" width="160" height="34" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="740" y="411" text-anchor="middle">ggml_mul: attn_gated</text>
+      <rect x="846" y="390" width="64" height="34" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="878" y="411" text-anchor="middle">wo</text>
+      <line x1="210" y1="407" x2="658" y2="407" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="820" y1="407" x2="844" y2="407" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="50" y="444" width="160" height="34" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+      <text x="130" y="465" text-anchor="middle">widok Qcur_full</text>
+      <rect x="236" y="444" width="200" height="34" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="336" y="465" text-anchor="middle">ggml_cont_2d: gate_reshaped</text>
+      <rect x="462" y="444" width="180" height="34" rx="4" fill="#ffffff" stroke="#cf222e"/>
+      <text x="552" y="465" text-anchor="middle">ggml_sigmoid: gate_sigmoid</text>
+      <line x1="210" y1="461" x2="234" y2="461" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="436" y1="461" x2="460" y2="461" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <polyline points="642,461 740,461 740,426" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <text x="50" y="504">Interpretacja: 3 węzły × 6 warstw × 15 ubatchy = 270 węzłów elementwise na prefill stanu (957 tokenów, n_ubatch 64),</text>
+      <text x="50" y="522">na CPU iPhone'a każdy z barierą wątków; ich udziału w 1 339 ms nikt nie zmierzył.</text>
+      <text x="50" y="542" fill="#57606a">PR #930 (GPU, sprzęt i model nienazwane): „Saves ~0.4ms per verify”; liczba nie przenosi się na prefill na CPU.</text>
+    </g>
+  </g>
+</svg>

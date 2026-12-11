@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">T10. Budowa drzewa draftów na GPU bez przerwy na CPU między drafterem a weryfikatorem</title>
+  <desc id="desc">Trzy osie czasu GPU i CPU dla jednego kroku spekulacji: przed PR #628 każda runda Weavera czeka na CPU, po #628 rundy idą bez przerw, ale CPU układa drzewo przed weryfikacją, a w HEAD drzewo linearyzuje kernel GPU i weryfikacja idzie zaraz za drafterem. Na dole cytowane pomiary.</desc>
+  <rect width="960" height="580" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Od obiegu CPU–GPU w każdej rundzie do jednego ciągu pracy GPU</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Jeden krok spekulacji; schematycznie: długości odcinków nie są mierzone. PR #625, #628, #1080, #1229, #1359</text>
+
+    <!-- Stage A -->
+    <rect x="32" y="84" width="896" height="122" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="106" font-size="14" font-weight="600" fill="#cf222e">Przed #628 (#625): każda runda wraca na CPU</text>
+    <text x="50" y="135" font-size="12" fill="#57606a">GPU</text>
+    <text x="50" y="169" font-size="12" fill="#57606a">CPU</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="110" y="118" width="70" height="24" fill="#ddf4ff" stroke="#0969da"/><text x="145" y="135">DFlash</text>
+      <rect x="180" y="118" width="40" height="24" fill="#ffffff" stroke="#cf222e" stroke-dasharray="4 3"/>
+      <rect x="220" y="118" width="40" height="24" fill="#ddf4ff" stroke="#0969da"/><text x="240" y="135">r1</text>
+      <rect x="260" y="118" width="70" height="24" fill="#ffffff" stroke="#cf222e" stroke-dasharray="4 3"/>
+      <rect x="330" y="118" width="40" height="24" fill="#ddf4ff" stroke="#0969da"/><text x="350" y="135">r2</text>
+      <rect x="370" y="118" width="70" height="24" fill="#ffffff" stroke="#cf222e" stroke-dasharray="4 3"/>
+      <text x="460" y="135" fill="#57606a">…</text>
+      <rect x="480" y="118" width="40" height="24" fill="#ddf4ff" stroke="#0969da"/><text x="500" y="135">rN</text>
+      <rect x="520" y="118" width="230" height="24" fill="#ffffff" stroke="#cf222e" stroke-dasharray="4 3"/><text x="635" y="135" fill="#cf222e">GPU czeka</text>
+      <rect x="750" y="118" width="140" height="24" fill="#ddf4ff" stroke="#0969da"/><text x="820" y="135">weryfikacja</text>
+      <rect x="180" y="152" width="40" height="24" fill="#ffebe9" stroke="#cf222e"/><text x="200" y="169">wait</text>
+      <rect x="260" y="152" width="70" height="24" fill="#ffebe9" stroke="#cf222e"/><text x="295" y="169">heap</text>
+      <rect x="370" y="152" width="70" height="24" fill="#ffebe9" stroke="#cf222e"/><text x="405" y="169">heap</text>
+      <rect x="520" y="152" width="230" height="24" fill="#ffebe9" stroke="#cf222e"/><text x="635" y="169">finish_tree (DFS) + upload</text>
+    </g>
+    <text x="50" y="196" font-size="12" fill="#57606a">każda runda: submit, wait_until_completed, kopia na hosta, wybór następnych węzłów z BinaryHeap</text>
+
+    <!-- Stage B -->
+    <rect x="32" y="218" width="896" height="122" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="240" font-size="14" font-weight="600" fill="#9a6700">#628: front na GPU, wszystkie rundy w jednym command buffer</text>
+    <text x="50" y="269" font-size="12" fill="#57606a">GPU</text>
+    <text x="50" y="303" font-size="12" fill="#57606a">CPU</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="110" y="252" width="70" height="24" fill="#ddf4ff" stroke="#0969da"/><text x="145" y="269">DFlash</text>
+      <rect x="180" y="252" width="200" height="24" fill="#ddf4ff" stroke="#0969da"/><text x="280" y="269">rundy Weavera, bez przerw</text>
+      <rect x="380" y="252" width="150" height="24" fill="#ffffff" stroke="#cf222e" stroke-dasharray="4 3"/><text x="455" y="269" fill="#cf222e">GPU czeka</text>
+      <rect x="530" y="252" width="140" height="24" fill="#ddf4ff" stroke="#0969da"/><text x="600" y="269">weryfikacja</text>
+      <rect x="110" y="286" width="270" height="24" fill="#ffffff" stroke="#57606a"/><text x="245" y="303" fill="#57606a">jedno wait na końcu</text>
+      <rect x="380" y="286" width="150" height="24" fill="#ffebe9" stroke="#cf222e"/><text x="455" y="303">finish_tree + upload</text>
+    </g>
+    <text x="50" y="330" font-size="12" fill="#57606a">WeaverFrontierSelect: jedna threadgroup 256 wątków, do 2048 slotów; CPU nadal układa drzewo w DFS i wysyła je do weryfikatora</text>
+
+    <!-- Stage C -->
+    <rect x="32" y="352" width="896" height="122" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="374" font-size="14" font-weight="600" fill="#1a7f37">HEAD (#1080, #1229, #1359): drzewo i weryfikacja bez decyzji hosta pomiędzy</text>
+    <text x="50" y="403" font-size="12" fill="#57606a">GPU</text>
+    <text x="50" y="437" font-size="12" fill="#57606a">CPU</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="110" y="386" width="70" height="24" fill="#ddf4ff" stroke="#0969da"/><text x="145" y="403">DFlash</text>
+      <rect x="180" y="386" width="200" height="24" fill="#ddf4ff" stroke="#0969da"/><text x="280" y="403">rundy Weavera</text>
+      <rect x="380" y="386" width="90" height="24" fill="#dafbe1" stroke="#1a7f37"/><text x="425" y="403">Linearize</text>
+      <rect x="470" y="386" width="140" height="24" fill="#ddf4ff" stroke="#0969da"/><text x="540" y="403">weryfikacja</text>
+      <rect x="610" y="386" width="120" height="24" fill="#ddf4ff" stroke="#0969da"/><text x="670" y="403">następny DFlash</text>
+      <rect x="730" y="386" width="70" height="24" fill="#ddf4ff" stroke="#0969da"/><text x="765" y="403">accept</text>
+      <rect x="116" y="420" width="214" height="24" fill="#ffffff" stroke="#57606a"/><text x="223" y="437" fill="#57606a">CPU koduje rundy (#1229)</text>
+      <rect x="616" y="420" width="184" height="24" fill="#ffffff" stroke="#57606a"/><text x="708" y="437" fill="#57606a">trie::accept + gramatyka</text>
+    </g>
+    <text x="50" y="464" font-size="12" fill="#57606a">LinearizeTree buduje TrieNode w DFS na GPU (#1080); accept modelu docelowego kodowany za następnym draftem (#1359)</text>
+
+    <!-- Bottom: legend and numbers -->
+    <rect x="32" y="486" width="896" height="80" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <rect x="50" y="497" width="14" height="12" fill="#ddf4ff" stroke="#0969da"/><text x="70" y="507" font-size="12">GPU pracuje</text>
+    <rect x="160" y="497" width="14" height="12" fill="#ffffff" stroke="#cf222e" stroke-dasharray="3 2"/><text x="180" y="507" font-size="12">GPU czeka</text>
+    <rect x="262" y="497" width="14" height="12" fill="#ffebe9" stroke="#cf222e"/><text x="282" y="507" font-size="12">CPU na ścieżce krytycznej</text>
+    <rect x="452" y="497" width="14" height="12" fill="#ffffff" stroke="#57606a"/><text x="472" y="507" font-size="12">CPU równolegle z GPU</text>
+    <text x="50" y="532" font-size="12">#628: „Speedup weaver 50%/DFlash + weaver pass ~20%”. #1086, LinearizeTree: 1,617 → 94 µs (61/244/16), 15,123 → 74 µs (61/1,952/32)</text>
+    <text x="50" y="552" font-size="12" fill="#57606a">#1359: „Accept reorder” −0.21 ms na krok (1.5 %). Przy częściowej akceptacji następny draft czeka (TODO(perf) w stream.rs).</text>
+  </g>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">T28. Wagi 2-bitowe w modelach Dash</title>
+  <desc id="desc">Po lewej bajt z czterema 2-bitowymi kodami rozwijanymi na MXU i w Vulkanie do czterech wartości int8 i mnożonymi przez aktywacje int8 ze skalą na blok 128 albo na wiersz. Po prawej ścieżki, które dostały 2 bity: Metal MXU, Metal przed M5, Vulkan i referencja CPU; żaden PR nie podaje pomiarów.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="470" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Cztery kody w bajcie, rozwijane w rejestrach tuż przed iloczynem na GPU</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">QuantizationMode::U2; PR #1054 (2026-11-04) do #1294 (2026-12-01); żaden PR nie podaje pomiarów</text>
+
+    <rect x="32" y="84" width="440" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Jeden bajt wag (MXU i Vulkan int8)</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" text-anchor="middle">
+      <rect x="50" y="124" width="48" height="30" fill="#ffffff" stroke="#0969da"/><text x="74" y="144">11</text>
+      <rect x="98" y="124" width="48" height="30" fill="#ddf4ff" stroke="#0969da"/><text x="122" y="144">00</text>
+      <rect x="146" y="124" width="48" height="30" fill="#ffffff" stroke="#0969da"/><text x="170" y="144">10</text>
+      <rect x="194" y="124" width="48" height="30" fill="#ddf4ff" stroke="#0969da"/><text x="218" y="144">01</text>
+    </g>
+    <text x="50" y="172" font-size="12" fill="#57606a">przesunięcie i maska (cursor.h)</text>
+    <line x1="146" y1="180" x2="146" y2="204" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="middle">
+      <rect x="50" y="208" width="48" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="74" y="225">int8</text>
+      <rect x="98" y="208" width="48" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="122" y="225">int8</text>
+      <rect x="146" y="208" width="48" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="170" y="225">int8</text>
+      <rect x="194" y="208" width="48" height="26" rx="4" fill="#ffffff" stroke="#d0d7de"/><text x="218" y="225">int8</text>
+    </g>
+    <text x="300" y="132" font-size="12">wariant symetryczny:</text>
+    <text x="300" y="150" font-size="12" fill="#57606a">skala × (kod − 2)</text>
+    <text x="300" y="176" font-size="12">wariant ScaleBias:</text>
+    <text x="300" y="194" font-size="12" fill="#57606a">skala × kod + bias</text>
+    <text x="300" y="226" font-size="12">× aktywacje int8 (A8)</text>
+    <text x="50" y="262" font-size="12">skala na wiersz albo na blok 128 wzdłuż K (interpretacja z loadera)</text>
+    <text x="50" y="282" font-size="12" fill="#57606a">#1294: „Four 2-bit codes of byte `index` become</text>
+    <text x="50" y="300" font-size="12" fill="#57606a">four int8 values”</text>
+
+    <rect x="488" y="84" width="440" height="230" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="110" font-size="15" font-weight="600">Gdzie działa</text>
+    <text x="506" y="138" font-size="13" font-weight="600">Metal MXU (M5, A19)</text>
+    <text x="506" y="156" font-size="12" fill="#57606a">GEMM int8, kafelki 16 wierszy (#1054); GEMV (#1089)</text>
+    <text x="506" y="184" font-size="13" font-weight="600">Metal przed M5</text>
+    <text x="506" y="202" font-size="12" fill="#57606a">small-batch simdgroup, aktywacje PackedHalf (#1090)</text>
+    <text x="506" y="230" font-size="13" font-weight="600">Vulkan</text>
+    <text x="506" y="248" font-size="12" fill="#57606a">GEMV ze skalą i biasem (#1293), int8 CoopMat (#1294)</text>
+    <text x="506" y="276" font-size="13" font-weight="600" fill="#9a6700">CPU</text>
+    <text x="506" y="294" font-size="12" fill="#9a6700">tylko skalarny kernel referencyjny</text>
+
+    <rect x="32" y="328" width="896" height="74" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="50" y="354" font-size="13" font-weight="600">Ograniczenia w HEAD</text>
+    <text x="50" y="378" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">CONSTRAINT((BITS == 2) == (BLOCK_K == 128))</text>
+    <text x="410" y="378" font-size="12">gemm.metal, po #1137; bez maski znaku XOR (U2 =&gt; None)</text>
+    <text x="50" y="396" font-size="12" fill="#57606a">#1198: kvs-dash dostaje Hadamard 128, obrócone stosy embeddingów i 2-bitowy lookup</text>
+
+    <rect x="32" y="414" width="896" height="44" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="441" font-size="13" fill="#9a6700" font-weight="600">unpolar: brak</text>
+    <text x="160" y="441" font-size="12">2 bity na wagę łamią regułę Q8_0 (MODEL-04); mnożenie tylko na GPU, bez pomiarów zysku</text>
+  </g>
+</svg>

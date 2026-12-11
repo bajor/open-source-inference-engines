@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">T17. Rzadkie bufory KV cache: rezerwacja całego kontekstu i mapowanie stron 256 KiB na żądanie</title>
+  <desc id="desc">Gęsty bufor KV zajmuje cały kontekst od utworzenia, a rzadki bufor rezerwuje tylko adresy i mapuje strony 256 KiB w miarę wzrostu kontekstu. Niżej liczby alokacji z PR #434, koszty mechanizmu i to, co z niego wynika dla KV qwen35 na iOS w llama.cpp b12110.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="620" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Pamięć KV rośnie z zapisanym kontekstem, a nie z jego maksymalną długością</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">uzu: bufory placement-sparse Metal, strony 256 KiB ze wspólnych stert kontekstu (PR #379, #434, #890). Schematycznie</text>
+
+    <!-- panel A -->
+    <rect x="32" y="84" width="896" height="180" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="128" font-size="14" font-weight="600" fill="#cf222e">Gęsty bufor (przed #434)</text>
+    <text x="50" y="146" font-size="12" fill="#57606a">cały kontekst od utworzenia</text>
+    <rect x="290" y="114" width="610" height="34" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <rect x="290" y="114" width="130" height="34" rx="3" fill="#cf222e"/>
+    <text x="355" y="136" font-size="12" fill="#ffffff" text-anchor="middle">zapisane tokeny</text>
+    <text x="660" y="136" font-size="12" fill="#cf222e" text-anchor="middle">przydzielone, nieużywane</text>
+
+    <text x="50" y="188" font-size="14" font-weight="600" fill="#1a7f37">Rzadki bufor (#434, HEAD)</text>
+    <text x="50" y="206" font-size="12" fill="#57606a">adresy na cały kontekst</text>
+    <rect x="290" y="174" width="610" height="34" rx="3" fill="#ffffff" stroke="#57606a" stroke-dasharray="5 4"/>
+    <g fill="#1a7f37">
+      <rect x="292" y="176" width="20" height="30"/>
+      <rect x="314" y="176" width="20" height="30"/>
+      <rect x="336" y="176" width="20" height="30"/>
+      <rect x="358" y="176" width="20" height="30"/>
+      <rect x="380" y="176" width="20" height="30"/>
+      <rect x="402" y="176" width="20" height="30"/>
+    </g>
+    <line x1="430" y1="191" x2="474" y2="191" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="484" y="187" font-size="12">map(until): strony 256 KiB dla prefiksu + sufiksu,</text>
+    <text x="484" y="202" font-size="12">tylko rośnie; reszta to sama rezerwacja adresów</text>
+
+    <text x="50" y="236" font-size="13">Warunek (#373): układ token-major [token][głowa KV][kanał], więc pierwsze N tokenów to ciągły prefiks bajtów.</text>
+    <text x="50" y="254" font-size="12" fill="#57606a">Skale INT8 leżą w kolejności kafelków kluczy, żeby rosły razem z kodami. Mapowanie idzie osobną kolejką MTL4.</text>
+
+    <!-- panel B: numbers -->
+    <rect x="32" y="280" width="440" height="184" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="306" font-size="15" font-weight="600">PR #434: „Allocations, GiB”</text>
+    <text x="50" y="324" font-size="12" fill="#57606a">Instruments „Game Memory”, quick_start; sprzęt niepodany</text>
+    <text x="50" y="354" font-size="13">Qwen3-0.6B</text>
+    <rect x="200" y="342" width="196" height="12" rx="2" fill="#cf222e"/>
+    <text x="402" y="353" font-size="12">~4.20</text>
+    <rect x="200" y="356" width="105" height="12" rx="2" fill="#1a7f37"/>
+    <text x="311" y="367" font-size="12" fill="#1a7f37">~2.24</text>
+    <text x="50" y="398" font-size="13">Llama-3.2-1B-Instruct</text>
+    <rect x="200" y="386" width="188" height="12" rx="2" fill="#cf222e"/>
+    <text x="394" y="397" font-size="12">~4.03</text>
+    <rect x="200" y="400" width="164" height="12" rx="2" fill="#1a7f37"/>
+    <text x="370" y="411" font-size="12" fill="#1a7f37">~3.52</text>
+    <text x="50" y="442" font-size="13">gemma-3-1b-it</text>
+    <rect x="200" y="430" width="200" height="12" rx="2" fill="#cf222e"/>
+    <text x="406" y="441" font-size="12">~4.28</text>
+    <rect x="200" y="444" width="200" height="12" rx="2" fill="#1a7f37"/>
+    <text x="406" y="455" font-size="12" fill="#1a7f37">~4.28</text>
+    <rect x="300" y="300" width="12" height="10" fill="#cf222e"/>
+    <text x="316" y="309" font-size="12" fill="#57606a">main</text>
+    <rect x="360" y="300" width="12" height="10" fill="#1a7f37"/>
+    <text x="376" y="309" font-size="12" fill="#57606a">branch</text>
+
+    <!-- panel C: costs -->
+    <rect x="488" y="280" width="440" height="184" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="306" font-size="15" font-weight="600">Koszty</text>
+    <text x="506" y="332" font-size="13">• tylko GPU z placement-sparse (Metal 4); inaczej</text>
+    <text x="520" y="350" font-size="13">gęsty bufor pełnej wielkości</text>
+    <text x="506" y="374" font-size="13">• strony ze wspólnych stert po 256 stron (64 MiB)</text>
+    <text x="506" y="398" font-size="13">• mapowanie zsynchronizowane z kolejką obliczeń</text>
+    <text x="506" y="422" font-size="13" fill="#9a6700">• PR #988: residency set na kolejce sparse dawał</text>
+    <text x="520" y="440" font-size="13" fill="#9a6700">„~3-second prefill stall on base M5”</text>
+
+    <!-- panel D: unpolar -->
+    <rect x="32" y="480" width="896" height="124" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="506" font-size="15" font-weight="600">unpolar, iOS: KV qwen35 przy n_ctx 1 024 to 12,6 MB w buforze z vm_allocate</text>
+    <text x="50" y="536" font-size="13">b12110: memset przy tworzeniu</text>
+    <rect x="330" y="523" width="500" height="18" rx="3" fill="#cf222e"/>
+    <text x="838" y="537" font-size="12">12,6 MB</text>
+    <text x="50" y="562" font-size="13">bez memset, element ok. 316 komórek</text>
+    <rect x="330" y="549" width="154" height="18" rx="3" fill="#1a7f37"/>
+    <text x="492" y="563" font-size="12">ok. 3,9 MB (Interpretacja, liczone)</text>
+    <text x="50" y="588" font-size="13">bez memset, najdłuższy element</text>
+    <rect x="330" y="575" width="467" height="18" rx="3" fill="#9a6700"/>
+    <text x="805" y="589" font-size="12">prawie 12,6 MB</text>
+  </g>
+</svg>

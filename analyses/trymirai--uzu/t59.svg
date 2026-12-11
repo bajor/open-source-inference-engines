@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 616" width="960" height="616" role="img" aria-labelledby="title desc">
+  <title id="title">T59. Runtime Vulkan: polityka pamięci, pipeline cache, timeline semaphore i dzielenie pracy pod watchdog</title>
+  <desc id="desc">Schematyczna oś czasu: jeden długi submit przekracza limit watchdoga 2 s, a w uzu od PR #1320 command buffer jest cięty na plasterki według budżetów dispatchy, bajtów i FLOP, każdy z własnym vkQueueSubmit2 i wartością timeline semaphore. Niżej kończenie partii przed i po PR #1366, polityka pamięci i pipeline cache oraz ocena dla unpolar: brak.</desc>
+  <rect width="960" height="616" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Długa praca GPU w plasterkach pod watchdog i jeden timeline semaphore</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">command_buffer.rs i queue.rs (PR #1320, #1366, HEAD); oś czasu schematycznie; PR nie podają pomiarów</text>
+
+    <!-- slicing -->
+    <rect x="32" y="84" width="896" height="182" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="112" font-size="13" font-weight="600" fill="#cf222e">bez dzielenia</text>
+    <rect x="250" y="98" width="630" height="20" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="565" y="113" font-size="12" text-anchor="middle" fill="#cf222e">jeden submit dłuższy niż limit: reset GPU</text>
+    <line x1="250" y1="128" x2="250" y2="140" stroke="#9a6700" stroke-width="2"/>
+    <line x1="550" y1="128" x2="550" y2="140" stroke="#9a6700" stroke-width="2"/>
+    <line x1="250" y1="134" x2="550" y2="134" stroke="#9a6700" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="560" y="139" font-size="12" fill="#9a6700">limit jednego submitu: 2 s (WDDM / DRM / KGSL)</text>
+    <text x="50" y="168" font-size="13" font-weight="600" fill="#1a7f37">#1320, HEAD</text>
+    <rect x="250" y="154" width="200" height="20" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="350" y="169" font-size="12" text-anchor="middle">2048 dispatchy</text>
+    <rect x="456" y="154" width="150" height="20" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="531" y="169" font-size="12" text-anchor="middle">budżet FLOP</text>
+    <rect x="612" y="154" width="130" height="20" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="677" y="169" font-size="12" text-anchor="middle">budżet bajtów</text>
+    <rect x="748" y="154" width="132" height="20" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="814" y="169" font-size="12" text-anchor="middle">koniec pracy</text>
+    <text x="350" y="192" font-size="12" text-anchor="middle" fill="#57606a">submit → licznik 1</text>
+    <text x="531" y="192" font-size="12" text-anchor="middle" fill="#57606a">submit → 2</text>
+    <text x="677" y="192" font-size="12" text-anchor="middle" fill="#57606a">submit → 3</text>
+    <text x="814" y="192" font-size="12" text-anchor="middle" fill="#57606a">submit → 4</text>
+    <text x="50" y="222" font-size="12">Plasterek zamyka się przy 2048 dispatchach, 32 GiB (GPU dyskretne) lub 8 GiB (zintegrowane) dotkniętych bajtów</text>
+    <text x="50" y="240" font-size="12">albo budżecie FLOP na rdzeń: 16_000_000_000 (skalarne), 128_000_000_000 (tensorowe), 16 rdzeni, gdy nieznane.</text>
+    <text x="50" y="258" font-size="12" fill="#57606a">Kernele zgłaszają pracę przez declare_work(flops); każdy plasterek to osobny vkQueueSubmit2 bez fence.</text>
+
+    <!-- completion -->
+    <rect x="32" y="280" width="896" height="110" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="304" font-size="14" font-weight="600">Kończenie partii przez wątek hosta (#1366)</text>
+    <text x="50" y="332" font-size="13" fill="#cf222e">przed</text>
+    <rect x="250" y="318" width="190" height="20" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="345" y="333" font-size="12" text-anchor="middle">partia 1</text>
+    <rect x="446" y="318" width="190" height="20" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="541" y="333" font-size="12" text-anchor="middle">partia 2</text>
+    <rect x="642" y="318" width="190" height="20" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="737" y="333" font-size="12" text-anchor="middle">partia 3</text>
+    <circle cx="840" cy="328" r="6" fill="#cf222e"/>
+    <text x="852" y="333" font-size="12" fill="#cf222e">host: 1–3</text>
+    <text x="50" y="370" font-size="13" fill="#1a7f37">po</text>
+    <rect x="250" y="356" width="190" height="20" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="345" y="371" font-size="12" text-anchor="middle">partia 1</text>
+    <rect x="446" y="356" width="190" height="20" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="541" y="371" font-size="12" text-anchor="middle">partia 2</text>
+    <rect x="642" y="356" width="190" height="20" rx="3" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="737" y="371" font-size="12" text-anchor="middle">partia 3</text>
+    <circle cx="443" cy="366" r="6" fill="#1a7f37"/>
+    <circle cx="639" cy="366" r="6" fill="#1a7f37"/>
+    <circle cx="840" cy="366" r="6" fill="#1a7f37"/>
+    <text x="852" y="371" font-size="12" fill="#1a7f37">host: każda</text>
+
+    <!-- memory -->
+    <rect x="32" y="404" width="440" height="118" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="428" font-size="14" font-weight="600">Pamięć (#1159, #1320)</text>
+    <text x="50" y="450" font-size="12">GPU dyskretne: WITHIN_BUDGET + DEVICE_LOCAL,</text>
+    <text x="50" y="466" font-size="12">błąd zamiast spillu do RAM-u przez PCIe</text>
+    <text x="50" y="486" font-size="12">brak pamięci: czekaj na wysłaną pracę i ponów raz</text>
+    <text x="50" y="506" font-size="12">upload bez kopii na UMA/ReBAR, inaczej staging ≤ 64 MiB</text>
+
+    <!-- pipeline cache -->
+    <rect x="488" y="404" width="440" height="118" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="506" y="428" font-size="14" font-weight="600">Pipeline cache (#1159)</text>
+    <text x="506" y="450" font-size="12">VkPipelineCache czytany z pliku przy starcie</text>
+    <text x="506" y="470" font-size="12">pipeline'y trzymane jako Arc przez cały kontekst:</text>
+    <text x="506" y="486" font-size="12" fill="#57606a">„pipelines must not be compiled again”</text>
+    <text x="506" y="506" font-size="12">zapis: plik tymczasowy + rename, tylko po nowych kompilacjach</text>
+
+    <!-- unpolar -->
+    <rect x="32" y="536" width="896" height="64" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="562" font-size="14" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="584" font-size="13">unpolar nie uruchamia Vulkana: iOS liczy na CPU, Mac w natywnym Metalu; watchdog dotyczy sekundowych submitów GPU.</text>
+  </g>
+</svg>

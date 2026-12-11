@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 530" width="960" height="530" role="img" aria-labelledby="title desc">
+  <title id="title">T19. Własne kernele Metal zamiast MPSGraph</title>
+  <desc id="desc">Trzy wiersze pokazują, kto liczy operacje warstwy w uzu: w 76a04421 warstwy liniowe liczy MPSGraph, po PR #25 kwantyzowane warstwy liniowe przechodzą na własne kernele, a od cc8f1240 MPSGraph znika. Na dole szczegół ścieżki MPSGraph i ocena dla unpolar: brak.</desc>
+  <rect width="960" height="530" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">MPSGraph zastąpiony własnymi kernelami Metal w dwóch krokach</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">Kto liczy daną operację warstwy; commity nie podają pomiarów</text>
+    <rect x="600" y="56" width="14" height="14" rx="3" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="620" y="68" font-size="12">MPSGraph</text>
+    <rect x="700" y="56" width="14" height="14" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="720" y="68" font-size="12">własny kernel Metal</text>
+
+    <!-- row 1 -->
+    <text x="32" y="122" font-size="14" font-weight="600">76a04421</text>
+    <text x="32" y="140" font-size="12" fill="#57606a">2025-07-05, hybryda</text>
+    <rect x="210" y="104" width="112" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="266" y="128" font-size="13" text-anchor="middle">RMSNorm</text>
+    <text x="266" y="146" font-size="12" text-anchor="middle" fill="#57606a">kernel</text>
+    <rect x="330" y="104" width="112" height="56" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="386" y="128" font-size="13" text-anchor="middle">QKV</text>
+    <text x="386" y="146" font-size="12" text-anchor="middle" fill="#57606a">MPSGraph</text>
+    <rect x="450" y="104" width="112" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="506" y="128" font-size="13" text-anchor="middle">attention</text>
+    <text x="506" y="146" font-size="12" text-anchor="middle" fill="#57606a">kernel</text>
+    <rect x="570" y="104" width="112" height="56" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="626" y="128" font-size="13" text-anchor="middle">proj. wyjścia</text>
+    <text x="626" y="146" font-size="12" text-anchor="middle" fill="#57606a">MPSGraph</text>
+    <rect x="690" y="104" width="112" height="56" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="746" y="128" font-size="13" text-anchor="middle">MLP</text>
+    <text x="746" y="146" font-size="12" text-anchor="middle" fill="#57606a">MPSGraph</text>
+    <rect x="810" y="104" width="118" height="56" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="869" y="128" font-size="13" text-anchor="middle">readout</text>
+    <text x="869" y="146" font-size="12" text-anchor="middle" fill="#57606a">MPSGraph</text>
+
+    <!-- row 2 -->
+    <text x="32" y="202" font-size="14" font-weight="600">PR #25</text>
+    <text x="32" y="220" font-size="12" fill="#57606a">2025-09-01, wagi int4</text>
+    <rect x="210" y="184" width="112" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="266" y="208" font-size="13" text-anchor="middle">RMSNorm</text>
+    <text x="266" y="226" font-size="12" text-anchor="middle" fill="#57606a">kernel</text>
+    <rect x="330" y="184" width="112" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="386" y="208" font-size="13" text-anchor="middle">QKV</text>
+    <text x="386" y="226" font-size="12" text-anchor="middle" fill="#57606a">qmm / qmv</text>
+    <rect x="450" y="184" width="112" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="506" y="208" font-size="13" text-anchor="middle">attention</text>
+    <text x="506" y="226" font-size="12" text-anchor="middle" fill="#57606a">kernel</text>
+    <rect x="570" y="184" width="112" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="626" y="208" font-size="13" text-anchor="middle">proj. wyjścia</text>
+    <text x="626" y="226" font-size="12" text-anchor="middle" fill="#57606a">qmm / qmv</text>
+    <rect x="690" y="184" width="112" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="746" y="208" font-size="13" text-anchor="middle">MLP</text>
+    <text x="746" y="226" font-size="12" text-anchor="middle" fill="#57606a">fused gate·act</text>
+    <rect x="810" y="184" width="118" height="56" rx="6" fill="#ffebe9" stroke="#cf222e"/>
+    <text x="869" y="208" font-size="13" text-anchor="middle">readout</text>
+    <text x="869" y="226" font-size="12" text-anchor="middle" fill="#57606a">MPSGraph</text>
+    <text x="210" y="256" font-size="12" fill="#57606a">warstwy liniowe pełnej precyzji nadal w MPSGraph (graph/linear.rs)</text>
+
+    <!-- row 3 -->
+    <text x="32" y="290" font-size="14" font-weight="600">cc8f1240, HEAD</text>
+    <text x="32" y="308" font-size="12" fill="#57606a">2026-01-18, bez MPSGraph</text>
+    <rect x="210" y="272" width="112" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="266" y="296" font-size="13" text-anchor="middle">RMSNorm</text>
+    <text x="266" y="314" font-size="12" text-anchor="middle" fill="#57606a">kernel</text>
+    <rect x="330" y="272" width="112" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="386" y="296" font-size="13" text-anchor="middle">QKV</text>
+    <text x="386" y="314" font-size="12" text-anchor="middle" fill="#57606a">GEMM / GEMV</text>
+    <rect x="450" y="272" width="112" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="506" y="296" font-size="13" text-anchor="middle">attention</text>
+    <text x="506" y="314" font-size="12" text-anchor="middle" fill="#57606a">kernel</text>
+    <rect x="570" y="272" width="112" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="626" y="296" font-size="13" text-anchor="middle">proj. wyjścia</text>
+    <text x="626" y="314" font-size="12" text-anchor="middle" fill="#57606a">GEMM / GEMV</text>
+    <rect x="690" y="272" width="112" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="746" y="296" font-size="13" text-anchor="middle">MLP</text>
+    <text x="746" y="314" font-size="12" text-anchor="middle" fill="#57606a">GEMM / GEMV</text>
+    <rect x="810" y="272" width="118" height="56" rx="6" fill="#dafbe1" stroke="#1a7f37"/>
+    <text x="869" y="296" font-size="13" text-anchor="middle">readout</text>
+    <text x="869" y="314" font-size="12" text-anchor="middle" fill="#57606a">kernel</text>
+
+    <!-- MPSGraph detail -->
+    <rect x="32" y="346" width="896" height="86" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="370" font-size="14" font-weight="600">Kwantyzowana warstwa w MPSGraph (76a04421, graph/linear.rs)</text>
+    <text x="50" y="392" font-size="13">wagi U4, zero-pointy i skale jako stałe grafu → dequantize_with_scale_tensor_and_zero_point_tensor → matmul</text>
+    <text x="50" y="414" font-size="12" fill="#57606a">Interpretacja: bez fuzji w MPSGraph każde wywołanie dekwantyzuje całą macierz wag. Opcja ANE była, domyślnie GPU.</text>
+
+    <!-- unpolar -->
+    <rect x="32" y="446" width="896" height="68" rx="10" fill="#ffffff" stroke="#9a6700"/>
+    <text x="50" y="472" font-size="14" font-weight="600" fill="#9a6700">unpolar: brak</text>
+    <text x="50" y="494" font-size="13">Backend Metal w llama.cpp ma własne kernele od początku, więc nie ma czego zastępować; iOS liczy bez GPU.</text>
+  </g>
+</svg>

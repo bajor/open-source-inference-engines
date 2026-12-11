@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">T3. Afiniczna kwantyzacja grupowa wag: skala z biasem lub zero-pointem, wariant symetryczny i grupa 16</title>
+  <desc id="desc">Trzy warianty zapisu grupy wag w uzu (scale+bias, zero-point, symetryczny), rozkład iloczynu w GEMV z biasem wyciągniętym przed sumę, oś czasu zmian rozmiarów grup i bitów oraz liczba bitów na wagę 8-bitowych formatów uzu wobec Q8_0.</desc>
+  <rect width="960" height="500" rx="12" fill="#ffffff"/>
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+    <text x="32" y="44" font-size="20" font-weight="600">Trzy warianty skali grupy; 8 bitów w uzu to dziś głównie wariant symetryczny</text>
+    <text x="32" y="68" font-size="13" fill="#57606a">QuantizationMethod: ScaleBias, ScaleZeroPoint, ScaleSymmetric; PR #25, #29, #95, #455, #456, #905, #909, #1395</text>
+
+    <rect x="32" y="84" width="488" height="216" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="110" font-size="15" font-weight="600">Jedna grupa wag w wierszu wyjścia (schematycznie)</text>
+
+    <text x="50" y="146" font-size="13" font-weight="600">ScaleBias (MLX)</text>
+    <text x="50" y="166" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">w = scale·q + bias</text>
+    <rect x="262" y="134" width="110" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="317" y="154" font-size="12" text-anchor="middle">kody q</text>
+    <rect x="376" y="134" width="50" height="30" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="401" y="154" font-size="12" text-anchor="middle" fill="#0969da">scale</text>
+    <rect x="430" y="134" width="74" height="30" rx="4" fill="#ffffff" stroke="#cf222e"/>
+    <text x="467" y="154" font-size="12" text-anchor="middle" fill="#cf222e">bias</text>
+
+    <text x="50" y="206" font-size="13" font-weight="600">ScaleZeroPoint (AWQ)</text>
+    <text x="50" y="226" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">w = scale·(q − zp)</text>
+    <rect x="262" y="194" width="110" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="317" y="214" font-size="12" text-anchor="middle">kody q</text>
+    <rect x="376" y="194" width="50" height="30" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="401" y="214" font-size="12" text-anchor="middle" fill="#0969da">scale</text>
+    <rect x="430" y="194" width="74" height="30" rx="4" fill="#ffffff" stroke="#9a6700"/>
+    <text x="467" y="214" font-size="12" text-anchor="middle" fill="#9a6700">zp u8 / 4b</text>
+
+    <text x="50" y="266" font-size="13" font-weight="600">ScaleSymmetric (#456)</text>
+    <text x="50" y="286" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">w = scale·(q − 2^(bits−1))</text>
+    <rect x="262" y="254" width="110" height="30" rx="4" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="317" y="274" font-size="12" text-anchor="middle">kody q</text>
+    <rect x="376" y="254" width="50" height="30" rx="4" fill="#ffffff" stroke="#0969da"/>
+    <text x="401" y="274" font-size="12" text-anchor="middle" fill="#0969da">scale</text>
+    <text x="467" y="274" font-size="12" text-anchor="middle" fill="#1a7f37">nic więcej</text>
+
+    <rect x="536" y="84" width="392" height="216" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="554" y="110" font-size="15" font-weight="600">Iloczyn grupy w GEMV (decode)</text>
+    <text x="554" y="140" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Σ x·w = Σ x·(scale·q + bias)</text>
+    <text x="554" y="164" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#1a7f37">= scale·Σ x·q + bias·Σ x</text>
+    <text x="554" y="190" font-size="12">skala i bias raz na grupę, bez dekwantyzacji wag</text>
+    <text x="554" y="210" font-size="12">zero-point i punkt środkowy siedzą w stałej origin,</text>
+    <text x="554" y="228" font-size="12">odejmowanej przy konwersji kodu na float</text>
+    <text x="554" y="256" font-size="12" fill="#57606a">GEMM (prefill): fma(code, scale, bias) do pamięci</text>
+    <text x="554" y="274" font-size="12" fill="#57606a">threadgroup, potem simdgroup MMA albo MXU</text>
+
+    <rect x="32" y="316" width="568" height="168" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="50" y="342" font-size="15" font-weight="600">Grupy i bity w czasie</text>
+    <line x1="60" y1="408" x2="580" y2="408" stroke="#57606a" stroke-width="1.5"/>
+    <circle cx="100" cy="408" r="5" fill="#57606a"/>
+    <text x="50" y="376" font-size="12" font-weight="600">2025-09</text>
+    <text x="50" y="392" font-size="12">#25, #29: int4, g32–128</text>
+    <circle cx="190" cy="408" r="5" fill="#57606a"/>
+    <text x="190" y="432" font-size="12" text-anchor="middle" font-weight="600">2026-01</text>
+    <text x="190" y="448" font-size="12" text-anchor="middle">#95: 8 bitów</text>
+    <circle cx="300" cy="408" r="5" fill="#0969da"/>
+    <text x="300" y="376" font-size="12" text-anchor="middle" font-weight="600" fill="#0969da">2026-05</text>
+    <text x="300" y="392" font-size="12" text-anchor="middle" fill="#0969da">#455 g16, #456 sym.</text>
+    <circle cx="420" cy="408" r="5" fill="#cf222e"/>
+    <text x="420" y="432" font-size="12" text-anchor="middle" font-weight="600" fill="#cf222e">2026-10</text>
+    <text x="420" y="448" font-size="12" text-anchor="middle" fill="#cf222e">#905: bez g16 i g128</text>
+    <text x="420" y="464" font-size="12" text-anchor="middle" fill="#cf222e">#909: W8 tylko sym.</text>
+    <circle cx="530" cy="408" r="5" fill="#9a6700"/>
+    <text x="530" y="376" font-size="12" text-anchor="middle" font-weight="600" fill="#9a6700">2026-12</text>
+    <text x="530" y="392" font-size="12" text-anchor="middle" fill="#9a6700">#1395: W8 + bias</text>
+
+    <rect x="616" y="316" width="312" height="168" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+    <text x="634" y="342" font-size="15" font-weight="600">Bity na wagę (Interpretacja)</text>
+    <text x="634" y="372" font-size="12">Q8_0, blok 32, f16</text>
+    <rect x="760" y="360" width="142" height="16" fill="#1a7f37"/>
+    <text x="896" y="373" font-size="12" text-anchor="end" fill="#ffffff">8,5</text>
+    <text x="634" y="400" font-size="12">uzu W8 g32, bf16</text>
+    <rect x="760" y="388" width="142" height="16" fill="#0969da"/>
+    <text x="896" y="401" font-size="12" text-anchor="end" fill="#ffffff">8,5</text>
+    <text x="634" y="428" font-size="12">uzu W8 g64, bf16</text>
+    <rect x="760" y="416" width="138" height="16" fill="#0969da"/>
+    <text x="892" y="429" font-size="12" text-anchor="end" fill="#ffffff">8,25</text>
+    <text x="634" y="456" font-size="12">uzu W4 g64 + bias</text>
+    <rect x="760" y="444" width="75" height="16" fill="#d0d7de"/>
+    <text x="842" y="457" font-size="12">4,5</text>
+    <text x="634" y="476" font-size="12" fill="#57606a">wspólna skala pasków; unpolar: tylko Q8_0</text>
+  </g>
+</svg>
