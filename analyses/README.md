@@ -15,7 +15,9 @@ uruchamia (`b12110`), i ik_llama.cpp z szybszymi ścieżkami CPU na ARM; MNN, ml
 ExecuTorch, Cactus, LiteRT-LM, uzu, MLC LLM i PowerServe, które liczą na
 telefonach; InferLLM, quant.cpp i TinyChatEngine, małe silniki w C i C++, jako
 wzór dla własnego silnika z bramki G1; MLX Swift LM i ANEMLL po stronie Apple.
-Pozostałe silniki zostają w swoich kategoriach w dawnej kolejności.
+SIE, serwer modeli decyzyjnych, embeddingów i LLM, dopisany 2026-12-23
+z wysokim priorytetem. Pozostałe silniki zostają w swoich kategoriach w dawnej
+kolejności.
 
 - [x] [llama.cpp](ggml-org--llama.cpp.md) — `ggml-org/llama.cpp` — 2026-12-09, HEAD `a4e4ef8`
 - [x] [ik_llama.cpp](ikawrakow--ik_llama.cpp.md) — `ikawrakow/ik_llama.cpp` — 2026-12-09, HEAD `6b7f597`
@@ -32,6 +34,7 @@ Pozostałe silniki zostają w swoich kategoriach w dawnej kolejności.
 - [ ] TinyChatEngine — `mit-han-lab/TinyChatEngine`
 - [ ] MLX Swift LM — `ml-explore/mlx-swift-lm`
 - [ ] ANEMLL — `Anemll/Anemll`
+- [ ] SIE — `superlinked/sie`
 
 ## Lokalne inference na CPU i GPU
 

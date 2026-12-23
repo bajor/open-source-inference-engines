@@ -61,3 +61,9 @@ name = "vegaml"
 repo = "NandhaKishorM/vegaml"
 license = "Apache-2.0"
 description = "Silnik decyzyjny w Pythonie zwracający skalibrowane prawdopodobieństwa, konformalne zbiory odpowiedzi i flagi wstrzymania się dla ustalonych odpowiedzi, z zamrożonym modelem językowym jako readerem."
+
+[[engine]]
+name = "SIE"
+repo = "superlinked/sie"
+license = "Apache-2.0"
+description = "Silnik inference w Pythonie, który przez API zgodne z OpenAI serwuje modele decyzyjne, embeddingi, rerankery, OCR i LLM, ładując je na żądanie, na GPU NVIDIA, CPU i Apple silicon."
