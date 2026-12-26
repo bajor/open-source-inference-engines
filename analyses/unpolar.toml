@@ -1110,3 +1110,143 @@ technique = "T60. Prefill system promptu zaraz po załadowaniu modelu"
 fit = "partial"
 reason = "Każdy prompt zaczyna się od tych samych 37 tokenów (ok. 154–161 ms na iPhonie), ale stały stan prefiksu to zapisany stan sekwencji zakazany na iOS (PERF-08); na Macu dozwolone."
 commits = ["46b1be3799127c1e211670a076d3b5dcba5b4f98", "94bda9195d9769fc20c4feb6ca4b95a359f7120e"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T23. Offload na GPU: od cuBLAS przez -ngl do całego grafu i KV cache w VRAM"
+fit = "partial"
+reason = "Offload całego grafu na GPU działa na Windowsie i Linuksie z backendem CUDA; to najprostsza droga do szybszego prefillu na komputerach z GPU NVIDIA, do sprawdzenia wobec limitu odczytów 0,01."
+commits = ["8944a1329648c57bb7d66851170938230587a52c", "905d87b70aa189623d500a28602d7a3a755a4769", "254a7a7a5ff4c874ff8488f1f5cbdd7e9c89d682"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T24. MMQ: kwantyzowany GEMM na int8, stream-k i wybór kernela według liczby tokenów"
+fit = "partial"
+reason = "MMQ liczy GEMM na int8 na GPU NVIDIA pod Windowsem i Linuksem; unpolar dostaje go z backendem CUDA, a zysk i odczyty dla Q8_0 przy ubatchach 64 i 128 trzeba zmierzyć."
+commits = ["11f3ca06b8c66b0427aab0a472479da22553b472", "1f0dabda8d5c131f9d4632aa41de74317cdd61fb", "d50f8897a797a5a03f31228d1b5a7b8130ee1bc2"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T26. Kernele FlashAttention na CUDA: vec, tile i mma, pakowanie GQA i odczyt kwantyzowanego KV"
+fit = "partial"
+reason = "Kernele FlashAttention działają w backendzie CUDA na Windowsie i Linuksie; obejmują tylko 6 warstw attention, więc zysk przy promptach do ok. 1000 tokenów trzeba zmierzyć."
+commits = ["9b596417af11c9ac44fcae0fcfbc6f3665089083", "864a0b67a6c8f648c43ce8271f9cb2e12dd5df6e", "5fa07c2f93c73161bf09ef0b23b5d2686f9a073e"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T28. Fuzje operacji w backendzie CUDA: RMSNorm z mnożeniem, router MoE, gate/up z GLU"
+fit = "partial"
+reason = "Fuzje RMSNorm i gate/up działają w backendzie CUDA na Windowsie i Linuksie; unpolar dostaje je bez patcha, ale zysk dla qwen35 0.8B przy batchu 1 nie jest zmierzony."
+commits = ["8c988fa41db4d9dbc05abfd666c04def1259c645", "077c94d0caf87fbd3cf3288dbb5c0fd9670294cf", "f77c13b91f4d25754b6a0b857f98a6bc922a0aa7"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T31. Jedno źródło CUDA dla HIP/ROCm i MUSA: makra producentów i strojenie per architektura"
+fit = "partial"
+reason = "To droga do GPU AMD (HIP/ROCm) na Windowsie i Linuksie z tego samego kodu co CUDA; prefill i odczyty Q8_0 na takim GPU trzeba zmierzyć."
+commits = ["6bbc598a632560cb45dd2c51ad403bda8723b629", "e54c35e4fb5777c76316a50671640e6e144c9538", "becade5de77674696539163dfbaf5c041a1a8e97"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T59. Backend Vulkan: shadery SPIR-V, lżejsze bariery, fuzje i mat-vec na iloczynach int8"
+fit = "partial"
+reason = "Vulkan obejmuje GPU różnych producentów na Windowsie, Linuksie i Androidzie, więc to główny kandydat na backend GPU poza Apple; prefill Q8_0 i odczyty w granicy 0,01 trzeba zmierzyć."
+commits = ["2307523d322af762ae06648b29ec5a9eb1c73032", "7c5bfd57f83fd3630934cfa70892aa4022d3faf7", "02c1813517412f3e00aa6ca7c0273fea64edb492"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T60. Vulkan cooperative matrix: coopmat1 i coopmat2 dla mnożeń i FlashAttention"
+fit = "partial"
+reason = "Cooperative matrix przyspiesza w Vulkanie mnożenia i FlashAttention na GPU z tym rozszerzeniem pod Windowsem, Linuksem i Androidem; wymaga pomiaru prefillu i dryfu odczytów."
+commits = ["c9c6e01daedac542b174c235872569fce5385982", "3df784b3050f657ea681f804187ce5bddb433e88", "dc1d2adfc0f4de84da7923866d00781ec5c4e666"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T61. Backend SYCL dla GPU Intel: migracja z CUDA, reorder wag, ESIMD, oneMKL i nagrywanie grafów"
+fit = "partial"
+reason = "SYCL to ścieżka dla GPU Intela pod Windowsem i Linuksem; reorder wag kłóci się z regułą mapowanych wag, więc trzeba zmierzyć pamięć i porównać z Vulkanem."
+commits = ["0f648573dde61c510560f68244f70ece7e60d8c1", "08d5986290cc42d2c52739e046642b8252f97e4b", "35cae5ba05a5292dc3108636a71ec59fa2f80ab7"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T62. Backend Hexagon dla NPU Qualcomma: HVX, VTCM, macierze HMX i potoki DMA"
+fit = "partial"
+reason = "Backend Hexagon celuje w NPU telefonów z Androidem na Snapdragonie; kernele HMX liczą w fp16, więc trzeba zmierzyć obsługę qwen35 w Q8_0, czas na element i dryf odczytów."
+commits = ["63d2fc46e17a06be5b4b5823a5ada088317f1f0a", "3eb2be1ca5f37480aeb16102970d9e65f43347fe", "74c42ee1f4f0fa3609c8aef543edb6f307826063"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T63. OpenCL dla Adreno: wagi jako struct-of-arrays w image1d_buffer i prefill na int8"
+fit = "partial"
+reason = "OpenCL dla Adreno to ścieżka GPU na Androidzie z prefillem na int8; konwersja wag przy ładowaniu kłóci się z regułą mapowanych wag, więc trzeba zmierzyć pik pamięci i porównać z Vulkanem."
+commits = ["a76c56fa1a3d27467eb97468d8c3b2fe1243b61a", "1d1d9a9ed7a4f09c4225ea4cc8fd3bd1cf2c940f", "86a9c79f866799eb0e7e89c03578ccfbcc5d808e"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T65. Backend WebGPU: Dawn natywnie i przeglądarka przez Emscripten"
+fit = "partial"
+reason = "WebGPU to droga do inference w Chrome, Edge, Firefox i Safari bez natywnej aplikacji; PR nie mierzy prefillu Q8_0 w rozszerzeniu, więc trzeba zmierzyć czas, pamięć i dryf odczytów."
+commits = ["21c021745d781edf9c44b4972ef6cbbf53b0ecff", "647b960bd8017ee882d6633bc2e43e2ae82ee85c", "7ca5991d2b7238ab04bc3dca9c2a9b92f4548238"]
+
+[[optimization]]
+engine = "ggml-org/llama.cpp"
+technique = "T67. Backend OpenVINO: tłumaczenie całego grafu i cache skompilowanych modeli"
+fit = "partial"
+reason = "OpenVINO obejmuje CPU, GPU i NPU Intela pod Windowsem i Linuksem; backend kopiuje wagi do własnego modelu, co kłóci się z regułą mapowanych wag, więc liczy się pomiar pamięci."
+commits = ["9789c4ecdc01d571331c14e5197514b53839de4b", "aee56b3abfeb134218fe5c496c329a1faac1ef28"]
+
+[[optimization]]
+engine = "alibaba/MNN"
+technique = "T20. OpenCL: auto-tuning z zapisanym cache, tryby image i buffer, GEMM low-memory i FlashAttention"
+fit = "partial"
+reason = "Zapisany cache auto-tuningu i wybór GEMM według kształtu to wzorzec dla OpenCL na GPU telefonów z Androidem; unpolar ma stałe kształty, więc najpierw trzeba porównać go z backendami llama.cpp."
+commits = ["cc12057a6c8a26590b9d8ab7992e89fd346907a2", "fa5b3cc4de1969cf752b45a450240e6eaefda981", "4a19b1e655c4110cb94919269d8c252cae90b450"]
+
+[[optimization]]
+engine = "alibaba/MNN"
+technique = "T21. Vulkan: backend buffer z FP16, LLM, cooperative matrix z W8A8 i mniejszy narzut pipeline"
+fit = "partial"
+reason = "Vulkan z W8A8 i cooperative matrix dotyczy GPU na Androidzie, Windowsie i Linuksie; to wzorzec do porównania z backendem Vulkan llama.cpp, a zmierzone liczby nie dotyczą Q8_0 unpolar."
+commits = ["c2476448a74dc34b41bada62fff70db4aa1aebe0", "b23b55b4950781763baa52423a0af3c65837d2e6", "3fc62a59aaa67ffe453de5aa2a265331a9d4ecb0"]
+
+[[optimization]]
+engine = "crabml/crabml"
+technique = "T14. Backend WebGPU i jeden kod modelu dla wszystkich backendów"
+fit = "partial"
+reason = "Backend WebGPU jest drogą do przeglądarek; llama.cpp ma własny backend WebGPU, więc z crabml zostaje tylko wzorzec jednego kodu modelu i zysk jest pośredni."
+commits = ["f04b06f307884e8910277b6bb0e803ed6744fa18", "d2a079c78b6d7305f3ab3ec7169e442bef5c8f5a", "a428bd55b68ca21943022ab24a9adab8cdf1c573"]
+
+[[optimization]]
+engine = "crabml/crabml"
+technique = "T15. Backend Vulkan z prekompilowanymi pipeline'ami i push constants"
+fit = "partial"
+reason = "Prekompilowane pipeline'y Vulkana z push constants dotyczą Windowsa, Linuksa i Androida; to wzorzec do porównania z backendem Vulkan llama.cpp, bez pomiarów w commitach."
+commits = ["194609e88b107b37220bf439031737a906877fac", "76febc18e9087aac44264b9d9efe4c1685bbad97", "87063bb5f09ab03090a02c8ffae54672396cd1b9"]
+
+[[optimization]]
+engine = "mlc-ai/mlc-llm"
+technique = "T54. Bufory OpenCL z host pointerem na Androidzie"
+fit = "partial"
+reason = "Bufory OpenCL na pamięci hosta usuwają kopię wag na GPU telefonu z Androidem, co zmniejsza pik pamięci; w llama.cpp trzeba to sprawdzić i zmierzyć, a PR nie podaje liczb."
+commits = ["55b5c007d065f20d3168afc83384111dd46d278c", "d01e1fcaa9eae0d95fac7847c45ba3d962626c12"]
+
+[[optimization]]
+engine = "google-ai-edge/LiteRT-LM"
+technique = "T17. Ładowanie strumieniowe: wagi ze strumienia prosto do WebGPU bez kopii w pamięci WASM"
+fit = "partial"
+reason = "Strumieniowanie wag prosto do WebGPU bez kopii w pamięci WASM zmniejsza szczyt przy ładowaniu 575 MB wag w przeglądarce; trzeba sprawdzić, czy backend WebGPU llama.cpp już to robi."
+commits = ["f2fc83128128b00174a8762c2b387d63a085ac65", "801fd574f0f7e1d733d3cebdcfeb4459655feaf6", "bebd7ddcf2ecc0e3c2028d4906787da4d6878842"]
+
+[[optimization]]
+engine = "pytorch/executorch"
+technique = "T47. Vulkan: narzut hosta, pamięć przy ładowaniu i pipeline cache"
+fit = "partial"
+reason = "Mniej kopii przy ładowaniu i trwały pipeline cache w Vulkanie dotyczą GPU na Androidzie, Windowsie i Linuksie; do porównania z backendem Vulkan llama.cpp pod kątem pamięci i pierwszego elementu."
+commits = ["35508249e75489fe3a4743e327723376c94a7487", "ac53c113626a90f3b80fb610fb98de113e7cd376", "6eb7b9c4f3718007bba27a92236ad5077076ab9e"]
+
+[[optimization]]
+engine = "trymirai/uzu"
+technique = "T59. Runtime Vulkan: pamięć, pipeline cache, timeline semaphore i dzielenie pracy pod watchdog"
+fit = "partial"
+reason = "Trwały pipeline cache i polityka pamięci Vulkana dotyczą Windowsa, Linuksa i Androida; mogą skrócić pierwszy element świeżego procesu, do porównania z backendem Vulkan llama.cpp."
+commits = ["b49c861bdff2e19f1a10b3401e98832f36890872", "a37877651aa4030bf2381a37de94c575d3428380", "1586df16125b115ed1d0750a63ba6ff9c22d700f"]

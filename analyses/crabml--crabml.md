@@ -16,7 +16,7 @@
 - Batched prefill jest w crabml przygotowany w prymitywach, ale nigdy nie został włączony: `prefill` w HEAD woła `forward` token po tokenie, a w repozytorium nie ma maski przyczynowej ([T9. Wymiar batch w prymitywach bez włączonego batched prefill](#t9-wymiar-batch-w-prymitywach-bez-włączonego-batched-prefill)).
 - Wybór ścieżki SIMD tylko przez `RUSTFLAGS` w czasie kompilacji, bez joba CI z tymi flagami, kosztował cztery okresy, w których build AVX2 się nie kompilował (najdłuższy 223 dni), oraz błędy wyników, z których część jest w HEAD ([T10. Kernele AVX2 i wybór ścieżki SIMD w czasie kompilacji](#t10-kernele-avx2-i-wybór-ścieżki-simd-w-czasie-kompilacji)).
 - Kilka przyspieszeń kupiono dokładnością, co widać w poluzowanych tolerancjach testów: tablice `exp` i GELU indeksowane bitami f16 ([T11. Tablice exp i GELU indeksowane bitami f16 oraz tańszy RoPE](#t11-tablice-exp-i-gelu-indeksowane-bitami-f16-oraz-tańszy-rope)) i akumulacja attention w f16 ([T7. Attention na f16 KV: iloczyn skalarny dla Q i K, FMA dla P i V](#t7-attention-na-f16-kv-iloczyn-skalarny-dla-q-i-k-fma-dla-p-i-v)).
-- Dla unpolar częściowo pasuje tylko T5. Pozostałe techniki llama.cpp już ma w lepszej postaci albo dotyczą x86, GPU, formatów poniżej Q8_0 lub generowania tokenów.
+- Dla unpolar częściowo pasują T5 oraz, poza Apple, backendy WebGPU (T14) i Vulkan (T15). Pozostałe techniki llama.cpp już ma w lepszej postaci albo dotyczą formatów poniżej Q8_0 lub generowania tokenów.
 
 ## Architektura w skrócie
 
@@ -49,12 +49,12 @@ Dwa podpisy autorów (flaneur i Li Yazhou) mają razem 191 z 243 commitów histo
 | [T7. Attention na f16 KV: iloczyn skalarny dla Q i K, FMA dla P i V](#t7-attention-na-f16-kv-iloczyn-skalarny-dla-q-i-k-fma-dla-p-i-v) | brak | attention w 6 warstwach `qwen35` liczy ggml własnymi kernelami; nie ma tu czego przenosić |
 | [T8. GQA i MQA bez powielania K i V](#t8-gqa-i-mqa-bez-powielania-k-i-v) | brak | ggml obsługuje GQA przez rozgłaszanie wymiaru głów w `mul_mat`, bez kopii |
 | [T9. Wymiar batch w prymitywach bez włączonego batched prefill](#t9-wymiar-batch-w-prymitywach-bez-włączonego-batched-prefill) | brak | llama.cpp już liczy prefill w ubatchach z maską i logitami tylko dla żądanych pozycji; crabml tego nie włączył |
-| [T10. Kernele AVX2 i wybór ścieżki SIMD w czasie kompilacji](#t10-kernele-avx2-i-wybór-ścieżki-simd-w-czasie-kompilacji) | brak | kernele x86; unpolar działa tylko na ARM (iPhone, iPad, Mac) |
+| [T10. Kernele AVX2 i wybór ścieżki SIMD w czasie kompilacji](#t10-kernele-avx2-i-wybór-ścieżki-simd-w-czasie-kompilacji) | brak | Kernele AVX2 crabml nie wnoszą nic ponad to, co ggml już ma dla x86 na Windowsie i Linuksie. |
 | [T11. Tablice exp i GELU indeksowane bitami f16 oraz tańszy RoPE](#t11-tablice-exp-i-gelu-indeksowane-bitami-f16-oraz-tańszy-rope) | brak | przybliżenie przez f16 wymagało w crabml tolerancji testów 1e-3 do 1e-1, a różnica między platformami zużywa już 9,675e-03 z budżetu 0,01 |
 | [T12. Formaty wag GGUF i skalarne kernele K-quants](#t12-formaty-wag-gguf-i-skalarne-kernele-k-quants) | brak | unpolar używa tylko Q8_0; formaty poniżej Q8_0 są zabronione (D20 MODEL-04) |
 | [T13. Czat z KV cache zachowanym między turami](#t13-czat-z-kv-cache-zachowanym-między-turami) | brak | unpolar już dekoduje stan elementu raz i kopiuje go dla pytania (`llama_memory_seq_cp`); nie prowadzi rozmowy |
-| [T14. Backend WebGPU i jeden kod modelu dla wszystkich backendów](#t14-backend-webgpu-i-jeden-kod-modelu-dla-wszystkich-backendów) | brak | inference przez WebGPU w rozszerzeniu jest odrzucone dla R1, a iOS liczy tylko na CPU |
-| [T15. Backend Vulkan z prekompilowanymi pipeline'ami i push constants](#t15-backend-vulkan-z-prekompilowanymi-pipelineami-i-push-constants) | brak | iOS liczy na CPU, Mac na Metal; backend Vulkan nie ma tam zastosowania |
+| [T14. Backend WebGPU i jeden kod modelu dla wszystkich backendów](#t14-backend-webgpu-i-jeden-kod-modelu-dla-wszystkich-backendów) | częściowa | Backend WebGPU jest drogą do przeglądarek; llama.cpp ma własny backend WebGPU, więc z crabml zostaje tylko wzorzec jednego kodu modelu i zysk jest pośredni. |
+| [T15. Backend Vulkan z prekompilowanymi pipeline'ami i push constants](#t15-backend-vulkan-z-prekompilowanymi-pipelineami-i-push-constants) | częściowa | Prekompilowane pipeline'y Vulkana z push constants dotyczą Windowsa, Linuksa i Androida; to wzorzec do porównania z backendem Vulkan llama.cpp, bez pomiarów w commitach. |
 | [T16. Metryki czasu per operator i per wątek](#t16-metryki-czasu-per-operator-i-per-wątek) | brak | narzędzie diagnostyczne, nie zmienia czasu ani pamięci |
 
 ## Oś czasu optymalizacji
@@ -377,7 +377,7 @@ Interpretacja: między PR #7 a #30 zmieniła się też kwantyzacja aktywacji (T1
 | Kategoria | `kernels` |
 | Commity | [`2d46b237ca7a`](https://github.com/crabml/crabml/commit/2d46b237ca7aec7f3d9c1a55edb65f8132f8d13e) pierwszy kernel AVX2 i wzorzec `cfg`, [`416b93bda91e`](https://github.com/crabml/crabml/commit/416b93bda91ea94b328fc4622d52cdff4ada5d40) Q8_0 na x86_64, [`1a1c989f124d`](https://github.com/crabml/crabml/commit/1a1c989f124d70577f0680408987f70b0199665e) iloczyn Q8_0 na helperach z ggml, [`e97e0cc8e429`](https://github.com/crabml/crabml/commit/e97e0cc8e429d7ea58017bf58d1a0ed65a49ac1b) dwa akumulatory, [`f6f470d632bf`](https://github.com/crabml/crabml/commit/f6f470d632bffe2f5ddf5e9c7612220fb6acfaaf) ogon z błędem `abs.last()`, [`dabe42fcef86`](https://github.com/crabml/crabml/commit/dabe42fcef864601ed48ad345e0069db45c6faf5) Q4_1 kompiluje się, wzór `m + s` zostaje, [`a9db7974fc7e`](https://github.com/crabml/crabml/commit/a9db7974fc7e99686cbca1054003f54645f0ea3c) naprawa builda i ogona, [`a8615ea2abcf`](https://github.com/crabml/crabml/commit/a8615ea2abcf25b0923c54df79dd5d9a119d5b81) Q4_0 z candle, [`404981de322d`](https://github.com/crabml/crabml/commit/404981de322d9c108aaa0d4983998b2318a8ad7b) job CI z AVX2, [`0151f893c2ef`](https://github.com/crabml/crabml/commit/0151f893c2ef86192bfb24fc7823779391bf0ea3) Q8_K, [`db55e53884a4`](https://github.com/crabml/crabml/commit/db55e53884a4740e0cd68e208c0ec4b3892bc97b) Q5_0 i Q5_1 |
 | PR | [#41](https://github.com/crabml/crabml/pull/41), [#42](https://github.com/crabml/crabml/pull/42), [#43](https://github.com/crabml/crabml/pull/43), [#118](https://github.com/crabml/crabml/pull/118), [#130](https://github.com/crabml/crabml/pull/130), [#168](https://github.com/crabml/crabml/pull/168), [#208](https://github.com/crabml/crabml/pull/208), [#209](https://github.com/crabml/crabml/pull/209), [#210](https://github.com/crabml/crabml/pull/210), [#213](https://github.com/crabml/crabml/pull/213), [#215](https://github.com/crabml/crabml/pull/215) |
-| unpolar | **brak**: kernele x86, a unpolar działa tylko na ARM |
+| unpolar | **brak**: Kernele AVX2 crabml nie wnoszą nic ponad to, co ggml już ma dla x86 na Windowsie i Linuksie. |
 
 **Problem.** Do PR #41 attention na x86_64 kończyło się `unimplemented!("non aarch64 is not supported yet")`. Silnik potrzebował kerneli AVX2 dla tych samych formatów co na ARM.
 
@@ -397,7 +397,7 @@ Interpretacja: między PR #7 a #30 zmieniła się też kwantyzacja aktywacji (T1
 
 **Jak przenieść do innych silników.** Dla silników z kernelami SIMD per architektura: (1) wybierać ścieżkę w runtime (wykrycie cech CPU raz, kernele z `#[target_feature(enable = "avx2,fma")]`), albo, przy wyborze w czasie kompilacji, (2) mieć job CI z każdą kombinacją flag, także dla lintera, i (3) test różnicowy każdego kernela SIMD przeciw fallbackowi na losowych blokach, z nieparzystą liczbą bloków. Port helperów z innego projektu wymaga sprawdzenia jednostek (bloki czy elementy) i gałęzi (`__AVX__` czy `__AVX2__`).
 
-**Przydatność dla unpolar.** Brak. iPhone, iPad i Mac to ARM; lekcja o testach różnicowych dotyczy też łatek do kerneli NEON, gdyby unpolar je kiedyś pisał.
+**Przydatność dla unpolar.** Brak. Kernele AVX2 crabml nie wnoszą nic ponad to, co ggml już ma dla x86 na Windowsie i Linuksie.
 
 ### T11. Tablice exp i GELU indeksowane bitami f16 oraz tańszy RoPE
 
@@ -495,7 +495,7 @@ Interpretacja: między PR #7 a #30 zmieniła się też kwantyzacja aktywacji (T1
 | Kategoria | `hardware-backends` |
 | Commity | [`f04b06f30788`](https://github.com/crabml/crabml/commit/f04b06f307884e8910277b6bb0e803ed6744fa18) szkic wgpu, [`d2a079c78b6d`](https://github.com/crabml/crabml/commit/d2a079c78b6d7305f3ab3ec7169e442bef5c8f5a) GEMV, RoPE i KV cache na GPU, [`a428bd55b68c`](https://github.com/crabml/crabml/commit/a428bd55b68ca21943022ab24a9adab8cdf1c573) cały model na wgpu, [`eed92d16de70`](https://github.com/crabml/crabml/commit/eed92d16de70d41781005c14e41370b541c2e76c) GEMV na `vec4`, [`0cbf2b9d9dcb`](https://github.com/crabml/crabml/commit/0cbf2b9d9dcbbf66d45d298c3f64be098f9e8ca6) 4 wiersze na wątek, [`29f55f054087`](https://github.com/crabml/crabml/commit/29f55f054087617ab8f74af95cfcf269e446071b) wybór urządzenia w CLI |
 | PR | [#18](https://github.com/crabml/crabml/pull/18), [#21](https://github.com/crabml/crabml/pull/21), [#22](https://github.com/crabml/crabml/pull/22), [#23](https://github.com/crabml/crabml/pull/23), [#26](https://github.com/crabml/crabml/pull/26), [#104](https://github.com/crabml/crabml/pull/104) |
-| unpolar | **brak**: inference przez WebGPU w rozszerzeniu jest odrzucone dla R1, a iOS liczy tylko na CPU |
+| unpolar | **częściowa**: Backend WebGPU jest drogą do przeglądarek; llama.cpp ma własny backend WebGPU, więc z crabml zostaje tylko wzorzec jednego kodu modelu i zysk jest pośredni. |
 
 **Problem.** README stawia cel „Runs on browsers, desktops, and servers everywhere with the help of **WebGPU**”. Model musi działać na CPU i GPU bez dwóch implementacji.
 
@@ -514,7 +514,7 @@ Interpretacja: między PR #7 a #30 zmieniła się też kwantyzacja aktywacji (T1
 
 **Jak przenieść do innych silników.** Generyczny kod modelu nad traitem tensora jest tani w utrzymaniu przy dwóch–trzech backendach. Na GPU trzeba od początku: cache pipeline'ów, parametry w uniform albo push constants, nagrywanie wielu dispatchy w jednym command buffer, wagi skwantyzowane z dekwantyzacją w shaderze. Silniki przeglądarkowe zyskają najwięcej na tym ostatnim, bo limit pamięci karty w przeglądarce jest niski.
 
-**Przydatność dla unpolar.** Brak. Inference przez JavaScript, WebGPU albo WASM w rozszerzeniu jest odrzucone dla R1 i można je otworzyć tylko z pomiarem na iPhonie (D29 §29.2, D30 §30.3); iOS liczy tylko na CPU (`GGML_METAL=OFF`).
+**Przydatność dla unpolar.** Częściowa. Backend WebGPU jest drogą do przeglądarek; llama.cpp ma własny backend WebGPU, więc z crabml zostaje tylko wzorzec jednego kodu modelu i zysk jest pośredni.
 
 ### T15. Backend Vulkan z prekompilowanymi pipeline'ami i push constants
 
@@ -525,7 +525,7 @@ Interpretacja: między PR #7 a #30 zmieniła się też kwantyzacja aktywacji (T1
 | Kategoria | `hardware-backends` |
 | Commity | [`194609e88b10`](https://github.com/crabml/crabml/commit/194609e88b107b37220bf439031737a906877fac) szkielet `VulkanDevice` i `VulkanTensor`, [`76febc18e908`](https://github.com/crabml/crabml/commit/76febc18e9087aac44264b9d9efe4c1685bbad97) push constants i jeden shader arytmetyki, [`87063bb5f09a`](https://github.com/crabml/crabml/commit/87063bb5f09ab03090a02c8ffae54672396cd1b9) SiLU, GELU, softmax, RMSNorm, RoPE, [`b1c773396347`](https://github.com/crabml/crabml/commit/b1c77339634774a7f66b643aef8cc46ef58eb950) kopie i `contiguous`, [`a83d61c46c50`](https://github.com/crabml/crabml/commit/a83d61c46c50b194840b5a0354a4d7630ebb9192) `concatenate` dla KV cache, [`d5aa9a237b6d`](https://github.com/crabml/crabml/commit/d5aa9a237b6dc7a7109a71a1d7df85072b9e7c96) GEMV i `batch_matmul`, [`ae564f6e9dc3`](https://github.com/crabml/crabml/commit/ae564f6e9dc31caf69314f5cbcf0595f1c3eea52) test modelu przechodzi |
 | PR | [#184](https://github.com/crabml/crabml/pull/184), [#193](https://github.com/crabml/crabml/pull/193), [#196](https://github.com/crabml/crabml/pull/196), [#197](https://github.com/crabml/crabml/pull/197), [#198](https://github.com/crabml/crabml/pull/198), [#199](https://github.com/crabml/crabml/pull/199), [#200](https://github.com/crabml/crabml/pull/200) |
-| unpolar | **brak**: iOS liczy na CPU, Mac na Metal; backend Vulkan nie ma tam zastosowania |
+| unpolar | **częściowa**: Prekompilowane pipeline'y Vulkana z push constants dotyczą Windowsa, Linuksa i Androida; to wzorzec do porównania z backendem Vulkan llama.cpp, bez pomiarów w commitach. |
 
 **Problem.** wgpu płaci przy każdej operacji za pipeline i bufor parametrów (T14). Vulkan daje bezpośrednią kontrolę nad tymi kosztami.
 
@@ -545,7 +545,7 @@ Interpretacja: między PR #7 a #30 zmieniła się też kwantyzacja aktywacji (T1
 
 **Jak przenieść do innych silników.** Na Vulkanie: pipeline'y kompilowane raz, parametry w push constants, a dalej nagrywanie całego forward w jeden command buffer z barierami między zależnymi dispatchami. Test porównujący pośrednie tensory z CPU (jak `debug_named_tensor` w crabml) szybko łapie błędy portu shaderów.
 
-**Przydatność dla unpolar.** Brak. iOS i iPadOS liczą tylko na CPU, a macOS na Metal (D30 §30.1–30.4).
+**Przydatność dla unpolar.** Częściowa. Prekompilowane pipeline'y Vulkana z push constants dotyczą Windowsa, Linuksa i Androida; to wzorzec do porównania z backendem Vulkan llama.cpp, bez pomiarów w commitach.
 
 ### T16. Metryki czasu per operator i per wątek
 

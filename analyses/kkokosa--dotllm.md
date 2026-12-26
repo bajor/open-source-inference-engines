@@ -50,7 +50,7 @@ dotLLM ma licencję GPL-3.0, więc do unpolar (llama.cpp na MIT, basal na Apache
 | [T1. Prefill jako GEMM z jednorazową kwantyzacją wejścia i kaflami wag w L2](#t1-prefill-jako-gemm-z-jednorazową-kwantyzacją-wejścia-i-kaflami-wag-w-l2) | brak | ggml-cpu w b12110 kwantyzuje wejście `mul_mat` raz do `vec_dot_type` i dzieli wynik na kafle 16 × 16 rozdzielane dynamicznie między wątki; nie ma tu czego przenosić |
 | [T2. Przeplot wierszy R4 przy ładowaniu i L2-tiled GEMM na układzie R4](#t2-przeplot-wierszy-r4-przy-ładowaniu-i-l2-tiled-gemm-na-układzie-r4) | brak | repacking wag w pamięci jest wykluczony (PERF-08, `use_extra_bufts = false`), a sam dotLLM zmierzył przy nim 2 690 MiB working set dla pliku 1 260 MiB |
 | [T3. Aktywacje kwantyzowane do formatu partnera wag: Q8_0, Q8_1 z sumą bloku, Q8_K z bsums](#t3-aktywacje-kwantyzowane-do-formatu-partnera-wag-q8_0-q8_1-z-sumą-bloku-q8_k-z-bsums) | brak | ggml robi to samo: dla wag Q8_0 `vec_dot_type` to Q8_0, dla K-quants Q8_K |
-| [T4. Kernele Q8_0 na x86: sign trick, akumulator FMA, 4 wiersze naraz, AVX-512 i AVX-VNNI](#t4-kernele-q8_0-na-x86-sign-trick-akumulator-fma-4-wiersze-naraz-avx-512-i-avx-vnni) | brak | kernele tylko x86; unpolar działa na ARM (iPhone, iPad, Mac) |
+| [T4. Kernele Q8_0 na x86: sign trick, akumulator FMA, 4 wiersze naraz, AVX-512 i AVX-VNNI](#t4-kernele-q8_0-na-x86-sign-trick-akumulator-fma-4-wiersze-naraz-avx-512-i-avx-vnni) | brak | ggml ma już kernele Q8_0 dla AVX2 i AVX-512 na Windowsie i Linuksie, więc nie ma czego przenosić. |
 | [T5. Kernele NEON z SDOT dla Q8_0, Q5_0 i K-quants, bit w bit zgodne ze scalar](#t5-kernele-neon-z-sdot-dla-q8_0-q5_0-i-k-quants-bit-w-bit-zgodne-ze-scalar) | brak | `ggml_vec_dot_q8_0_q8_0` w b12110 ma SDOT z akumulatorami f32 przez dwa bloki i ścieżkę i8mm (`vmmlaq_s32`); kernel dotLLM redukuje ADDV co blok |
 | [T6. Własna pula wątków: dispatch przez wskaźnik do funkcji, spin-wait w decode, limit wątków decode](#t6-własna-pula-wątków-dispatch-przez-wskaźnik-do-funkcji-spin-wait-w-decode-limit-wątków-decode) | brak | pula ggml już kręci się na barierze; NUMA i przypinanie do P-core nie dotyczą iPhone'a, a dotLLM sam nie przypina wątków na macOS |
 | [T7. Jeden dispatch dla projekcji Q, K, V oraz gate i up w decode](#t7-jeden-dispatch-dla-projekcji-q-k-v-oraz-gate-i-up-w-decode) | brak | tylko decode (`seqLen` = 1), a unpolar niczego nie generuje |
@@ -198,7 +198,7 @@ dotLLM ma licencję GPL-3.0, więc do unpolar (llama.cpp na MIT, basal na Apache
 | Kategoria | `kernels` |
 | Commity | [`c4f3bc3eddb6`](https://github.com/kkokosa/dotLLM/commit/c4f3bc3eddb63f61f52d1a73738296a7b9af706a) sign trick na AVX2; [`51a2e6795910`](https://github.com/kkokosa/dotLLM/commit/51a2e6795910cbe00bd1e25bfc1242698770bc6c) akumulator FMA, kernel 4-row, AVX-512, kwantyzacja SIMD; [`7c7d57cc1fc2`](https://github.com/kkokosa/dotLLM/commit/7c7d57cc1fc2c923c4e9c96bbccdf790fe889e42) AVX-VNNI `vpdpbusd`; [`d88040451d7d`](https://github.com/kkokosa/dotLLM/commit/d88040451d7db56e5dfef9d5754ad0955b0f7fe5) AVX-VNNI na R4, wynik negatywny; [`d156058ac645`](https://github.com/kkokosa/dotLLM/commit/d156058ac645df9c8e8c4cac6d54bd48e69ce31b) dekwantyzacja Q5_0 w AVX2 |
 | PR | [#15](https://github.com/kkokosa/dotLLM/pull/15), [#37](https://github.com/kkokosa/dotLLM/pull/37), [#399](https://github.com/kkokosa/dotLLM/pull/399), [#416](https://github.com/kkokosa/dotLLM/pull/416), [#116](https://github.com/kkokosa/dotLLM/pull/116) |
-| unpolar | **brak**: tylko x86 |
+| unpolar | **brak**: ggml ma już kernele Q8_0 dla AVX2 i AVX-512 na Windowsie i Linuksie, więc nie ma czego przenosić. |
 
 **Problem.** `vpmaddubsw` mnoży bajty bez znaku przez bajty ze znakiem, a obie strony iloczynu Q8_0 mają znak. Pierwsza wersja kernela sumowała też poziomo każdy blok i liczyła jeden wiersz na raz.
 
@@ -222,7 +222,7 @@ dotLLM ma licencję GPL-3.0, więc do unpolar (llama.cpp na MIT, basal na Apache
 
 **Jak przenieść do innych silników.** Kroki, które dotLLM zrobił dobrze: kernel 4-row ze wspólnym ładowaniem aktywacji, akumulator float zamiast sumy poziomej co blok, test równości bitów przy zamianie instrukcji. Czego unikać: kolejności dispatchu „szerszy znaczy szybszy” bez pomiaru na danym mikroarchitekturze. Dla formatów ze skalą co 32 wartości VNNI i AVX-512 zyskują dopiero, gdy akumulacja int32 obejmuje kilka bloków (Interpretacja: format typu Q8_K z blokiem 256 ma taki kształt).
 
-**Przydatność dla unpolar.** Brak. To kernele x86, a unpolar działa wyłącznie na ARM.
+**Przydatność dla unpolar.** Brak. ggml ma już kernele Q8_0 dla AVX2 i AVX-512 na Windowsie i Linuksie, więc nie ma czego przenosić.
 
 ### T5. Kernele NEON z SDOT dla Q8_0, Q5_0 i K-quants, bit w bit zgodne ze scalar
 
