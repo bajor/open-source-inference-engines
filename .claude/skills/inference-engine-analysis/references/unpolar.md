@@ -27,6 +27,19 @@ separate commit.
   `n_ctx`, O11 recurrent-state and KV precision, O12 a llama.cpp patch or an
   engine of the project's own, O13 the first item of a fresh process.
 
+## Target platforms
+
+The owner's decision of 2026-12-26: look for optimizations for **every platform
+unpolar can reach**, not only Apple's: iOS, iPadOS, macOS, Windows, Linux,
+Android, and the popular browsers (Chrome, Edge, Firefox, Safari).
+
+The architecture source above (`555d3a9`) predates this and describes only the
+Apple build, so the runtime, device and budget sections below are facts about
+that build. No measurements, budgets or runtime choice exist for the other
+platforms: do not invent them. The model, the workload, Q8_0, the 0.01 readout
+limit and mapped weights apply everywhere. On a browser, the routes are WebGPU
+and WASM; the R1 rejection covers only the Safari extension on Apple.
+
 ## The workload
 
 - One call decides one item (a post) for the single active filter of the
@@ -150,46 +163,41 @@ checks), needs a run-time choice; the iOS XCFramework is built with
 Rate **wysoka** (high), **częściowa** (partial) or **brak** (none) and give the
 deciding fact. Apply these questions in order:
 
-1. **Does it act on what unpolar runs?** Batch-1 prefill on an ARM CPU with
-   Accelerate (iOS) or Metal (Mac), in llama.cpp/ggml, for the `qwen35` hybrid
-   (Gated DeltaNet recurrent state plus 6 attention layers), Q8_0 weights,
-   prompts up to about 1,000 tokens. Decode, sampling, speculative decoding,
-   multi-GPU, serving, batching many users, datacenter GPUs and training: **brak**.
-2. **Can it reach the iPhone?** iOS is CPU-only, in an app extension, without
-   environment variables, statically linked, inside 130 MB. A Metal-only or
-   Mac-only gain is at most **częściowa** (it helps the Mac build).
-3. **Does it respect the rules?** Q8_0, readouts within 0.01 of the stock
+1. **Does it act on what unpolar runs?** Batch-1 prefill of the `qwen35`
+   hybrid (Gated DeltaNet recurrent state plus 6 attention layers), Q8_0
+   weights, prompts up to about 1,000 tokens, on any target platform: an ARM or
+   x86 CPU, a consumer GPU or phone NPU, or a browser. Decode, sampling,
+   speculative decoding, multi-GPU, serving, batching many users, datacenter
+   hardware and training: **brak**.
+2. **Does it respect the rules?** Q8_0, readouts within 0.01 of the stock
    build on the same device, mapped weights, no repacking, MIT/Apache-compatible
    code. Breaking a rule makes it **brak** unless the gain is large enough to
    argue for changing the rule; say so.
-4. **Is the gain measurable where it counts?** Time per item on the floor
-   iPhone, or memory margin under 130 MB (11.1 MB today). Memory savings count
-   when they create margin: for example 8.94 MB off the 138.94 MB iPad case at
-   `n_ctx` 2,048 would allow longer windows (inferred from M24, M26-7). Known
-   targets: the 14.7 MB vocabulary, the 26.9 MB Accelerate scratch, the 40.4 MB
-   recurrent state, the 10 MB allocator.
-5. **Wysoka** when it is in, or can be ported to, llama.cpp's CPU path for ARM
-   and speeds up batch-1 prefill or cuts peak memory without breaking a rule.
-   **Częściowa** when only the Mac benefits, the gain is small or indirect, it
-   needs an unproven route (JavaScript/WebGPU, Core ML, ANE), or it needs a
-   model or rule change.
+3. **Does unpolar already get it?** A technique of another engine is **brak**
+   when llama.cpp already has the same mechanism on that platform. A llama.cpp
+   backend for a target platform counts: unpolar gets it by building it.
+4. **Is the gain measurable?** Time per item, or peak memory. On iOS the
+   margin under 130 MB is 11.1 MB; known targets are the 14.7 MB vocabulary,
+   the 26.9 MB Accelerate scratch, the 40.4 MB recurrent state and the 10 MB
+   allocator. Other platforms have no budget yet.
+5. **Wysoka** when it is in, or can be ported to, llama.cpp's CPU path (ARM or
+   x86) and speeds up batch-1 prefill or cuts peak memory without breaking a
+   rule. **Częściowa** when only a GPU, NPU or browser path benefits (Metal,
+   Vulkan, CUDA, ROCm, SYCL, OpenCL, Hexagon, OpenVINO, WebGPU, WASM), the gain
+   is small or indirect, or it needs a model or rule change.
 
 Examples (illustrative):
 
-- *Wysoka:* an ARM64 kernel that makes Gated DeltaNet prefill 20% faster without
-  new buffers: it shortens state prefill on the floor iPhone, adds no memory and
-  is MIT code that can move with the llama.cpp pin.
-- *Częściowa:* 8-bit KV cache: only the 6 attention layers hold KV (12.6 MB), so
-  it saves about 6 MB at `n_ctx` 1,024; useful only for a longer context and it
-  adds numerical drift that must stay within 0.01.
+- *Wysoka:* an ARM64 or AVX2 kernel that makes Gated DeltaNet prefill 20% faster
+  without new buffers.
+- *Częściowa:* llama.cpp's Vulkan backend: it can speed up prefill on Windows,
+  Linux and Android GPUs, and its readouts must first be checked against 0.01.
 - *Brak:* speculative decoding (nothing is generated), continuous batching (one
-  item at a time), WebGPU kernels in the browser (rejected route for R1, GPU
-  forbidden on iOS).
+  item at a time), 4-bit weights (below Q8_0).
 
-Name the concrete next step in the report when the rating is not **brak**: what
-to port or change in llama.cpp or `BasalRuntime`, and what to measure on the
-floor iPhone (three fresh processes, peak footprint, ms per item, readouts
-within 0.01).
+Name the concrete next step in the report when the rating is not **brak**: the
+platform, what to port, build or change, and what to measure there (three fresh
+processes, peak memory, ms per item, readouts within 0.01).
 
 ## Source keys
 

@@ -11,7 +11,8 @@ and publishes the result. The owner asked for:
 - every mainline commit of the engine reviewed, and every inference optimization
   trick it contains described in detail: what it does, how, with links to the
   commits, and how another engine could apply it;
-- each technique rated for **unpolar**, the owner's on-device project, against
+- each technique rated for **unpolar**, the owner's on-device project, on every
+  target platform (iOS, macOS, Windows, Linux, Android, popular browsers), against
   the hard data in [references/unpolar.md](references/unpolar.md), and the
   fitting ones added to the site's page "Optymalizacje pasujące do unpolar";
 - an SVG figure that explains each technique visually;
